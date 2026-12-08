@@ -1,0 +1,21 @@
+{
+  "name": "orion-dev-docs",
+  "version": "0.1.0",
+  "description": "Orion's open-source documentation, served at https://dev.orionspace.app",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "mermaid": "11.17.2",
+    "vitepress": "1.6.4",
+    "vitepress-plugin-mermaid": "2.0.17"
+  }
+}

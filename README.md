@@ -4,11 +4,11 @@
 
 The engine is [Hermes Agent](https://github.com/NousResearch/hermes-agent) (Nous Research, MIT). Orion is its client: conversations, agents, groups of agents, connected apps. Orion is an independent project, with no link to Nous Research.
 
-> **Status: beta.** Mac app 0.2.67 (signed and notarized, <https://orionspace.app>), iPhone and iPad through TestFlight, Orion Sync 0.49.3. Expect rough edges, and read [what depends on OrionSpace](#what-depends-on-orionspace) before you self-host.
+> **Status: beta.** Mac app 0.2.68 (signed and notarized, <https://orionspace.app>), iPhone and iPad through TestFlight, Orion Sync 0.50.0. Expect rough edges, and read [what depends on OrionSpace](#what-depends-on-orionspace) before you self-host.
 
 [What is in this repository](#what-is-in-this-repository) · [How it works](#how-it-works) · [Requirements](#requirements) · [Getting started](#getting-started) · [Configuration](#configuration) · [Security](#security) · [Contributing](#contributing) · [License](#license)
 
-> The team's own documentation (each app's README) is in French. This page is the English summary. A few links inside those READMEs point to the team's internal documents, which are not published here.
+> **Documentation in English: <https://dev.orionspace.app>** (self-hosting, architecture, features, security; sources in [`docs/`](docs/)). Each app's README is in French. A few links inside those READMEs point to the team's internal documents, which are not published here.
 
 ## What is in this repository
 
@@ -17,12 +17,13 @@ The engine is [Hermes Agent](https://github.com/NousResearch/hermes-agent) (Nous
 | [`apps/desktop`](apps/desktop/README.md) | **Orion Desktop**, the Mac app: Electron, electron-vite, React 19, Tailwind 4. Its main process and its interface also run on iOS. |
 | [`apps/mobile`](apps/mobile/README.md) | **Orion for iPhone and iPad**: Capacitor around the desktop code, plus a native Swift plugin. |
 | [`apps/sync`](apps/sync/README.md) | **Orion Sync**, the Node.js service that sits in front of Hermes on your server: device keys, sync between devices, groups of agents, documents, notifications. It comes with `bundle/install.sh`, the one-command installer. |
+| [`docs`](docs/) | **The documentation site**, <https://dev.orionspace.app> (VitePress). |
 
-Each is an independent pnpm project, with its own `package.json` and `pnpm-lock.yaml`. There is no workspace at the root: run the commands from the app's folder.
+Each app is an independent pnpm project, with its own `package.json` and `pnpm-lock.yaml`. There is no workspace at the root: run the commands from the app's folder.
 
 **Not in this repository:** the account service at <https://compte.orionspace.app> (sign-in by e-mail code, the gateway to connected apps, billing), the orionspace.app website, and the team's internal documentation.
 
-**This repository is a published mirror.** Development happens in a private repository. At each release, a CI job copies the three folders and this README here, without the private history: each commit here is one publication. See [Contributing](#contributing).
+**This repository is a published mirror.** Development happens in a private repository. At each release, a CI job copies the three apps, the docs and this README here, without the private history: each commit here is one publication. See [Contributing](#contributing).
 
 ## How it works
 

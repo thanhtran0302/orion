@@ -373,7 +373,8 @@ function AccountSections({ settings, status }: { settings: Settings; status: Con
   return (
     <>
       <Section title="Compte">
-        {isWeb && (
+        {/* L'espace du compte n'existe qu'avec un compte Orion, pas avec ton propre serveur. */}
+        {isWeb && settings.mode !== "server" && (
           <Row label="Espace" hint="Disponibilité, stockage, usage et factures.">
             <a href="/espace" className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
               Ouvrir

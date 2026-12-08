@@ -636,7 +636,7 @@ export async function startFakeSync(account: FakeSync["account"], port = 0): Pro
       if (keyAttempts.push(now) > 10) return fail(429, "rate_limited", "Trop d'essais de connexion : réessaie dans une minute.", { "Retry-After": "60" });
       const body = await readJson(req);
       const { key: given, device, name, platform } = body ?? {};
-      if (typeof given !== "string" || typeof device !== "string" || !device || typeof name !== "string" || name.length < 1 || name.length > 60 || (platform !== "mac" && platform !== "ios")) {
+      if (typeof given !== "string" || typeof device !== "string" || !device || typeof name !== "string" || name.length < 1 || name.length > 60 || (platform !== "mac" && platform !== "ios" && platform !== "web")) {
         return fail(400, "invalid_request", "Inscription invalide : il manque un champ, ou il est trop long.");
       }
       if (given.trim() !== fake.hermesKey) return fail(401, "wrong_server_key", "Cette clé ne correspond pas à celle de Hermes sur ce serveur.");

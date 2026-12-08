@@ -25,7 +25,7 @@ Il passe **devant Hermes** : chaque appareil a sa propre clé, et la clé de Her
 - **Conflits** : la modification la plus récente gagne.
 - **Suppressions** : une conversation ou un agent supprimé sur un appareil disparaît des autres, avec ses vues (conversation) et les épingles de sa bibliothèque (agent, groupe). Une donnée n'est jamais supprimée parce qu'elle manque sur un appareil, seulement parce qu'on l'a supprimée.
 - **Sécurité** : avant sa toute première synchro, chaque appareil garde une copie de ses fichiers (`*.avant-synchro.json`, dans le dossier de données d'Orion).
-- **Clé** : chaque appareil a la sienne (`ord_…`, [plus bas](#les-clés-dappareil-et-les-comptes)). La clé de Hermes (`API_SERVER_KEY`) reste acceptée de l'extérieur tant que `ACCEPT_HERMES_KEY` n'est pas `false` : le service la fait vérifier par Hermes, comme avant.
+- **Clé** : chaque appareil a la sienne (`ord_…`, [plus bas](#les-clés-dappareil-et-les-comptes)). Un appareil la reçoit en se connectant avec son compte, ou, sans compte, avec la clé de Hermes, échangée une fois (`POST /orion/v1/auth/key`). La clé de Hermes (`API_SERVER_KEY`) reste aussi acceptée de l'extérieur, sur chaque requête, tant que `ACCEPT_HERMES_KEY` n'est pas `false` : le service la fait vérifier par Hermes, comme avant.
 
 ## Comment ça marche
 
@@ -145,6 +145,7 @@ Chaque appareil a sa propre clé : on en coupe une sans toucher aux autres, et l
 |---|---|
 | `HERMES_API_KEY` | la clé de Hermes (`API_SERVER_KEY` de son `.env`), pour relayer. Sans elle, seule la clé de Hermes marche, comme avant |
 | `ACCEPT_HERMES_KEY` | `true` par défaut : la clé de Hermes est encore acceptée de l'extérieur (ton serveur, l'auto-hébergement). `false` chez les clients |
+| `WEB_ORIGINS` | Vide par défaut. Les adresses d'Orion Web hébergé ailleurs qu'`https://app.orionspace.app` (séparées par des virgules, par exemple `https://orion.exemple.fr`) : le navigateur n'accepte les réponses du service que pour ces pages-là, `app.orionspace.app` et `localhost:5298` |
 | `KEY_SIGNIN` | `true` par défaut (avec `HERMES_API_KEY`) : « Utiliser ton propre serveur » dans l'app, l'adresse et la clé de Hermes échangées une fois contre une clé d'appareil (`POST /orion/v1/auth/key`, fonction `key-signin`). Indépendant d'`ACCEPT_HERMES_KEY`. `false` pour le couper |
 | `ACCOUNT_ISSUER` | l'adresse d'orionspace.ai : `https://compte.orionspace.app` |
 | `ACCOUNT_SERVER_ID` | l'identifiant `srv_…` de ce serveur chez orionspace.ai |
@@ -983,7 +984,11 @@ Prérequis : Ubuntu (ou Debian), nginx devant Hermes ([serveur-distant.md](../de
    curl https://hermes.exemple.fr/orion/v1/health
    ```
 
-   La réponse attendue est `{"status":"ok","service":"orion-sync",…}`. Dans Orion, Réglages, puis « Synchronisation » : touche **Vérifier**, ou reviens simplement dans l'app.
+   La réponse attendue est `{"status":"ok","service":"orion-sync",…}`, avec `devices` et `key-signin` dans `features`.
+
+6. **Se connecter**, sans compte : dans Orion (Mac, iPhone, iPad), sur la page de connexion, **Utiliser ton propre serveur**, puis l'adresse (`https://hermes.exemple.fr`) et la clé de l'API Hermes (l'`API_SERVER_KEY`). Chaque appareil reçoit sa clé ; les Réglages, « Appareils », les listent. Pour couper cette connexion sur un serveur relié à un compte : `KEY_SIGNIN=false` dans `/etc/orion-sync.env`.
+
+   Sans compte, pas d'applications connectées (elles passent par orionspace.ai) ni de notifications sur iPhone, sauf avec ta propre clé d'Apple (`APNS_KEY_FILE`, [Installer la clé APNs](#installer-la-clé-apns)).
 
 ## Mettre à jour
 

@@ -11,7 +11,7 @@ let b: Bench;
 
 before(async () => {
   // ACCEPT_HERMES_KEY=false, comme l'installateur : la clé de Hermes ne passe plus sur les requêtes, mais sert à s'inscrire.
-  b = await bench({ HERMES_API_KEY: KEY, ACCEPT_HERMES_KEY: "false", AUTH_PER_MINUTE: "60" });
+  b = await bench({ HERMES_API_KEY: KEY, ACCEPT_HERMES_KEY: "false", AUTH_PER_MINUTE: "60", WEB_ORIGINS: "https://orion.exemple.fr/, https://autre.exemple.fr" });
 });
 after(() => b.close());
 
@@ -56,6 +56,17 @@ describe("se connecter avec la clé de Hermes", () => {
     const res = await b.request("GET", "/orion/v1/devices", undefined, KEY);
     assert.equal(res.status, 401);
     assert.equal(res.data.error.code, "hermes_key_refused");
+  });
+
+  it("depuis Orion Web : la plateforme web, et les origines de WEB_ORIGINS", async () => {
+    assert.equal((await signIn(KEY, { name: "Firefox de Camille", platform: "web" })).status, 201);
+    for (const origin of ["https://app.orionspace.app", "https://orion.exemple.fr", "https://autre.exemple.fr"]) {
+      const res = await fetch(`${b.root}/orion/v1/auth/key`, { method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "POST" } });
+      assert.equal(res.status, 204, origin);
+      assert.equal(res.headers.get("access-control-allow-origin"), origin);
+    }
+    const other = await fetch(`${b.root}/orion/v1/health`, { headers: { Origin: "https://ailleurs.exemple.fr" } });
+    assert.equal(other.headers.get("access-control-allow-origin"), null);
   });
 
   it("une inscription incomplète est refusée", async () => {

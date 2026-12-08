@@ -301,7 +301,7 @@ import { agentMailAvailable, agentMailRoute, startCourrier } from "./courrier.ts
 
 const PORT = Number(process.env.PORT ?? 8650);
 const HOST = process.env.HOST ?? "127.0.0.1";
-const VERSION = "0.49.3";
+const VERSION = "0.50.0";
 /**
  * Ce que le service sait faire en plus de la synchro : les apps s'y fient pour lui confier les groupes, lui signaler
  * leurs réponses (« watch ») et les sous-tâches de leurs agents (« delegations »), lui faire refaire une réponse de
@@ -919,8 +919,19 @@ function send(res: ServerResponse, status: number, data: unknown): void {
 
 const done = (res: ServerResponse) => void res.writeHead(204, { "Cache-Control": "no-store" }).end();
 
-/** Origines du client web (apps/web). Les apps Mac et iOS n'envoient pas Origin : rien ne change pour elles. */
-const WEB_ORIGINS = new Set(["http://localhost:5298", "http://127.0.0.1:5298", "https://app.orionspace.app"]);
+/**
+ * Origines du client web (apps/web). Les apps Mac et iOS n'envoient pas Origin : rien ne change pour elles.
+ * WEB_ORIGINS ajoute les siennes (séparées par des virgules) : Orion Web hébergé ailleurs qu'app.orionspace.app.
+ */
+const WEB_ORIGINS = new Set([
+  "http://localhost:5298",
+  "http://127.0.0.1:5298",
+  "https://app.orionspace.app",
+  ...(process.env.WEB_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+]);
 
 function allowBrowser(req: IncomingMessage, res: ServerResponse): void {
   const origin = req.headers.origin;

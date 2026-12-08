@@ -4,6 +4,14 @@ Chaque version de l'app (Mac, iPhone, iPad), la plus récente en premier. Après
 
 Une version = une section `## <version> · <date>`, ajoutée en tête avant de publier (un test vérifie qu'elle correspond à `package.json`). Écris pour l'utilisateur : ce qu'il voit et où, en gras le nom de la nouveauté, pas de jargon.
 
+## 0.2.68 · 8 décembre 2026
+
+**Ton propre serveur, sans compte** : sur la page de connexion, « Utiliser ton propre serveur » demande seulement l'adresse de ton serveur et la clé de l'API Hermes. Ton serveur donne à l'appareil sa propre clé ; la clé de Hermes ne reste pas sur l'appareil. Il faut Orion Sync 0.50.0.
+
+- **Dans Réglages**, la ligne du compte montre l'adresse de ton serveur, et la déconnexion le dit. L'espace du compte n'apparaît pas : il n'y en a pas.
+- **Sur iPhone** : ouvrir Réglages ne laisse plus l'écran blanc.
+- **Ton serveur** (Orion Sync 0.50.0) : la connexion avec la clé de Hermes (`KEY_SIGNIN`, allumée par défaut, 10 essais par minute), et `WEB_ORIGINS` pour ouvrir ton serveur à ton propre Orion Web.
+
 ## 0.2.67 · 12 novembre 2026
 
 Une nouvelle passe de corrections, sur le Mac, l'iPhone et ton serveur. Rien de nouveau à apprendre. Les corrections du serveur demandent Orion Sync 0.49.3.

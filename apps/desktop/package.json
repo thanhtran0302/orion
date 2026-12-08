@@ -1,7 +1,7 @@
 {
   "name": "orion-desktop",
   "productName": "Orion",
-  "version": "0.2.67",
+  "version": "0.2.68",
   "description": "App macOS pour parler à ton agent Hermes Agent (Nous Research)",
   "author": "Thanh Tran",
   "license": "MIT",

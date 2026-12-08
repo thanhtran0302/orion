@@ -1,0 +1,14 @@
+/* Orion's purple, as in the apps. */
+:root {
+  --vp-c-brand-1: #4e3ce1;
+  --vp-c-brand-2: #6b5cff;
+  --vp-c-brand-3: #4e3ce1;
+  --vp-c-brand-soft: rgba(107, 92, 255, 0.14);
+}
+
+.dark {
+  --vp-c-brand-1: #9a8fff;
+  --vp-c-brand-2: #8577ff;
+  --vp-c-brand-3: #6b5cff;
+  --vp-c-brand-soft: rgba(154, 143, 255, 0.16);
+}

@@ -2,7 +2,7 @@
 
 Orion est une app macOS pour parler à ton agent [Hermes Agent](https://github.com/NousResearch/hermes-agent) (Nous Research).
 
-L'agent tourne sur ton serveur. Orion est son client : conversations, agents, groupes, applications connectées. L'app parle à ton serveur, où Orion Sync relaie vers Hermes, et à compte.orionspace.app seulement pour te connecter (ton e-mail et un code). Aucune conversation ne passe ailleurs.
+L'agent tourne sur ton serveur. Orion est son client : conversations, agents, groupes, applications connectées. L'app parle à ton serveur, où Orion Sync relaie vers Hermes. Avec un compte Orion, elle parle aussi à compte.orionspace.app, seulement pour te connecter (ton e-mail et un code) ; avec ton propre serveur, à rien d'autre. Aucune conversation ne passe ailleurs.
 
 Orion est un projet indépendant, sans lien avec Nous Research.
 
@@ -17,7 +17,9 @@ Orion est un projet indépendant, sans lien avec Nous Research.
 
 - Un Mac, avec Node.js 22 ou plus récent et [pnpm](https://pnpm.io) 10.
 - **Hermes Agent 0.22 ou plus récent**, avec son API server activée.
-- **Orion Sync 0.13.0 ou plus récent** devant lui, en mode compte, et ce serveur relié à ton compte ([docs/comptes.md](../../docs/comptes.md)). Chez un client, une commande installe tout : [docs/nouveau-client.md](../../docs/nouveau-client.md). Le Mac ne parle plus directement à Hermes.
+- **Orion Sync** devant lui, sur le même serveur, en HTTPS. Le Mac ne parle plus directement à Hermes. Deux façons :
+  - **Ton propre serveur, sans compte** : Orion Sync avec la fonction `key-signin` (sa version de ce dépôt), installé à la main ([apps/sync](../sync/README.md#installer-sur-le-serveur)), avec `HERMES_API_KEY` égal à l'`API_SERVER_KEY` de Hermes.
+  - **Avec un compte Orion** : Orion Sync 0.13.0 ou plus récent, relié à ton compte. Chez un client, une commande installe tout, avec un code d'installation donné par OrionSpace.
 
 ### Activer l'API server de Hermes
 
@@ -62,16 +64,25 @@ APPLE_KEYCHAIN_PROFILE=orion-notary pnpm dist   # .dmg et .zip signés et notari
 
 ## Premier lancement
 
-Orion s'ouvre sur la page de connexion :
+Orion s'ouvre sur la page de connexion. Deux façons d'entrer :
+
+**Ton propre serveur, sans compte** : touche **Utiliser ton propre serveur**, puis donne :
+
+1. L'**adresse du serveur** : celle d'Orion Sync, par exemple `https://orion.exemple.fr` (`https://` est ajouté s'il manque). Pas le port 8642 de Hermes.
+2. La **clé de l'API Hermes** : l'`API_SERVER_KEY` de `~/.hermes/.env`.
+
+Orion vérifie que c'est bien Orion Sync (`/orion/v1/health`, avec `key-signin`), puis le serveur échange la clé de Hermes contre une **clé d'appareil** à cet appareil (`POST /orion/v1/auth/key`). La clé de Hermes ne sert qu'une fois : Orion ne la garde pas. Une mauvaise clé, une adresse qui n'est pas Orion Sync ou un serveur pas à jour ont chacun leur message.
+
+**Avec un compte Orion** :
 
 1. Ton **e-mail**, puis **Recevoir un code**.
 2. Les **6 chiffres** reçus par e-mail. Coller le code marche ; l'envoi part tout seul au 6e chiffre.
-3. Orion retrouve ton serveur tout seul (compte.orionspace.app), s'y inscrit et reçoit sa propre **clé d'appareil**, chiffrée avec le Trousseau. Puis tes conversations arrivent.
+3. Orion retrouve ton serveur tout seul (compte.orionspace.app), s'y inscrit et reçoit sa propre **clé d'appareil**. Si ton compte n'a pas encore de serveur, la page dit « On prépare ton serveur », avec **Réessayer**.
 
-Il n'y a ni adresse ni clé à saisir : la clé de Hermes ne quitte plus le serveur. Si ton compte n'a pas encore de serveur, la page dit « On prépare ton serveur », avec **Réessayer**. Le détail : [docs/comptes.md](../../docs/comptes.md).
+Dans les deux cas, la clé de l'appareil est chiffrée avec le Trousseau, puis tes conversations arrivent. Après **Se déconnecter**, la page revient sur la même façon d'entrer.
 
 Ensuite, dans les Réglages (⌘,) :
-- **Compte** : ton e-mail et **Se déconnecter**.
+- **Compte** : ton e-mail (ou l'adresse de ton serveur) et **Se déconnecter**.
 - **Appareils** : tes appareils connectés, leur dernière visite, et **Déconnecter** pour en couper un (un téléphone perdu, par exemple). Un appareil déconnecté revient à la page de connexion.
 
 **En développement** :
@@ -234,7 +245,7 @@ Tout ce qu'Orion garde reste sur ton Mac, dans `~/Library/Application Support/Or
 | `sync.json` | État de la synchronisation avec tes autres appareils |
 | `documents.json` | Les fiches de tes documents (les fichiers eux-mêmes sont sur ton serveur) |
 
-Orion ne parle qu'à ton serveur, et à compte.orionspace.app pour te connecter. Tu peux effacer l'historique dans les Réglages.
+Orion ne parle qu'à ton serveur, et, avec un compte Orion, à compte.orionspace.app pour te connecter. Tu peux effacer l'historique dans les Réglages.
 
 **Synchronisation** : Orion Sync, sur ton serveur ([apps/sync](../sync/README.md)), garde tes agents, groupes, conversations et mémoires d'agents les mêmes sur ton Mac, ton iPhone et ton iPad. Ils restent aussi sur chaque appareil. Les clés ne voyagent jamais : chaque appareil a la sienne.
 
