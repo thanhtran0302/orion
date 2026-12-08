@@ -6,9 +6,92 @@ The engine is [Hermes Agent](https://github.com/NousResearch/hermes-agent) (Nous
 
 > **Status: beta.** Mac app 0.2.68 (signed and notarized, <https://orionspace.app>), iPhone and iPad through TestFlight, Orion Sync 0.50.0. Expect rough edges, and read [what depends on OrionSpace](#what-depends-on-orionspace) before you self-host.
 
-[What is in this repository](#what-is-in-this-repository) · [How it works](#how-it-works) · [Requirements](#requirements) · [Getting started](#getting-started) · [Configuration](#configuration) · [Security](#security) · [Contributing](#contributing) · [License](#license)
+[Install with an AI agent](#install-with-an-ai-agent) · [What is in this repository](#what-is-in-this-repository) · [How it works](#how-it-works) · [Requirements](#requirements) · [Getting started](#getting-started) · [Configuration](#configuration) · [Security](#security) · [Contributing](#contributing) · [License](#license)
 
 > **Documentation in English: <https://dev.orionspace.app>** (self-hosting, architecture, features, security; sources in [`docs/`](docs/)). Each app's README is in French. A few links inside those READMEs point to the team's internal documents, which are not published here.
+
+## Install with an AI agent
+
+The fastest way to self-host: let a coding agent with a terminal (Claude Code, Codex, Cursor, Gemini CLI…) set up your server. Copy the prompt below into it, on the computer you use to reach your server over SSH. It installs Hermes Agent if needed, turns on its API server, installs Orion Sync with PostgreSQL, publishes it over HTTPS, and checks everything. You end up with two things to type into Orion: **your server's address** and **your Hermes API key**.
+
+You need a Linux server (Ubuntu 24.04 or Debian, 4 GB of RAM) you can reach over SSH with a `sudo` user, and a model provider key for Hermes (OpenRouter, Anthropic, OpenAI…). A domain name pointing to the server is best; without one, the agent uses `<ip>.sslip.io`. Read what the agent proposes before you approve its commands: it works as root on your server.
+
+<details>
+<summary><b>The prompt</b> (click to expand, then copy)</summary>
+
+```text
+Set up Orion (https://github.com/thanhtran0302/orion) on my Linux server, so that I can sign in from the Orion apps with
+just my server's address and my Hermes API key. The full manual guide is https://dev.orionspace.app/self-hosting: follow it,
+and read it if something below is unclear.
+
+Rules:
+- Work over SSH. Make every step idempotent: check what is already there, reuse or update it, never reinstall blindly.
+- Never print, log or echo a secret (API_SERVER_KEY, model keys, database password, private keys). Generate secrets on the
+  server and move them from file to file on the server; never paste them into this chat or into commands I can see.
+- Ask me before anything that could break something already running on the server: changing an existing nginx/Caddy site,
+  the firewall, an existing PostgreSQL, anything listening on ports 80/443, 5432, 8642, 8650 or 9119.
+- Things that need me (the model provider key, interactive prompts): tell me the exact command to run in my own terminal,
+  then wait for me.
+- At each step, say in one line what you did and what you checked.
+
+1. SSH. Check ~/.ssh/config and my known hosts for the server. If you can't tell which host, ask me for the address, the
+   SSH user and port. Confirm you can run `sudo -n true` (or ask me to make sudo work). Report the OS, RAM, free disk, and
+   what already runs on ports 80, 443, 5432, 8642, 8650, 9119 (nginx, Caddy, Apache, Docker, Hermes, Orion Sync).
+
+2. Domain. Ask me for the domain name that points to the server (an A record to its public IP), and check that it resolves
+   to the server. If I have none, use <public-ip>.sslip.io. Call it DOMAIN below.
+
+3. Hermes Agent, as the sudo user (NOT root):
+   - If `hermes` is missing: `curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash`.
+   - If Hermes has no model configured yet, ask me to run `hermes setup` myself (it is interactive and needs my model key).
+     Messaging platforms are not needed.
+   - In ~/.hermes/.env: API_SERVER_ENABLED=true, and API_SERVER_KEY set to `openssl rand -hex 32` if it is missing or
+     empty (keep an existing one).
+   - Run the gateway as a service: `hermes gateway install`, `sudo loginctl enable-linger $USER`, `hermes gateway restart`.
+   - Check: `curl -s http://127.0.0.1:8642/v1/health` answers. The API must listen on 127.0.0.1 only.
+
+4. PostgreSQL and Node.js 24: install postgresql, git, rsync, and Node.js 24 (NodeSource) if missing. Create the role
+   `orion` with a random password and the database `orion` (reuse them if they exist). PostgreSQL stays on 127.0.0.1.
+
+5. Orion Sync, the service the apps talk to:
+   - System user `orion-sync` (home /opt/orion-sync, no shell).
+   - Code: `git clone --depth 1 https://github.com/thanhtran0302/orion.git /tmp/orion` (or `git -C /tmp/orion pull`),
+     `sudo rsync -a --delete --exclude node_modules /tmp/orion/apps/sync/ /opt/orion-sync/`,
+     then `cd /opt/orion-sync && sudo npm install --omit=dev`, owned by root.
+   - /etc/orion-sync.env, owned root:orion-sync, mode 640, with: DATABASE_URL=postgres://orion:<password>@127.0.0.1:5432/orion,
+     HERMES_URL=http://127.0.0.1:8642, PORT=8650, HERMES_API_KEY=<the value of API_SERVER_KEY, copied on the server from
+     ~/.hermes/.env>, ACCEPT_HERMES_KEY=false. Keep any other line already there.
+   - `sudo cp /opt/orion-sync/deploy/orion-sync.service /etc/systemd/system/`, daemon-reload, enable --now orion-sync.
+   - Check: `curl -s http://127.0.0.1:8650/orion/v1/health` shows "service":"orion-sync" and "key-signin" in features.
+     If not, read `journalctl -u orion-sync -n 50`.
+
+6. HTTPS for DOMAIN, proxying to Orion Sync on 127.0.0.1:8650. Never expose Hermes (8642), hermes serve (9119) or PostgreSQL.
+   - If nginx already serves sites: add a new site for DOMAIN only, based on apps/sync/deploy/nginx-orion.conf in the repo
+     (`location /mcp/ { return 404; }`, proxy_buffering off, proxy_read_timeout 1h, client_max_body_size 12m, and 40m for
+     /orion/v1/documents), with a Let's Encrypt certificate (certbot --nginx). If another site already uses DOMAIN, show
+     it to me and ask before changing it. Then `sudo nginx -t && sudo systemctl reload nginx`.
+   - Otherwise install Caddy, with a site for DOMAIN: request_body max_size 40MB, `handle /mcp/* { respond 404 }`, and
+     `reverse_proxy 127.0.0.1:8650 { flush_interval -1 }`.
+   - Make sure ports 80 and 443 are open (ufw, and tell me if my hosting provider has its own firewall).
+   - If DOMAIN is behind Cloudflare's proxy (orange cloud), tell me to set SSL to "Full (strict)".
+
+7. Check from outside the server (from this computer):
+   - `curl -s https://DOMAIN/orion/v1/health` answers with "key-signin" in features.
+   - `curl -s -o /dev/null -w "%{http_code}" https://DOMAIN/v1/toolsets` answers 401.
+   - `curl -s -X POST -H "Content-Type: application/json" -d '{"key":"wrong","device":"00000000-0000-4000-8000-000000000000","name":"check","platform":"web"}' https://DOMAIN/orion/v1/auth/key`
+     answers "wrong_server_key".
+
+8. Finish with a short summary: what you installed or changed, and exactly what I type in Orion's sign-in page
+   ("Your own server"):
+   - Server address: https://DOMAIN
+   - Hermes API key: tell me to read it myself on the server with `grep ^API_SERVER_KEY= ~/.hermes/.env` (don't show it).
+   Then list the optional next steps from https://dev.orionspace.app/self-hosting#optional-features (documents, the Mac
+   terminal, nightly backups, the sandbox with apps/sync/deploy/verrou.sh) and ask me which ones I want.
+```
+
+</details>
+
+Then, in Orion, on the sign-in page: the server's address and the Hermes API key. That's it. The same steps by hand: [Self-hosting](https://dev.orionspace.app/self-hosting).
 
 ## What is in this repository
 

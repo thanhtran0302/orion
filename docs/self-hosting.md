@@ -2,6 +2,10 @@
 
 Run Orion on your own server, without an OrionSpace account: Hermes Agent, Orion Sync in front of it, HTTPS, then sign in from the apps with the server's address and your Hermes API key.
 
+::: tip Let an AI agent do it
+Claude Code, Codex or any coding agent with a terminal can run these steps for you over SSH: copy the ready-made prompt from the [README](https://github.com/thanhtran0302/orion#install-with-an-ai-agent).
+:::
+
 Allow about 30 minutes, mostly for the server and Hermes. In the examples, the server is `orion.example.com`: replace it with yours. How the pieces fit together: [Architecture](architecture.md).
 
 ## What you need
