@@ -357,12 +357,12 @@ function AccountSections({ settings, status }: { settings: Settings; status: Con
       setBusy(false);
     }
   };
+  const again = settings.mode === "server" ? "avec la clé de l'API Hermes" : "avec ton e-mail";
   const signOut = () => {
-    const again = settings.mode === "server" ? "avec la clé de l'API Hermes" : "avec ton e-mail";
     if (confirm(`Te déconnecter de ${thisDevice} ? Tu pourras te reconnecter ${again}.`)) void run(() => window.orion.account.signOut());
   };
   const disconnect = (device: ConnectedDevice) => {
-    if (!confirm(`Déconnecter « ${device.name} » ? Il n'aura plus accès à Orion tant qu'il ne se reconnecte pas avec ton e-mail.`)) return;
+    if (!confirm(`Déconnecter « ${device.name} » ? Il n'aura plus accès à Orion tant qu'il ne se reconnecte pas ${again}.`)) return;
     void run(async () => {
       await window.orion.devices.remove(device.id);
       await load();

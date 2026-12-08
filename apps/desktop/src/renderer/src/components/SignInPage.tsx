@@ -1,5 +1,6 @@
 import { Loader2, Server, WifiOff, XCircle } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { ORIONSPACE_ACCOUNTS } from "@shared/edition";
 import type { AccountFailure, Settings } from "@shared/types";
 import { fieldClass, ipcError } from "./Modal";
 import { OrionMark } from "./OrionMark";
@@ -19,10 +20,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * La page de connexion, en plein écran : au premier lancement, après Se déconnecter, et quand la clé de cet appareil est
  * refusée (le message du contrat en haut). L'e-mail, puis le code à 6 chiffres reçu, sans quitter l'app
  * (main/signin.ts). Ou, sans compte, « Utiliser ton propre serveur » : l'adresse et la clé de l'API Hermes. Une carte
- * centrée sur Mac et iPad ; sur iPhone, la page entière, au-dessus du clavier.
+ * centrée sur Mac et iPad ; sur iPhone, la page entière, au-dessus du clavier. Le code ouvert (`ORIONSPACE_ACCOUNTS` à
+ * false) n'a pas de comptes : seulement « Ton propre serveur ».
  */
 export function SignInPage({ settings, onSignedIn }: Props) {
-  const [step, setStep] = useState<Step>({ step: settings.mode === "server" ? "server" : "email" });
+  const [step, setStep] = useState<Step>({ step: settings.mode === "server" || !ORIONSPACE_ACCOUNTS ? "server" : "email" });
   const [serverUrl, setServerUrl] = useState(settings.mode === "server" ? settings.url : "");
   const [hermesKey, setHermesKey] = useState("");
   const [email, setEmail] = useState(settings.email ?? "");
@@ -218,9 +220,11 @@ export function SignInPage({ settings, onSignedIn }: Props) {
                 {busy && <Loader2 size={16} className="animate-spin" />}
                 Se connecter
               </button>
-              <button type="button" onClick={() => chooseServer(false)} disabled={busy} className="mx-auto mt-5 block text-[13px] text-muted hover:text-text disabled:opacity-40">
-                Se connecter avec un compte Orion
-              </button>
+              {ORIONSPACE_ACCOUNTS && (
+                <button type="button" onClick={() => chooseServer(false)} disabled={busy} className="mx-auto mt-5 block text-[13px] text-muted hover:text-text disabled:opacity-40">
+                  Se connecter avec un compte Orion
+                </button>
+              )}
             </form>
           )}
 

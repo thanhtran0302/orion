@@ -9,8 +9,8 @@ What the Orion apps do on Mac, iPhone, iPad and in the browser, and what each fe
 
 ## Signing in
 
-- **Use your own server**: the server's address and your Hermes API key. The server exchanges the key for a key of this device only (`ord_…`), kept in the Keychain. See [Self-hosting](self-hosting.md#_6-sign-in).
-- **With an OrionSpace account** (*OrionSpace account*): an e-mail address, then a 6-digit code.
+- **Your own server**: built from this repository, the only way in. The server's address and your Hermes API key. The server exchanges the key for a key of this device only (`ord_…`), kept in the Keychain. See [Self-hosting](self-hosting.md#_6-sign-in).
+- **With an OrionSpace account** (*OrionSpace account*, in OrionSpace's own builds only): an e-mail address, then a 6-digit code. Builds from this repository don't show it.
 - **Settings, Devices**: every signed-in device, newest first. Disconnect one, or this one. A device disconnected from elsewhere returns to the sign-in page, with the reason.
 
 ## The main screen

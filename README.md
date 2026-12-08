@@ -79,7 +79,7 @@ pnpm dev
 
 Orion opens on the sign-in page. Two ways in:
 
-- **Your own server, no account:** click **Use your own server** (« Utiliser ton propre serveur »), and give the address of Orion Sync on your server and your Hermes API key (`API_SERVER_KEY`). The key is used once: the server gives this device its own key, and the app never keeps the Hermes key.
+- **Your own server, no account:** built from this repository, the apps open on **Your own server** (« Ton propre serveur »; in OrionSpace's own builds, click **Use your own server** first). Give the address of Orion Sync on your server and your Hermes API key (`API_SERVER_KEY`). The key is used once: the server gives this device its own key, and the app never keeps the Hermes key.
 - **An OrionSpace account:** your e-mail, then the code you receive. It finds your server by itself.
 
 Either way, the device key is stored encrypted in the Keychain.

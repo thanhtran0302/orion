@@ -183,7 +183,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://orion.example.com/v1/toolsets
 
 ## 6. Sign in
 
-In Orion, on the sign-in page, choose **Use your own server**, then enter:
+Built from this repository, Orion opens on **Your own server** (« Ton propre serveur »): there is no account to sign in with. In the OrionSpace apps (the signed Mac app, TestFlight, app.orionspace.app), choose **Use your own server** first. Then enter:
 
 1. **Server address**: `https://orion.example.com` (`https://` is added if you leave it out). The address of Orion Sync, not Hermes's port 8642.
 2. **Hermes API key**: the `API_SERVER_KEY` from `~/.hermes/.env`.
