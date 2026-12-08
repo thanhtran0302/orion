@@ -94,7 +94,7 @@ export function watchDelegation(token: string | undefined, request: DelegationWa
   // Un arrêt demandé avant un redémarrage du service : on le redemande, sans risque s'il a déjà eu lieu.
   if (request.delegation.state === "stopping") void askToStop(entry);
   void follow(entry)
-    .catch((e: unknown) => console.error(`Sous-tâches ${id} :`, e))
+    .catch((e: unknown) => console.error(`Subtasks ${id}:`, e))
     .finally(() => tracked.delete(id));
 }
 
@@ -160,7 +160,7 @@ function relaunch(entry: Tracked, since: number): void {
     relaunch: "delegation",
     started: (replyId) => {
       delegation.followUp = replyId;
-      void save(entry).catch((e: unknown) => console.error("Délégation, la reprise :", e));
+      void save(entry).catch((e: unknown) => console.error("Delegation, resuming:", e));
     },
   });
 }
@@ -184,15 +184,15 @@ async function askToStop(entry: Tracked): Promise<void> {
     }
     await hermes.stop(run.run_id);
   } catch (e) {
-    console.error(`Arrêt des sous-tâches ${d.id} :`, e);
+    console.error(`Stopping subtasks ${d.id}:`, e);
   }
 }
 
 export function stopText(id: string): string {
   return [
-    `[Orion] L'utilisateur demande d'arrêter tout de suite les sous-tâches que tu as lancées en arrière-plan (délégation ${id}).`,
-    "Appelle delegate_task avec action « list », puis action « stop » avec le subagent_id de chacune qui tourne encore.",
-    "Ne lance rien d'autre et ne refais pas leur travail. Réponds seulement : Arrêtées.",
+    `[Orion] The user asks to stop right away the subtasks you started in the background (delegation ${id}).`,
+    "Call delegate_task with action “list”, then action “stop” with the subagent_id of each one still running.",
+    "Don't start anything else and don't redo their work. Answer only: Stopped.",
   ].join(" ");
 }
 

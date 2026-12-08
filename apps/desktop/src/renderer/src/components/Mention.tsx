@@ -44,7 +44,7 @@ export function MentionChip({ target, onUser = false }: { target: Mentionable; o
     </>
   );
   const chip = clickable ? (
-    <button type="button" onClick={() => context?.mention(target)} className={className} style={style} aria-label={`Mentionner ${agent?.name ?? name}`}>
+    <button type="button" onClick={() => context?.mention(target)} className={className} style={style} aria-label={`Mention ${agent?.name ?? name}`}>
       {content}
     </button>
   ) : (
@@ -52,8 +52,8 @@ export function MentionChip({ target, onUser = false }: { target: Mentionable; o
       {content}
     </span>
   );
-  const what = target.kind === "agent" ? "le mentionner" : target.kind === "app" ? "la mentionner" : "mentionner le groupe";
-  const hint = clickable ? `Clique pour ${what} dans ta réponse.` : undefined;
+  const what = target.kind === "agent" ? "mention them" : target.kind === "app" ? "mention it" : "mention the group";
+  const hint = clickable ? `Click to ${what} in your reply.` : undefined;
   if (target.kind === "app")
     return (
       <AppHoverCard app={target.app} hint={hint}>

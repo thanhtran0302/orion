@@ -78,7 +78,7 @@ describe("les groupes", () => {
     assert.equal(p.headers["apns-topic"], TOPIC);
     assert.equal(p.headers["apns-push-type"], "alert");
     assert.equal(p.headers["apns-collapse-id"], reply.id);
-    assert.deepEqual(p.payload.aps.alert, { title: "Léa", subtitle: "Week-end", body: "Réponse avec l'apport du groupe à « Quel budget pour un voyage à Lyon ? »." });
+    assert.deepEqual(p.payload.aps.alert, { title: "Léa", subtitle: "Week-end", body: "Reply with the group's input to “Quel budget pour un voyage à Lyon ?”." });
     assert.equal(p.payload.aps["thread-id"], c.id);
 
     // Le jeton d'APNs : un JWT ES256 signé par la clé, avec l'équipe et l'identifiant de la clé.
@@ -94,15 +94,15 @@ describe("les groupes", () => {
     await turn(b, c, userMessage("@Léa supprime le dossier d'essai"), ["lea"]);
     const list = await waitMessages(b, c.id, (l) => l[1]?.approvals?.[0]?.state === "pending");
     await until(() => pushedFor(c.id).length === 1);
-    assert.equal(pushedFor(c.id)[0].payload.aps.alert.title, "Léa attend ton feu vert");
+    assert.equal(pushedFor(c.id)[0].payload.aps.alert.title, "Léa is waiting for your go-ahead");
     // La commande est technique : la notification ne la montre pas.
-    assert.equal(pushedFor(c.id)[0].payload.aps.alert.body, "Ouvre Orion pour voir ce qu'il veut faire.");
+    assert.equal(pushedFor(c.id)[0].payload.aps.alert.body, "Open Orion to see what it wants to do.");
     await b.call("/groups/approve", { conversationId: c.id, messageId: list[1].id, approvalId: list[1].approvals[0].id, choice: "once" });
     await waitMessages(b, c.id, (l) => l[1]?.status === "done");
     await until(() => pushedFor(c.id).length === 2);
     assert.deepEqual(
       pushedFor(c.id).map((p) => p.payload.aps.alert.title),
-      ["Léa attend ton feu vert", "Léa"],
+      ["Léa is waiting for your go-ahead", "Léa"],
     );
   });
 
@@ -185,12 +185,12 @@ describe("les conversations directes (suivi des runs)", () => {
     const { conversationId, messageId } = await direct("Tu as un conseil ?");
     await until(() => pushedFor(conversationId).length === 1);
     const [p] = pushedFor(conversationId);
-    assert.deepEqual(p.payload.aps.alert, { title: "Léa", body: "Réponse seule à « Tu as un conseil ? »." });
+    assert.deepEqual(p.payload.aps.alert, { title: "Léa", body: "Agent: Reply alone to “”." });
     assert.equal(p.headers["apns-collapse-id"], messageId);
     await until(async () => (await stored(messageId)).data.status === "done");
     const m = await stored(messageId);
     assert.equal(m.device, "orion-sync");
-    assert.equal(m.data.text, "Réponse seule à « Tu as un conseil ? ».", "« Léa : » est retiré");
+    assert.equal(m.data.text, "Agent: Reply alone to “”.", "« Léa : » est retiré");
     assert.deepEqual(m.data.usage, { input: 1000, output: 100, cacheRead: 10 });
   });
 
@@ -213,7 +213,7 @@ describe("les conversations directes (suivi des runs)", () => {
     const m = await stored(messageId);
     assert.equal(m.device, "orion-sync");
     assert.equal(m.data.status, "error");
-    assert.match(m.data.error, /a perdu cette réponse/);
+    assert.match(m.data.error, /Interrupted: your server's agent restarted and lost this reply\. Try again\./);
     assert.equal(m.data.tools[0].status, "unknown", "une étape restée ouverte est sans résultat, pas en échec");
   });
 
@@ -225,13 +225,13 @@ describe("les conversations directes (suivi des runs)", () => {
     await until(async () => (await stored(messageId)).data.status !== "running");
     const m = await stored(messageId);
     assert.equal(m.data.status, "error");
-    assert.match(m.data.error, /redémarré pendant la réponse/);
+    assert.match(m.data.error, /Interrupted: your server's agent restarted during the reply\. Try again\./);
   });
 
   it("prévient d'un feu vert attendu", async () => {
     const { conversationId } = await direct("supprime le dossier d'essai");
     await until(() => pushedFor(conversationId).length === 1);
-    assert.equal(pushedFor(conversationId)[0].payload.aps.alert.title, "Léa attend ton feu vert");
+    assert.equal(pushedFor(conversationId)[0].payload.aps.alert.title, "Léa is waiting for your go-ahead");
     const run = b.hermes.runs.at(-1)!;
     await fetch(`${b.hermes.url}/v1/runs/${run.id}/stop`, { method: "POST", headers: { Authorization: `Bearer ${KEY}` } });
   });

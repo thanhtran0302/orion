@@ -21,7 +21,7 @@ describe("la vue Agenda : la vraie semaine", () => {
       events: [
         { start: "2026-11-10T09:00", end: "2026-11-10T09:30", title: "Dentiste", where: "12 rue des Lilas", allDay: false, account: "Perso" },
         { start: "2026-11-12", title: "Congés", allDay: true, account: "Perso" },
-        { start: "2026-11-11T14:00", title: "Sans titre", allDay: false, account: "" },
+        { start: "2026-11-11T14:00", title: "Untitled", allDay: false, account: "" },
       ],
       calendars: 2,
       trouble: ["Travail"],

@@ -90,118 +90,118 @@ const READ = new Set(["FETCH", "GET", "LIST", "SEARCH", "FIND", "QUERY", "READ",
 
 /** Les verbes qui changent quelque chose : l'infinitif (la carte) et le passé (le journal). */
 const WRITE: Record<string, [string, string]> = {
-  CREATE: ["Créer", "a créé"],
-  ADD: ["Ajouter", "a ajouté"],
-  INSERT: ["Ajouter", "a ajouté"],
-  QUICK: ["Ajouter", "a ajouté"],
-  UPDATE: ["Modifier", "a modifié"],
-  EDIT: ["Modifier", "a modifié"],
-  PATCH: ["Modifier", "a modifié"],
-  MODIFY: ["Modifier", "a modifié"],
-  REPLACE: ["Remplacer", "a remplacé"],
-  SET: ["Régler", "a réglé"],
-  DELETE: ["Supprimer", "a supprimé"],
-  REMOVE: ["Retirer", "a retiré"],
-  TRASH: ["Mettre à la corbeille", "a mis à la corbeille"],
-  ARCHIVE: ["Archiver", "a archivé"],
-  MOVE: ["Déplacer", "a déplacé"],
-  COPY: ["Copier", "a copié"],
-  DUPLICATE: ["Dupliquer", "a dupliqué"],
-  RENAME: ["Renommer", "a renommé"],
-  UPLOAD: ["Déposer", "a déposé"],
-  SHARE: ["Partager", "a partagé"],
-  INVITE: ["Inviter", "a invité"],
-  ACCEPT: ["Accepter", "a accepté"],
-  DECLINE: ["Décliner", "a décliné"],
-  CANCEL: ["Annuler", "a annulé"],
-  MARK: ["Marquer", "a marqué"],
-  STAR: ["Marquer d'une étoile", "a marqué d'une étoile"],
-  PIN: ["Épingler", "a épinglé"],
-  REACT: ["Réagir à", "a réagi à"],
-  CLOSE: ["Fermer", "a fermé"],
-  REOPEN: ["Rouvrir", "a rouvert"],
-  MERGE: ["Fusionner", "a fusionné"],
-  ASSIGN: ["Attribuer", "a attribué"],
-  SCHEDULE: ["Programmer", "a programmé"],
-  COMPLETE: ["Terminer", "a terminé"],
-  APPROVE: ["Approuver", "a approuvé"],
-  EMPTY: ["Vider", "a vidé"],
+  CREATE: ["Create", "created"],
+  ADD: ["Add", "added"],
+  INSERT: ["Add", "added"],
+  QUICK: ["Add", "added"],
+  UPDATE: ["Edit", "edited"],
+  EDIT: ["Edit", "edited"],
+  PATCH: ["Edit", "edited"],
+  MODIFY: ["Edit", "edited"],
+  REPLACE: ["Replace", "replaced"],
+  SET: ["Set", "set"],
+  DELETE: ["Delete", "deleted"],
+  REMOVE: ["Remove", "removed"],
+  TRASH: ["Move to trash", "moved to trash"],
+  ARCHIVE: ["Archive", "archived"],
+  MOVE: ["Move", "moved"],
+  COPY: ["Copy", "copied"],
+  DUPLICATE: ["Duplicate", "duplicated"],
+  RENAME: ["Rename", "renamed"],
+  UPLOAD: ["Upload", "uploaded"],
+  SHARE: ["Share", "shared"],
+  INVITE: ["Invite", "invited"],
+  ACCEPT: ["Accept", "accepted"],
+  DECLINE: ["Decline", "declined"],
+  CANCEL: ["Cancel", "cancelled"],
+  MARK: ["Mark", "marked"],
+  STAR: ["Star", "starred"],
+  PIN: ["Pin", "pinned"],
+  REACT: ["React to", "reacted to"],
+  CLOSE: ["Close", "closed"],
+  REOPEN: ["Reopen", "reopened"],
+  MERGE: ["Merge", "merged"],
+  ASSIGN: ["Assign", "assigned"],
+  SCHEDULE: ["Schedule", "scheduled"],
+  COMPLETE: ["Complete", "completed"],
+  APPROVE: ["Approve", "approved"],
+  EMPTY: ["Empty", "emptied"],
 };
 
 const OBJECTS: Record<string, string> = {
-  DRAFT: "un brouillon",
-  DRAFTS: "des brouillons",
-  EMAIL: "un e-mail",
-  EMAILS: "des e-mails",
-  MAIL: "un e-mail",
-  MESSAGE: "un message",
-  MESSAGES: "des messages",
-  THREAD: "une conversation",
-  LABEL: "un libellé",
-  LABELS: "des libellés",
-  EVENT: "un événement",
-  EVENTS: "des événements",
-  CALENDAR: "un agenda",
-  ATTENDEE: "un invité",
-  FILE: "un fichier",
-  FILES: "des fichiers",
-  FOLDER: "un dossier",
-  DOCUMENT: "un document",
-  DOC: "un document",
-  SPREADSHEET: "un tableur",
-  SHEET: "une feuille",
-  ROW: "une ligne",
-  ROWS: "des lignes",
-  VALUES: "des cellules",
-  PAGE: "une page",
-  DATABASE: "une base",
-  BLOCK: "un bloc",
-  BLOCKS: "des blocs",
-  COMMENT: "un commentaire",
-  TASK: "une tâche",
-  TASKS: "des tâches",
-  ISSUE: "un ticket",
-  PROJECT: "un projet",
-  CONTACT: "un contact",
-  REPOSITORY: "un dépôt",
-  REPO: "un dépôt",
-  BRANCH: "une branche",
-  PULL: "une demande de fusion",
-  CHANNEL: "un salon",
-  REACTION: "une réaction",
-  REMINDER: "un rappel",
-  NOTE: "une note",
-  PERMISSION: "un partage",
-  FILTER: "un filtre",
-  SIGNATURE: "une signature",
-  LIST: "une liste",
+  DRAFT: "a draft",
+  DRAFTS: "drafts",
+  EMAIL: "an email",
+  EMAILS: "emails",
+  MAIL: "an email",
+  MESSAGE: "a message",
+  MESSAGES: "messages",
+  THREAD: "a conversation",
+  LABEL: "a label",
+  LABELS: "labels",
+  EVENT: "an event",
+  EVENTS: "events",
+  CALENDAR: "a calendar",
+  ATTENDEE: "a guest",
+  FILE: "a file",
+  FILES: "files",
+  FOLDER: "a folder",
+  DOCUMENT: "a document",
+  DOC: "a document",
+  SPREADSHEET: "a spreadsheet",
+  SHEET: "a sheet",
+  ROW: "a row",
+  ROWS: "rows",
+  VALUES: "cells",
+  PAGE: "a page",
+  DATABASE: "a database",
+  BLOCK: "a block",
+  BLOCKS: "blocks",
+  COMMENT: "a comment",
+  TASK: "a task",
+  TASKS: "tasks",
+  ISSUE: "an issue",
+  PROJECT: "a project",
+  CONTACT: "a contact",
+  REPOSITORY: "a repository",
+  REPO: "a repository",
+  BRANCH: "a branch",
+  PULL: "a pull request",
+  CHANNEL: "a channel",
+  REACTION: "a reaction",
+  REMINDER: "a reminder",
+  NOTE: "a note",
+  PERMISSION: "a share",
+  FILTER: "a filter",
+  SIGNATURE: "a signature",
+  LIST: "a list",
 };
 
 /** Ce qu'on lit, par application : « lire tes e-mails ». */
 const READS: Record<string, string> = {
-  gmail: "tes e-mails",
-  outlook: "tes e-mails",
-  googlecalendar: "ton agenda",
-  outlookcalendar: "ton agenda",
-  googledrive: "tes documents",
-  onedrive: "tes documents",
-  dropbox: "tes documents",
-  googledocs: "tes documents",
-  googlesheets: "tes tableurs",
-  notion: "tes pages",
-  slack: "tes messages",
-  discord: "tes messages",
-  whatsapp: "tes messages",
-  telegram: "tes messages",
-  github: "tes dépôts",
-  linear: "tes tickets",
-  googletasks: "tes tâches",
-  todoist: "tes tâches",
+  gmail: "your emails",
+  outlook: "your emails",
+  googlecalendar: "your calendar",
+  outlookcalendar: "your calendar",
+  googledrive: "your documents",
+  onedrive: "your documents",
+  dropbox: "your documents",
+  googledocs: "your documents",
+  googlesheets: "your spreadsheets",
+  notion: "your pages",
+  slack: "your messages",
+  discord: "your messages",
+  whatsapp: "your messages",
+  telegram: "your messages",
+  github: "your repositories",
+  linear: "your issues",
+  googletasks: "your tasks",
+  todoist: "your tasks",
 };
 
 const NAMES: Record<string, string> = {
   gmail: "Gmail",
-  googlecalendar: "Google Agenda",
+  googlecalendar: "Google Calendar",
   googledrive: "Google Drive",
   googledocs: "Google Docs",
   googlesheets: "Google Sheets",
@@ -211,7 +211,7 @@ const NAMES: Record<string, string> = {
   github: "GitHub",
   linear: "Linear",
   outlook: "Outlook",
-  outlookcalendar: "Agenda Outlook",
+  outlookcalendar: "Outlook Calendar",
   onedrive: "OneDrive",
   dropbox: "Dropbox",
   whatsapp: "WhatsApp",
@@ -236,17 +236,17 @@ export function toolWords(slug: string): { label: string; done: string } {
   const toolkit = toolkitOf(slug);
   const app = appName(toolkit);
   if (classify(slug) === "read") {
-    const what = READS[toolkit] ?? `ton compte ${app}`;
-    return { label: `Lire ${what}`, done: `a lu ${what}` };
+    const what = READS[toolkit] ?? `your ${app} account`;
+    return { label: `Read ${what}`, done: `read ${what}` };
   }
   const words = slug.toUpperCase().split("_").slice(1);
   const at = words.findIndex((w) => w in WRITE);
-  if (at === -1) return { label: `Modifier quelque chose dans ${app}`, done: `a modifié quelque chose dans ${app}` };
+  if (at === -1) return { label: `Change something in ${app}`, done: `changed something in ${app}` };
   const [verb, past] = WRITE[words[at]];
   let object = words.slice(at + 1).find((w) => w in OBJECTS);
   // Gmail : un « message » est un e-mail.
-  const said = object ? (toolkit === "gmail" || toolkit === "outlook" ? OBJECTS[object].replace("un message", "un e-mail").replace("des messages", "des e-mails") : OBJECTS[object]) : undefined;
-  if (!said) return { label: `${verb} dans ${app}`, done: `${past} quelque chose dans ${app}` };
+  const said = object ? (toolkit === "gmail" || toolkit === "outlook" ? OBJECTS[object].replace("a message", "an email").replace(/^messages$/, "emails") : OBJECTS[object]) : undefined;
+  if (!said) return { label: `${verb} in ${app}`, done: `${past} something in ${app}` };
   object = said;
   return { label: `${verb} ${object}`, done: `${past} ${object}` };
 }
@@ -275,10 +275,10 @@ export function fieldsOf(args: Record<string, unknown> | undefined): { label: st
       if (value) return void out.push({ label, value });
     }
   };
-  add("Titre", "summary", "title", "subject", "name", "event_name", "file_name", "folder_name");
+  add("Title", "summary", "title", "subject", "name", "event_name", "file_name", "folder_name");
   add("Date", "start_datetime", "start_time", "start", "date", "due", "due_date", "when");
-  add("Avec", "attendees", "recipient_email", "to", "email", "email_address", "user_email", "emails", "invitees");
-  add("Où", "location");
+  add("With", "attendees", "recipient_email", "to", "email", "email_address", "user_email", "emails", "invitees");
+  add("Where", "location");
   return out;
 }
 
@@ -309,11 +309,11 @@ type Asked = { tool: Tool; kind: AccessKind; decision: Decision };
 
 /** La réponse JSON-RPC que reçoit l'agent quand rien n'a été fait. */
 function refusal(rpcId: unknown, why: "denied" | "late", kind: AccessKind): string {
-  const what = kind === "read" ? "lire" : "faire cette modification";
+  const what = kind === "read" ? "read" : "make this change";
   const text =
     why === "denied"
-      ? `Rien n'a été fait : l'utilisateur a refusé que tu puisses ${what}. Ne réessaie pas ; dis-le-lui, et demande-lui comment il veut faire.`
-      : `Rien n'a été fait : l'utilisateur n'a pas répondu à temps pour te laisser ${what}. Ne réessaie pas tout seul ; dis-lui que ça attend son accord.`;
+      ? `Nothing was done: the user declined to let you ${what}. Don't try again; tell them, and ask them how they want to proceed.`
+      : `Nothing was done: the user didn't answer in time to let you ${what}. Don't try again on your own; tell them it's waiting for their approval.`;
   return JSON.stringify({ jsonrpc: "2.0", id: rpcId, result: { content: [{ type: "text", text }], isError: false } });
 }
 
@@ -358,13 +358,13 @@ function cardOf(asked: Asked[]): Card {
     const key = a.kind === "read" ? `read:${tk}:${account}` : `tool:${a.tool.tool_slug}:${account}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const where = `${appName(tk)}${account ? ` « ${account} »` : ""}`;
+    const where = `${appName(tk)}${account ? ` “${account}”` : ""}`;
     remember.push({
       type: a.kind === "read" ? "app_read" : "app_tool",
       toolkit: tk,
       ...(a.kind === "write" ? { tool: a.tool.tool_slug.toUpperCase() } : {}),
       account,
-      label: `${toolWords(a.tool.tool_slug).label} dans ${where}`,
+      label: `${toolWords(a.tool.tool_slug).label} in ${where}`,
     });
   }
   return {
@@ -381,12 +381,12 @@ function cardOf(asked: Asked[]): Card {
 /** Une ligne au journal pour une action de l'appel. */
 function note(caller: Caller | undefined, a: Asked, decision: "auto" | "approved" | "denied" | "expired", device?: string, rule?: string): void {
   const toolkit = toolkitOf(a.tool.tool_slug);
-  const where = `${appName(toolkit)}${a.tool.account ? ` « ${a.tool.account} »` : ""}`;
+  const where = `${appName(toolkit)}${a.tool.account ? ` “${a.tool.account}”` : ""}`;
   const { done, label } = toolWords(a.tool.tool_slug);
   const fields = a.kind === "write" ? fieldsOf(a.tool.arguments) : [];
-  const title = fields.find((f) => f.label === "Titre")?.value;
-  const to = fields.find((f) => f.label === "Avec")?.value;
-  const summary = decision === "auto" || decision === "approved" ? `${done} (${where})` : `voulait ${label.charAt(0).toLowerCase()}${label.slice(1)} (${where})`;
+  const title = fields.find((f) => f.label === "Title")?.value;
+  const to = fields.find((f) => f.label === "With")?.value;
+  const summary = decision === "auto" || decision === "approved" ? `${done} (${where})` : `wanted to ${label.charAt(0).toLowerCase()}${label.slice(1)} (${where})`;
   void log({
     ...(caller ? { agentId: caller.agentId, ...(caller.conversationId ? { conversationId: caller.conversationId } : {}) } : {}),
     area: "apps",
@@ -464,15 +464,15 @@ export async function askCard(caller: Caller | undefined, card: Card, closed: Ab
   const agentName = data.agentName;
   const label = card.actions[0]?.label ?? `${card.summary.charAt(0).toUpperCase()}${card.summary.slice(1)}`;
   await save(id, data);
-  const where = `${data.appName}${data.account ? ` « ${data.account} »` : ""}`;
+  const where = `${data.appName}${data.account ? ` “${data.account}”` : ""}`;
   const detail = (card.actions[0]?.fields ?? []).map((f) => f.value).join(" · ");
-  const body = `${label} · ${where}${detail ? ` : ${detail}` : ""}`.slice(0, 200);
+  const body = `${label} · ${where}${detail ? `: ${detail}` : ""}`.slice(0, 200);
   // « Autoriser une fois » et « Refuser » sur la notification : elle dit l'action en entier (actions.ts).
   const buttons = register({
     kind: "approval",
     alertId: `access-${id}`,
     conversationId: data.conversationId ?? "",
-    title: agentName ?? "Ton agent",
+    title: agentName ?? "Your agent",
     expiresAt: data.holdUntil,
     approvable: true,
     answer: async (reply, by) => {
@@ -483,7 +483,7 @@ export async function askCard(caller: Caller | undefined, card: Card, closed: Ab
       return "done";
     },
   });
-  void notify({ id: `access-${id}`, conversationId: data.conversationId ?? "", title: `${agentName ?? "Ton agent"} veut ${data.summary}`, body, ...buttons });
+  void notify({ id: `access-${id}`, conversationId: data.conversationId ?? "", title: `${agentName ?? "Your agent"} wants to ${data.summary}`, body, ...buttons });
 
   const answer = await new Promise<Answer>((resolve) => {
     const done = (a: Answer) => {
@@ -533,7 +533,7 @@ async function remember(caller: Caller, wanted: Remember[], choice: "conversatio
       ...(caller.conversationId ? { conversationId: caller.conversationId } : {}),
       area: "settings",
       action: "grant",
-      summary: `Tu as autorisé ${choice === "always" ? "toujours" : "pour cette conversation"} : « ${c.data.label} »`,
+      summary: `You allowed ${choice === "always" ? "always" : "for this conversation"}: “${c.data.label}”`,
       decision: "changed",
       ...(device ? { device } : {}),
       detail: { ruleLabel: c.data.label },
@@ -544,10 +544,10 @@ async function remember(caller: Caller, wanted: Remember[], choice: "conversatio
 /** `POST /orion/v1/access/:id` : la réponse d'un appareil, pendant que l'agent attend. */
 export async function answerAccess(id: string, choice: AccessChoice, device?: string): Promise<AccessRecord> {
   const current = (await record("access", id))?.data as AccessRecord | null | undefined;
-  if (!current) throw new HttpError(404, "Cette demande n'existe plus.");
+  if (!current) throw new HttpError(404, "This request no longer exists.");
   const resolve = waiting.get(id);
-  if (!resolve || current.state !== "pending") throw new HttpError(409, "Cette demande n'attend plus de réponse.");
-  if (!current.choices.includes(choice)) throw new HttpError(400, "Cette réponse ne convient pas à cette demande.");
+  if (!resolve || current.state !== "pending") throw new HttpError(409, "This request is no longer waiting for an answer.");
+  if (!current.choices.includes(choice)) throw new HttpError(400, "This answer doesn't fit this request.");
   resolve({ choice, ...(device ? { device } : {}) });
   return { ...current, state: choice === "deny" ? "denied" : "allowed", decision: choice, decidedAt: Date.now(), ...(device ? { deviceName: device } : {}) };
 }

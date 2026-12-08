@@ -50,7 +50,7 @@ export function DocumentsPage({ onClose, onBack }: Props) {
     };
   }, [list]);
 
-  const categories = useMemo(() => [...new Set(list.map((d) => d.category).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, "fr")), [list]);
+  const categories = useMemo(() => [...new Set(list.map((d) => d.category).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, "en")), [list]);
   const needle = query.trim().toLowerCase();
   // Une catégorie dont le dernier document est parti : plus de filtre (ses pastilles, « Tous » compris, ne s'affichent plus).
   const active = category && categories.includes(category) ? category : null;
@@ -81,11 +81,11 @@ export function DocumentsPage({ onClose, onBack }: Props) {
             className="send-button no-drag ml-auto flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-60"
           >
             {adding ? <Loader2 size={14} className="animate-spin" /> : <Plus size={15} />}
-            Ajouter
+            Add
           </button>
         )}
         {!onBack && (
-          <button onClick={onClose} className={`touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text ${usage === null ? "ml-auto" : ""}`} aria-label="Fermer" title="Fermer (Échap)">
+          <button onClick={onClose} className={`touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text ${usage === null ? "ml-auto" : ""}`} aria-label="Close" title="Close (Esc)">
             <X size={18} />
           </button>
         )}
@@ -105,12 +105,12 @@ export function DocumentsPage({ onClose, onBack }: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[680px] px-6 pb-12 phone:px-4">
           <p className="mt-1 px-1 text-[13px] leading-relaxed text-muted">
-            Ce que tu envoies à Orion est gardé ici, sur ton serveur. Tes agents s'en resservent quand il le faut (ton CV pour une candidature, un justificatif pour une démarche), et te demandent d'abord s'il est encore à jour.
+            What you send to Orion is kept here, on your server. Your agents reuse it when needed (your resume for an application, a proof for an errand), and first ask you whether it's still up to date.
           </p>
 
           {usage === null ? (
             <p className="mt-6 rounded-2xl border border-border bg-surface px-4 py-6 text-center text-[13px] text-muted">
-              Ton serveur ne garde pas encore les documents. Il faut mettre à jour son service Orion.
+              Your server doesn't keep documents yet. Its Orion service needs to be updated.
             </p>
           ) : (
             <>
@@ -125,7 +125,7 @@ export function DocumentsPage({ onClose, onBack }: Props) {
                     <input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Rechercher un document"
+                      placeholder="Search for a document"
                       className="selectable w-full rounded-xl border border-border bg-surface py-2 pr-3 pl-8 text-[13px] outline-none placeholder:text-faint focus:border-accent"
                     />
                   </div>
@@ -137,7 +137,7 @@ export function DocumentsPage({ onClose, onBack }: Props) {
                           onClick={() => setCategory(c)}
                           className={`shrink-0 rounded-full border px-3 py-1 text-[12px] font-medium ${active === c ? "border-transparent bg-button text-button-text" : "border-border bg-surface text-muted hover:text-text"}`}
                         >
-                          {c ?? "Tous"}
+                          {c ?? "All"}
                         </button>
                       ))}
                     </div>
@@ -147,9 +147,9 @@ export function DocumentsPage({ onClose, onBack }: Props) {
 
               <div className="mt-4 divide-y divide-border rounded-2xl border border-border bg-surface">
                 {list.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-[13px] text-muted">Aucun document pour l'instant. Joins un fichier dans une conversation, ou ajoute-le ici.</p>
+                  <p className="px-4 py-8 text-center text-[13px] text-muted">No documents yet. Attach a file in a conversation, or add it here.</p>
                 ) : shown.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-[13px] text-muted">Aucun document ne correspond.</p>
+                  <p className="px-4 py-6 text-center text-[13px] text-muted">No document matches.</p>
                 ) : (
                   shown.map((doc) => <Row key={doc.id} doc={doc} onOpen={() => open(doc.id)} />)
                 )}
@@ -171,8 +171,8 @@ function UsageBar({ usage }: { usage: DocumentsUsage }) {
         <div className={`h-full rounded-full ${ratio > 0.9 ? "bg-danger" : "bg-accent"}`} style={{ width: `${Math.max(ratio * 100, usage.used > 0 ? 1 : 0)}%` }} />
       </div>
       <p className="mt-1.5 text-[12px] text-faint">
-        {fileSize(usage.used)} utilisés sur {fileSize(usage.quota)}
-        {usage.maxFile !== undefined && ` · ${fileSize(usage.maxFile)} au plus par fichier`}
+        {fileSize(usage.used)} used of {fileSize(usage.quota)}
+        {usage.maxFile !== undefined && ` · ${fileSize(usage.maxFile)} at most per file`}
       </p>
     </div>
   );
@@ -187,9 +187,9 @@ function Uploads() {
       {uploads.map((u) => (
         <div key={u.id}>
           <p className="flex gap-3 text-[12px] text-muted">
-            <span className="min-w-0 flex-1 truncate">Envoi de « {u.name} »</span>
+            <span className="min-w-0 flex-1 truncate">Uploading “{u.name}”</span>
             <span className="shrink-0 tabular-nums">
-              {fileSize(u.sent)} sur {fileSize(u.size)}
+              {fileSize(u.sent)} of {fileSize(u.size)}
             </span>
           </p>
           <div className="mt-1 h-1 overflow-hidden rounded-full bg-field">
@@ -205,7 +205,7 @@ function Uploads() {
 function Row({ doc, onOpen }: { doc: UserDocument; onOpen: () => void }) {
   const { label, icon: Icon } = kindOf(doc.name);
   return (
-    <button onClick={onOpen} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-hover" aria-label={`Ouvrir ${doc.name}`}>
+    <button onClick={onOpen} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-hover" aria-label={`Open ${doc.name}`}>
       {doc.preview ? (
         <img src={doc.preview} alt="" className="size-11 shrink-0 rounded-xl border border-border object-cover" />
       ) : (
@@ -217,7 +217,7 @@ function Row({ doc, onOpen }: { doc: UserDocument; onOpen: () => void }) {
         <span className="block truncate text-[14px] font-medium">{doc.name}</span>
         <span className="block truncate text-[12px] text-muted">{[doc.category ?? label, doc.description].filter(Boolean).join(" · ")}</span>
         <span className="block text-[11px] text-faint">
-          Ajouté le {day(doc.addedAt)} · {fileSize(doc.size)}
+          Added {day(doc.addedAt)} · {fileSize(doc.size)}
         </span>
       </span>
       <ChevronRight size={15} className="shrink-0 text-faint" />

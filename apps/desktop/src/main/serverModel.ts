@@ -34,7 +34,7 @@ export function cachedServerModel(): ServerModel | null {
 /** Lit le modèle sur le serveur et garde la lecture. */
 export async function readServerModel(client: HermesClient): Promise<ServerModel> {
   const model = parse(await client.modelOptions(), Date.now(), cachedServerModel());
-  if (!model) throw new Error("Le serveur n'indique pas son modèle.");
+  if (!model) throw new Error("The server doesn't say which model it uses.");
   cached = model;
   const tmp = file() + ".tmp";
   writeFileSync(tmp, JSON.stringify(model, null, 2), { mode: 0o600 });

@@ -91,13 +91,13 @@ describe("le message dont part le fil", () => {
     const first = user("Compare les box");
     const messages = [first, reply("orion", "Free est en FTTH.")];
     assert.equal(forkPoint(messages, first.id), first);
-    assert.throws(() => forkPoint(messages, "ailleurs"), /n'est plus dans la conversation/);
+    assert.throws(() => forkPoint(messages, "ailleurs"), /is no longer in the conversation/);
     const waiting = user("et Bouygues ?", { outbox: "waiting" });
-    assert.throws(() => forkPoint([...messages, waiting], waiting.id), /pas encore parti/);
+    assert.throws(() => forkPoint([...messages, waiting], waiting.id), /hasn't gone out yet/);
   });
 
   it("une conversation vide : rien dont partir", () => {
-    assert.throws(() => forkPoint([]), /Écris d'abord/);
+    assert.throws(() => forkPoint([]), /Write in the conversation first/);
   });
 });
 
@@ -112,14 +112,14 @@ describe("un nouveau fil", () => {
     assert.equal(thread.sessionId, "orion-t1");
     assert.notEqual(thread.sessionId, parent.sessionId);
     assert.equal(thread.trust, "ask");
-    assert.equal(thread.title, "Fil 2");
+    assert.equal(thread.title, "Thread 2");
     assert.deepEqual(thread.parent, { conversationId: "c1", messageId: fork.id, forkedAt: 1000 });
     assert.deepEqual(thread.messages, []);
   });
 
   it("le titre suivant libre : « Fil 3 », ou « Fil 2 » revenu après sa fermeture", () => {
-    assert.equal(threadTitle(["Fil 2"]), "Fil 3");
-    assert.equal(threadTitle(["Fil 3", "Résumé du mail"]), "Fil 2");
+    assert.equal(threadTitle(["Thread 2"]), "Thread 3");
+    assert.equal(threadTitle(["Thread 3", "Résumé du mail"]), "Thread 2");
   });
 
   it("trois fils au plus", () => {
@@ -132,7 +132,7 @@ describe("un nouveau fil", () => {
 describe("« Rapporter dans la conversation »", () => {
   it("la dernière réponse aboutie du fil, sans ses cartes", () => {
     const thread = conversation([user("Résume"), reply("orion", "Trois points.\n\n```orion-view\n{}\n```"), reply("orion", "", { status: "running" })]);
-    assert.equal(bringBack(thread), "D'après notre fil à côté :\n\nTrois points.");
+    assert.equal(bringBack(thread), "From our side thread:\n\nTrois points.");
   });
 
   it("rien tant qu'il n'a pas répondu", () => {
@@ -143,16 +143,16 @@ describe("« Rapporter dans la conversation »", () => {
 describe("le premier tour d'un fil", () => {
   const parent = conversation([user("Compare les box"), reply("orion", "Free est en FTTH."), user("Et la fibre chez Léa ?"), reply("lea", "Elle est éligible."), user("Merci")]);
   const thread = (messages: ChatMessage[] = [], forkAt = parent.messages[3]) =>
-    conversation(messages, { id: "t1", title: "Fil 2", sessionId: "orion-t1", parent: { conversationId: "c1", messageId: forkAt.id, forkedAt: forkAt.createdAt } });
+    conversation(messages, { id: "t1", title: "Thread 2", sessionId: "orion-t1", parent: { conversationId: "c1", messageId: forkAt.id, forkedAt: forkAt.createdAt } });
 
   it("la conversation d'origine jusqu'au message choisi, pas au-delà, ses réponses à lui en « Toi »", () => {
     const intro = threadIntro(thread([user("Et pour ma mère ?")]), parent, orion, agents);
-    assert.match(intro, /à côté de la conversation « Box internet »/);
-    assert.match(intro, /L'utilisateur : Compare les box/);
-    assert.match(intro, /Toi : Free est en FTTH\./);
-    assert.match(intro, /Léa : Elle est éligible\./);
+    assert.match(intro, /beside the conversation “Box internet”/);
+    assert.match(intro, /The user: Compare les box/);
+    assert.match(intro, /You: Free est en FTTH\./);
+    assert.match(intro, /Léa: Elle est éligible\./);
     assert.doesNotMatch(intro, /Merci/);
-    assert.ok(intro.endsWith("(Fin de la conversation d'origine. Son message dans ce fil :)"));
+    assert.ok(intro.endsWith("(End of the original conversation. Their message in this thread:)"));
   });
 
   it("une seule fois : dès qu'il a répondu dans le fil, sa session sait tout", () => {
@@ -180,18 +180,18 @@ describe("le premier tour d'un fil", () => {
   it("au plus 30 messages et 30 000 caractères, les plus récents, et le nombre de ceux laissés", () => {
     const long = conversation(Array.from({ length: 40 }, (_, i) => (i % 2 ? reply("orion", `réponse ${i}`) : user(`question ${i}`))));
     const intro = threadIntro(thread([], long.messages.at(-1)), long, orion, agents);
-    assert.match(intro, /\(10 messages plus anciens non repris\)/);
+    assert.match(intro, /\(10 older messages not included\)/);
     assert.doesNotMatch(intro, /question 8\b/);
     assert.match(intro, /question 10\b/);
     const big = conversation(Array.from({ length: 10 }, () => user("x".repeat(5_000))));
     const capped = threadIntro(thread([], big.messages.at(-1)), big, orion, agents);
     assert.ok(capped.length < 32_000);
-    assert.match(capped, /\(5 messages plus anciens non repris\)/);
+    assert.match(capped, /\(5 older messages not included\)/);
   });
 
   it("une réponse encore en cours quand le fil s'est ouvert le dit", () => {
     const working = conversation([user("Compare les box"), reply("orion", "Je compare", { status: "running" })]);
-    assert.match(threadIntro(thread([], working.messages[1]), working, orion, agents), /Toi : Je compare\n\(réponse en cours d'écriture\)/);
+    assert.match(threadIntro(thread([], working.messages[1]), working, orion, agents), /You: Je compare\n\(reply still being written\)/);
   });
 });
 
@@ -208,7 +208,7 @@ describe("les fils dans l'app (conversations.ts)", () => {
     assert.equal(getConversation("main")?.messages.length, 2, "rien ne change dans la conversation d'origine");
     assert.equal(summaries().find((s) => s.id === thread.id)?.threadOf, "main");
     assert.equal(summaries().find((s) => s.id === "main")?.threadOf, undefined);
-    assert.throws(() => createThread(thread.id), /pas depuis un groupe ni depuis un autre fil/);
+    assert.throws(() => createThread(thread.id), /not from a group or another thread/);
   });
 
   it("trois au plus, puis supprimés avec leur conversation", () => {
@@ -217,7 +217,7 @@ describe("les fils dans l'app (conversations.ts)", () => {
     assert.throws(() => createThread("main"), { message: THREADS_FULL });
     const threads = allConversations().filter((c) => c.parent?.conversationId === "main");
     assert.equal(threads.length, 3);
-    assert.deepEqual(new Set(threads.map((t) => t.title)), new Set(["Fil 2", "Fil 3", "Fil 4"]));
+    assert.deepEqual(new Set(threads.map((t) => t.title)), new Set(["Thread 2", "Thread 3", "Thread 4"]));
     takeRemovals();
     const gone = removeConversation("main");
     assert.equal(gone.length, 4);

@@ -2,7 +2,7 @@
   "name": "orion-mobile",
   "productName": "Orion",
   "version": "0.1.0",
-  "description": "App iOS pour parler à ton agent Hermes Agent (Nous Research)",
+  "description": "iOS app to talk to your Hermes Agent (Nous Research)",
   "author": "Thanh Tran",
   "license": "MIT",
   "private": true,

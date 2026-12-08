@@ -100,11 +100,11 @@ describe("Le texte qui relance l'agent", () => {
   it("nomme l'application et le compte", () => {
     const gmail = account("gmail", "active", "Perso", "moi@gmail.com");
     assert.equal(accountLabel(gmail), "Perso, moi@gmail.com");
-    assert.equal(continueText(catalog[0], gmail), "C'est connecté : Gmail (Perso, moi@gmail.com). Tu peux continuer.");
+    assert.equal(continueText(catalog[0], gmail), "Connected: Gmail (Perso, moi@gmail.com). You can continue.");
   });
 
   it("sans compte connu : seulement l'application", () => {
-    assert.equal(continueText(catalog[2]), "C'est connecté : Notion. Tu peux continuer.");
+    assert.equal(continueText(catalog[2]), "Connected: Notion. You can continue.");
   });
 });
 

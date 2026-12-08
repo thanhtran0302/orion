@@ -15,7 +15,7 @@ type Publish = (conversation: Conversation, message: ChatMessage) => void;
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetchService(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30_000) });
   const data = (await res.json().catch(() => ({}))) as T & { error?: { message?: string } };
-  if (!res.ok) throw new Error(data.error?.message ?? "Cette attente n'a pas pu être confiée au serveur.");
+  if (!res.ok) throw new Error(data.error?.message ?? "This wait couldn't be handed to the server.");
   return data;
 }
 
@@ -42,7 +42,7 @@ export async function noticeWaits(conversation: Conversation, reply: ChatMessage
         wait,
       }));
     } catch (e) {
-      console.error(`Attente de la réponse ${reply.id} :`, (e as Error).message);
+      console.error(`Wait of reply ${reply.id}:`, (e as Error).message);
     }
   }
   if (waits) {

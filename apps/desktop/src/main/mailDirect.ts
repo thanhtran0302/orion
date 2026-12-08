@@ -19,17 +19,17 @@ export function mailDirectAvailable(): boolean {
 }
 
 async function call(path: string, init: RequestInit, timeoutMs = 60_000): Promise<MailResult<unknown>> {
-  if (!mailDirectAvailable()) return { ok: false, error: "Ton serveur doit être mis à jour pour ça.", fallback: true };
+  if (!mailDirectAvailable()) return { ok: false, error: "Your server needs to be updated for this.", fallback: true };
   let res: Response;
   try {
     res = await fetchService(path, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   } catch {
-    return { ok: false, error: "Ton serveur ne répond pas. Vérifie ta connexion à Internet.", fallback: false };
+    return { ok: false, error: "Your server isn't responding. Check your internet connection.", fallback: false };
   }
   const data = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
   if (res.ok && data) return { ok: true, value: data };
   const code = data?.error?.code;
-  return { ok: false, error: data?.error?.message ?? "Gmail ne répond pas pour le moment. Réessaie dans un instant.", fallback: fallsBack(res.status, code) };
+  return { ok: false, error: data?.error?.message ?? "Gmail isn't responding right now. Try again in a moment.", fallback: fallsBack(res.status, code) };
 }
 
 /** Le fil entier de ce mail, lu dans Gmail (ou gardé depuis moins de 3 minutes). */
@@ -40,7 +40,7 @@ export async function readMailThread(ref: MailRef, fresh = false): Promise<MailR
   const reply = await call(`/mail/thread?${query}`, { method: "GET" });
   if (!reply.ok) return reply;
   const thread = mailThreadOf(reply.value);
-  if (!thread.messages.length) return { ok: false, error: "Ce mail n'est plus dans ta boîte Gmail.", fallback: true };
+  if (!thread.messages.length) return { ok: false, error: "This email is no longer in your Gmail inbox.", fallback: true };
   for (const [k, v] of threads) if (Date.now() - v.at > KEEP_MS) threads.delete(k);
   threads.set(keyOf(ref), { thread, at: Date.now() });
   return { ok: true, value: thread };
@@ -59,7 +59,7 @@ export async function mailAction(kind: MailActionKind, ref: MailRef, context: { 
   const reply = await call("/mail/actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, ...ref, ...context }) });
   if (!reply.ok) return reply;
   const action = mailActionOf(reply.value);
-  if (!action) return { ok: false, error: "Gmail ne répond pas pour le moment. Réessaie dans un instant.", fallback: false };
+  if (!action) return { ok: false, error: "Gmail isn't responding right now. Try again in a moment.", fallback: false };
   forget(ref);
   return { ok: true, value: action };
 }

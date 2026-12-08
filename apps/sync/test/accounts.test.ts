@@ -18,7 +18,7 @@ const SERVER = "srv_test";
 const OWNER = "user_01JTEST";
 /** Un iPhone déjà inscrit aux notifications : c'est lui qu'on prévient. */
 const OLD_PHONE = "a7".repeat(32);
-const REFUSED = "Ton serveur a refusé la connexion. Reconnecte-toi.";
+const REFUSED = "Your server refused the sign-in. Sign in again.";
 
 type SigningKey = { kid: string; privateKey: KeyObject; publicKey: KeyObject };
 /** Un faux orionspace.ai : ses clés publiques (`/.well-known/jwks.json`), qu'on change pendant les tests. */
@@ -138,8 +138,8 @@ describe("s'inscrire", () => {
     await until(() => apns.pushed.length === 1);
     const [p] = apns.pushed;
     assert.equal(p.token, OLD_PHONE);
-    assert.equal(p.payload.aps.alert.title, "Nouvel appareil connecté");
-    assert.match(p.payload.aps.alert.body, /^Mac de Camille\. Si ce n'est pas toi, déconnecte-le/);
+    assert.equal(p.payload.aps.alert.title, "New device signed in");
+    assert.match(p.payload.aps.alert.body, /^Mac de Camille\. If it wasn't you, sign it out in Orion's Settings, “Devices”\./);
     await b.call("/presence", { device: "mac", foreground: false });
   });
 
@@ -191,18 +191,18 @@ describe("s'inscrire", () => {
 
 describe("refusées", () => {
   const cases: [string, () => string, RegExp][] = [
-    ["expirée", () => jwt(claims({ iat: Math.floor(Date.now() / 1000) - 300, exp: Math.floor(Date.now() / 1000) - 60 })), /expirée/],
+    ["expirée", () => jwt(claims({ iat: Math.floor(Date.now() / 1000) - 300, exp: Math.floor(Date.now() / 1000) - 60 })), /expired/],
     ["pour un autre serveur (aud)", () => jwt(claims({ aud: "srv_autre" })), /aud/],
     ["pour un autre compte (sub)", () => jwt(claims({ sub: "user_autre" })), /sub/],
     ["d'un autre émetteur (iss)", () => jwt(claims({ iss: "https://ailleurs.example" })), /iss/],
-    ["signée par une autre clé", () => jwt(claims(), { ...signingKey("2026-10") }), /signature invalide/],
+    ["signée par une autre clé", () => jwt(claims(), { ...signingKey("2026-10") }), /invalid signature/],
     ["modifiée après signature", () => {
       const [head, , signature] = jwt(claims()).split(".");
       return `${head}.${Buffer.from(JSON.stringify(claims({ sub: OWNER, aud: SERVER, email: "autre@example.com" }))).toString("base64url")}.${signature}`;
-    }, /signature invalide/],
-    ["sans signature (alg none)", () => jwt(claims(), issuer.keys[0], { alg: "none" }).split(".").slice(0, 2).join(".") + ".", /algorithme/],
-    ["d'une clé inconnue (kid)", () => jwt(claims(), { ...signingKey("inconnue") }), /clé de signature inconnue/],
-    ["pas un JWT", () => "pas-un-jwt", /pas un JWT/],
+    }, /invalid signature/],
+    ["sans signature (alg none)", () => jwt(claims(), issuer.keys[0], { alg: "none" }).split(".").slice(0, 2).join(".") + ".", /algorithm/],
+    ["d'une clé inconnue (kid)", () => jwt(claims(), { ...signingKey("inconnue") }), /unknown signing key/],
+    ["pas un JWT", () => "pas-un-jwt", /isn't a JWT/],
   ];
 
   for (const [what, make, reason] of cases) {
@@ -211,7 +211,7 @@ describe("refusées", () => {
       assert.equal(res.status, 401);
       // Un message vague pour l'app ; la vraie raison, dans le journal du serveur.
       assert.deepEqual(res.data, { error: { code: "invalid_assertion", message: REFUSED } });
-      await until(() => reason.test(b.logs().split("\n").filter((l) => l.includes("Inscription d'un appareil refusée")).at(-1) ?? ""), 2000, () => b.logs());
+      await until(() => reason.test(b.logs().split("\n").filter((l) => l.includes("Device registration refused")).at(-1) ?? ""), 2000, () => b.logs());
     });
   }
 
@@ -221,7 +221,7 @@ describe("refusées", () => {
     const again = await enroll(assertion);
     assert.equal(again.status, 401);
     assert.equal(again.data.error.code, "invalid_assertion");
-    assert.match(b.logs(), /déjà vu/);
+    assert.match(b.logs(), /already seen/);
   });
 
   it("30 s de marge pour l'horloge", async () => {

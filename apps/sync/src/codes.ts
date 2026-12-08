@@ -30,7 +30,7 @@ const OPEN_MS = Number(process.env.CODES_OPEN_MS ?? 2 * 60_000);
 const EVERY_MS = Number(process.env.CODES_MAIL_EVERY_MS ?? 8000);
 const USED_MS = 60 * 60_000;
 const PER_READ = 10;
-const THOUGHT = "Orion Sync : une connexion en cours attend un code de connexion envoyé par mail.";
+const THOUGHT = "Orion Sync: a sign-in in progress is waiting for a sign-in code sent by email.";
 
 type Request = { site: Site; since: number; until: number; lastRead: number; reading: boolean; full: Map<string, string | null> };
 
@@ -100,12 +100,12 @@ export async function mailCodeFor(id: string, now = Date.now()): Promise<MailCod
 async function look(r: Request): Promise<Hit[]> {
   const mails: Mail[] = [];
   const query = `after:${Math.floor(r.since / 1000)} -from:me`;
-  for (const account of await gmailAccounts().catch((e: Error) => (console.error(`Codes de connexion : ${e.message}`), [] as string[]))) {
+  for (const account of await gmailAccounts().catch((e: Error) => (console.error(`Sign-in codes: ${e.message}`), [] as string[]))) {
     try {
       // Le service n'est pas l'utilisateur : un mail de sa propre boîte ne compte jamais.
       mails.push(...(await searchMail(account, query, PER_READ, THOUGHT)).filter((m) => addressOf(m.from) !== account.toLowerCase()));
     } catch (e) {
-      console.error(`Codes de connexion : ${(e as Error).message}`);
+      console.error(`Sign-in codes: ${(e as Error).message}`);
     }
   }
   const hits: Hit[] = [];
@@ -172,12 +172,12 @@ async function fullText(r: Request, mail: Mail): Promise<string | null> {
       thought: THOUGHT,
     })) as { data?: { results?: { error?: string; response?: { data?: Record<string, unknown> } }[] } } | null;
     const result = out?.data?.results?.[0];
-    if (result?.error) throw new Error(`Gmail (${mail.account}) : ${String(result.error).slice(0, 200)}`);
+    if (result?.error) throw new Error(`Gmail (${mail.account}): ${String(result.error).slice(0, 200)}`);
     const data = result?.response?.data ?? {};
     const body = data.messageText ?? (data.preview as { body?: unknown } | undefined)?.body;
     text = typeof body === "string" && body.trim() ? body : null;
   } catch (e) {
-    console.error(`Codes de connexion : ${(e as Error).message}`);
+    console.error(`Sign-in codes: ${(e as Error).message}`);
   }
   r.full.set(mail.id, text);
   return text;

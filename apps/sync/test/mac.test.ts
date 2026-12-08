@@ -79,11 +79,11 @@ describe("le serveur MCP", () => {
   it("sans Mac à l'écoute, le dit tout de suite", async () => {
     const { data } = await call("ls ~");
     assert.equal(data.result.isError, true);
-    assert.match(data.result.content[0].text, /Le Mac n'est pas joignable/);
+    assert.match(data.result.content[0].text, /The Mac can't be reached: Orion isn't open on it, or “Agents can use this Mac” is off in its Settings\./);
   });
 
   it("une commande vide ou un outil inconnu", async () => {
-    assert.match((await call("  ")).data.result.content[0].text, /Il faut une commande/);
+    assert.match((await call("  ")).data.result.content[0].text, /It needs a command \(the “command” parameter\)\./);
     const unknown = await mcp({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "rm_everything", arguments: {} } });
     assert.equal(unknown.data.error.code, -32602);
   });
@@ -98,7 +98,7 @@ describe("le relais vers le Mac", () => {
       [{ command: "echo bonjour", cwd: "~/Bureau", reason: "Pour te dire bonjour" }],
     );
     assert.equal(data.result.isError, undefined);
-    assert.match(data.result.content[0].text, /^Code de sortie : 0\n\nSortie :\nbonjour depuis ~\/Bureau$/);
+    assert.match(data.result.content[0].text, /^Exit code: 0\n\nOutput:\nbonjour depuis ~\/Bureau/);
     mac.close();
   });
 
@@ -107,24 +107,24 @@ describe("le relais vers le Mac", () => {
     const mac = await fakeMac("mac-2", () => ({ status: next }));
     const denied = await call("rm -rf ~/Bureau/essai");
     assert.equal(denied.data.result.isError, true);
-    assert.match(denied.data.result.content[0].text, /a refusé cette commande/);
+    assert.match(denied.data.result.content[0].text, /The user declined this command on their Mac\. Don't run it again as is: ask them what they prefer\./);
     next = "timeout";
     const late = await call("touch ~/x");
-    assert.match(late.data.result.content[0].text, /Pas de feu vert/);
+    assert.match(late.data.result.content[0].text, /No go-ahead from the user on their Mac within 5 minutes: the command wasn't run\./);
     mac.close();
   });
 
   it("une sortie en erreur, coupée", async () => {
     const mac = await fakeMac("mac-3", () => ({ status: "done", exitCode: 2, stdout: "", stderr: "introuvable", truncated: true }));
     const { data } = await call("ls /nulle-part");
-    assert.match(data.result.content[0].text, /Code de sortie : 2[\s\S]*Erreurs :\nintrouvable[\s\S]*coupée/);
+    assert.match(data.result.content[0].text, /Exit code: 2\n\nErrors:\nintrouvable\n\n\(output cut: too long\)/);
     mac.close();
   });
 
   it("un Mac qui ne répond pas : l'agent est prévenu", async () => {
     const mac = await fakeMac("mac-4", () => null);
     const { data } = await call("sleep 999");
-    assert.match(data.result.content[0].text, /Le Mac n'a pas répondu à temps/);
+    assert.match(data.result.content[0].text, /The Mac didn't answer in time\./);
     mac.close();
   });
 
@@ -133,7 +133,7 @@ describe("le relais vers le Mac", () => {
     const second = await fakeMac("mac-6", (run) => ({ status: "done", exitCode: 0, stdout: run.command }));
     const { data } = await call("pwd");
     assert.equal(first.received.length, 0);
-    assert.match(data.result.content[0].text, /Sortie :\npwd/);
+    assert.match(data.result.content[0].text, /Exit code: 0\n\nOutput:\npwd/);
     const stray = await b.call("/mac/result", { id: "inconnu", device: "mac-6", status: "done" });
     assert.equal(stray.status, 409);
     first.close();
@@ -146,7 +146,7 @@ describe("le relais vers le Mac", () => {
     await until(() => mac.received.length === 1);
     mac.close();
     const { data } = await pendingCall;
-    assert.match(data.result.content[0].text, /déconnecté|n'a pas répondu/);
+    assert.match(data.result.content[0].text, /The Mac disconnected before answering \(Orion closed, or the Mac asleep\)\./);
   });
 
   it("refuse un abonnement ou un résultat mal formé", async () => {

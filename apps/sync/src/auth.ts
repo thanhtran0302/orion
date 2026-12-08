@@ -44,11 +44,11 @@ const accounts = loadAccounts();
 function loadAccounts(): boolean {
   if (!ISSUER && !SERVER_ID && !OWNER) return false;
   if (!ISSUER || !SERVER_ID || !OWNER) {
-    console.error("Comptes : ACCOUNT_ISSUER, ACCOUNT_SERVER_ID et ACCOUNT_OWNER vont ensemble. Inscription des appareils désactivée.");
+    console.error("Accounts: ACCOUNT_ISSUER, ACCOUNT_SERVER_ID and ACCOUNT_OWNER go together. Device registration turned off.");
     return false;
   }
   if (!HERMES_KEY) {
-    console.error("Comptes : HERMES_API_KEY manque, une clé d'appareil ne mènerait nulle part. Inscription des appareils désactivée.");
+    console.error("Accounts: HERMES_API_KEY is missing, a device key would lead nowhere. Device registration turned off.");
     return false;
   }
   return true;
@@ -88,7 +88,7 @@ function same(a: string, b: string): boolean {
 
 function bearer(req: IncomingMessage): string {
   const token = /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1];
-  if (!token) throw new HttpError(401, "Clé manquante.", "missing_key");
+  if (!token) throw new HttpError(401, "Missing key.", "missing_key");
   return token;
 }
 
@@ -107,11 +107,11 @@ async function deviceOf(key: string): Promise<Device> {
     device = DEVICE_KEY.test(key) ? await deviceByHash(hash) : undefined;
     if (!device) {
       known.delete(hash);
-      throw new HttpError(401, "Ta connexion n'est plus valable : reconnecte-toi.", "invalid_key");
+      throw new HttpError(401, "Your sign-in is no longer valid: sign in again.", "invalid_key");
     }
     known.set(hash, { device, until: Date.now() + KNOWN_MS });
   }
-  if (device.revokedAt !== null) throw new HttpError(401, "Cet appareil a été déconnecté.", "device_revoked");
+  if (device.revokedAt !== null) throw new HttpError(401, "This device was signed out.", "device_revoked");
   await seen(device);
   return device;
 }
@@ -120,7 +120,7 @@ async function seen(device: Device): Promise<void> {
   const now = Date.now();
   if (now - device.lastSeenAt < SEEN_MS) return;
   device.lastSeenAt = now;
-  await touchDevice(device.id, now).catch((e: unknown) => console.error(`Appareil ${device.id} :`, e));
+  await touchDevice(device.id, now).catch((e: unknown) => console.error(`Device ${device.id}:`, e));
 }
 
 /** Un appareil vient d'être déconnecté par le service : sa clé ne passe plus, tout de suite. */
@@ -161,10 +161,10 @@ export async function authorize(req: IncomingMessage): Promise<Caller> {
   try {
     res = await keyCheck(token);
   } catch {
-    throw new HttpError(503, "Ton serveur ne répond pas : impossible de vérifier la clé.", "hermes_unavailable");
+    throw new HttpError(503, "Your server isn't responding: the key can't be checked.", "hermes_unavailable");
   }
-  if (res.status === 401 || res.status === 403) throw new HttpError(401, "Clé refusée par ton serveur.", "invalid_key");
-  if (!res.ok) throw new HttpError(503, `Ton serveur a répondu ${res.status} en vérifiant la clé.`, "hermes_unavailable");
+  if (res.status === 401 || res.status === 403) throw new HttpError(401, "Key refused by your server.", "invalid_key");
+  if (!res.ok) throw new HttpError(503, `Your server answered ${res.status} while checking the key.`, "hermes_unavailable");
   trusted.set(hash, Date.now() + TRUST_MS);
   return { device: null, token };
 }
@@ -184,7 +184,7 @@ export async function upstreamKey(req: IncomingMessage, profile: string | undefi
 }
 
 function refuseHermesKey(): void {
-  if (!ACCEPT_HERMES_KEY) throw new HttpError(401, "Ce serveur n'accepte plus cette clé : connecte-toi avec ton compte.", "hermes_key_refused");
+  if (!ACCEPT_HERMES_KEY) throw new HttpError(401, "This server no longer accepts this key: sign in with your account.", "hermes_key_refused");
 }
 
 // ---------------------------------------------------------------- Les clés de Hermes
@@ -196,11 +196,11 @@ function refuseHermesKey(): void {
 export async function keyFor(profile: string | undefined, fallback?: string): Promise<string> {
   if (profile) {
     const key = (await profileKeyOf(profile)) ?? fallback;
-    if (!key) throw new HttpError(404, `Ce serveur n'a pas la clé du profil « ${profile} » : enregistre-la de nouveau dans Orion.`, "unknown_profile");
+    if (!key) throw new HttpError(404, `This server doesn't have the key for the profile “${profile}”: save it again in Orion.`, "unknown_profile");
     return key;
   }
   const key = HERMES_KEY || fallback;
-  if (!key) throw new HttpError(503, "Ce serveur n'est pas encore prêt : réessaie dans un instant.", "hermes_key_missing");
+  if (!key) throw new HttpError(503, "This server isn't ready yet: try again in a moment.", "hermes_key_missing");
   return key;
 }
 
@@ -210,10 +210,10 @@ export async function checkProfileKey(profile: string, key: string): Promise<voi
   try {
     res = await keyCheck(key, profile);
   } catch {
-    throw new HttpError(503, "Ton serveur ne répond pas : impossible de vérifier la clé du profil.", "hermes_unavailable");
+    throw new HttpError(503, "Your server isn't responding: the profile key can't be checked.", "hermes_unavailable");
   }
-  if ([401, 403, 404].includes(res.status)) throw new HttpError(400, `Ton serveur refuse cette clé pour le profil « ${profile} ».`, "invalid_profile_key");
-  if (!res.ok) throw new HttpError(503, `Ton serveur a répondu ${res.status} en vérifiant la clé du profil.`, "hermes_unavailable");
+  if ([401, 403, 404].includes(res.status)) throw new HttpError(400, `Your server refuses this key for the profile “${profile}”.`, "invalid_profile_key");
+  if (!res.ok) throw new HttpError(503, `Your server answered ${res.status} while checking the profile key.`, "hermes_unavailable");
 }
 
 // ---------------------------------------------------------------- Les attestations d'orionspace.ai
@@ -233,8 +233,8 @@ export type Assertion = { sub: string; email?: string; jti: string };
 
 /** Un refus vague pour l'app ; la vraie raison va au journal. */
 function refused(reason: string): HttpError {
-  console.error(`Inscription d'un appareil refusée : ${reason}.`);
-  return new HttpError(401, "Ton serveur a refusé la connexion. Reconnecte-toi.", "invalid_assertion");
+  console.error(`Device registration refused: ${reason}.`);
+  return new HttpError(401, "Your server refused the sign-in. Sign in again.", "invalid_assertion");
 }
 
 function decode(part: string): Record<string, unknown> | null {
@@ -249,27 +249,27 @@ function decode(part: string): Record<string, unknown> | null {
 /** Vérifie une attestation d'orionspace.ai : signature, `iss`, `aud`, `exp`, `sub`, puis `jti` jamais vu. */
 export async function verifyAssertion(token: string): Promise<Assertion> {
   const parts = token.split(".");
-  if (parts.length !== 3) throw refused("ce n'est pas un JWT");
+  if (parts.length !== 3) throw refused("it isn't a JWT");
   const [head, body, signature] = parts;
   const header = decode(head);
-  if (header?.alg !== "ES256") throw refused(`algorithme ${JSON.stringify(header?.alg)}`);
-  if (typeof header.kid !== "string" || !header.kid) throw refused("pas de kid");
+  if (header?.alg !== "ES256") throw refused(`algorithm ${JSON.stringify(header?.alg)}`);
+  if (typeof header.kid !== "string" || !header.kid) throw refused("no kid");
   const key = await publicKey(header.kid);
   const sig = Buffer.from(signature, "base64url");
-  if (sig.length !== 64 || !verify("sha256", Buffer.from(`${head}.${body}`), { key, dsaEncoding: "ieee-p1363" }, sig)) throw refused("signature invalide");
+  if (sig.length !== 64 || !verify("sha256", Buffer.from(`${head}.${body}`), { key, dsaEncoding: "ieee-p1363" }, sig)) throw refused("invalid signature");
 
   const claims = decode(body);
-  if (!claims) throw refused("contenu illisible");
+  if (!claims) throw refused("unreadable content");
   const now = Date.now() / 1000;
   const iss = typeof claims.iss === "string" ? claims.iss.replace(/\/+$/, "") : claims.iss;
   if (iss !== ISSUER) throw refused(`iss ${JSON.stringify(claims.iss)}`);
   const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!aud.includes(SERVER_ID)) throw refused(`aud ${JSON.stringify(claims.aud)}, ce serveur est ${SERVER_ID}`);
-  if (typeof claims.exp !== "number" || claims.exp + LEEWAY_S < now) throw refused(`expirée (exp ${JSON.stringify(claims.exp)})`);
-  if (typeof claims.nbf === "number" && claims.nbf - LEEWAY_S > now) throw refused(`pas encore valable (nbf ${claims.nbf})`);
-  if (claims.sub !== OWNER) throw refused(`sub ${JSON.stringify(claims.sub)}, le propriétaire est ${OWNER}`);
-  if (typeof claims.jti !== "string" || !claims.jti || claims.jti.length > 200) throw refused("pas de jti");
-  if (!(await useAssertion(claims.jti, (claims.exp + LEEWAY_S) * 1000))) throw refused(`jti ${claims.jti} déjà vu`);
+  if (!aud.includes(SERVER_ID)) throw refused(`aud ${JSON.stringify(claims.aud)}, this server is ${SERVER_ID}`);
+  if (typeof claims.exp !== "number" || claims.exp + LEEWAY_S < now) throw refused(`expired (exp ${JSON.stringify(claims.exp)})`);
+  if (typeof claims.nbf === "number" && claims.nbf - LEEWAY_S > now) throw refused(`not valid yet (nbf ${claims.nbf})`);
+  if (claims.sub !== OWNER) throw refused(`sub ${JSON.stringify(claims.sub)}, the owner is ${OWNER}`);
+  if (typeof claims.jti !== "string" || !claims.jti || claims.jti.length > 200) throw refused("no jti");
+  if (!(await useAssertion(claims.jti, (claims.exp + LEEWAY_S) * 1000))) throw refused(`jti ${claims.jti} already seen`);
   return { sub: claims.sub, jti: claims.jti, ...(typeof claims.email === "string" ? { email: claims.email } : {}) };
 }
 
@@ -281,15 +281,15 @@ async function publicKey(kid: string): Promise<KeyObject> {
   if (!jwks || Date.now() - jwks.at >= JWKS_MS || !jwks.keys.has(kid)) reached = await loadJwks();
   const key = jwks?.keys.get(kid);
   if (key) return key;
-  if (!reached) throw new HttpError(503, "Le service des comptes ne répond pas : réessaie dans un instant.", "issuer_unavailable");
-  throw refused(`clé de signature inconnue (kid ${kid})`);
+  if (!reached) throw new HttpError(503, "The accounts service isn't responding: try again in a moment.", "issuer_unavailable");
+  throw refused(`unknown signing key (kid ${kid})`);
 }
 
 /** Relit les clés publiques. false : injoignables (celles d'avant restent en cache). */
 async function loadJwks(): Promise<boolean> {
   try {
     const res = await fetch(`${ISSUER}/.well-known/jwks.json`, { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) throw new Error(`réponse ${res.status}`);
+    if (!res.ok) throw new Error(`answer ${res.status}`);
     const data = (await res.json()) as { keys?: Record<string, unknown>[] };
     const keys = new Map<string, KeyObject>();
     for (const jwk of Array.isArray(data.keys) ? data.keys : []) {
@@ -304,7 +304,7 @@ async function loadJwks(): Promise<boolean> {
     jwks = { keys, at: Date.now() };
     return true;
   } catch (e) {
-    console.error(`Comptes : les clés publiques de ${ISSUER} sont injoignables (${(e as Error).message}).`);
+    console.error(`Accounts: the public keys of ${ISSUER} can't be reached (${(e as Error).message}).`);
     return false;
   }
 }

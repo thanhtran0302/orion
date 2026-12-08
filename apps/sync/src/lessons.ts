@@ -32,8 +32,8 @@ const FIELD_CHARS = 240;
 const RUN_WAIT_MS = 4 * 60_000;
 
 const INSTRUCTIONS =
-  "Tu relis des échanges entre un utilisateur et ses agents pour repérer où il les a corrigés. Tu n'utilises aucun outil et tu ne réponds jamais " +
-  "à l'utilisateur : tu renvoies seulement l'objet JSON demandé, sur une ligne, sans texte autour.";
+  "You reread exchanges between a user and their agents to spot where they corrected them. You don't use any tool and you never reply " +
+  "to the user: you only return the requested JSON object, on one line, with no text around it.";
 
 export type LessonData = {
   /** L'agent qui s'est trompé. */
@@ -92,13 +92,13 @@ export async function allLessons(): Promise<Lesson[]> {
 
 async function lessonOf(id: string): Promise<Lesson> {
   const data = (await record("lesson", id))?.data as LessonData | null | undefined;
-  if (!data) throw new HttpError(404, "Cette leçon n'est plus dans le carnet.", "not_found");
+  if (!data) throw new HttpError(404, "This lesson is no longer in the notebook.", "not_found");
   return { ...data, id };
 }
 
 function full(all: Lesson[], agentId: string): void {
   if (all.filter((l) => l.agentId === agentId && l.state === "kept").length >= MAX_KEPT) {
-    throw new HttpError(409, `Son carnet est plein (${MAX_KEPT} leçons) : oublie d'abord une leçon, dans sa fiche, onglet Mémoire.`, "full");
+    throw new HttpError(409, `Its notebook is full (${MAX_KEPT} lessons): forget a lesson first, in its profile, Memory tab.`, "full");
   }
 }
 
@@ -122,8 +122,8 @@ async function addLesson(input: unknown): Promise<Lesson> {
   const mistake = oneLine(raw.mistake);
   const why = oneLine(raw.why);
   const rule = oneLine(raw.rule);
-  if (!agentId) throw new HttpError(400, "Quel agent ?");
-  if (!mistake || !rule) throw new HttpError(400, "Il manque l'erreur ou la leçon.");
+  if (!agentId) throw new HttpError(400, "Which agent?");
+  if (!mistake || !rule) throw new HttpError(400, "The mistake or the lesson is missing.");
   const skillName = oneLine(raw.skill, 200).replace(/^\[|\]$/g, "");
   const skill = skillName && (await record("skill", skillName))?.data ? skillName : null;
   const conversationId = oneLine(raw.conversationId, 100) || null;
@@ -162,9 +162,9 @@ export async function skillLessons(skill: string): Promise<string> {
   return [
     "",
     "",
-    "## Leçons apprises en s'en servant",
-    "Des erreurs déjà faites avec ce savoir-faire, et ce qu'il faut faire à la place. Elles passent avant la méthode.",
-    ...kept.map((l) => `- ${l.rule} (erreur : ${l.mistake}${l.why ? ` ${l.why}` : ""})`),
+    "## Lessons learned while using it",
+    "Mistakes already made with this skill, and what to do instead. They come before the method.",
+    ...kept.map((l) => `- ${l.rule} (mistake: ${l.mistake}${l.why ? ` ${l.why}` : ""})`),
   ].join("\n");
 }
 
@@ -174,7 +174,7 @@ type Exchange = { ref: string; conversationId: string; agentId: string; agentNam
 
 /** Une réponse d'agent, courte : ses blocs remplacés par « [bloc] », le début et la fin si elle est longue. */
 export function shortReply(text: string): string {
-  const flat = text.replace(/```[\s\S]*?(```|$)/g, " [bloc] ").replace(/\s+/g, " ").trim();
+  const flat = text.replace(/```[\s\S]*?(```|$)/g, " [block] ").replace(/\s+/g, " ").trim();
   return flat.length <= REPLY_CHARS ? flat : `${flat.slice(0, 400)} … ${flat.slice(-180)}`;
 }
 
@@ -217,24 +217,24 @@ export async function recentExchanges(now: number): Promise<Exchange[]> {
 }
 
 export function lessonsPrompt(exchanges: Exchange[], kept: string[], declined: string[], tu: boolean): string {
-  const you = tu ? "en le tutoyant (« Tu factures en HT : le TTC faussait ton devis. »)" : "en le vouvoyant (« Vous facturez en HT : le TTC faussait votre devis. »)";
+  const you = "addressing them as “you” (“You bill before tax: the price with tax skewed your quote.”)";
   return [
-    "Voici des échanges récents entre l'utilisateur et ses agents. Pour chacun : [repère] l'agent, ce qu'il venait de répondre, puis ce que l'utilisateur a écrit juste après.",
+    "Here are recent exchanges between the user and their agents. For each one: [marker] the agent, what it had just replied, then what the user wrote right after.",
     "",
-    ...exchanges.flatMap((e) => [`[${e.ref}] ${e.agentName}`, `Réponse : ${e.reply}`, `Utilisateur : ${e.text}`, ""]),
-    kept.length ? `Leçons déjà dans les carnets (ne les propose pas de nouveau) : ${kept.join(" ; ")}.` : "",
-    declined.length ? `Leçons refusées (ne les propose plus) : ${declined.join(" ; ")}.` : "",
+    ...exchanges.flatMap((e) => [`[${e.ref}] ${e.agentName}`, `Reply: ${e.reply}`, `User: ${e.text}`, ""]),
+    kept.length ? `Lessons already in the notebooks (don't suggest them again): ${kept.join("; ")}.` : "",
+    declined.length ? `Declined lessons (don't suggest them anymore): ${declined.join("; ")}.` : "",
     "",
-    "Trouve les échanges où l'utilisateur corrige l'agent : un fait ou un chiffre faux, une demande mal comprise, une mauvaise façon de faire, un outil mal utilisé, une étape oubliée.",
-    "Pas une simple suite de la conversation, pas un changement d'avis de l'utilisateur, pas une préférence de ton ou de goût (elle va dans la mémoire), pas une erreur qui ne peut pas se reproduire.",
-    `Au plus ${MAX_PROPOSED} leçons, celles qui éviteront le plus de refaire l'erreur. Aucune si l'utilisateur n'a rien corrigé : c'est la réponse la plus fréquente.`,
-    "Pour chaque leçon :",
-    "- \"repere\" : le repère de l'échange ;",
-    "- \"erreur\" : ce que l'agent a fait, une phrase à la première personne (« J'ai donné le prix TTC au lieu du HT. ») ;",
-    `- "pourquoi" : pourquoi c'était faux, une phrase qui parle à l'utilisateur, ${you} ;`,
-    "- \"lecon\" : ce que l'agent fera désormais, une règle courte et générale à la première personne (« Pour un devis, je donne d'abord le HT. »).",
-    "Jamais de mot de passe, de code, de numéro de carte ou de compte.",
-    'Réponds uniquement : {"lecons": [{"repere": "e3", "erreur": "…", "pourquoi": "…", "lecon": "…"}]}',
+    "Find the exchanges where the user corrects the agent: a wrong fact or figure, a misunderstood request, a wrong way of doing things, a misused tool, a forgotten step.",
+    "Not a simple follow-up of the conversation, not the user changing their mind, not a preference of tone or taste (that goes in memory), not a mistake that can't happen again.",
+    `At most ${MAX_PROPOSED} lessons, the ones that will best avoid making the mistake again. None if the user didn't correct anything: that's the most frequent answer.`,
+    "For each lesson:",
+    "- \"repere\": the exchange's marker;",
+    "- \"erreur\": what the agent did, a sentence in the first person (“I gave the price with tax instead of before tax.”);",
+    `- "pourquoi": why it was wrong, a sentence that speaks to the user, ${you};`,
+    "- \"lecon\": what the agent will do from now on, a short, general rule in the first person (“For a quote, I give the price before tax first.”).",
+    "Never a password, a code, a card or account number.",
+    'Answer only, in English, with these exact keys: {"lecons": [{"repere": "e3", "erreur": "…", "pourquoi": "…", "lecon": "…"}]}',
   ]
     .filter((l, i, all) => l !== "" || all[i - 1] !== "")
     .join("\n");

@@ -14,7 +14,7 @@ export const SOURCES: Record<ImportSource, { label: string; name: string; url?: 
   chatgpt: { label: "ChatGPT", name: "ChatGPT", url: "https://chatgpt.com/" },
   claude: { label: "Claude", name: "Claude", url: "https://claude.ai/new" },
   grok: { label: "Grok", name: "Grok", url: "https://grok.com/" },
-  other: { label: "Un autre assistant", name: "ton assistant", hint: "Gemini, Copilot, Le Chat…" },
+  other: { label: "Another assistant", name: "your assistant", hint: "Gemini, Copilot, Le Chat…" },
 };
 
 export function isImportSource(value: unknown): value is ImportSource {
@@ -32,17 +32,17 @@ const OLD_MONTHS = 18;
 /** Le texte à coller chez l'ancien assistant : le même pour tous, seul le nom change dans l'interface. */
 export function importPrompt(_source: ImportSource): string {
   return [
-    "Je change d'assistant et je veux que le nouveau me connaisse aussi bien que toi.",
-    "Fais la liste complète de ce que tu sais sur moi : les souvenirs que tu as enregistrés, et ce que tu as compris de nos conversations.",
+    "I'm switching assistants and I want the new one to know me as well as you do.",
+    "Make a complete list of what you know about me: the memories you have saved, and what you have understood from our conversations.",
     "",
-    "Règles :",
-    "- une information par ligne, qui commence par un tiret ;",
-    "- au début de chaque ligne, entre crochets, une de ces catégories : [identité], [famille], [lieu], [travail], [santé], [goûts], [habitudes], [projets], [réponses] (la façon dont je veux qu'on me réponde) ;",
-    "- à la fin de la ligne, entre parenthèses, quand tu l'as appris si tu le sais (mois et année) ;",
-    "- écris à la deuxième personne (« Tu habites à Nantes »), en français ;",
-    "- n'invente rien et ne résume pas : mets tout, même les petites choses ;",
-    "- ne mets jamais de mot de passe, de code, de numéro de carte, de compte bancaire ou de pièce d'identité ;",
-    "- mets toute la liste dans un seul bloc de code, sans rien d'autre autour.",
+    "Rules:",
+    "- one piece of information per line, starting with a dash;",
+    "- at the start of each line, in square brackets, one of these categories: [identity], [family], [place], [work], [health], [likes], [habits], [projects], [answers] (how I want to be answered);",
+    "- at the end of the line, in parentheses, when you learned it if you know (month and year);",
+    "- write in the second person (“You live in Boston”), in the language we usually speak;",
+    "- don't make anything up and don't summarize: include everything, even the small things;",
+    "- never include a password, a code, a card number, a bank account or an ID number;",
+    "- put the whole list in a single code block, with nothing else around it.",
   ].join("\n");
 }
 
@@ -52,16 +52,16 @@ export function importPrompt(_source: ImportSource): string {
 const PRIORITY = ["réponses", "identité", "lieu", "famille", "travail", "goûts", "habitudes", "projets", "autre", "santé"];
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  identité: "Identité",
-  famille: "Famille",
-  lieu: "Lieu",
-  travail: "Travail",
-  santé: "Santé",
-  goûts: "Goûts",
-  habitudes: "Habitudes",
-  projets: "Projets",
-  réponses: "Réponses",
-  autre: "Autre",
+  identité: "Identity",
+  famille: "Family",
+  lieu: "Place",
+  travail: "Work",
+  santé: "Health",
+  goûts: "Likes",
+  habitudes: "Habits",
+  projets: "Projects",
+  réponses: "Answers",
+  autre: "Other",
 };
 
 /** Les noms d'une catégorie, en français et en anglais (sans accents, en minuscules). */
@@ -228,7 +228,7 @@ const MONTHS: Record<string, number> = {
   decembre: 12, dec: 12, december: 12,
 };
 
-const MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /**
  * La date d'une parenthèse de fin : « 2025-03 », « 2025 », "" (une date inconnue, dite comme telle), ou null quand ce
@@ -317,7 +317,7 @@ const VALUE = String.raw`[^.\n]{0,25}?(?::|=|\best\b|\bis\b|\bc'est\b)\s*["«“
 
 const DETECTORS: Detector[] = [
   {
-    label: "un numéro de sécurité sociale",
+    label: "a social security number",
     find: (t) => [
       ...all(t, /\b[12][ .]?\d{2}[ .]?(?:0[1-9]|1[0-2]|[2-9]\d)[ .]?(?:\d{2}|2A|2B)[ .]?\d{3}[ .]?\d{3}(?:[ .]?\d{2})?\b/),
       ...all(t, /\b\d{3}-\d{2}-\d{4}\b/),
@@ -325,7 +325,7 @@ const DETECTORS: Detector[] = [
     ],
   },
   {
-    label: "un numéro de carte",
+    label: "a card number",
     find: (t) => [
       ...all(t, /(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/, (m) => luhn(m[0].replace(/\D/g, ""))),
       // Annoncé comme tel, même sans la bonne clé.
@@ -333,18 +333,18 @@ const DETECTORS: Detector[] = [
     ],
   },
   {
-    label: "un IBAN",
+    label: "an IBAN",
     find: (t) => [
       ...all(t, /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{1,4}){3,8}\b/i, (m) => ibanValid(m[0].replace(/\s/g, "").toUpperCase())),
       ...all(t, /\b(?:iban|rib|bic|swift)\b\s*[:=]?\s*([A-Z0-9][A-Z0-9 ]{6,40}[A-Z0-9])/i, (m) => (m[1].match(/\d/g) ?? []).length >= 4, 1),
     ],
   },
   {
-    label: "un compte bancaire",
+    label: "a bank account",
     find: (t) => all(t, new RegExp(String.raw`(?:num[ée]ro de compte|account number|compte bancaire|bank account)${VALUE}`, "i"), (m) => (m[1].match(/\d/g) ?? []).length >= 6, 1),
   },
   {
-    label: "un numéro de pièce d'identité",
+    label: "an ID number",
     find: (t) =>
       all(
         t,
@@ -354,7 +354,7 @@ const DETECTORS: Detector[] = [
       ),
   },
   {
-    label: "un mot de passe ou un code",
+    label: "a password or a code",
     find: (t) => [
       ...all(
         t,
@@ -366,7 +366,7 @@ const DETECTORS: Detector[] = [
     ],
   },
   {
-    label: "une clé d'accès",
+    label: "an access key",
     find: (t) => [
       ...all(t, /\b(?:sk|pk|rk)[-_](?:live|test|proj|ant)?[-_]?[A-Za-z0-9_-]{16,}/),
       ...all(t, /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|glpat-[A-Za-z0-9_-]{16,}|or[dcs]_[A-Za-z0-9_-]{20,})/),
@@ -506,9 +506,9 @@ export function restOf(facts: ImportedFact[], overflow: ImportedFact[]): Importe
 
 /** Le document du reste : « Ce que ChatGPT savait de toi.md », par catégorie, ce qui est peut-être dépassé à part. */
 export function restDocument(source: ImportSource, rest: ImportedFact[], today: Date): { name: string; text: string; description: string } {
+  const day = today.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
   const who = SOURCES[source].name;
-  const day = today.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-  const line = (f: ImportedFact) => `- ${f.text}${f.learned ? ` (appris en ${learnedLabel(f.learned)})` : ""}`;
+  const line = (f: ImportedFact) => `- ${f.text}${f.learned ? ` (learned in ${learnedLabel(f.learned)})` : ""}`;
   const sections: string[] = [];
   const current = rest.filter((f) => f.reason !== "old");
   for (const category of PRIORITY) {
@@ -516,12 +516,12 @@ export function restDocument(source: ImportSource, rest: ImportedFact[], today: 
     if (lines.length) sections.push(`## ${categoryLabel(category)}\n\n${lines.map(line).join("\n")}`);
   }
   const old = rest.filter((f) => f.reason === "old");
-  if (old.length) sections.push(`## Peut-être dépassé\n\n${old.map(line).join("\n")}`);
-  const title = `Ce que ${who} savait de toi`;
+  if (old.length) sections.push(`## Maybe outdated\n\n${old.map(line).join("\n")}`);
+  const title = `What ${who} knew about you`;
   return {
     name: `${title}.md`,
-    text: `# ${title}\n\nSouvenirs importés de ${who} le ${day}. Ils n'ont pas trouvé de place dans la mémoire d'Orion : à consulter au besoin.\n\n${sections.join("\n\n")}\n`,
-    description: `Souvenirs importés de ${who} le ${day}, à consulter au besoin.`,
+    text: `# ${title}\n\nMemories imported from ${who} on ${day}. They didn't fit in Orion's memory: look them up when needed.\n\n${sections.join("\n\n")}\n`,
+    description: `Memories imported from ${who} on ${day}, to look up when needed.`,
   };
 }
 

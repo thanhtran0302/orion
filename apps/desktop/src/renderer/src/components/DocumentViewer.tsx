@@ -46,7 +46,7 @@ export function DocumentViewer({ doc, onClose, source }: Props) {
   const download = () =>
     act("download", async () => {
       const { saved: name } = await orion.documents.download(doc.id);
-      setSaved(name ? `Enregistré dans Téléchargements : ${name}` : null);
+      setSaved(name ? `Saved to Downloads: ${name}` : null);
     });
 
   const replace = (file: File) =>
@@ -60,14 +60,14 @@ export function DocumentViewer({ doc, onClose, source }: Props) {
       onClose();
     });
 
-  const details = [doc.category, `ajouté le ${day(doc.addedAt)}`, fileSize(doc.size)].filter(Boolean).join(" · ");
+  const details = [doc.category, `added ${day(doc.addedAt)}`, fileSize(doc.size)].filter(Boolean).join(" · ");
 
   return (
     <Modal title={doc.name} subtitle={details} onClose={onClose} width="max-w-3xl">
       {(doc.description || doc.date) && (
         <p className="mt-3 rounded-2xl bg-field px-4 py-3 text-[13px] leading-relaxed">
           {doc.description}
-          {doc.date && <span className="text-muted">{doc.description ? " · " : ""}Daté de {doc.date}</span>}
+          {doc.date && <span className="text-muted">{doc.description ? " · " : ""}Dated {doc.date}</span>}
         </p>
       )}
 
@@ -85,22 +85,22 @@ export function DocumentViewer({ doc, onClose, source }: Props) {
         />
       ) : confirming ? (
         <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-border px-4 py-3">
-          <p className="mr-auto text-[13px]">Supprimer ce document ? Tes agents ne pourront plus s'en servir.</p>
+          <p className="mr-auto text-[13px]">Delete this document? Your agents won't be able to use it anymore.</p>
           <button onClick={() => setConfirming(false)} className="rounded-full px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-hover">
-            Annuler
+            Cancel
           </button>
           <button onClick={() => void remove()} disabled={busy === "remove"} className="flex items-center gap-1.5 rounded-full bg-danger px-3.5 py-1.5 text-[13px] font-medium text-white disabled:opacity-60">
             {busy === "remove" && <Loader2 size={13} className="animate-spin" />}
-            Supprimer
+            Delete
           </button>
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2">
-          <Action icon={isIOS ? Share : Download} label={isIOS ? "Partager" : "Télécharger"} busy={busy === "download"} onClick={() => void download()} primary />
-          <Action icon={Pencil} label="Renommer" onClick={() => setRenaming(true)} />
-          <Action icon={RefreshCw} label="Nouvelle version" busy={busy === "replace"} onClick={() => picker.current?.click()} />
-          {source && <Action icon={MessageCircle} label="Voir la conversation" onClick={source.open} />}
-          <Action icon={Trash2} label="Supprimer" danger onClick={() => setConfirming(true)} />
+          <Action icon={isIOS ? Share : Download} label={isIOS ? "Share" : "Download"} busy={busy === "download"} onClick={() => void download()} primary />
+          <Action icon={Pencil} label="Rename" onClick={() => setRenaming(true)} />
+          <Action icon={RefreshCw} label="New version" busy={busy === "replace"} onClick={() => picker.current?.click()} />
+          {source && <Action icon={MessageCircle} label="See the conversation" onClick={source.open} />}
+          <Action icon={Trash2} label="Delete" danger onClick={() => setConfirming(true)} />
           <input
             ref={picker}
             type="file"
@@ -166,7 +166,7 @@ function Preview({ content, doc }: { content: Content; doc: UserDocument }) {
     case "loading":
       return (
         <p className="flex items-center justify-center gap-2 py-10 text-[13px] text-muted">
-          <Loader2 size={15} className="animate-spin" /> Ouverture du document…
+          <Loader2 size={15} className="animate-spin" /> Opening the document…
         </p>
       );
     case "error":
@@ -174,7 +174,7 @@ function Preview({ content, doc }: { content: Content; doc: UserDocument }) {
     case "image":
       // Un format que cet appareil ne sait pas afficher (HEIC sur le Mac) : la vignette faite à l'envoi.
       return broken && !doc.preview ? (
-        <p className="py-10 text-center text-[13px] text-muted">Cette image ne s'affiche pas ici. Télécharge-la pour la voir.</p>
+        <p className="py-10 text-center text-[13px] text-muted">This image can't be shown here. Download it to see it.</p>
       ) : (
         <img src={broken ? doc.preview : content.url} alt={doc.name} onError={() => setBroken(true)} className="mx-auto max-h-[70vh] rounded-xl object-contain" />
       );
@@ -183,12 +183,12 @@ function Preview({ content, doc }: { content: Content; doc: UserDocument }) {
     case "text":
       return (
         <div>
-          <p className="mb-2 text-[12px] text-faint">Le texte qu'Orion a tiré de ce document :</p>
+          <p className="mb-2 text-[12px] text-faint">The text Orion extracted from this document:</p>
           <pre className="selectable max-h-[60vh] overflow-auto rounded-2xl bg-field px-4 py-3 font-sans text-[13px] leading-relaxed whitespace-pre-wrap">{content.text}</pre>
         </div>
       );
     case "none":
-      return <p className="py-10 text-center text-[13px] text-muted">Pas d'aperçu pour ce document. Télécharge-le pour l'ouvrir.</p>;
+      return <p className="py-10 text-center text-[13px] text-muted">No preview for this document. Download it to open it.</p>;
   }
 }
 
@@ -223,13 +223,13 @@ function Rename({ name, busy, onSave, onCancel }: { name: string; busy: boolean;
         submit();
       }}
     >
-      <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onCancel())} className={fieldClass("mt-0")} aria-label="Nom du document" />
+      <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onCancel())} className={fieldClass("mt-0")} aria-label="Document name" />
       <button type="button" onClick={onCancel} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-hover">
-        Annuler
+        Cancel
       </button>
       <button type="submit" disabled={busy || !value.trim()} className="send-button flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-60">
         {busy && <Loader2 size={13} className="animate-spin" />}
-        Renommer
+        Rename
       </button>
     </form>
   );

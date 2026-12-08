@@ -12,9 +12,9 @@ import { serviceHas, serviceRequest } from "./sync";
  * 200 Mo, et le garder en entier en mémoire, puis en base64 pour la feuille de partage, faisait fermer l'app par iOS.
  */
 export async function downloadFile(path: string, profile?: string): Promise<{ saved: string | null }> {
-  if (!serviceHas("files")) throw new Error("Le téléchargement des fichiers n'est pas disponible pour le moment.");
+  if (!serviceHas("files")) throw new Error("File downloads aren't available right now.");
   const query = new URLSearchParams({ path, ...(profile ? { profile } : {}) });
   // Le nom que le service donne aussi (files.ts, shareableName) : la fin du chemin.
-  const name = path.split("/").pop() || "Fichier";
+  const name = path.split("/").pop() || "File";
   return { saved: await saveFromService(name, serviceRequest(`/files?${query}`)) };
 }

@@ -10,7 +10,7 @@ import type { HeldSend, SendPreview, SendRule, SendRuleInput } from "./types";
 
 /** Les applications d'une règle : le début du nom de leurs outils (Composio), ou `messages` pour les messages du Mac. */
 export const RULE_APPS: [string, string][] = [
-  ["messages", "iMessage et SMS"],
+  ["messages", "iMessage and SMS"],
   ["gmail", "Gmail"],
   ["outlook", "Outlook"],
   ["slack", "Slack"],
@@ -37,13 +37,13 @@ export function sendSummary(p: SendPreview): string {
     p.app === "messages"
       ? (p.account ?? "iMessage").split(",")[0]
       : p.action === "reply"
-        ? "Réponse"
+        ? "Reply"
         : p.action === "message"
-          ? `Message ${appName(p.app)}`
+          ? `${appName(p.app)} message`
           : p.action === "post"
-            ? "Publication"
-            : "Mail";
-  return to ? `${what} à ${to}` : what;
+            ? "Post"
+            : "Email";
+  return to ? `${what} to ${to}` : what;
 }
 
 /** Le début du texte, sur une ligne. */
@@ -60,33 +60,33 @@ export function reasonText(reason: HeldSend["reason"]): string | null {
   const d = reason.detail;
   switch (reason.code) {
     case "rule":
-      return d ? `Ta règle : « ${/^avant /i.test(d) ? `Toujours me demander ${d.charAt(0).toLowerCase()}${d.slice(1)}` : d} ».` : "Une de tes règles demande ton accord.";
+      return d ? `Your rule: “${/^(avant|before) /i.test(d) ? `Always ask me ${d.charAt(0).toLowerCase()}${d.slice(1)}` : d}”.` : "One of your rules asks for your approval.";
     case "draft":
-      return "Tu avais demandé de préparer, pas d'envoyer.";
+      return "You had asked to prepare, not to send.";
     case "new_fact":
-      return d ? `Le texte contient « ${d} », que tu n'as pas écrit.` : "Le texte contient quelque chose que tu n'as pas écrit.";
+      return d ? `The text contains “${d}”, which you didn't write.` : "The text contains something you didn't write.";
     case "recipient":
-      return !d ? "Tu n'as pas nommé ce destinataire dans ta demande." : d.includes(", ") ? "Tu n'as pas nommé tous ces destinataires dans ta demande." : `Tu n'as pas nommé ${personOf(d)} dans ta demande.`;
+      return !d ? "You didn't name this recipient in your request." : d.includes(", ") ? "You didn't name all these recipients in your request." : `You didn't name ${personOf(d)} in your request.`;
     case "attachment":
-      return "Il y a une pièce jointe.";
+      return "There's an attachment.";
     case "copy":
-      return d ? (/\(copie cachée\)$/.test(d) ? `Il y a une copie cachée à ${d.replace(/\s*\(copie cachée\)$/, "")}.` : `Il y a une copie à ${d}.`) : "Il y a une copie.";
+      return d ? (/\((copie cachée|bcc)\)$/.test(d) ? `There's a blind copy to ${d.replace(/\s*\((copie cachée|bcc)\)$/, "")}.` : `There's a copy to ${d}.`) : "There's a copy.";
     case "forward":
-      return "C'est un transfert de mail.";
+      return "It's a forwarded email.";
     case "post":
-      return "C'est une publication : elle attend toujours ton accord.";
+      return "It's a post: it always waits for your approval.";
     case "recipients":
-      return "Il part à plusieurs personnes.";
+      return "It goes to several people.";
     case "several":
-      return "Il y a plusieurs envois d'un coup.";
+      return "There are several messages at once.";
     case "routine":
-      return "Ce n'est pas toi qui l'as demandé : une routine.";
+      return "You didn't ask for it: a routine did.";
     case "agent":
-      return "Ce n'est pas toi qui l'as demandé : un autre agent.";
+      return "You didn't ask for it: another agent did.";
     case "wait":
-      return "Ce n'est pas toi qui l'as demandé : la suite d'une attente.";
+      return "You didn't ask for it: it follows up on a wait.";
     case "followup":
-      return "Ce n'est pas toi qui l'as demandé : la suite d'une tâche en arrière-plan.";
+      return "You didn't ask for it: it follows up on a background task.";
     default:
       return null;
   }
@@ -105,13 +105,13 @@ export function ruleFromSend(send: HeldSend, master: string): SendRuleInput | nu
 export function autoWhy(send: HeldSend): string {
   switch (send.auto?.reason) {
     case "approved":
-      return "tu avais dit oui à ce texte";
+      return "you had said yes to this text";
     case "rule":
-      return "ta règle";
+      return "your rule";
     case "level":
-      return `tu laisses ${send.agentName ?? "ton agent"} faire`;
+      return `you let ${send.agentName ?? "your agent"} do it`;
     default:
-      return "tu l'avais demandé";
+      return "you had asked for it";
   }
 }
 
@@ -119,16 +119,16 @@ export type SendLine = { kind: "leaving" | "sent" | "failed" | "cancelled" | "bl
 
 /** La ligne d'un envoi sous la réponse qui l'a fait, ou null (un envoi passé par la fenêtre n'en a pas). */
 export function sendLine(send: HeldSend, now: number): SendLine | null {
-  if (send.state === "blocked") return { kind: "blocked", text: `${send.agentName ?? "Ton agent"} voulait réessayer : rien n'est parti. Dis-lui ce que tu veux changer.` };
+  if (send.state === "blocked") return { kind: "blocked", text: `${send.agentName ?? "Your agent"} wanted to try again: nothing went out. Tell it what you want to change.` };
   if (!send.auto) return null;
   const why = autoWhy(send);
   if (send.state === "leaving") {
     const seconds = Math.max(0, Math.ceil((send.auto.leavesAt - now) / 1000));
-    return { kind: "leaving", text: seconds > 0 ? `Part dans ${seconds} s sans te redemander : ${why}` : `Part sans te redemander : ${why}`, seconds };
+    return { kind: "leaving", text: seconds > 0 ? `Goes out in ${seconds} s without asking you again: ${why}` : `Goes out without asking you again: ${why}`, seconds };
   }
-  if (send.state === "sent") return { kind: "sent", text: `Parti sans te redemander : ${why}` };
-  if (send.state === "failed") return { kind: "failed", text: send.error ? `Pas parti : ${send.error}` : "Pas parti : l'envoi a échoué." };
-  if (send.state === "cancelled") return { kind: "cancelled", text: "Annulé : rien n'est parti" };
+  if (send.state === "sent") return { kind: "sent", text: `Sent without asking you again: ${why}` };
+  if (send.state === "failed") return { kind: "failed", text: send.error ? `Not sent: ${send.error}` : "Not sent: sending failed." };
+  if (send.state === "cancelled") return { kind: "cancelled", text: "Cancelled: nothing went out" };
   return null;
 }
 
@@ -137,29 +137,26 @@ export function whyText(send: HeldSend, clock: (at: number) => string): string {
   const request = send.auto?.request;
   switch (send.auto?.reason) {
     case "approved":
-      return request ? `Tu as répondu « ${request.excerpt} » à ${clock(request.at)}, juste après avoir vu ce texte : il part tel quel.` : "Tu avais dit oui à ce texte : il part tel quel.";
+      return request ? `You replied “${request.excerpt}” at ${clock(request.at)}, right after seeing this text: it goes out as is.` : "You had said yes to this text: it goes out as is.";
     case "rule":
-      return `Ta règle : « ${send.auto.ruleLabel ?? "Laisser partir sans me demander"} ».`;
+      return `Your rule: “${send.auto.ruleLabel ?? "Let it go out without asking me"}”.`;
     case "level":
-      return `Tu laisses ${send.agentName ?? "ton agent"} envoyer sans te demander.`;
+      return `You let ${send.agentName ?? "your agent"} send without asking you.`;
     default:
       return request
-        ? `Tu as écrit à ${clock(request.at)} : « ${request.excerpt} ». Le message part à la personne que tu as nommée, avec tes mots.`
-        : "Le message part à la personne que tu as nommée, avec tes mots.";
+        ? `You wrote at ${clock(request.at)}: “${request.excerpt}”. The message goes to the person you named, in your words.`
+        : "The message goes to the person you named, in your words.";
   }
 }
 
 // ---------------------------------------------------------------- Les règles
 
 /** Le nom de la règle, comme les Réglages la montrent. `agentName` : le nom de son agent, s'il en a un. */
-/** « que Léa », « qu'Orion » (comme `thatName` de text.ts : ce fichier se teste sans Vite, sans import de voisin). */
-const thatName = (name: string): string => (/^[aeiouyàâäéèêëîïôöûüh]/i.test(name) ? `qu'${name}` : `que ${name}`);
-
 export function ruleLabel(r: SendRuleInput, agentName?: string): string {
   const who = r.toLabel ?? (r.to ? personOf(r.to) : "");
-  if (r.effect === "allow") return `${agentName ?? "Ton agent"} peut envoyer ${r.content ?? "un message"} à ${who} par ${appShort(r.app ?? "")}`;
-  const from = r.app ? ` depuis ${appName(r.app)}${r.account ? ` « ${r.account} »` : ""}` : r.account ? ` depuis « ${r.account} »` : "";
-  return `Avant ${r.agentId ? `${thatName(agentName ?? "cet agent")} écrive` : "d'écrire"}${who ? ` à ${who}` : ""}${from}`;
+  if (r.effect === "allow") return `${agentName ?? "Your agent"} can send ${r.content ?? "a message"} to ${who} via ${appShort(r.app ?? "")}`;
+  const from = r.app ? ` from ${appName(r.app)}${r.account ? ` “${r.account}”` : ""}` : r.account ? ` from “${r.account}”` : "";
+  return `Before ${r.agentId ? `${agentName ?? "this agent"} writes` : "writing"}${who ? ` to ${who}` : ""}${from}`;
 }
 
 /**
@@ -169,7 +166,7 @@ export function ruleLabel(r: SendRuleInput, agentName?: string): string {
  */
 export function cleanRuleInput(raw: unknown, agentName?: (id: string) => string | undefined): SendRuleInput & { label: string } {
   const r = (raw ?? {}) as Record<string, unknown>;
-  if (r.effect !== "ask" && r.effect !== "allow") throw new Error("Cette règle n'est pas valable.");
+  if (r.effect !== "ask" && r.effect !== "allow") throw new Error("This rule isn't valid.");
   const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.replace(/\s+/g, " ").trim().slice(0, max) : undefined);
   const input: SendRuleInput = { effect: r.effect };
   const fields: [keyof SendRuleInput, number][] = [
@@ -186,11 +183,11 @@ export function cleanRuleInput(raw: unknown, agentName?: (id: string) => string 
     if (value) (input as Record<string, unknown>)[key] = key === "app" ? value.toLowerCase() : value;
   }
   if (input.effect === "allow") {
-    if (!input.agentId || !input.app || !input.to || !input.content) throw new Error("Il faut l'agent, l'application, la personne et la sorte de message.");
-    if (/[,;]|\set\s/i.test(input.to)) throw new Error("Une seule personne par règle.");
-    if (/\d|https?:|www\.|@/.test(input.content)) throw new Error("La sorte de message se dit sans chiffre ni lien (« un merci court »).");
+    if (!input.agentId || !input.app || !input.to || !input.content) throw new Error("The agent, the app, the person and the kind of message are needed.");
+    if (/[,;]|\set\s|\sand\s/i.test(input.to)) throw new Error("Only one person per rule.");
+    if (/\d|https?:|www\.|@/.test(input.content)) throw new Error("The kind of message is described without numbers or links (“a short thank-you”).");
   } else if (!input.agentId && !input.app && !input.account && !input.to) {
-    throw new Error("Dis pour quoi te demander : un agent, une application, un compte ou une personne.");
+    throw new Error("Say what to ask you about: an agent, an app, an account or a person.");
   }
   const label = text(r.label, 200) ?? ruleLabel(input, input.agentId ? agentName?.(input.agentId) : undefined);
   return { ...input, label };

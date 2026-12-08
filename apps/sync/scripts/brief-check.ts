@@ -26,28 +26,28 @@ const why = Object.fromEntries(Object.values(REASONS).map((r, i) => [r.why, Obje
 const accounts = await connectedAccounts();
 for (const a of accounts.filter((a) => a.toolkit === "gmail")) {
   if (a.status !== "active") {
-    console.log(`Gmail ${hide(a.name)} : à reconnecter (${a.status})`);
+    console.log(`Gmail ${hide(a.name)}: to reconnect (${a.status})`);
     continue;
   }
   const since = Math.floor((Date.now() - hours * 3600_000) / 1000);
   const started = Date.now();
-  const mails = await searchMail(a.name, `in:inbox category:primary after:${since}`, 25, "Orion Sync : essai du brief du matin.");
-  console.log(`Gmail ${hide(a.name)} : ${mails.length} mail(s) en ${Date.now() - started} ms`);
+  const mails = await searchMail(a.name, `in:inbox category:primary after:${since}`, 25, "Orion Sync: morning brief test.");
+  console.log(`Gmail ${hide(a.name)}: ${mails.length} email(s) in ${Date.now() - started} ms`);
   for (const m of mails) {
     const v = await judge(m, focus);
     const domain = (/@([^>\s]+)/.exec(m.from)?.[1] ?? "?").toLowerCase();
-    console.log(`  ${v ? v.p.toFixed(2) : " ?  "} ${v && v.p >= 0.6 ? "retenu " : "       "} ${domain}${v && v.p >= 0.6 ? ` · ${why[v.why] ?? v.why}` : ""}`);
+    console.log(`  ${v ? v.p.toFixed(2) : " ?  "} ${v && v.p >= 0.6 ? "kept   " : "       "} ${domain}${v && v.p >= 0.6 ? ` · ${why[v.why] ?? v.why}` : ""}`);
   }
 }
 
 const { day } = wallClock(Date.now(), zone);
 for (const a of accounts.filter((a) => a.toolkit === "googlecalendar")) {
   if (a.status !== "active") {
-    console.log(`Agenda ${hide(a.name)} : à reconnecter (${a.status})`);
+    console.log(`Agenda ${hide(a.name)}: to reconnect (${a.status})`);
     continue;
   }
   const meetings = await meetingsBetween(a.name, wallTime(day, "00:00", zone), wallTime(shiftDay(day, 1), "00:00", zone), zone, (d) => offsetAt(`${d}T00:00`, zone));
-  const times = meetings.map((m) => (m.allDay ? "journée" : new Intl.DateTimeFormat("fr-FR", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(m.start)));
-  console.log(`Agenda ${hide(a.name)} : ${meetings.length} rendez-vous aujourd'hui${times.length ? ` (${times.join(", ")})` : ""}`);
+  const times = meetings.map((m) => (m.allDay ? "all day" : new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(m.start)));
+  console.log(`Agenda ${hide(a.name)}: ${meetings.length} meeting(s) today${times.length ? ` (${times.join(", ")})` : ""}`);
 }
 process.exit(0);

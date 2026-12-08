@@ -50,5 +50,5 @@ export function useLearnIn(message: ChatMessage, writable: boolean): string | nu
 export function learnFrom(conversationId: string, message: ChatMessage, excerpt: string): void {
   void window.orion.chat
     .send(conversationId, LEARN_TEXT, [], { queue: true, replyTo: { messageId: message.id, agentId: message.agentId, excerpt } })
-    .catch((e: unknown) => console.error("Apprendre ceci :", e));
+    .catch((e: unknown) => console.error("Learn this:", e));
 }

@@ -122,12 +122,12 @@ describe("se connecter", () => {
   });
 
   it("hors ligne : unreachable", async () => {
-    await rejects(requestCode("http://127.0.0.1:9", "camille@example.com"), "unreachable", "Orion n'arrive pas à joindre le service de connexion. Vérifie ta connexion à Internet.");
+    await rejects(requestCode("http://127.0.0.1:9", "camille@example.com"), "unreachable", "Orion can't reach the sign-in service. Check your internet connection.");
   });
 
   it("un serveur sans `accounts` : « Ton serveur doit être mis à jour », sans essayer de s'inscrire", async () => {
     sync.features = ["sync", "devices"];
-    await rejects(signInAs("camille@example.com"), "outdated", "Ton serveur doit être mis à jour.");
+    await rejects(signInAs("camille@example.com"), "outdated", "Your server needs to be updated.");
     assert.deepEqual(sync.calls, ["GET /orion/v1/health"]);
   });
 
@@ -219,8 +219,8 @@ describe("les appareils", () => {
     // L'iPhone est perdu : le Mac le déconnecte, et sa clé est refusée.
     await removeDevice(macAccess, iphone.device.id);
     const refused = await fetch(`${iphone.url}/orion/v1/devices`, { headers: { Authorization: `Bearer ${iphone.key}` } });
-    assert.equal(signedOutBy(refused.status, await refused.text()), "Cet appareil a été déconnecté.");
-    await rejects(listDevices(iphoneAccess), "device_revoked", "Cet appareil a été déconnecté.");
+    assert.equal(signedOutBy(refused.status, await refused.text()), "This device was signed out.");
+    await rejects(listDevices(iphoneAccess), "device_revoked", "This device was signed out.");
     assert.ok(!(await listDevices(macAccess)).some((d) => d.id === iphone.device.id));
 
     // Déjà déconnecté : rien à refaire.
@@ -245,8 +245,8 @@ describe("les refus de clé", () => {
   const body = (code: string) => JSON.stringify({ error: { code, message: "…" } });
 
   it("device_revoked et invalid_key déconnectent, avec le message du contrat", () => {
-    assert.equal(signedOutBy(401, body("device_revoked")), "Cet appareil a été déconnecté.");
-    assert.equal(signedOutBy(401, body("invalid_key")), "Ta connexion n'est plus valable.");
+    assert.equal(signedOutBy(401, body("device_revoked")), "This device was signed out.");
+    assert.equal(signedOutBy(401, body("invalid_key")), "Your sign-in is no longer valid.");
   });
 
   it("les autres refus, non", () => {

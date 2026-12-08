@@ -45,25 +45,25 @@ const VALUE = String.raw`[^.\n]{0,25}?(?::|=|\best\b|\bis\b|\bc'est\b)\s*["«“
 
 const DETECTORS: { label: string; find: (text: string) => Span[] }[] = [
   {
-    label: "un numéro de carte",
+    label: "a card number",
     find: (t) => spans(t, /(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/, (m) => luhn(m[0].replace(/\D/g, ""))),
   },
   {
-    label: "un IBAN",
+    label: "an IBAN",
     find: (t) => [
       ...spans(t, /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{1,4}){3,8}\b/i, (m) => ibanValid(m[0].replace(/\s/g, "").toUpperCase())),
       ...spans(t, /\b(?:iban|rib)\b\s*[:=]?\s*([A-Z0-9][A-Z0-9 ]{6,40}[A-Z0-9])/i, (m) => (m[1].match(/\d/g) ?? []).length >= 4, 1),
     ],
   },
   {
-    label: "un mot de passe ou un code",
+    label: "a password or a code",
     find: (t) => [
       ...spans(t, new RegExp(String.raw`(?<!gestionnaire de )\b(?:mots? de passe|password|passwd|passcode|mdp|digicode|\bpin\b|code (?:pin|secret|confidentiel|d'acc[eè]s|de (?:la )?porte|d'entr[ée]e|wi-?fi|de d[ée]verrouillage|du coffre|de l'alarme|de (?:la )?carte|de l'immeuble))${VALUE}`, "i"), () => true, 1),
       ...spans(t, /\b(?:digicode|code (?:pin|d'entr[ée]e|de (?:la )?porte|de l'immeuble|wi-?fi))\s+([A-Z0-9#*]{3,})\b/i, (m) => /\d/.test(m[1]), 1),
     ],
   },
   {
-    label: "une clé d'accès",
+    label: "an access key",
     find: (t) => [
       ...spans(t, /\b(?:sk|pk|rk)[-_](?:live|test|proj|ant)?[-_]?[A-Za-z0-9_-]{16,}/),
       ...spans(t, /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|glpat-[A-Za-z0-9_-]{16,}|or[dcs]_[A-Za-z0-9_-]{20,})/),

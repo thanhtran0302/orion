@@ -4,7 +4,7 @@
  */
 import type { VoiceOptions, VoiceResult, VoiceUpdate } from "../shared/types";
 
-const UNAVAILABLE = "Les messages vocaux ne sont disponibles que sur iPhone et iPad.";
+const UNAVAILABLE = "Voice messages are only available on iPhone and iPad.";
 
 export async function startVoice(_onUpdate: (update: VoiceUpdate) => void, _options?: VoiceOptions): Promise<void> {
   throw new Error(UNAVAILABLE);

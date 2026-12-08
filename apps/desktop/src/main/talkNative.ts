@@ -41,7 +41,7 @@ export function setShortcut(shortcut: TalkShortcut | undefined, press: () => voi
     else taken = true;
   } catch (e) {
     taken = true;
-    console.error(`Raccourci « Parler à Orion » : ${(e as Error).message}`);
+    console.error(`“Talk to Orion” shortcut: ${(e as Error).message}`);
   }
 }
 

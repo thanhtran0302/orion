@@ -48,7 +48,7 @@ extension OrionNativePlugin {
 
     @objc func pickFolder(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard let presenter = self.bridge?.viewController else { return call.reject("Fenêtre indisponible.") }
+            guard let presenter = self.bridge?.viewController else { return call.reject("Window unavailable.") }
             SharedFolders.shared.pick(from: presenter) { picked in call.resolve(picked) }
         }
     }
@@ -71,7 +71,7 @@ extension OrionNativePlugin {
 
     /// Le travail sur un dossier partagé, hors de la file principale ; une erreur part avec sa phrase.
     private func folders(_ call: CAPPluginCall, _ work: @escaping (String) throws -> [String: Any]) {
-        guard let bookmark = call.getString("bookmark") else { return call.reject("Dossier manquant.") }
+        guard let bookmark = call.getString("bookmark") else { return call.reject("Missing folder.") }
         SharedFolders.shared.queue.async {
             do {
                 call.resolve(try work(bookmark))
@@ -125,10 +125,10 @@ final class SharedFolders: NSObject, UIDocumentPickerDelegate {
 
     /// Ouvre le dossier d'un signet le temps de `body`.
     private func within<T>(_ bookmark: String, _ body: (URL) throws -> T) throws -> T {
-        guard let data = Data(base64Encoded: bookmark) else { throw DeviceData.Failure(message: "Ce dossier partagé est illisible : retire-le et choisis-le de nouveau.") }
+        guard let data = Data(base64Encoded: bookmark) else { throw DeviceData.Failure(message: "This shared folder is unreadable: remove it and choose it again.") }
         var stale = false
         guard let root = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else {
-            throw DeviceData.Failure(message: "Ce dossier partagé n'existe plus (déplacé ou supprimé) : l'utilisateur peut le choisir de nouveau dans Orion.")
+            throw DeviceData.Failure(message: "This shared folder no longer exists (moved or deleted): the user can choose it again in Orion.")
         }
         let access = root.startAccessingSecurityScopedResource()
         defer { if access { root.stopAccessingSecurityScopedResource() } }
@@ -138,7 +138,7 @@ final class SharedFolders: NSObject, UIDocumentPickerDelegate {
     /// `rel` dans le dossier, sans en sortir.
     private func target(_ root: URL, _ rel: String) throws -> URL {
         let url = (rel.isEmpty ? root : root.appendingPathComponent(rel)).standardizedFileURL.resolvingSymlinksInPath()
-        guard url.path == root.path || url.path.hasPrefix(root.path + "/") else { throw DeviceData.Failure(message: "Ce chemin sort du dossier partagé.") }
+        guard url.path == root.path || url.path.hasPrefix(root.path + "/") else { throw DeviceData.Failure(message: "This path goes outside the shared folder.") }
         // Un fichier d'iCloud pas encore téléchargé peut n'exister que sous la forme « .nom.icloud ».
         if !FileManager.default.fileExists(atPath: url.path) {
             let placeholder = url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent).icloud")
@@ -231,16 +231,16 @@ final class SharedFolders: NSObject, UIDocumentPickerDelegate {
         try within(bookmark) { root in
             let url = try target(root, rel)
             var coordination: NSError?
-            var result: Result<Data, Error> = .failure(DeviceData.Failure(message: "Le fichier n'a pas pu être lu."))
+            var result: Result<Data, Error> = .failure(DeviceData.Failure(message: "The file couldn't be read."))
             NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordination) { real in
                 let size = (try? real.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
                 if size > Self.readMax {
-                    result = .failure(DeviceData.Failure(message: "Ce fichier est trop lourd (\(size / 1_048_576) Mo) pour qu'Orion le lise sur l'iPhone : 25 Mo au plus."))
+                    result = .failure(DeviceData.Failure(message: "This file is too large (\(size / 1_048_576) MB) for Orion to read on the iPhone: 25 MB at most."))
                     return
                 }
                 result = Result { try Data(contentsOf: real) }
             }
-            if let coordination { throw DeviceData.Failure(message: "Le fichier n'a pas pu être ouvert (\(coordination.localizedDescription)).") }
+            if let coordination { throw DeviceData.Failure(message: "The file couldn't be opened (\(coordination.localizedDescription)).") }
             return try result.get()
         }
     }

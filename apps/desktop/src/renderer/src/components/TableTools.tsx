@@ -19,7 +19,7 @@ import { MessageContext } from "../lib/screen";
 /** Un tableau tel qu'il est affiché : la ligne des noms de colonnes, puis les lignes. */
 export type TableData = { head: string[]; rows: TableCell[][] };
 
-const COPIED = "Copié. Colle-le dans Numbers, Excel ou Google Sheets.";
+const COPIED = "Copied. Paste it into Numbers, Excel or Google Sheets.";
 
 /**
  * Ce que le tableau affiche, case par case : une pastille de fichier donne le nom du fichier, une @mention le prénom ;
@@ -55,7 +55,7 @@ function titleOf(el: HTMLElement | null, fallback: string): string {
 }
 
 /** « Tableau de Léa », « Tableau d'Orion ». */
-export const tableOf = (name: string | undefined) => (name ? `Tableau ${/^[aeiouyéèêh]/i.test(name) ? "d'" : "de "}${name}` : "Tableau");
+export const tableOf = (name: string | undefined) => (name ? `${/s$/i.test(name) ? `${name}'` : `${name}'s`} table` : "Table");
 
 /** Un tableau d'une réponse (Markdown) : dans son cadre arrondi, avec ses outils. */
 export function MarkdownTable({ children }: { children?: ReactNode }) {
@@ -135,10 +135,10 @@ export function TableTools({ children, title, frame, read = readTable }: { child
           isIOS ? (shown ? "opacity-100" : "pointer-events-none opacity-0") : "opacity-0 group-hover/table:opacity-100 focus-within:opacity-100"
         }`}
       >
-        <button type="button" onClick={stop(() => setOpen(titleOf(wrap.current, title)))} className={button} aria-label="Ouvrir le tableau en grand" title="Ouvrir en grand">
+        <button type="button" onClick={stop(() => setOpen(titleOf(wrap.current, title)))} className={button} aria-label="Open the table full size" title="Open full size">
           <Maximize2 size={14} />
         </button>
-        <button type="button" onClick={stop(() => void copyTable())} className={button} aria-label={copied ? "Tableau copié" : "Copier le tableau"} title={copied ? "Copié" : "Copier le tableau"}>
+        <button type="button" onClick={stop(() => void copyTable())} className={button} aria-label={copied ? "Table copied" : "Copy the table"} title={copied ? "Copied" : "Copy the table"}>
           {copied ? <Check size={14} /> : <Copy size={14} />}
         </button>
       </div>
@@ -279,15 +279,15 @@ export function TableDialog({ title, children, onClose, onCopy, copied }: { titl
         <header className="safe-top flex shrink-0 items-center gap-2 border-b border-border pr-2 pl-4">
           <h2 className="display min-w-0 flex-1 truncate py-2.5 text-[20px]">{title}</h2>
           <button type="button" onClick={onClose} className="touch-target rounded-full px-3 text-[17px] font-semibold text-accent">
-            Fermer
+            Close
           </button>
         </header>
-        {hint && <p className="shrink-0 bg-accent-soft px-4 py-2 text-[14px] text-accent">Tourne ton iPhone pour voir plus de colonnes.</p>}
+        {hint && <p className="shrink-0 bg-accent-soft px-4 py-2 text-[14px] text-accent">Turn your iPhone to see more columns.</p>}
         {content}
         <footer className="safe-bottom flex shrink-0 justify-center border-t border-border pt-2">
           <button type="button" onClick={onCopy} className="flex items-center gap-2 rounded-full px-4 py-2.5 text-[17px] font-medium text-accent">
             {copied ? <Check size={19} /> : <Copy size={19} />}
-            {copied ? "Copié" : "Copier le tableau"}
+            {copied ? "Copied" : "Copy the table"}
           </button>
         </footer>
         {status}
@@ -310,21 +310,21 @@ export function TableDialog({ title, children, onClose, onCopy, copied }: { titl
         <header className="flex shrink-0 items-center gap-3 border-b border-border py-3 pr-3 pl-6">
           <h2 className="display min-w-0 flex-1 truncate text-[19px]">{title}</h2>
           <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-border p-0.5" role="group" aria-label="Zoom">
-            <button type="button" onClick={() => step(-1)} disabled={zoom <= 0.5} className={`${tool} disabled:opacity-40`} aria-label="Réduire" title="Réduire (⌘−)">
+            <button type="button" onClick={() => step(-1)} disabled={zoom <= 0.5} className={`${tool} disabled:opacity-40`} aria-label="Zoom out" title="Zoom out (⌘−)">
               <Minus size={14} />
             </button>
-            <button type="button" onClick={() => zoomTo(1)} className="w-14 rounded-full py-1 text-center text-[13px] font-medium tabular-nums hover:bg-hover" title="Taille réelle (⌘0)">
+            <button type="button" onClick={() => zoomTo(1)} className="w-14 rounded-full py-1 text-center text-[13px] font-medium tabular-nums hover:bg-hover" title="Actual size (⌘0)">
               {Math.round(zoom * 100)} %
             </button>
-            <button type="button" onClick={() => step(1)} disabled={zoom >= 2} className={`${tool} disabled:opacity-40`} aria-label="Agrandir" title="Agrandir (⌘+)">
+            <button type="button" onClick={() => step(1)} disabled={zoom >= 2} className={`${tool} disabled:opacity-40`} aria-label="Zoom in" title="Zoom in (⌘+)">
               <Plus size={14} />
             </button>
           </div>
           <button type="button" onClick={onCopy} className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[13px] font-medium hover:bg-hover">
             {copied ? <Check size={14} /> : <Copy size={14} />}
-            {copied ? "Copié" : "Copier le tableau"}
+            {copied ? "Copied" : "Copy the table"}
           </button>
-          <button type="button" onClick={onClose} className={tool} aria-label="Fermer" title="Fermer (Échap)">
+          <button type="button" onClick={onClose} className={tool} aria-label="Close" title="Close (Esc)">
             <X size={16} />
           </button>
         </header>

@@ -237,7 +237,7 @@ export function codeLimit(typed: { at: number; domain: string }[], domain: strin
   return null;
 }
 
-export const CODE_MASK = "[code masqué]";
+export const CODE_MASK = "[code hidden]";
 
 /** Le message, ses codes remplacés quand il parle d'un code ; tel quel sinon. */
 export function maskCodes(text: string): string {
@@ -397,13 +397,13 @@ export function sentSince(db: DatabaseSync, target: string, text: string, since:
 
 export type Call = { at: number; duration: number; outgoing: boolean; answered: boolean; number: string; name?: string; kind: string };
 
-const PROVIDERS: Record<string, string> = { "com.apple.Telephony": "téléphone", "com.apple.FaceTime": "FaceTime", "net.whatsapp.WhatsApp": "WhatsApp" };
+const PROVIDERS: Record<string, string> = { "com.apple.Telephony": "phone", "com.apple.FaceTime": "FaceTime", "net.whatsapp.WhatsApp": "WhatsApp" };
 
 function callKind(type: number, provider: string): string {
-  if (type === 8) return "FaceTime vidéo";
+  if (type === 8) return "FaceTime video";
   if (type === 16) return "FaceTime audio";
   if (PROVIDERS[provider]) return PROVIDERS[provider];
-  if (type === 1 || !provider) return "téléphone";
+  if (type === 1 || !provider) return "phone";
   return provider.split(".").pop() ?? provider;
 }
 

@@ -13,34 +13,34 @@ const cron = (expr: string) => scheduleText({ kind: "cron", expr }, PARIS, NOW);
 
 describe("un horaire en mots", () => {
   it("les horaires que les agents écrivent le plus", () => {
-    assert.equal(cron("0 8 * * *"), "Chaque jour à 8 h");
-    assert.equal(cron("30 8 * * *"), "Chaque jour à 8 h 30");
-    assert.equal(cron("0 8 * * 1"), "Chaque lundi à 8 h");
-    assert.equal(cron("0 9 * * 1-5"), "Du lundi au vendredi à 9 h");
-    assert.equal(cron("0 10 * * 0,6"), "Le week-end à 10 h");
-    assert.equal(cron("0 18 * * 1,3,5"), "Le lundi, mercredi et vendredi à 18 h");
-    assert.equal(cron("0 8,14,16,20 * * *"), "Chaque jour à 8 h, 14 h, 16 h et 20 h");
-    assert.equal(cron("0 9 1 * *"), "Le 1er de chaque mois à 9 h");
-    assert.equal(cron("0 */2 * * *"), "Toutes les 2 heures");
-    assert.equal(cron("*/15 * * * *"), "Toutes les 15 min");
+    assert.equal(cron("0 8 * * *"), "Every day at 8 AM");
+    assert.equal(cron("30 8 * * *"), "Every day at 8:30 AM");
+    assert.equal(cron("0 8 * * 1"), "Every Monday at 8 AM");
+    assert.equal(cron("0 9 * * 1-5"), "Monday to Friday at 9 AM");
+    assert.equal(cron("0 10 * * 0,6"), "On weekends at 10 AM");
+    assert.equal(cron("0 18 * * 1,3,5"), "On Monday, Wednesday and Friday at 6 PM");
+    assert.equal(cron("0 8,14,16,20 * * *"), "Every day at 8 AM, 2 PM, 4 PM and 8 PM");
+    assert.equal(cron("0 9 1 * *"), "On the 1st of every month at 9 AM");
+    assert.equal(cron("0 */2 * * *"), "Every 2 hours");
+    assert.equal(cron("*/15 * * * *"), "Every 15 min");
   });
 
   it("ce qui ne se dit pas simplement reste au réglage de l'agent, jamais en expression", () => {
-    assert.equal(cron("0 8 1-7 * 1"), "Selon le réglage de ton agent");
-    assert.equal(cron("0 8 * 1 *"), "Selon le réglage de ton agent");
-    assert.equal(scheduleText(null, PARIS, NOW), "Selon le réglage de ton agent");
+    assert.equal(cron("0 8 1-7 * 1"), "As set by your agent");
+    assert.equal(cron("0 8 * 1 *"), "As set by your agent");
+    assert.equal(scheduleText(null, PARIS, NOW), "As set by your agent");
   });
 
   it("les intervalles et les rappels uniques", () => {
-    assert.equal(scheduleText({ kind: "interval", minutes: 40 }, PARIS, NOW), "Toutes les 40 min");
-    assert.equal(scheduleText({ kind: "interval", minutes: 120 }, PARIS, NOW), "Toutes les 2 heures");
-    assert.equal(scheduleText({ kind: "once", at: "2026-10-30T09:00:00+01:00" }, PARIS, NOW), "Demain à 9 h");
+    assert.equal(scheduleText({ kind: "interval", minutes: 40 }, PARIS, NOW), "Every 40 min");
+    assert.equal(scheduleText({ kind: "interval", minutes: 120 }, PARIS, NOW), "Every 2 hours");
+    assert.equal(scheduleText({ kind: "once", at: "2026-10-30T09:00:00+01:00" }, PARIS, NOW), "Tomorrow at 9 AM");
   });
 
   it("quand : aujourd'hui, demain, un jour de la semaine, ou une date", () => {
-    assert.equal(whenText(Date.parse("2026-10-29T18:30:00+01:00"), PARIS, NOW), "aujourd'hui à 18 h 30");
-    assert.equal(whenText(Date.parse("2026-11-02T08:00:00+01:00"), PARIS, NOW), "lundi à 8 h");
-    assert.equal(whenText(Date.parse("2026-11-12T08:00:00+01:00"), PARIS, NOW), "jeudi 12 nov. à 8 h");
+    assert.equal(whenText(Date.parse("2026-10-29T18:30:00+01:00"), PARIS, NOW), "today at 6:30 PM");
+    assert.equal(whenText(Date.parse("2026-11-02T08:00:00+01:00"), PARIS, NOW), "Monday at 8 AM");
+    assert.equal(whenText(Date.parse("2026-11-12T08:00:00+01:00"), PARIS, NOW), "Thursday, Nov 12 at 8 AM");
   });
 });
 
@@ -62,8 +62,8 @@ describe("l'éditeur « Quand »", () => {
   });
 
   it("sa phrase, pendant qu'on le règle", () => {
-    assert.equal(editableText({ mode: "days", days: [1], time: "08:00" }, PARIS, NOW), "Chaque lundi à 8 h");
-    assert.equal(editableText({ mode: "once", date: "2026-11-01", time: "09:30" }, PARIS, NOW), "Le 01/11/2026 à 9 h 30");
+    assert.equal(editableText({ mode: "days", days: [1], time: "08:00" }, PARIS, NOW), "Every Monday at 8 AM");
+    assert.equal(editableText({ mode: "once", date: "2026-11-01", time: "09:30" }, PARIS, NOW), "On 11/01/2026 at 9:30 AM");
   });
 });
 

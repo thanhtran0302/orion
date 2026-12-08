@@ -128,32 +128,32 @@ export function stepsOf(raw: unknown): DeployStep[] {
 
 // ---------------------------------------------------------------- Les phrases
 
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** « En ligne », « Arrêté », « En erreur · 12 redémarrages ». */
 export function processWords(p: Pick<ProjectProcess, "status" | "restarts">): string {
   switch (p.status) {
     case "online":
-      return "En ligne";
+      return "Live";
     case "stopped":
-      return "Arrêté";
+      return "Stopped";
     case "errored":
-      return p.restarts > 0 ? `En erreur · ${plural(p.restarts, "redémarrage", "redémarrages")}` : "En erreur";
+      return p.restarts > 0 ? `Error · ${plural(p.restarts, "restart", "restarts")}` : "Error";
     case "launching":
-      return "Démarre…";
+      return "Starting…";
     case "stopping":
-      return "S'arrête…";
+      return "Stopping…";
     default:
-      return "État inconnu";
+      return "Unknown state";
   }
 }
 
 /** « à jour », « 2 commits pas poussés », « 3 commits à récupérer ». */
 export function copyWords(dev: Pick<ProjectCopy, "ahead" | "behind">): string {
-  if (dev.ahead <= 0 && dev.behind <= 0) return "à jour";
+  if (dev.ahead <= 0 && dev.behind <= 0) return "up to date";
   const parts: string[] = [];
-  if (dev.ahead > 0) parts.push(plural(dev.ahead, "commit pas poussé", "commits pas poussés"));
-  if (dev.behind > 0) parts.push(dev.ahead > 0 ? `${dev.behind} à récupérer` : plural(dev.behind, "commit à récupérer", "commits à récupérer"));
+  if (dev.ahead > 0) parts.push(plural(dev.ahead, "unpushed commit", "unpushed commits"));
+  if (dev.behind > 0) parts.push(dev.ahead > 0 ? `${dev.behind} to pull` : plural(dev.behind, "commit to pull", "commits to pull"));
   return parts.join(" · ");
 }
 
@@ -170,17 +170,17 @@ export function lineCounts(files: readonly Pick<ProjectFile, "added" | "removed"
 
 /** « 3 fichiers modifiés · +42 −7 ». */
 export function filesWords(files: readonly ProjectFile[]): string {
-  if (files.length === 0) return "Aucun fichier modifié";
-  return `${plural(files.length, "fichier modifié", "fichiers modifiés")} · ${lineCounts(files)}`;
+  if (files.length === 0) return "No files changed";
+  return `${plural(files.length, "file changed", "files changed")} · ${lineCounts(files)}`;
 }
 
 /** Le titre de la carte d'une réponse : « Changements · Buy House · 3 fichiers · +42 −7 ». */
 export function changesTitle(name: string, files: readonly ProjectFile[]): string {
-  return `Changements · ${name} · ${plural(files.length, "fichier", "fichiers")} · ${lineCounts(files)}`;
+  return `Changes · ${name} · ${plural(files.length, "file", "files")} · ${lineCounts(files)}`;
 }
 
 /** Ce que veut dire chaque lettre de git, pour un fichier. */
-export const FILE_WORDS: Record<ProjectFileStatus, string> = { M: "Modifié", A: "Ajouté", D: "Supprimé", R: "Renommé", "?": "Nouveau" };
+export const FILE_WORDS: Record<ProjectFileStatus, string> = { M: "Modified", A: "Added", D: "Deleted", R: "Renamed", "?": "New" };
 
 /** Une mise en ligne réussie : le service la dit finie, et toutes ses étapes ont fini sans erreur. */
 export function deployed(deploy: Pick<ProjectDeploy, "state" | "steps">): boolean {
@@ -190,7 +190,7 @@ export function deployed(deploy: Pick<ProjectDeploy, "state" | "steps">): boolea
 /** « · lancée par toi » : le service dit « user » ou « agent », jamais à montrer tels quels. */
 function deployBy(by: string | undefined): string {
   if (!by) return "";
-  return ` · lancée par ${by === "user" ? "toi" : by === "agent" ? "l'agent Dev" : by}`;
+  return ` · started by ${by === "user" ? "you" : by === "agent" ? "the Dev agent" : by}`;
 }
 
 /**
@@ -199,20 +199,20 @@ function deployBy(by: string | undefined): string {
  */
 export function deployWords(name: string, deploy: ProjectDeploy): string {
   const by = deployBy(deploy.by);
-  if (deploy.state === "running") return `Mise en ligne en cours${by}`;
-  if (deployed(deploy)) return `${name} est en ligne : toutes les étapes ont réussi${by}.`;
+  if (deploy.state === "running") return `Deploying${by}`;
+  if (deployed(deploy)) return `${name} is live: all steps succeeded${by}.`;
   const failed = deploy.steps?.find((s) => s.code !== 0);
   if (deploy.error) return `${deploy.error.replace(/[.\s]+$/, "")}${by}.`;
-  return failed ? `La mise en ligne s'est arrêtée sur « ${failed.command} »${by}.` : `La mise en ligne n'a pas abouti${by}.`;
+  return failed ? `The deployment stopped at “${failed.command}”${by}.` : `The deployment didn't go through${by}.`;
 }
 
 /** Les pannes qu'on sait reconnaître dans ce qu'une étape a écrit, de la plus parlante à la plus vague. */
 const STEP_REASONS: [RegExp, string][] = [
-  [/could not read Username|Authentication failed|Permission denied \(publickey\)|Repository not found/i, "Le serveur n'a pas pu se connecter à GitHub pour récupérer le code."],
-  [/would be overwritten by (merge|checkout)|commit your changes or stash them/i, "Des fichiers changés à la main sur le serveur bloquent la récupération du code : il faut d'abord les committer ou les mettre de côté."],
-  [/Not possible to fast-forward|have diverged|divergent branches/i, "Le serveur a des commits que GitHub n'a pas : la récupération du code ne peut pas avancer toute seule."],
-  [/No space left on device|ENOSPC/i, "Le disque du serveur est plein."],
-  [/command not found|: not found$/im, "Une commande de cette étape n'existe pas sur le serveur."],
+  [/could not read Username|Authentication failed|Permission denied \(publickey\)|Repository not found/i, "The server couldn't connect to GitHub to fetch the code."],
+  [/would be overwritten by (merge|checkout)|commit your changes or stash them/i, "Files changed by hand on the server are blocking the code fetch: they need to be committed or set aside first."],
+  [/Not possible to fast-forward|have diverged|divergent branches/i, "The server has commits that GitHub doesn't: the code fetch can't move forward on its own."],
+  [/No space left on device|ENOSPC/i, "The server's disk is full."],
+  [/command not found|: not found$/im, "A command in this step doesn't exist on the server."],
 ];
 
 /** Pourquoi une étape a échoué, en mots, quand sa sortie le dit clairement ; null sinon (sa sortie reste à lire). */
@@ -269,7 +269,7 @@ export function patchLines(patch: string): PatchLine[] {
     } else if (raw.startsWith(" ")) {
       out.push({ kind: "context", text: raw.slice(1), old: left++, new: right++ });
     } else if (raw.startsWith("\\")) {
-      out.push({ kind: "note", text: "Pas de retour à la ligne à la fin du fichier", old: null, new: null });
+      out.push({ kind: "note", text: "No newline at end of file", old: null, new: null });
     } else {
       // Un autre fichier commence (`diff --git …`) : son en-tête n'est pas repris.
       inHunk = false;
@@ -283,9 +283,9 @@ export function patchLines(patch: string): PatchLine[] {
 /** Sa fiche : un rôle d'une ligne et une mission courte, comme les agents des équipes prêtes. */
 export const DEV_AGENT = {
   name: "Dev",
-  role: "Code sur tes projets : il lit, change, teste, puis te montre ce qu'il a fait.",
+  role: "Codes on your projects: it reads, changes, tests, then shows you what it did.",
   instructions:
-    "Tu t'occupes des projets de code de l'utilisateur, sur son serveur. Tu corriges ce qui ne marche pas et tu ajoutes ce qu'il demande, par petites touches, en suivant la façon de faire de chaque projet. Tu lances les tests et le build avant de lui répondre, et tu lui montres tes changements pour qu'il les relise. Tu ne pousses rien et tu ne mets rien en ligne sans qu'il te le demande.",
+    "You take care of the user's code projects, on their server. You fix what doesn't work and add what they ask for, in small steps, following each project's way of doing things. You run the tests and the build before replying, and you show them your changes so they can review them. You don't push anything or put anything live unless they ask you to.",
   color: "green",
 } as const;
 

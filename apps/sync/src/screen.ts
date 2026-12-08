@@ -55,7 +55,7 @@ export async function watchScreen(viewer?: string): Promise<{ ticket: string; pa
     try {
       await call(() => startDisplay());
     } catch (e) {
-      throw new ScreenError(503, `L'écran n'a pas pu s'allumer : ${(e as Error).message}`);
+      throw new ScreenError(503, `The screen couldn't turn on: ${(e as Error).message}`);
     }
   }
   const watched = await call(() => observeDisplay(viewer));
@@ -93,15 +93,15 @@ function view(status: DisplayStatus, viewer?: string): ScreenState {
 
 /** Une demande à l'écran, avec des erreurs prêtes à afficher. */
 async function call<T>(task: () => Promise<T>): Promise<T> {
-  if (!screenAvailable()) throw new ScreenError(404, "L'écran des agents n'est pas installé sur ce serveur.");
+  if (!screenAvailable()) throw new ScreenError(404, "The agents' screen isn't installed on this server.");
   try {
     return await task();
   } catch (e) {
     if (!(e instanceof RpcError)) throw e;
-    if (e.kind === "unreachable") throw new ScreenError(503, "L'écran de ton agent ne répond pas pour le moment.");
-    if (e.kind === "closed") throw new ScreenError(503, "La connexion à l'écran s'est coupée. Réessaie.");
-    if (e.kind === "timeout") throw new ScreenError(504, "L'écran ne répond pas.");
+    if (e.kind === "unreachable") throw new ScreenError(503, "Your agent's screen isn't responding right now.");
+    if (e.kind === "closed") throw new ScreenError(503, "The connection to the screen was cut. Try again.");
+    if (e.kind === "timeout") throw new ScreenError(504, "The screen isn't responding.");
     // `viewer_mismatch` : un spectateur que Hermes ne reconnaît pas (le service s'est reconnecté depuis).
-    throw new ScreenError(e.reason === "viewer_mismatch" ? 409 : 502, e.message || "Erreur de l'écran.");
+    throw new ScreenError(e.reason === "viewer_mismatch" ? 409 : 502, e.message || "Screen error.");
   }
 }

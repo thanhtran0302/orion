@@ -36,9 +36,9 @@ describe("« Apprendre ceci » sous une réponse", () => {
   });
 
   it("la consigne de l'agent reconnaît le message, et demande une méthode générale en carte", () => {
-    assert.ok(LEARN_NOTE.includes(`« ${LEARN_TEXT} »`));
+    assert.ok(LEARN_NOTE.includes(`“${LEARN_TEXT}”`));
     assert.match(LEARN_NOTE, /orion-skill/);
-    assert.match(LEARN_NOTE, /pas le récit de cette conversation/);
+    assert.match(LEARN_NOTE, /not the story of this conversation/);
   });
 });
 
@@ -49,9 +49,9 @@ describe("après « Mettre à jour »", () => {
   ];
 
   it("dit ce qui est à jour, et ce qui n'a pas pu l'être", () => {
-    assert.equal(updatedNotice(updates, ["facture-pro"], []), "« Faire une facture » est à jour.");
-    assert.equal(updatedNotice(updates, ["facture-pro", "meteo"], []), "2 savoir-faire sont à jour.");
-    assert.equal(updatedNotice(updates, ["facture-pro"], ["meteo"]), "« Faire une facture » est à jour. « Donner la météo » n'a pas pu être mis à jour.");
-    assert.equal(updatedNotice(updates, [], []), "Tes savoir-faire sont à jour.");
+    assert.equal(updatedNotice(updates, ["facture-pro"], []), "“Faire une facture” is up to date.");
+    assert.equal(updatedNotice(updates, ["facture-pro", "meteo"], []), "2 skills are up to date.");
+    assert.equal(updatedNotice(updates, ["facture-pro"], ["meteo"]), "“Faire une facture” is up to date. “Donner la météo” couldn't be updated.");
+    assert.equal(updatedNotice(updates, [], []), "Your skills are up to date.");
   });
 });

@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cleanVoice, defaultVoice, followUp, frenchVoices, matchVoice, speakOptions, spokenText, utterances, voiceLabel, voiceQuality } from "../src/shared/speech.ts";
+import { cleanVoice, defaultVoice, followUp, listedVoices, matchVoice, speakOptions, spokenText, utterances, voiceLabel, voiceQuality } from "../src/shared/speech.ts";
 import type { SpeechVoice } from "../src/shared/types.ts";
 
 const fence = (language: string, body: unknown) => `\`\`\`${language}\n${typeof body === "string" ? body : JSON.stringify(body)}\n\`\`\``;
@@ -23,7 +23,7 @@ describe("ce que la voix dit d'une réponse", () => {
     ].join("\n");
     assert.equal(
       spokenText(text),
-      "Voici les trois offres : Offre, Prix, Remarque. Harmonie : 42 € par mois, dentaire bien remboursé. MAAF : 38 €, moins bien pour les lunettes. Mon conseil : Harmonie.",
+      "Voici les trois offres : Offre, Prix, Remarque. Harmonie: 42 € per mois, dentaire bien remboursé. MAAF: 38 €, moins bien pour les lunettes. Mon conseil : Harmonie.",
     );
   });
 
@@ -33,17 +33,17 @@ describe("ce que la voix dit d'une réponse", () => {
       { title: "MAAF", price: "38 €", url: "https://www.maaf.fr" },
       { title: "Alan" },
     ];
-    assert.equal(spokenText(fence("orion-cards", { cards })), "J'ai mis trois fiches dans la conversation : Harmonie, 42 € ; MAAF, 38 € ; et une autre.");
-    assert.equal(spokenText(fence("orion-cards", [...cards, { title: "Luko" }])), "J'ai mis quatre fiches dans la conversation : Harmonie, 42 € ; MAAF, 38 € ; et deux autres.");
-    assert.equal(spokenText(fence("orion-cards", [{ title: "Harmonie" }])), "J'ai mis une fiche dans la conversation : Harmonie.");
+    assert.equal(spokenText(fence("orion-cards", { cards })), "I put three cards in the conversation: Harmonie, 42 €; MAAF, 38 €; and one more.");
+    assert.equal(spokenText(fence("orion-cards", [...cards, { title: "Luko" }])), "I put four cards in the conversation: Harmonie, 42 €; MAAF, 38 €; and two more.");
+    assert.equal(spokenText(fence("orion-cards", [{ title: "Harmonie" }])), "I put a card in the conversation: Harmonie.");
   });
 
   it("les liens se disent par leur texte, une adresse nue devient « un lien »", () => {
-    assert.equal(spokenText("Réserve sur [SNCF Connect](https://www.sncf-connect.com/billet). Sinon : https://www.ouigo.com/fr"), "Réserve sur SNCF Connect. Sinon : un lien.");
+    assert.equal(spokenText("Réserve sur [SNCF Connect](https://www.sncf-connect.com/billet). Sinon : https://www.ouigo.com/fr"), "Réserve sur SNCF Connect. Sinon : a link.");
   });
 
   it("un bloc de code n'est pas lu", () => {
-    assert.equal(spokenText(`Lance ceci :\n${fence("bash", "rm -rf ~/Téléchargements/*.tmp")}\nC'est tout.`), "Lance ceci : Je t'ai mis un passage à copier. C'est tout.");
+    assert.equal(spokenText(`Lance ceci :\n${fence("bash", "rm -rf ~/Téléchargements/*.tmp")}\nC'est tout.`), "Lance ceci : I put a passage for you to copy. C'est tout.");
   });
 
   it("un emoji seul ne dit rien, ni les symboles de Markdown", () => {
@@ -56,20 +56,20 @@ describe("ce que la voix dit d'une réponse", () => {
   });
 
   it("les blocs d'Orion : une phrase, ou rien", () => {
-    assert.equal(spokenText(fence("orion-file", { path: "/srv/orion-travail/CV Thanh Tran.pdf", name: "CV Thanh Tran.pdf" })), "Le document « CV Thanh Tran » est prêt.");
-    assert.equal(spokenText(fence("orion-screen", { task: "Connecte-toi à ton compte Leboncoin." })), "À toi de jouer : Connecte-toi à ton compte Leboncoin.");
-    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://cfspart.impots.gouv.fr", label: "Impôts" })), "Range tes identifiants d'Impôts dans ton coffre, juste en dessous.");
-    assert.equal(spokenText(fence("orion-mission", { to: "Marc", mission: "Compare les devis." })), "Je confie une mission à Marc.");
-    assert.equal(spokenText(fence("orion-lesson", { erreur: "J'ai donné le TTC.", pourquoi: "Tu factures en HT.", lecon: "Pour un devis, je donne d'abord le HT." })), "Je te propose de retenir une leçon : Pour un devis, je donne d'abord le HT.");
-    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://particulier.edf.fr", label: "EDF" })), "Range tes identifiants d'EDF dans ton coffre, juste en dessous.");
-    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://www.ameli.fr", label: "Ameli" })), "Range tes identifiants d'Ameli dans ton coffre, juste en dessous.");
-    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://www.leboncoin.fr", label: "Leboncoin" })), "Range tes identifiants de Leboncoin dans ton coffre, juste en dessous.");
-    assert.equal(spokenText(fence("orion-secret", { kind: "address", origin: "https://www.fnac.com", label: "Fnac" })), "Range ton adresse pour Fnac dans ton coffre, juste en dessous.");
+    assert.equal(spokenText(fence("orion-file", { path: "/srv/orion-travail/CV Thanh Tran.pdf", name: "CV Thanh Tran.pdf" })), "The document “CV Thanh Tran” is ready.");
+    assert.equal(spokenText(fence("orion-screen", { task: "Connecte-toi à ton compte Leboncoin." })), "Your turn: Connecte-toi à ton compte Leboncoin.");
+    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://cfspart.impots.gouv.fr", label: "Impôts" })), "Save your sign-in details for Impôts in your vault, just below.");
+    assert.equal(spokenText(fence("orion-mission", { to: "Marc", mission: "Compare les devis." })), "I'm giving a mission to Marc.");
+    assert.equal(spokenText(fence("orion-lesson", { erreur: "J'ai donné le TTC.", pourquoi: "Tu factures en HT.", lecon: "Pour un devis, je donne d'abord le HT." })), "I suggest remembering a lesson: Pour un devis, je donne d'abord le HT.");
+    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://particulier.edf.fr", label: "EDF" })), "Save your sign-in details for EDF in your vault, just below.");
+    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://www.ameli.fr", label: "Ameli" })), "Save your sign-in details for Ameli in your vault, just below.");
+    assert.equal(spokenText(fence("orion-secret", { kind: "login", origin: "https://www.leboncoin.fr", label: "Leboncoin" })), "Save your sign-in details for Leboncoin in your vault, just below.");
+    assert.equal(spokenText(fence("orion-secret", { kind: "address", origin: "https://www.fnac.com", label: "Fnac" })), "Save your address for Fnac in your vault, just below.");
     // Une clé d'accès : le coffre ne la garde pas, la carte le dit ; rien à dire à voix haute.
     assert.equal(spokenText(fence("orion-secret", { kind: "api_key", service: "Semrush" })), "");
-    assert.equal(spokenText(fence("orion-agent", { name: "Léa", role: "Assistante" })), "Je te propose un nouvel agent, Léa.");
-    assert.equal(spokenText(fence("orion-group", { name: "Vacances", members: [] })), "Je te propose un groupe, Vacances.");
-    assert.equal(spokenText(fence("orion-agent-remove", { name: "Léa" })), "Je te propose de supprimer l'agent Léa.");
+    assert.equal(spokenText(fence("orion-agent", { name: "Léa", role: "Assistante" })), "I suggest a new agent, Léa.");
+    assert.equal(spokenText(fence("orion-group", { name: "Vacances", members: [] })), "I suggest a group, Vacances.");
+    assert.equal(spokenText(fence("orion-agent-remove", { name: "Léa" })), "I suggest deleting the agent Léa.");
     assert.equal(spokenText(`C'est noté.\n${fence("orion-memory", { add: "Aime le thé" })}`), "C'est noté.");
     assert.equal(spokenText(fence("orion-document", { id: "37ef", summary: "Notes" })), "");
   });
@@ -162,47 +162,46 @@ describe("lire une réponse pendant qu'elle s'écrit", () => {
   });
 });
 
-const voice = (name: string, language = "fr-FR", quality: SpeechVoice["quality"] = voiceQuality(name)): SpeechVoice => ({ id: `${language}.${name}`, name, language, quality });
+const voice = (name: string, language = "en-US", quality: SpeechVoice["quality"] = voiceQuality(name)): SpeechVoice => ({ id: `${language}.${name}`, name, language, quality });
 
 describe("la voix de chaque agent", () => {
-  // Les voix d'un Mac en français (la fenêtre les nomme ainsi), et celles d'un iPhone.
+  // Les voix d'un Mac en anglais (la fenêtre les nomme ainsi), et celles d'un iPhone.
   const mac = [
-    voice("Eddy (Français (France))"),
-    voice("Eddy (Français (Canada))", "fr-CA"),
-    voice("Thomas"),
-    voice("Amélie", "fr-CA"),
-    voice("Grandma (Français (France))"),
-    voice("Audrey (Enhanced)"),
-    voice("Samantha", "en-US"),
+    voice("Eddy (English (US))"),
+    voice("Eddy (English (UK))", "en-GB"),
+    voice("Samantha"),
+    voice("Daniel", "en-GB"),
+    voice("Grandma (English (US))"),
+    voice("Ava (Enhanced)"),
+    voice("Thomas", "fr-FR"),
   ];
-  const iphone = [voice("Thomas"), voice("Audrey (améliorée)", "fr-FR", "enhanced"), voice("Amélie", "fr-CA"), voice("Eddy (français (France))")];
+  const iphone = [voice("Samantha"), voice("Ava (Premium)"), voice("Daniel", "en-GB"), voice("Eddy (English (US))")];
 
-  it("la liste : la France d'abord, les plus belles en tête, les voix de fantaisie à la fin, rien d'autre que le français", () => {
+  it("la liste : les États-Unis d'abord, les plus belles en tête, les voix de fantaisie à la fin, rien d'autre que l'anglais", () => {
     assert.deepEqual(
-      frenchVoices([...mac, voice("Thomas")]).map(voiceLabel),
-      ["Audrey (améliorée)", "Thomas", "Eddy", "Grandma", "Amélie (Canada)", "Eddy (Canada)"],
+      listedVoices([...mac, voice("Samantha")]).map(voiceLabel),
+      ["Ava (enhanced)", "Samantha", "Eddy", "Grandma", "Daniel (UK)", "Eddy (UK)"],
     );
   });
 
   it("la même voix sur un autre appareil, sinon la même d'une autre qualité, dans sa langue d'abord", () => {
-    assert.equal(matchVoice(mac, { name: "Thomas", language: "fr-FR" })?.name, "Thomas");
-    assert.equal(matchVoice(mac, { name: "Audrey (améliorée)", language: "fr-FR" })?.name, "Audrey (Enhanced)");
-    assert.equal(matchVoice(iphone, { name: "Audrey (Enhanced)", language: "fr-FR" })?.name, "Audrey (améliorée)");
-    assert.equal(matchVoice(mac, { name: "Eddy (français (Canada))", language: "fr-CA" })?.language, "fr-CA");
-    assert.equal(matchVoice(mac, { name: "Eddy (French (France))", language: "fr_FR" })?.language, "fr-FR");
-    assert.equal(matchVoice(iphone, { name: "Grandma (Français (France))", language: "fr-FR" }), undefined);
-    assert.equal(matchVoice(mac, { name: "Samantha", language: "en-US" }), undefined);
+    assert.equal(matchVoice(mac, { name: "Samantha", language: "en-US" })?.name, "Samantha");
+    assert.equal(matchVoice(mac, { name: "Ava (Premium)", language: "en-US" })?.name, "Ava (Enhanced)");
+    assert.equal(matchVoice(iphone, { name: "Ava (Enhanced)", language: "en-US" })?.name, "Ava (Premium)");
+    assert.equal(matchVoice(mac, { name: "Eddy (english (UK))", language: "en-GB" })?.language, "en-GB");
+    assert.equal(matchVoice(mac, { name: "Eddy (English (United States))", language: "en_US" })?.language, "en-US");
+    assert.equal(matchVoice(iphone, { name: "Grandma (English (US))", language: "en-US" }), undefined);
+    assert.equal(matchVoice(mac, { name: "Thomas", language: "fr-FR" }), undefined);
     assert.equal(matchVoice(mac, undefined), undefined);
   });
 
-  it("la voix par défaut : une voix améliorée de France si elle est là, sinon une voix ordinaire, jamais de fantaisie", () => {
-    assert.equal(defaultVoice(mac)?.name, "Audrey (Enhanced)");
-    assert.equal(defaultVoice(mac.filter((v) => !v.name.startsWith("Audrey")))?.name, "Thomas");
-    assert.equal(defaultVoice([voice("Grandma (Français (France))"), voice("Jacques (Français (France))")])?.name, "Jacques (Français (France))");
-    assert.equal(defaultVoice([voice("Amélie", "fr-CA")])?.name, "Amélie");
-    assert.equal(defaultVoice([voice("Samantha", "en-US")]), undefined);
+  it("la voix par défaut : une voix améliorée des États-Unis si elle est là, sinon une voix ordinaire, jamais de fantaisie", () => {
+    assert.equal(defaultVoice(mac)?.name, "Ava (Enhanced)");
+    assert.equal(defaultVoice(mac.filter((v) => !v.name.startsWith("Ava")))?.name, "Samantha");
+    assert.equal(defaultVoice([voice("Grandma (English (US))"), voice("Fred (English (US))")])?.name, "Fred (English (US))");
+    assert.equal(defaultVoice([voice("Daniel", "en-GB")])?.name, "Daniel");
+    assert.equal(defaultVoice([voice("Thomas", "fr-FR")]), undefined);
   });
-
   it("la fiche ne garde qu'une voix propre", () => {
     assert.deepEqual(cleanVoice({ name: "  Audrey  (améliorée) ", language: "fr-FR", speakReplies: true, extra: 1 }), { name: "Audrey (améliorée)", language: "fr-FR", speakReplies: true });
     assert.deepEqual(cleanVoice({ speakReplies: "oui", language: "fr-FR" }), undefined);

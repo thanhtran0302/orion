@@ -22,11 +22,11 @@ const check = (ideas: unknown[], routines: { name: string; expr?: string; conver
 describe("le rêve de nuit", () => {
   it("la tâche reçoit les demandes avec leur repère, les routines et les idées refusées, au tutoiement choisi", () => {
     const tu = dreamPrompt(lines, ["Point du lundi"], ["Météo"], "Europe/Paris", true);
-    assert.match(tu, /^\[m1\] lun\. 26\/10 08:05 · Orion : Fais-moi le point sur mes factures$/m);
-    assert.match(tu, /Ses routines actuelles \(ne les propose pas de nouveau\) : Point du lundi\./);
-    assert.match(tu, /Idées qu'il a refusées \(ne les propose plus\) : Météo\./);
-    assert.match(tu, /en le tutoyant/);
-    assert.match(dreamPrompt(lines, [], [], "Europe/Paris", false), /en le vouvoyant/);
+    assert.match(tu, /^\[m1\] Mon, 10\/26, 08:05\sAM · Orion: Fais-moi le point sur mes factures$/m);
+    assert.match(tu, /Their current routines \(don't suggest them again\): Point du lundi\./);
+    assert.match(tu, /Ideas they declined \(don't suggest them anymore\): Météo\./);
+    assert.match(tu, /addressing them as “you”/);
+    assert.match(dreamPrompt(lines, [], [], "Europe/Paris", false), /addressing them as “you”/);
   });
 
   it("une idée appuyée sur deux jours est gardée, dans la conversation la plus récente", () => {

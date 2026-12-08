@@ -21,7 +21,7 @@ export function ReactionPicker({ message, onDone, className = "" }: { message: C
   const current = userReaction(message)?.emoji;
   if (!react) return null;
   return (
-    <div role="group" aria-label="Réagir" className={`flex items-center gap-0.5 ${className}`}>
+    <div role="group" aria-label="React" className={`flex items-center gap-0.5 ${className}`}>
       {REACTIONS.map((emoji) => (
         <button
           key={emoji}
@@ -31,7 +31,7 @@ export function ReactionPicker({ message, onDone, className = "" }: { message: C
             onDone?.();
           }}
           aria-pressed={emoji === current}
-          aria-label={emoji === current ? `Retirer ${emoji}` : `Réagir ${emoji}`}
+          aria-label={emoji === current ? `Remove ${emoji}` : `React ${emoji}`}
           className={`touch-target flex size-8 items-center justify-center rounded-full text-[17px] leading-none transition-transform hover:scale-110 hover:bg-hover phone:size-11 phone:text-[24px] ${emoji === current ? "bg-warm-soft" : ""}`}
         >
           {emoji}
@@ -63,7 +63,7 @@ export function ReactButton({ message, className }: { message: ChatMessage; clas
   if (!react) return null;
   return (
     <div ref={box} className="relative">
-      <button onClick={() => setOpen((v) => !v)} className={className} aria-label="Réagir à ce message" aria-expanded={open} title="Réagir">
+      <button onClick={() => setOpen((v) => !v)} className={className} aria-label="React to this message" aria-expanded={open} title="React">
         <SmilePlus size={15} />
       </button>
       {open && <ReactionPicker message={message} onDone={() => setOpen(false)} className="fade-in absolute right-0 bottom-full z-20 mb-1 rounded-full bg-surface p-1 shadow-pop" />}
@@ -82,8 +82,8 @@ export function UserReaction({ message, className = "" }: { message: ChatMessage
         onClick={() => react?.(message.id, null)}
         disabled={!react}
         className="inline-flex items-center rounded-full bg-warm-soft px-2 py-0.5 text-[15px] leading-tight transition-opacity hover:opacity-75"
-        aria-label={`Ta réaction ${reaction.emoji}, la retirer`}
-        title="Ta réaction · touche pour la retirer. L'agent l'apprendra avec ton prochain message."
+        aria-label={`Your reaction ${reaction.emoji}, remove it`}
+        title="Your reaction · tap to remove it. The agent will see it with your next message."
       >
         {reaction.emoji}
       </button>
@@ -107,7 +107,7 @@ export function AgentReaction({ message, onAnswer }: { message: ChatMessage; onA
     <div className="mr-2 flex max-w-[75%] flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[11px] text-faint">
       <span
         className="inline-flex items-center gap-1 rounded-full bg-accent-soft py-0.5 pr-2 pl-0.5 text-[15px] leading-tight"
-        title={auto ? `Ton message n'appelait pas de réponse : ${name} n'a pas eu à travailler. Il le lira avec ton prochain message.` : `${name} a réagi`}
+        title={auto ? `Your message didn't call for a reply: ${name} didn't have to work. It will read it with your next message.` : `${name} reacted`}
       >
         <AgentAvatar agent={agent} size={16} />
         {reaction.emoji}
@@ -128,7 +128,7 @@ export function AgentReaction({ message, onAnswer }: { message: ChatMessage; onA
           disabled={busy}
           className="font-medium text-muted hover:text-text disabled:opacity-40"
         >
-          Lui faire répondre
+          Have it reply
         </button>
       )}
       {error && <span className="text-danger">{error}</span>}

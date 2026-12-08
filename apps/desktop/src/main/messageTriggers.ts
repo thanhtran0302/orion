@@ -101,7 +101,7 @@ export async function check(now = Date.now()): Promise<void> {
     }
   } catch (e) {
     // Le service injoignable : le curseur n'a pas avancé, ces messages repartiront au tour suivant.
-    console.error("Routines des messages :", (e as Error).message);
+    console.error("Message routines:", (e as Error).message);
   } finally {
     checking = false;
   }
@@ -127,14 +127,14 @@ async function send(routine: Routine, message: { guid: string; at: number; sende
     signal: AbortSignal.timeout(30_000),
   });
   if (res.ok) return;
-  const error = ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? `Le service a répondu ${res.status}.`;
+  const error = ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? `The service responded ${res.status}.`;
   if (res.status >= 500 || attempt) throw new Error(error);
-  console.error(`Routine ${routine.name} : ${error}`);
+  console.error(`Routine ${routine.name}: ${error}`);
 }
 
 /** « Essayer » : la routine part tout de suite avec le dernier message qui correspond (7 jours). */
 export async function tryMessageRoutine(routine: Routine, now = Date.now()): Promise<void> {
-  if (!kindReady("messages") || !mm.canRead(mm.messagesDb())) throw new Error("Allume « Messages » dans Réglages, « Ce que tes agents peuvent lire », sur ton Mac.");
+  if (!kindReady("messages") || !mm.canRead(mm.messagesDb())) throw new Error("Turn on “Messages” in Settings, “What your agents can read”, on your Mac.");
   const db = mm.open(mm.messagesDb());
   let found: mm.Incoming | undefined;
   try {
@@ -144,6 +144,6 @@ export async function tryMessageRoutine(routine: Routine, now = Date.now()): Pro
   } finally {
     db.close();
   }
-  if (!found) throw new Error("Aucun message qui corresponde ces 7 derniers jours : rien à essayer.");
+  if (!found) throw new Error("No matching message in the last 7 days: nothing to try.");
   await send(routine, found, true);
 }

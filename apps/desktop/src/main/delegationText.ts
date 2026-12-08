@@ -108,12 +108,12 @@ export function merge(d: Delegation, back: Back): boolean {
 /** La consigne de la courte tâche qui fait arrêter ses sous-tâches à l'agent (Hermes n'a pas d'autre moyen). */
 export function stopText(id: string): string {
   return [
-    `[Orion] L'utilisateur demande d'arrêter tout de suite les sous-tâches que tu as lancées en arrière-plan (délégation ${id}).`,
-    "Appelle delegate_task avec action « list », puis action « stop » avec le subagent_id de chacune qui tourne encore.",
-    "Ne lance rien d'autre et ne refais pas leur travail. Réponds seulement : Arrêtées.",
+    `[Orion] The user asks you to stop right away the subtasks you started in the background (delegation ${id}).`,
+    "Call delegate_task with action “list”, then action “stop” with the subagent_id of each one still running.",
+    "Don't start anything else and don't redo their work. Reply only: Stopped.",
   ].join(" ");
 }
 
 /** Ce qu'on rappelle à l'agent qui reprend la main : ses résultats sont arrivés juste avant. */
 export const TASKS_BACK =
-  "(Les sous-tâches que tu as lancées en arrière-plan sont terminées : leurs résultats viennent d'arriver, juste avant ce message. Appuie-toi dessus, sans relancer les mêmes recherches.)";
+  "(The subtasks you started in the background are finished: their results just arrived, right before this message. Build on them, without running the same searches again.)";

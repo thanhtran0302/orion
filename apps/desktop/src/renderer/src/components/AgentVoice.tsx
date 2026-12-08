@@ -1,6 +1,6 @@
 import { CircleStop, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { frenchVoices, matchVoice, voiceLabel, voiceQuality } from "@shared/speech";
+import { listedVoices, matchVoice, voiceLabel, voiceQuality } from "@shared/speech";
 import type { AgentVoice } from "@shared/types";
 import { SAMPLE, listenSample, stopListening, stopSample, useReading, useVoices } from "../lib/speech";
 import { fieldClass, labelClass } from "./Modal";
@@ -13,7 +13,7 @@ const keyOf = (v: { name?: string; language?: string }) => `${v.language ?? ""}|
  * d'une autre qualité, sinon la voix française par défaut. Une voix choisie ailleurs reste choisie, même absente d'ici.
  */
 export function AgentVoiceFields({ value, onChange, agentName }: { value: AgentVoice; onChange: (voice: AgentVoice) => void; agentName: string }) {
-  const voices = frenchVoices(useVoices());
+  const voices = listedVoices(useVoices());
   const sampling = useReading()?.messageId === SAMPLE;
   const [you, setYou] = useState<{ name: string; vous: boolean }>({ name: "", vous: false });
   useEffect(() => {
@@ -25,11 +25,11 @@ export function AgentVoiceFields({ value, onChange, agentName }: { value: AgentV
   const chosen = value.name ? voices.find((v) => v.name === value.name && (!value.language || v.language === value.language)) : undefined;
   const here = value.name && !chosen ? matchVoice(voices, value) : undefined;
   const elsewhere = Boolean(value.name && !chosen);
-  const sample = `Bonjour${you.name ? ` ${you.name}` : ""}, c'est ${agentName}. Je ${you.vous ? "vous" : "te"} lirai mes réponses avec cette voix.`;
+  const sample = `Hello${you.name ? ` ${you.name}` : ""}, this is ${agentName}. I'll read my replies to you with this voice.`;
 
   return (
     <>
-      <label className={labelClass} htmlFor="agent-voice">Sa voix</label>
+      <label className={labelClass} htmlFor="agent-voice">Its voice</label>
       <div className="mt-1.5 flex items-center gap-2 phone:flex-wrap">
         <select
           id="agent-voice"
@@ -43,8 +43,8 @@ export function AgentVoiceFields({ value, onChange, agentName }: { value: AgentV
           }}
           className={fieldClass("mt-0 min-w-0 flex-1")}
         >
-          <option value="">Voix par défaut</option>
-          {elsewhere && <option value={keyOf(value)}>{voiceLabel({ id: "", name: value.name ?? "", language: value.language ?? "fr-FR", quality: voiceQuality(value.name ?? "") })} · choisie sur un autre appareil</option>}
+          <option value="">Default voice</option>
+          {elsewhere && <option value={keyOf(value)}>{voiceLabel({ id: "", name: value.name ?? "", language: value.language ?? "en-US", quality: voiceQuality(value.name ?? "") })} · chosen on another device</option>}
           {voices.map((v) => (
             <option key={keyOf(v)} value={keyOf(v)}>
               {voiceLabel(v)}
@@ -57,12 +57,12 @@ export function AgentVoiceFields({ value, onChange, agentName }: { value: AgentV
           className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 py-2 text-[13px] font-medium hover:bg-hover"
         >
           {sampling ? <CircleStop size={14} /> : <Volume2 size={14} />}
-          {sampling ? "Arrêter" : "Écouter un exemple"}
+          {sampling ? "Stop" : "Play a sample"}
         </button>
       </div>
       {elsewhere && (
         <p className="mt-1 text-[12px] text-muted">
-          {here ? `Absente de cet appareil : ${agentName} y parle avec « ${voiceLabel(here)} ».` : `Absente de cet appareil : ${agentName} y parle avec la voix par défaut.`}
+          {here ? `Not on this device: ${agentName} speaks here with “${voiceLabel(here)}”.` : `Not on this device: ${agentName} speaks here with the default voice.`}
         </p>
       )}
 
@@ -77,8 +77,8 @@ export function AgentVoiceFields({ value, onChange, agentName }: { value: AgentV
           className="mt-1"
         />
         <span>
-          <span className="block text-[13px] font-medium">Lire ses réponses à voix haute</span>
-          <span className="block text-[12px] text-muted">Sur l'appareil où la conversation est ouverte.</span>
+          <span className="block text-[13px] font-medium">Read its replies aloud</span>
+          <span className="block text-[12px] text-muted">On the device where the conversation is open.</span>
         </span>
       </label>
     </>

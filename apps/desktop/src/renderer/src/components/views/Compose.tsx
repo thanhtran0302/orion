@@ -50,7 +50,7 @@ export function ComposeBody({ view, items, live, large, conversationId }: Body) 
         keep(all);
       }
       const chosen = Object.entries(all).filter(([, v]) => v !== "" && v !== undefined && v !== false);
-      const extra = chosen.length ? `\n(${chosen.map(([k, v]) => `${k} : ${Array.isArray(v) ? v.join(", ") : v === true ? "oui" : String(v)}`).join(" ; ")})` : "";
+      const extra = chosen.length ? `\n(${chosen.map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v === true ? "yes" : String(v)}`).join("; ")})` : "";
       void say(conversationId, b.say + extra).catch((e) => setError(ipcError(e)));
     }
   };
@@ -288,7 +288,7 @@ function Render({ brick: b, ctx }: { brick: Brick; ctx: Ctx }): ReactNode {
           {typeof b.label === "string" && <span className="text-[13px] text-muted">{b.label}</span>}
           <span className="flex">
             {Array.from({ length: max }, (_, i) => (
-              <button key={i} type="button" aria-label={`${i + 1} sur ${max}`} onClick={() => id && ctx.set(id, i + 1)} className="p-0.5 text-warm">
+              <button key={i} type="button" aria-label={`${i + 1} of ${max}`} onClick={() => id && ctx.set(id, i + 1)} className="p-0.5 text-warm">
                 <Star size={18} fill={i < v ? "currentColor" : "none"} />
               </button>
             ))}
@@ -307,7 +307,7 @@ function Disclosure({ brick: b, ctx }: { brick: Brick; ctx: Ctx }) {
     <div className="rounded-xl border border-border">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-[13px] font-medium">
         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        {String(b.title ?? "Voir le détail")}
+        {String(b.title ?? "Show details")}
       </button>
       {open && (
         <div className="flex flex-col gap-2.5 border-t border-border px-3 py-2.5">
@@ -353,11 +353,11 @@ export function Table({ columns, rows, title }: { columns: string[]; rows: strin
         const y = b[sort.col] ?? "";
         const nx = num(x);
         const ny = num(y);
-        return (Number.isFinite(nx) && Number.isFinite(ny) && /\d/.test(x) && /\d/.test(y) ? nx - ny : x.localeCompare(y, "fr")) * sort.dir;
+        return (Number.isFinite(nx) && Number.isFinite(ny) && /\d/.test(x) && /\d/.test(y) ? nx - ny : x.localeCompare(y, "en")) * sort.dir;
       })
     : rows;
   return (
-    <TableTools frame="overflow-x-auto rounded-xl border border-border" title={title || "Tableau"} read={() => ({ head: columns, rows: sorted.map((r) => r.map((text) => ({ text }))) })}>
+    <TableTools frame="overflow-x-auto rounded-xl border border-border" title={title || "Table"} read={() => ({ head: columns, rows: sorted.map((r) => r.map((text) => ({ text }))) })}>
       <table className="w-full border-collapse text-[13px]">
         {columns.length > 0 && (
           <thead className="bg-field">
@@ -407,7 +407,7 @@ function Chart({ brick: b, large }: { brick: Brick; large: boolean }) {
     const cy = H / 2;
     return (
       <figure className="flex flex-wrap items-center gap-4">
-        <svg viewBox={`0 0 ${H} ${H}`} width={H} height={H} role="img" aria-label={values.map((v, i) => `${x[i] ?? i + 1} : ${v}${unit}`).join(", ")}>
+        <svg viewBox={`0 0 ${H} ${H}`} width={H} height={H} role="img" aria-label={values.map((v, i) => `${x[i] ?? i + 1}: ${v}${unit}`).join(", ")}>
           {values.map((v, i) => {
             const a = (Math.max(0, v) / total) * Math.PI * 2;
             const start = angle;
@@ -421,7 +421,7 @@ function Chart({ brick: b, large }: { brick: Brick; large: boolean }) {
           {values.map((v, i) => (
             <span key={i} className="flex items-center gap-2">
               <span className="size-2.5 rounded-sm" style={{ background: SERIES[i % SERIES.length] }} />
-              {x[i] ?? `Part ${i + 1}`} <span className="text-muted">{Math.round((Math.max(0, v) / total) * 100)} %</span>
+              {x[i] ?? `Part ${i + 1}`} <span className="text-muted">{Math.round((Math.max(0, v) / total) * 100)}%</span>
             </span>
           ))}
         </figcaption>
@@ -442,11 +442,11 @@ function Chart({ brick: b, large }: { brick: Brick; large: boolean }) {
   const xAt = (i: number) => pad.l + (b.chart === "bar" ? (iw / n) * (i + 0.5) : n === 1 ? iw / 2 : (iw / (n - 1)) * i);
   const yAt = (v: number) => pad.t + ih - ((v - min) / span) * ih;
   const ticks = [min, min + span / 2, max];
-  const fmt = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 100) / 10} k` : String(Math.round(v * 10) / 10)).replace(".", ",");
+  const fmt = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 100) / 10} k` : String(Math.round(v * 10) / 10));
   const every = Math.ceil(n / (large ? 12 : 7));
   return (
     <figure className="flex flex-col gap-1.5">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={series.map((s) => `${s.name} : ${s.values.map((v, i) => `${x[i] ?? i + 1} ${v}${unit}`).join(", ")}`).join(" ; ")}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={series.map((s) => `${s.name}: ${s.values.map((v, i) => `${x[i] ?? i + 1} ${v}${unit}`).join(", ")}`).join("; ")}>
         {ticks.map((t, i) => (
           <g key={i}>
             <line x1={pad.l} x2={W - pad.r} y1={yAt(t)} y2={yAt(t)} stroke="var(--border)" strokeDasharray={i === 0 ? undefined : "3 3"} />
@@ -467,7 +467,7 @@ function Chart({ brick: b, large }: { brick: Brick; large: boolean }) {
               s.values.map((v, i) => {
                 const bw = Math.max(3, (iw / n / series.length) * 0.7);
                 const bx = xAt(i) - (bw * series.length) / 2 + k * bw;
-                return <rect key={`${k}-${i}`} x={bx} y={Math.min(yAt(v), yAt(0))} width={bw - 1} height={Math.abs(yAt(0) - yAt(v))} rx={2} fill={SERIES[k % SERIES.length]}><title>{`${x[i] ?? i + 1} : ${v}${unit}`}</title></rect>;
+                return <rect key={`${k}-${i}`} x={bx} y={Math.min(yAt(v), yAt(0))} width={bw - 1} height={Math.abs(yAt(0) - yAt(v))} rx={2} fill={SERIES[k % SERIES.length]}><title>{`${x[i] ?? i + 1}: ${v}${unit}`}</title></rect>;
               }),
             )
           : series.map((s, k) => {
@@ -478,7 +478,7 @@ function Chart({ brick: b, large }: { brick: Brick; large: boolean }) {
                   <path d={d} fill="none" stroke={SERIES[k % SERIES.length]} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
                   {s.values.map((v, i) => (
                     <circle key={i} cx={xAt(i)} cy={yAt(v)} r={2.6} fill={SERIES[k % SERIES.length]}>
-                      <title>{`${x[i] ?? i + 1} : ${v}${unit}`}</title>
+                      <title>{`${x[i] ?? i + 1}: ${v}${unit}`}</title>
                     </circle>
                   ))}
                 </g>
@@ -490,7 +490,7 @@ function Chart({ brick: b, large }: { brick: Brick; large: boolean }) {
           {series.map((s, k) => (
             <span key={k} className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-sm" style={{ background: SERIES[k % SERIES.length] }} />
-              {s.name || `Série ${k + 1}`}
+              {s.name || `Series ${k + 1}`}
             </span>
           ))}
         </figcaption>

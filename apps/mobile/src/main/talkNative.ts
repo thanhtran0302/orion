@@ -15,5 +15,5 @@ export function shortcutTaken(): boolean {
 
 /** Les agents changent : Siri et Raccourcis apprennent leurs prénoms (« Parle à Léa dans Orion »). */
 export function setTargets(agents: { id: string; name: string }[]): void {
-  void OrionNative.talkTargets({ agents }).catch((e: Error) => console.error(`Parler à Orion : ${e.message}`));
+  void OrionNative.talkTargets({ agents }).catch((e: Error) => console.error(`Talk to Orion: ${e.message}`));
 }

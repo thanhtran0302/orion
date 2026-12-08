@@ -30,4 +30,4 @@ for base in POLICIES:
         f.write("\n")
     os.chmod(tmp, 0o644)
     os.replace(tmp, path)
-    print(f"{path} : {', '.join(wanted) or 'aucun aperçu'}")
+    print(f"{path}: {', '.join(wanted) or 'no preview'}")

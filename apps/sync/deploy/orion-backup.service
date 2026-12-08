@@ -1,6 +1,6 @@
 # Sauvegarde de la base d'Orion Sync (orion-backup.sh), lancée par orion-backup.timer. À copier dans /etc/systemd/system/.
 [Unit]
-Description=Orion : sauvegarde de la base de synchro et des documents
+Description=Orion: backup of the sync database and the documents
 After=docker.service postgresql.service
 
 [Service]

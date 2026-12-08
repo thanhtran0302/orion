@@ -32,12 +32,12 @@ const windows = new Map<string, { start: number; count: number }>();
 
 async function client(req: IncomingMessage): Promise<string> {
   const key = /^Bearer (orr_[A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization ?? "")?.[1];
-  if (!key) throw new RelayError(401, "Clé de relais manquante.");
+  if (!key) throw new RelayError(401, "Missing relay key.");
   const hash = createHash("sha256").update(key).digest("hex");
   const cached = known.get(hash);
   if (cached && cached.until > Date.now()) return cached.name;
   const name = await relayClientByHash(hash);
-  if (!name) throw new RelayError(401, "Clé de relais inconnue.");
+  if (!name) throw new RelayError(401, "Unknown relay key.");
   known.set(hash, { name, until: Date.now() + KNOWN_MS });
   return name;
 }
@@ -54,10 +54,10 @@ function allow(name: string): boolean {
 
 export async function handleRelay(req: IncomingMessage, res: ServerResponse, read: () => Promise<unknown>): Promise<void> {
   const reply = (status: number, data: unknown) => res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(data));
-  if (req.method !== "POST") throw new RelayError(405, "POST seulement.");
-  if (!apnsKeyLoaded()) throw new RelayError(404, "Ce serveur n'a pas de clé APNs : il ne relaie pas de notifications.");
+  if (req.method !== "POST") throw new RelayError(405, "POST only.");
+  if (!apnsKeyLoaded()) throw new RelayError(404, "This server has no APNs key: it doesn't relay notifications.");
   const name = await client(req);
-  if (!allow(name)) throw new RelayError(429, "Trop de notifications en une minute.");
+  if (!allow(name)) throw new RelayError(429, "Too many notifications in one minute.");
   const { token, environment, payload, id } = ((await read()) ?? {}) as Record<string, unknown>;
   const valid =
     typeof token === "string" &&
@@ -70,9 +70,9 @@ export async function handleRelay(req: IncomingMessage, res: ServerResponse, rea
     typeof id === "string" &&
     id.length > 0 &&
     id.length <= 64;
-  if (!valid) throw new RelayError(400, "Notification invalide.");
+  if (!valid) throw new RelayError(400, "Invalid notification.");
   const sent = await sendApns(token as string, (environment as Environment | null | undefined) ?? null, payload, id as string);
   if (sent.ok) void countRelayed(name, 1).catch(() => {});
-  else if (!sent.gone) console.error(`Relais : ${sent.reason} (client ${name}).`);
+  else if (!sent.gone) console.error(`Relay: ${sent.reason} (client ${name}).`);
   reply(200, sent);
 }

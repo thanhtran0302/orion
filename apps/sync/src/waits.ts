@@ -82,7 +82,7 @@ export function startWaits(next: Deps): void {
   watchMailFor("waits", mailWatcher);
   const tick = () => {
     void check()
-      .catch((e: unknown) => console.error("Attentes :", e))
+      .catch((e: unknown) => console.error("Waits:", e))
       .finally(() => setTimeout(tick, TICK_MS).unref());
   };
   setTimeout(tick, Math.min(TICK_MS, 10_000)).unref();
@@ -98,11 +98,11 @@ export { fromSender, senderOf };
 export function untilOf(until: string | undefined, zone: string, now: number): number {
   if (!until) return now + DEFAULT_DAYS * 86_400_000;
   const m = /^(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d))?/.exec(until.trim());
-  if (!m) throw new HttpError(400, "Une date limite comme 2026-11-26.");
+  if (!m) throw new HttpError(400, "A deadline like 2026-11-26.");
   const wall = `${m[1]}T${m[2] ?? "09:00"}`;
   const at = Date.parse(`${wall}:00${offsetAt(wall, zone)}`);
-  if (!Number.isFinite(at) || at < now + 60_000) throw new HttpError(400, "La date limite est déjà passée.");
-  if (at > now + MAX_DAYS * 86_400_000) throw new HttpError(400, `Une attente dure ${MAX_DAYS} jours au plus.`);
+  if (!Number.isFinite(at) || at < now + 60_000) throw new HttpError(400, "The deadline has already passed.");
+  if (at > now + MAX_DAYS * 86_400_000) throw new HttpError(400, `A wait lasts ${MAX_DAYS} days at most.`);
   return at;
 }
 
@@ -132,10 +132,10 @@ export function sameWait(a: WaitInput, b: WaitInput): boolean {
 export async function registerWait(req: WaitRequest, now = Date.now()): Promise<WaitState[]> {
   const what = req.wait.what.trim().slice(0, 200);
   const then = req.wait.then.trim().slice(0, 1000);
-  if (!what || !then) throw new HttpError(400, "Dis ce que l'agent attend, et ce qu'il fera ensuite.");
+  if (!what || !then) throw new HttpError(400, "Say what the agent is waiting for, and what it will do next.");
   const from = req.wait.from === undefined || req.wait.from === "" ? undefined : senderOf(req.wait.from);
-  if (req.wait.from && !from) throw new HttpError(400, "L'expéditeur attendu : un domaine ou une adresse.");
-  if (!from && !req.wait.until) throw new HttpError(400, "Sans expéditeur, il faut une date.");
+  if (req.wait.from && !from) throw new HttpError(400, "The expected sender: a domain or an address.");
+  if (!from && !req.wait.until) throw new HttpError(400, "Without a sender, a date is needed.");
   const zone = zoneOf((await record("profile", "me"))?.data) ?? "Europe/Paris";
   const untilAt = untilOf(req.wait.until, zone, now);
   const request = { ...req, wait: { what, then, ...(from ? { from } : {}), ...(req.wait.until ? { until: req.wait.until } : {}) } };
@@ -204,14 +204,14 @@ export async function noticeServiceWaits(reply: { id: string; text: string }, pl
         wait,
       });
     } catch (e) {
-      console.error(`Attente de la réponse ${reply.id} :`, (e as Error).message);
+      console.error(`Wait for reply ${reply.id}:`, (e as Error).message);
     }
   }
 }
 
 export async function cancelWait(id: string): Promise<WaitState[]> {
   const row = await waitById(id);
-  if (!row) throw new HttpError(404, "Cette attente n'existe plus.");
+  if (!row) throw new HttpError(404, "This wait no longer exists.");
   await endWait(id, "cancelled");
   void refreshOngoing();
   return show(row.conversationId, row.messageId);
@@ -219,7 +219,7 @@ export async function cancelWait(id: string): Promise<WaitState[]> {
 
 // ---------------------------------------------------------------- Ce qui est en cours
 
-const shortDay = (at: number, zone: string) => new Intl.DateTimeFormat("fr-FR", { timeZone: zone, day: "numeric", month: "short" }).format(at);
+const shortDay = (at: number, zone: string) => new Intl.DateTimeFormat("en-US", { timeZone: zone, day: "numeric", month: "short" }).format(at);
 
 /**
  * Ce que chaque run reçoit à la fin de sa consigne : les attentes ouvertes de tous les agents, les plus proches
@@ -231,15 +231,15 @@ export function ongoingNote(open: WaitRow[], titles: Map<string, string>, zone: 
   const lines = sorted.slice(0, ONGOING_SHOWN).map((w) => {
     const { agent, wait } = w.request as WaitRequest;
     const title = titles.get(w.conversationId);
-    const where = title ? ` · conversation « ${title.slice(0, 80)} »` : "";
+    const where = title ? ` · conversation “${title.slice(0, 80)}”` : "";
     return wait.from
-      ? `- ${agent.name} attend ${wait.what} · un mail de ${wait.from} · jusqu'au ${shortDay(w.untilAt, zone)}${where}`
-      : `- ${agent.name} reprend le ${shortDay(w.untilAt, zone)} : ${wait.what}${where}`;
+      ? `- ${agent.name} is waiting for ${wait.what} · an email from ${wait.from} · until ${shortDay(w.untilAt, zone)}${where}`
+      : `- ${agent.name} resumes on ${shortDay(w.untilAt, zone)}: ${wait.what}${where}`;
   });
-  if (sorted.length > ONGOING_SHOWN) lines.push(`- et ${sorted.length - ONGOING_SHOWN} autres.`);
+  if (sorted.length > ONGOING_SHOWN) lines.push(`- and ${sorted.length - ONGOING_SHOWN} more.`);
   return [
-    `${ONGOING_HEAD} : ce que ses agents (toi compris) attendent ou ont promis de reprendre. Le service relance l'agent dans sa conversation quand la réponse arrive, ou à la date dite. Sers-t'en quand l'utilisateur te demande où en sont ses affaires.`,
-    "Ne repose pas de bloc orion-wait pour une chose de cette liste : pour en changer la date ou la suite, écris-en un nouveau dans la même conversation, il remplace l'ancien.",
+    `${ONGOING_HEAD}: what their agents (you included) are waiting for or promised to resume. The service wakes the agent up in its conversation when the answer arrives, or on the given date. Use it when the user asks you where their affairs stand.`,
+    "Don't write an orion-wait block again for something on this list: to change its date or follow-up, write a new one in the same conversation, it replaces the old one.",
     ...lines,
   ].join("\n");
 }
@@ -257,7 +257,7 @@ export async function refreshOngoing(): Promise<void> {
     const zone = zoneOf((await record("profile", "me"))?.data) ?? "Europe/Paris";
     setOngoing(ongoingNote(open, titles, zone));
   } catch (e) {
-    console.error("Attentes : la liste en cours n'a pas pu se refaire :", (e as Error).message);
+    console.error("Waits: the ongoing list couldn't be rebuilt:", (e as Error).message);
   }
 }
 
@@ -350,7 +350,7 @@ export async function isAnswer(what: string, m: Mail): Promise<boolean> {
           type: "noul",
           instructions:
             "The user is waiting for `awaited`. Is `email` that: an answer, a decision or a real update about it, written by a person or the organisation? " +
-            "No for an automatic receipt confirmation (« nous avons bien reçu »), a newsletter, an ad, or a message about something else from the same sender.",
+            "No for an automatic receipt confirmation (“we have received”), a newsletter, an ad, or a message about something else from the same sender.",
         },
       },
     );
@@ -363,27 +363,27 @@ export async function isAnswer(what: string, m: Mail): Promise<boolean> {
 
 // ---------------------------------------------------------------- Relancer l'agent
 
-const day = (at: number, zone: string) => new Intl.DateTimeFormat("fr-FR", { timeZone: zone, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(at);
+const day = (at: number, zone: string) => new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(at);
 
 /** Ce que l'agent reçoit pour reprendre. */
 export function wakeText(req: WaitRequest, outcome: "arrived" | "expired", createdAt: number, zone: string, m?: Mail): string {
   const { what, then, from } = req.wait;
   if (outcome === "arrived" && m) {
     return [
-      `[Orion] Ce que tu attendais est arrivé : ${what}.`,
-      `Un mail de ${m.from}, reçu ${day(m.at, zone)}, dans la boîte ${m.account} : « ${m.subject} »`,
-      m.preview ? `Début : ${m.preview}` : "",
-      `Ce que tu avais prévu : ${then}`,
-      "Lis-le en entier si besoin, puis donne la suite à l'utilisateur.",
+      `[Orion] What you were waiting for arrived: ${what}.`,
+      `An email from ${m.from}, received ${day(m.at, zone)}, in the inbox ${m.account}: “${m.subject}”`,
+      m.preview ? `Start: ${m.preview}` : "",
+      `What you had planned: ${then}`,
+      "Read it in full if needed, then give the user the follow-up.",
     ]
       .filter(Boolean)
       .join("\n");
   }
-  if (!from) return [`[Orion] C'est le moment prévu : ${what}.`, `Ce que tu avais prévu : ${then}`].join("\n");
+  if (!from) return [`[Orion] It's the planned time: ${what}.`, `What you had planned: ${then}`].join("\n");
   return [
-    `[Orion] Date limite atteinte : ${what} n'est pas arrivé (attendu depuis ${day(createdAt, zone)}).`,
-    `Ce que tu avais prévu dans ce cas : ${then}`,
-    "Dis-le à l'utilisateur en une ou deux phrases et propose la suite.",
+    `[Orion] Deadline reached: ${what} didn't arrive (expected since ${day(createdAt, zone)}).`,
+    `What you had planned in that case: ${then}`,
+    "Tell the user in one or two sentences and suggest the next step.",
   ].join("\n");
 }
 

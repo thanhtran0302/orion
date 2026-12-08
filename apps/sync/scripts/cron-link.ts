@@ -34,22 +34,22 @@ try {
   await migrate();
   if (action === "list") {
     const links = await cronLinks();
-    if (links.length === 0) console.log("Aucune tâche reliée.");
+    if (links.length === 0) console.log("No linked tasks.");
     for (const l of links) {
-      const seen = l.lastRunAt ? `dernier passage ${new Date(l.lastRunAt).toLocaleString("fr-FR")}` : "pas encore passée";
-      console.log(`${l.profile || "default"}/${l.jobId}\t« ${l.name} »\tconversation ${l.conversationId}\t${l.agentName ?? l.agentId ?? "assistant"}\t${seen}`);
+      const seen = l.lastRunAt ? `last run ${new Date(l.lastRunAt).toLocaleString("en-US")}` : "not run yet";
+      console.log(`${l.profile || "default"}/${l.jobId}\t“${l.name}”\tconversation ${l.conversationId}\t${l.agentName ?? l.agentId ?? "assistant"}\t${seen}`);
     }
   } else if (action === "add" && jobId && conversationId) {
     const conversation = (await record("conversation", conversationId))?.data as Record<string, unknown> | null | undefined;
-    if (!conversation) throw new Error(`Pas de conversation ${conversationId}.`);
+    if (!conversation) throw new Error(`No conversation ${conversationId}.`);
     const ids = Array.isArray(conversation.agentIds) ? (conversation.agentIds as string[]) : [];
     const agentId = agentArg ?? (conversation.kind === "group" ? undefined : ids[0]);
-    if (conversation.kind === "group" && !agentId) throw new Error("Dans un groupe, donne l'agent qui parlera (son identifiant).");
+    if (conversation.kind === "group" && !agentId) throw new Error("In a group, give the agent who will speak (its identifier).");
     const agent = agentId ? ((await record("agent", agentId))?.data as { name?: string } | null | undefined) : undefined;
     const client = new Hermes(HERMES_URL, await keyFor(profile || undefined), profile || undefined);
     const job = await client.job(jobId);
-    if (!job) throw new Error(`Hermes ne connaît pas la tâche ${jobId}${profile ? ` (profil ${profile})` : ""}.`);
-    const name = job.name || "Tâche planifiée";
+    if (!job) throw new Error(`Hermes doesn't know the task ${jobId}${profile ? ` (profile ${profile})` : ""}.`);
+    const name = job.name || "Scheduled task";
     const linked = await linkCron({
       profile,
       jobId,
@@ -60,16 +60,16 @@ try {
       linkedAt: Date.now(),
       lastRunAt: job.last_run_at ?? null,
     });
-    if (!linked) throw new Error(`La tâche ${jobId} est déjà reliée (list pour voir où).`);
+    if (!linked) throw new Error(`The task ${jobId} is already linked (list to see where).`);
     const deliver = onlyHere ? "local" : withoutOrigin(job.deliver);
     if (deliver !== undefined && deliver !== job.deliver) await client.updateJob(jobId, { deliver });
-    console.log(`« ${name} » reliée à la conversation « ${String(conversation.title ?? conversationId)} »${agent?.name ? `, au nom de ${agent.name}` : ""}.`);
-    console.log(`Ailleurs : ${deliver ?? (Array.isArray(job.deliver) ? job.deliver.join(",") : (job.deliver ?? "local"))}.`);
+    console.log(`“${name}” linked to the conversation “${String(conversation.title ?? conversationId)}”${agent?.name ? `, on behalf of ${agent.name}` : ""}.`);
+    console.log(`Elsewhere: ${deliver ?? (Array.isArray(job.deliver) ? job.deliver.join(",") : (job.deliver ?? "local"))}.`);
   } else if (action === "remove" && jobId) {
     await unlinkCron(profile, jobId);
-    console.log(`Tâche ${jobId} détachée.`);
+    console.log(`Task ${jobId} unlinked.`);
   } else {
-    console.error("Usage : cron-link.ts list | add <tâche> <conversation> [agent] [--only-here] | remove <tâche>  [--profile <nom>]");
+    console.error("Usage: cron-link.ts list | add <task> <conversation> [agent] [--only-here] | remove <task>  [--profile <name>]");
     process.exitCode = 2;
   }
 } catch (e) {

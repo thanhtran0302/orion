@@ -26,15 +26,15 @@ const check = (list: unknown[], taken: { agentId: string; key: string }[] = []) 
 describe("le carnet d'erreurs, la nuit", () => {
   it("la tâche reçoit chaque échange (la réponse, puis l'utilisateur), les leçons déjà là et refusées, au tutoiement choisi", () => {
     const tu = lessonsPrompt(exchanges, ["Je vérifie la date."], ["Je réponds en anglais."], true);
-    assert.match(tu, /^\[e1\] Orion\nRéponse : Le devis fait 1 200 € TTC\.\nUtilisateur : Non, je facture en HT !$/m);
-    assert.match(tu, /Leçons déjà dans les carnets \(ne les propose pas de nouveau\) : Je vérifie la date\./);
-    assert.match(tu, /Leçons refusées \(ne les propose plus\) : Je réponds en anglais\./);
-    assert.match(tu, /en le tutoyant/);
-    assert.match(lessonsPrompt(exchanges, [], [], false), /en le vouvoyant/);
+    assert.match(tu, /^\[e1\] Orion\nReply: Le devis fait 1 200 € TTC\.\nUser: Non, je facture en HT !$/m);
+    assert.match(tu, /Lessons already in the notebooks \(don't suggest them again\): Je vérifie la date\./);
+    assert.match(tu, /Declined lessons \(don't suggest them anymore\): Je réponds en anglais\./);
+    assert.match(tu, /addressing them as “you”/);
+    assert.match(lessonsPrompt(exchanges, [], [], false), /addressing them as “you”/);
   });
 
   it("une réponse d'agent relue courte : ses blocs remplacés, le début et la fin quand elle est longue", () => {
-    assert.equal(shortReply('Voici.\n\n```orion-cards\n{"x": 1}\n```\nFin.'), "Voici. [bloc] Fin.");
+    assert.equal(shortReply('Voici.\n\n```orion-cards\n{"x": 1}\n```\nFin.'), "Voici. [block] Fin.");
     const long = shortReply(`${"a".repeat(500)} milieu ${"z".repeat(300)}`);
     assert.ok(long.length < 600);
     assert.match(long, /^a+ … z+$/);
@@ -112,7 +112,7 @@ describe("le carnet d'erreurs, depuis les apps", () => {
     for (let i = 0; i < MAX_KEPT; i++) assert.equal((await b.call("/lessons", { ...input, agentId: "lea", rule: `Leçon numéro ${i}` })).status, 201);
     const full = await b.call<{ error: { message: string } }>("/lessons", { ...input, agentId: "lea", rule: "Une de trop" });
     assert.equal(full.status, 409);
-    assert.match(full.data.error.message, /oublie d'abord une leçon/);
+    assert.match(full.data.error.message, /Its notebook is full \(20 lessons\): forget a lesson first, in its profile, Memory tab\./);
     assert.equal((await b.call("/lessons", input)).status, 201);
   });
 });

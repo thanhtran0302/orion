@@ -1,273 +1,273 @@
 # Orion Desktop
 
-Orion est une app macOS pour parler à ton agent [Hermes Agent](https://github.com/NousResearch/hermes-agent) (Nous Research).
+Orion is a macOS app for talking to your [Hermes Agent](https://github.com/NousResearch/hermes-agent) agent (Nous Research).
 
-L'agent tourne sur ton serveur. Orion est son client : conversations, agents, groupes, applications connectées. L'app parle à ton serveur, où Orion Sync relaie vers Hermes. Avec un compte Orion, elle parle aussi à compte.orionspace.app, seulement pour te connecter (ton e-mail et un code) ; avec ton propre serveur, à rien d'autre. Aucune conversation ne passe ailleurs.
+The agent runs on your server. Orion is its client: conversations, agents, groups, connected apps. The app talks to your server, where Orion Sync relays to Hermes. With an Orion account, it also talks to compte.orionspace.app, only to sign you in (your email and a code); with your own server, to nothing else. No conversation goes anywhere else.
 
-Orion est un projet indépendant, sans lien avec Nous Research.
+Orion is an independent project, not affiliated with Nous Research.
 
-> **Statut** : version 0.2, macOS seulement (Trousseau, `textutil`, notifications).
-> - Signée (Developer ID) et notarisée par Apple : télécharge le `.dmg` sur [orion-releases](https://github.com/thanhtran0302/orion-releases/releases/latest) et glisse Orion dans Applications. Elle se met à jour seule.
-> - Pour développer : `pnpm dev`, mais pas en même temps que l'app installée (mêmes fichiers de données).
-> - Publier une version : [docs/empaquetage.md](docs/empaquetage.md#5-publier-une-version-depuis-le-mac).
+> **Status**: version 0.2, macOS only (Keychain, `textutil`, notifications).
+> - Signed (Developer ID) and notarized by Apple: download the `.dmg` from [orion-releases](https://github.com/thanhtran0302/orion-releases/releases/latest) and drag Orion into Applications. It updates itself.
+> - To develop: `pnpm dev`, but not at the same time as the installed app (same data files).
+> - Publishing a version: [docs/empaquetage.md](docs/empaquetage.md#5-publishing-a-version-from-the-mac).
 >
-> Toutes les fonctions, sur Mac et iOS, expliquées avec des schémas : [docs/fonctions.md](../../docs/fonctions.md).
+> All features, on Mac and iOS, explained with diagrams: [docs/fonctions.md](../../docs/fonctions.md).
 
-## Prérequis
+## Requirements
 
-- Un Mac, avec Node.js 22 ou plus récent et [pnpm](https://pnpm.io) 10.
-- **Hermes Agent 0.22 ou plus récent**, avec son API server activée.
-- **Orion Sync** devant lui, sur le même serveur, en HTTPS. Le Mac ne parle plus directement à Hermes. Deux façons :
-  - **Ton propre serveur, sans compte** : Orion Sync avec la fonction `key-signin` (sa version de ce dépôt), installé à la main ([apps/sync](../sync/README.md#installer-sur-le-serveur)), avec `HERMES_API_KEY` égal à l'`API_SERVER_KEY` de Hermes.
-  - **Avec un compte Orion** : Orion Sync 0.13.0 ou plus récent, relié à ton compte. Chez un client, une commande installe tout, avec un code d'installation donné par OrionSpace.
+- A Mac, with Node.js 22 or later and [pnpm](https://pnpm.io) 10.
+- **Hermes Agent 0.22 or later**, with its API server turned on.
+- **Orion Sync** in front of it, on the same server, over HTTPS. The Mac no longer talks to Hermes directly. Two ways:
+  - **Your own server, no account needed**: Orion Sync with the `key-signin` feature (its version from this repository), installed by hand ([apps/sync](../sync/README.md#installing-on-the-server)), with `HERMES_API_KEY` equal to Hermes's `API_SERVER_KEY`.
+  - **With an Orion account**: Orion Sync 0.13.0 or later, linked to your account. On a client's server, one command installs everything, with an install code given by OrionSpace.
 
-### Activer l'API server de Hermes
+### Turning on Hermes's API server
 
-Sur la machine de Hermes, ajoute ces lignes à `~/.hermes/.env` :
+On the Hermes machine, add these lines to `~/.hermes/.env`:
 
 ```bash
 API_SERVER_ENABLED=true
-API_SERVER_KEY=<ta clé>
+API_SERVER_KEY=<your key>
 ```
 
-Génère une clé longue avec `openssl rand -hex 32`. Puis relance le gateway :
+Generate a long key with `openssl rand -hex 32`. Then restart the gateway:
 
 ```bash
 hermes gateway restart
 ```
 
-L'API écoute sur `127.0.0.1:8642`, et Orion Sync, sur la même machine, la relaie. Pour publier le serveur en HTTPS (nginx, Cloudflare), suis [docs/serveur-distant.md](docs/serveur-distant.md).
+The API listens on `127.0.0.1:8642`, and Orion Sync, on the same machine, relays it. To publish the server over HTTPS (nginx, Cloudflare), follow [docs/serveur-distant.md](docs/serveur-distant.md).
 
 ## Installation
 
-Pour l'utiliser : télécharge le `.dmg` sur [orion-releases](https://github.com/thanhtran0302/orion-releases/releases/latest) (`arm64` pour Apple Silicon, `x64` pour Intel), ouvre-le, et **glisse Orion dans Applications depuis le Finder**. Une app lancée sans ce glissement tourne depuis une copie isolée par macOS et ne peut pas se mettre à jour : Réglages, Avancé, le dit.
+To use it: download the `.dmg` from [orion-releases](https://github.com/thanhtran0302/orion-releases/releases/latest) (`arm64` for Apple Silicon, `x64` for Intel), open it, and **drag Orion into Applications from the Finder**. An app launched without this drag runs from a copy isolated by macOS and can't update itself: Settings, Advanced, says so.
 
-Pour la développer, dans ce dossier :
+To develop it, in this folder:
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-- `pnpm dev` lance l'app en mode développement. L'interface se recharge à chaud, et l'app redémarre seule si le processus principal change.
-- `pnpm install` renomme aussi l'`Electron.app` de développement en « Orion », pour le Dock, et lui donne les phrases que macOS montre quand Orion demande un accès (`scripts/dev-app-name.mjs`).
-- `pnpm dev`, `pnpm build` et `pnpm dist` construisent d'abord `OrionAccess.app` (`scripts/build-access.mjs`, avec `swiftc`) : le petit programme qui lit la position, les contacts, l'agenda, les rappels et les photos pour les agents, quand l'utilisateur le permet (`native/`, `src/main/deviceNative.ts`). Sans Xcode ni ses outils, Orion marche sans ces données.
+- `pnpm dev` starts the app in development mode. The interface hot-reloads, and the app restarts by itself if the main process changes.
+- `pnpm install` also renames the development `Electron.app` to “Orion”, for the Dock, and gives it the sentences macOS shows when Orion asks for access (`scripts/dev-app-name.mjs`).
+- `pnpm dev`, `pnpm build` and `pnpm dist` first build `OrionAccess.app` (`scripts/build-access.mjs`, with `swiftc`): the small program that reads location, contacts, calendar, reminders and photos for the agents, when the user allows it (`native/`, `src/main/deviceNative.ts`). Without Xcode or its tools, Orion works without this data.
 
-Autres commandes :
+Other commands:
 
 ```bash
-pnpm build && pnpm start                       # à partir du build
-pnpm typecheck                                 # vérification des types
-pnpm test                                      # tests (le juge des commandes du terminal du Mac, le texte des données de l'appareil…)
-APPLE_KEYCHAIN_PROFILE=orion-notary pnpm dist   # .dmg et .zip signés et notarisés, dans release/
+pnpm build && pnpm start                       # from the build
+pnpm typecheck                                 # type checking
+pnpm test                                      # tests (the Mac terminal's command judge, the device data text…)
+APPLE_KEYCHAIN_PROFILE=orion-notary pnpm dist   # signed and notarized .dmg and .zip, in release/
 ```
 
-## Premier lancement
+## First launch
 
-Orion s'ouvre sur la page de connexion. Deux façons d'entrer :
+Orion opens on the sign-in page. Two ways in:
 
-**Ton propre serveur, sans compte** : touche **Utiliser ton propre serveur**, puis donne :
+**Your own server, no account needed**: tap **Use your own server**, then give:
 
-1. L'**adresse du serveur** : celle d'Orion Sync, par exemple `https://orion.exemple.fr` (`https://` est ajouté s'il manque). Pas le port 8642 de Hermes.
-2. La **clé de l'API Hermes** : l'`API_SERVER_KEY` de `~/.hermes/.env`.
+1. The **server address**: Orion Sync's, for example `https://orion.example.com` (`https://` is added if missing). Not Hermes's port 8642.
+2. The **Hermes API key**: the `API_SERVER_KEY` from `~/.hermes/.env`.
 
-Orion vérifie que c'est bien Orion Sync (`/orion/v1/health`, avec `key-signin`), puis le serveur échange la clé de Hermes contre une **clé d'appareil** à cet appareil (`POST /orion/v1/auth/key`). La clé de Hermes ne sert qu'une fois : Orion ne la garde pas. Une mauvaise clé, une adresse qui n'est pas Orion Sync ou un serveur pas à jour ont chacun leur message.
+Orion checks that it really is Orion Sync (`/orion/v1/health`, with `key-signin`), then the server exchanges the Hermes key for a **device key** for this device (`POST /orion/v1/auth/key`). The Hermes key is only used once: Orion doesn't keep it. A wrong key, an address that isn't Orion Sync, or a server that isn't up to date each have their own message.
 
-**Avec un compte Orion** :
+**With an Orion account**:
 
-1. Ton **e-mail**, puis **Recevoir un code**.
-2. Les **6 chiffres** reçus par e-mail. Coller le code marche ; l'envoi part tout seul au 6e chiffre.
-3. Orion retrouve ton serveur tout seul (compte.orionspace.app), s'y inscrit et reçoit sa propre **clé d'appareil**. Si ton compte n'a pas encore de serveur, la page dit « On prépare ton serveur », avec **Réessayer**.
+1. Your **email**, then **Get a code**.
+2. The **6 digits** received by email. Pasting the code works; it's sent automatically at the 6th digit.
+3. Orion finds your server on its own (compte.orionspace.app), registers with it and gets its own **device key**. If your account doesn't have a server yet, the page says “We're preparing your server”, with **Try again**.
 
-Dans les deux cas, la clé de l'appareil est chiffrée avec le Trousseau, puis tes conversations arrivent. Après **Se déconnecter**, la page revient sur la même façon d'entrer.
+Either way, the device key is encrypted with the Keychain, then your conversations arrive. After **Sign out**, the page comes back to the same way in.
 
-Ensuite, dans les Réglages (⌘,) :
-- **Compte** : ton e-mail (ou l'adresse de ton serveur) et **Se déconnecter**.
-- **Appareils** : tes appareils connectés, leur dernière visite, et **Déconnecter** pour en couper un (un téléphone perdu, par exemple). Un appareil déconnecté revient à la page de connexion.
+Then, in Settings (⌘,):
+- **Account**: your email (or your server's address) and **Sign out**.
+- **Devices**: your connected devices, their last visit, and **Disconnect** to cut one off (a lost phone, for example). A disconnected device goes back to the sign-in page.
 
-**En développement** :
-- `pnpm dev` utilise le même dossier de données que l'Orion installé (`~/Library/Application Support/Orion`) : ne lance pas les deux en même temps. Pour un dossier à part : `pnpm build`, puis `node_modules/.bin/electron . --user-data-dir=/tmp/orion-dev`.
-- Pour un orionspace.ai local (`pnpm dev` dans [apps/account](../account/README.md)), crée un fichier `.env` dans ce dossier :
+**In development**:
+- `pnpm dev` uses the same data folder as the installed Orion (`~/Library/Application Support/Orion`): don't run both at the same time. For a separate folder: `pnpm build`, then `node_modules/.bin/electron . --user-data-dir=/tmp/orion-dev`.
+- For a local orionspace.ai (`pnpm dev` in [apps/account](../account/README.md)), create a `.env` file in this folder:
 
   ```
   ORION_ACCOUNT_URL=http://localhost:8787
   ```
 
-  Il n'est lu qu'en développement, jamais dans une app empaquetée. Il est dans `.gitignore` : ne le commite jamais, et donne-lui les permissions 600 (`chmod 600 .env`).
+  It's only read in development, never in a packaged app. It's in `.gitignore`: never commit it, and give it 600 permissions (`chmod 600 .env`).
 
-## Fonctionnalités
+## Features
 
-- **Conversations** : chaque conversation a sa session sur le serveur, donc Hermes garde le contexte. Tu suis la réponse en direct : texte, outils utilisés, demandes d'approbation. Le bouton Stop arrête tout. Une tâche encore en cours à la fermeture est reprise au lancement suivant. Si la dernière réponse échoue ou s'interrompt, « Réessayer » la refait dans la même bulle (dans un groupe mené par Orion Sync, c'est le service qui refait le tour). « Copier » copie une réponse (au survol sur Mac, sous la bulle sur iPhone) ou ton propre message (au survol sur Mac), mise en forme pour Mail, Notes ou Gmail et en texte propre pour le reste, les blocs d'Orion réécrits sans JSON ni chemin de fichier (`src/shared/copy.ts`, `src/renderer/src/lib/copy.tsx`) ; le clic droit sur un message propose aussi « Copier en Markdown ». Un tableau large défile de côté, s'ouvre en grand avec un zoom, et se copie pour un tableur (`TableTools.tsx`).
-- **Question à côté** (⌘J, la bulle « ? » en haut à droite ; sur iPhone, le menu de l'en-tête ou l'appui long sur une réponse) : une question sur la conversation (« C'est quoi FTTH ? »), posée dans un panneau à côté, même pendant que l'agent travaille. Sur un passage sélectionné d'une réponse : « Expliquer », « Raccourcir » ou « Ton » (plus simple, plus poli, plus direct, plus chaleureux ; « Plus… » sur iPhone). Ni la question ni la réponse n'entrent dans la conversation ou dans la session de l'agent : chaque question tourne dans une session jetable qui reçoit la fin de la conversation (`conversation_history` de `/v1/runs`), supprimée ensuite. L'agent n'y fait rien : au premier outil ou feu vert, il s'arrête, et l'app propose de poser la question dans la conversation. La réponse se copie, va dans ton message, et compte dans l'utilisation de la semaine. Le panneau fermé, tout est effacé. Côté code : `src/main/aside.ts`, `src/main/asideText.ts`, `src/renderer/src/components/AsidePanel.tsx`.
-- **Fils** (ticket 24) : « Continuer dans un fil » sur un message (clic droit, appui long sur iPhone) ou « Nouveau fil » dans le menu de l'en-tête ouvre, dans une conversation directe, une conversation à côté avec le même agent, qui répond pendant que la conversation d'origine travaille. Trois fils au plus ; sous leur agent dans la liste, avec « Fil de « … » · Revenir » ; « Rapporter dans la conversation », « Fermer le fil ». Son premier message reçoit la fin de la conversation d'origine. Supprimer la conversation supprime ses fils. Côté code : `src/shared/threads.ts`, `src/main/threadText.ts`. [docs/fonctions.md](../../docs/fonctions.md#les-fils).
-- **Jev** (si le serveur l'annonce) : en conversation directe, « C'est plutôt pour Gabrielle · Lui demander » sous un message qu'un autre agent traiterait mieux (l'agent d'ici répond quand même) ; et la question à côté qui demande d'agir est reconnue tout de suite. Côté code : `src/main/jev.ts`, et [apps/sync](../sync/README.md#le-bon-agent-et-la-question-à-côté).
-- **Approbations** : quand l'agent veut faire une action sensible, une carte te demande : autoriser une fois, pour toute la conversation, ou refuser. Seuls les choix que Hermes accepte pour cette demande s'affichent.
-- **Questions de l'agent** : quand il a besoin de toi pour continuer (une ville, une date, une option), une carte affiche sa question et ses choix (4 au plus, avec son conseil). Un clic répond, ou plusieurs cases puis Envoyer, ou une réponse libre. La tâche reprend aussitôt.
-- **Sous-tâches et « En cours »** : un agent peut lancer des sous-tâches en arrière-plan (delegate_task de Hermes), qui continuent après sa réponse. Une carte sous la réponse les montre (chaque tâche, le chrono, « Arrêter »), et l'écran « En cours » (la pastille « 2 en cours » en haut de la liste, quand quelque chose travaille) liste tout ce qui travaille, sur tous tes appareils. Quand les résultats reviennent, l'agent reprend la main tout seul pour donner la suite. Avec Orion Sync, c'est le service qui les suit et relance l'agent, même app fermée (`apps/sync/src/delegations.ts`) ; sans lui, l'app, tant qu'elle est ouverte. Hermes n'a pas de commande pour les arrêter : « Arrêter » le demande à l'agent, en quelques secondes. Côté code : `src/main/delegations.ts`, `src/main/ongoing.ts`, `src/renderer/src/components/Delegations.tsx` et `OngoingPage.tsx`.
-- **Rien ne part sans ton feu vert** : un mail ou un message qu'un agent veut envoyer par tes applications attend ta décision, avec l'aperçu exact (compte, destinataires, sujet, texte, pièce jointe) dans la fenêtre « Avant que ça parte », qui s'ouvre d'elle-même, et une notification. Il faut Orion Sync 0.26.0 ([apps/sync](../sync/README.md#les-envois-en-ton-nom)). Côté code : `src/main/sends.ts`, `src/renderer/src/components/Sends.tsx`.
-- **Les attentes** : quand un agent attend une réponse par mail (une candidature), une ligne « J'attends : … · Annuler » sous sa réponse ; ton serveur surveille tes mails et l'agent reprend tout seul quand elle arrive, ou à la date limite. Il faut Orion Sync 0.25.0 ([apps/sync](../sync/README.md#les-attentes)). Au-dessus du champ de saisie, une pastille tant qu'une attente est ouverte dans la conversation, qui se déplie (`WaitPill.tsx`). Dans un groupe mené par le service, il faut `waits-led`, sinon la consigne n'en parle pas. Côté code : `src/main/waits.ts`, `src/shared/waits.ts`, le bloc dans `Proposals.tsx`.
-- **Le brief du matin** (le menu en bas à gauche, « Aujourd'hui ») : une fois allumé, ton serveur lit tes nouveaux mails et ton agenda toutes les 30 minutes, sans faire travailler tes agents, et prépare la page Aujourd'hui : ce qui t'attend dans Orion (feux verts, questions, envois, routines en échec), ta journée (avec « Rejoindre » pour une visio ; avec `brief-meetings`, « Pour préparer » replié sous un rendez-vous dans moins de 4 heures, et un rappel 10 minutes avant : le serveur le pousse à l'iPhone et le marque dans la fiche, le Mac prévient en la recevant, `src/main/meetingText.ts`), tes mails importants et pourquoi (« Préparer une réponse » : Orion écrit un brouillon dans Gmail ; « Ignorer »), ce que tes routines ont fait cette nuit et les idées. Elle s'ouvre toute seule une fois par jour quand elle a quelque chose ; une pastille « Aujourd'hui » dit qu'elle a du neuf ; une notification le matin, à l'heure choisie (Réglages, « Le brief du matin », avec ce qui compte pour toi). Il faut Orion Sync 0.27.0 ([apps/sync](../sync/README.md#le-brief-du-matin)). Côté code : `src/main/brief.ts`, `src/renderer/src/components/TodayPage.tsx`, `src/renderer/src/lib/brief.ts`.
-- **Routines** (le menu en bas à gauche) : ce que tes agents font tout seuls, à heure fixe, un rappel écrit tel quel ou une tâche que l'agent fait vraiment, dont le résultat arrive dans une conversation avec une notification. Tu les crées en le demandant à un agent (une carte « Programmé » sous sa réponse : Modifier, Pause, Annuler), dans la page Routines, ou depuis le menu d'une conversation (« Programmer une routine »). La fiche change tout : nom, message ou consigne, horaire (une fois, chaque jour, certains jours, toutes les N minutes), conversation ; et Pause, Lancer maintenant, Supprimer, les derniers passages. La page les range (À regarder, Actives, En pause, Terminées) et a une vue Semaine. En haut, les idées de la nuit : ce que tu demandes souvent, qu'Orion propose de faire tout seul (« Oui », « Non merci »). Un échec prévient ; un passage manqué ou une routine rétablie laisse une ligne discrète. Les heures sont celles de ton fuseau, pas celles du serveur ; en voyage, Orion propose de garder l'heure de chez toi ou de passer à l'heure d'ici. Il faut Orion Sync 0.21.0 ([apps/sync](../sync/README.md#les-routines)). Côté code : `src/main/routines.ts`, `src/shared/schedule.ts`, `src/renderer/src/components/RoutinesPage.tsx`, `RoutineDialog.tsx` et `RoutineCard.tsx`.
-- **Fichiers des agents** : quand un agent fait un document pour toi (un PDF, un tableur, une présentation…), une carte à son nom s'affiche avec « Télécharger » ; sur le Mac, il arrive dans Téléchargements, sur iPhone dans la feuille de partage. Un chemin de fichier écrit dans une réponse devient lui aussi un bouton à son nom. Il faut le service Orion Sync et le tableau de bord de Hermes (`hermes serve`, comme l'écran des agents) : `apps/sync/src/files.ts`, `src/main/files.ts`, `src/renderer/src/components/Files.tsx`.
-- **Rien de technique à l'écran** : ni chemin de fichier, ni nom de serveur, de logiciel, de modèle ou de fournisseur, ni commande, ni erreur brute du serveur (`src/shared/paths.ts`, `src/shared/errors.ts`, et la consigne des agents dans `persona.ts`). Sauf pour le créateur d'Orion, dont le serveur annonce `creator` ([apps/sync](../sync/README.md#le-serveur-du-créateur)) : ses agents lui parlent des coulisses quand il parle d'Orion, et le vrai nom du moteur s'affiche (`src/main/selfText.ts`, `src/renderer/src/lib/creator.ts`). Une demande de feu vert dit ce que l'agent veut faire en mots simples ; la commande reste repliée sous « Voir le détail ».
-- **Utilisation** (Réglages) : la part de ta limite de la semaine que tes agents ont utilisée, en pourcentage, par agent et jour par jour, et les semaines d'avant. Remise à zéro le lundi à 00:00. La limite (50 $ par semaine par défaut) se règle dans Réglages, Avancé, la même sur tous tes appareils ; la dépasser n'arrête rien (`src/shared/week.ts`, `src/main/usage.ts`).
-- **Pièces jointes** : les images sont réduites et envoyées à l'agent. Pour les documents (PDF, Word, RTF, ODT, HTML, texte), Orion extrait le texte sur ton Mac.
-- **Documents** : chaque fichier que tu envoies est gardé sur ton serveur, avec son texte, et tes agents s'en resservent : avant de te demander un document (CV, pièce d'identité, justificatif), ils regardent s'ils l'ont déjà et s'il est à jour, et te demandent seulement confirmation. En le lisant, l'agent le décrit (catégorie, description, date du document). La page Documents (le menu en bas à gauche) les montre, avec un aperçu (image, pages d'un PDF, ou texte), et de quoi les télécharger, les renommer, en mettre une nouvelle version, les supprimer ou en ajouter. Il faut le service Orion Sync ([apps/sync](../sync/README.md#les-documents)). Côté code : `src/main/documents.ts`, `src/renderer/src/components/DocumentsPage.tsx`, `DocumentViewer.tsx` et `PdfView.tsx`.
-- **Agents** : Orion, l'agent maître, peut tout faire avec les outils du serveur. Tu crées d'autres agents avec un prénom, un rôle, une mission et une couleur. Orion peut aussi en proposer : rien n'est créé sans ton clic.
-- **Groupes** : plusieurs agents dans la même conversation. Seuls ceux que la question concerne participent : à plusieurs, ils se concertent puis l'un d'eux répond pour tous. Ou sur @mention, d'un agent ou d'un groupe entier.
-- **Épinglés** : un bandeau en haut de la liste. Orion y est toujours le premier, plus grand, avec son halo, son étoile et son état. Ensuite les agents, groupes ou conversations que tu épingles depuis leur menu (« … », ou appui long sur iPhone), plus petits. Ils quittent la liste, et l'épinglage (`pinnedAt`) suit tes autres appareils par la synchro.
-- **Mémoire** : celle de Hermes pour Orion, et une mémoire propre à chaque agent, gardée sur ton Mac. La fiche d'Orion lit celle de Hermes par Orion Sync, en moins d'une seconde ([plus bas](#agents-mémoire-et-groupes)).
-- **Savoir-faire** (le menu en bas à gauche) : les méthodes que tes agents suivent pour une tâche qui revient (réserver un train, résilier un abonnement). « Installés » : ce qu'a ton serveur, par origine (écrits pour toi, ajoutés, de base), et qui s'en sert ; un toucher montre la méthode, change qui s'en sert, la modifie ou la supprime. « Trouver » : une vitrine (tous les jours, technique, fournis avec ton serveur) et la recherche dans les catalogues de la communauté, avec un aperçu et la vérification du serveur avant d'installer. « Nouveau » : écrire le tien. Chaque fiche d'agent a un onglet « Savoir-faire » ; quand tu demandes à un agent de retenir comment faire, il propose une carte « Créer le savoir-faire ». Il faut Orion Sync 0.37.0 ([apps/sync](../sync/README.md#les-savoir-faire)). Côté code : `src/main/skills.ts`, `src/renderer/src/components/SkillsPage.tsx`, `SkillDialogs.tsx`, et `SkillProposal` dans `Proposals.tsx`.
-- **Profil dédié** (facultatif) : un agent peut avoir son propre profil Hermes, avec sa mémoire, ses skills et son ordinateur.
-- **Applications connectées** : Gmail, Agenda, Drive, GitHub, Notion, Slack, Linear… Un clic ouvre l'autorisation dans ton navigateur, au nom d'OrionSpace, et plusieurs comptes par application. Quand un agent a besoin d'une application qui n'est pas connectée, ou dont le compte a expiré, il affiche une carte « Connecter » dans sa réponse ; une fois connecté, il reprend la tâche tout seul.
-- **Réponses mises en page** : titres, tableaux, encadrés, et fiches avec photo, prix et lien pour les annonces, produits ou lieux.
-- **Le terminal de ton Mac** (facultatif, Réglages, « Ce Mac ») : les agents lancent des commandes sur ton Mac. La lecture passe seule ; ce qui modifie quelque chose ou touche à des fichiers sensibles attend ton feu vert, une fois ou pour toujours, et tout se retire ou se coupe d'un clic. Il faut le service Orion Sync ([apps/sync](../sync/README.md#le-terminal-du-mac)). Côté code : `src/main/mac.ts`, `src/main/macCommand.ts`, `src/renderer/src/components/MacApproval.tsx`.
-- **Le navigateur de ton Mac** (facultatif, Réglages, « Ce Mac ») : les agents naviguent dans ton navigateur (Dia, Chrome 144 ou plus), dans une fenêtre à eux, avec tes comptes, tant qu'Orion est ouvert. Il faut cocher « Allow remote debugging » dans l'onglet qu'Orion ouvre, puis « Autoriser ». Orion s'en sert sauf refus dans sa fiche ; les autres agents, si leur fiche le dit. Tu peux prendre la main dans cette fenêtre. Pendant qu'un agent navigue, une bande en haut de l'écran (« Léa utilise Dia ») et une icône dans la barre des menus le montrent, avec **Prendre la main** et **Arrêter**. Il faut le service Orion Sync ([apps/sync](../sync/README.md#le-navigateur-du-mac)). Côté code : `src/main/browserControl.ts`, `src/main/macBrowser.ts`, `src/main/browserBand.ts` (la bande et l'icône, page `src/renderer/band.html`).
-- **Réglages** (le menu en bas à gauche, ou ⌘,) : ton prénom, le tutoiement ou le vouvoiement, le thème, la taille du texte, les notifications.
+- **Conversations**: each conversation has its session on the server, so Hermes keeps the context. You follow the reply live: text, tools used, approval requests. The Stop button stops everything. A task still running when the app closes is resumed at the next launch. If the last reply fails or is interrupted, “Retry” redoes it in the same bubble (in a group run by Orion Sync, the service redoes the turn). “Copy” copies a reply (on hover on Mac, under the bubble on iPhone) or your own message (on hover on Mac), formatted for Mail, Notes or Gmail and as clean text for everything else, with Orion's blocks rewritten without JSON or file paths (`src/shared/copy.ts`, `src/renderer/src/lib/copy.tsx`); right-clicking a message also offers “Copy as Markdown”. A wide table scrolls sideways, opens full screen with zoom, and copies for a spreadsheet (`TableTools.tsx`).
+- **Side question** (⌘J, the “?” bubble at the top right; on iPhone, the header menu or a long press on a reply): a question about the conversation (“What's FTTH?”), asked in a panel alongside, even while the agent is working. On a selected passage of a reply: “Explain”, “Shorten” or “Tone” (simpler, more polite, more direct, warmer; “More…” on iPhone). Neither the question nor the answer enters the conversation or the agent's session: each question runs in a throwaway session that gets the end of the conversation (`conversation_history` of `/v1/runs`), deleted afterwards. The agent does nothing there: at the first tool or go-ahead, it stops, and the app offers to ask the question in the conversation. The answer can be copied, goes into your message, and counts toward the week's usage. Once the panel closes, everything is erased. In the code: `src/main/aside.ts`, `src/main/asideText.ts`, `src/renderer/src/components/AsidePanel.tsx`.
+- **Threads** (ticket 24): “Continue in a thread” on a message (right-click, long press on iPhone) or “New thread” in the header menu opens, in a direct conversation, a conversation alongside with the same agent, which replies while the original conversation works. Three threads at most; under their agent in the list, with “Thread of “…” · Go back”; “Bring back to the conversation”, “Close the thread”. Its first message gets the end of the original conversation. Deleting the conversation deletes its threads. In the code: `src/shared/threads.ts`, `src/main/threadText.ts`. [docs/fonctions.md](../../docs/fonctions.md#les-fils).
+- **Jev** (if the server announces it): in a direct conversation, “This is more for Gabrielle · Ask them” under a message another agent would handle better (the agent here still replies); and a side question that asks for action is recognized right away. In the code: `src/main/jev.ts`, and [apps/sync](../sync/README.md#the-right-agent-and-the-side-question).
+- **Approvals**: when the agent wants to take a sensitive action, a card asks you: allow once, for the whole conversation, or decline. Only the choices Hermes accepts for this request are shown.
+- **The agent's questions**: when it needs you to continue (a city, a date, an option), a card shows its question and its choices (4 at most, with its advice). One click answers, or several boxes then Send, or a free answer. The task resumes right away.
+- **Subtasks and “Ongoing”**: an agent can start subtasks in the background (Hermes's delegate_task), which continue after its reply. A card under the reply shows them (each task, the timer, “Stop”), and the “Ongoing” screen (the “2 in progress” pill at the top of the list, when something is working) lists everything that's working, on all your devices. When the results come back, the agent takes over again on its own to give the follow-up. With Orion Sync, the service tracks them and restarts the agent, even with the app closed (`apps/sync/src/delegations.ts`); without it, the app does, as long as it's open. Hermes has no command to stop them: “Stop” asks the agent, within a few seconds. In the code: `src/main/delegations.ts`, `src/main/ongoing.ts`, `src/renderer/src/components/Delegations.tsx` and `OngoingPage.tsx`.
+- **Nothing goes out without your go-ahead**: an email or message an agent wants to send through your apps waits for your decision, with the exact preview (account, recipients, subject, text, attachment) in the “Before it goes out” window, which opens by itself, and a notification. Requires Orion Sync 0.26.0 ([apps/sync](../sync/README.md#sends-on-your-behalf)). In the code: `src/main/sends.ts`, `src/renderer/src/components/Sends.tsx`.
+- **Waits**: when an agent is waiting for an answer by email (a job application), a “Waiting for: … · Cancel” line under its reply; your server watches your emails and the agent picks up on its own when it arrives, or at the deadline. Requires Orion Sync 0.25.0 ([apps/sync](../sync/README.md#waits)). Above the message field, a pill as long as a wait is open in the conversation, which expands (`WaitPill.tsx`). In a group run by the service, it needs `waits-led`, otherwise the instructions don't mention it. In the code: `src/main/waits.ts`, `src/shared/waits.ts`, the block in `Proposals.tsx`.
+- **The morning brief** (the menu at the bottom left, “Today”): once turned on, your server reads your new emails and your calendar every 30 minutes, without making your agents work, and prepares the Today page: what's waiting for you in Orion (go-aheads, questions, sends, failed routines), your day (with “Join” for a video call; with `brief-meetings`, a collapsed “To prepare” under a meeting less than 4 hours away, and a reminder 10 minutes before: the server pushes it to the iPhone and marks it in the record, the Mac notifies when it receives it, `src/main/meetingText.ts`), your important emails and why (“Prepare a reply”: Orion writes a draft in Gmail; “Dismiss”), what your routines did overnight and the ideas. It opens by itself once a day when it has something; a “Today” pill says it has something new; a notification in the morning, at the chosen time (Settings, “Morning brief”, with what matters to you). Requires Orion Sync 0.27.0 ([apps/sync](../sync/README.md#the-morning-brief)). In the code: `src/main/brief.ts`, `src/renderer/src/components/TodayPage.tsx`, `src/renderer/src/lib/brief.ts`.
+- **Routines** (the menu at the bottom left): what your agents do on their own, at a set time, a reminder written as is or a task the agent actually does, whose result arrives in a conversation with a notification. You create them by asking an agent (a “Scheduled” card under its reply: Edit, Pause, Cancel), on the Routines page, or from a conversation's menu (“Schedule a routine”). The card changes everything: name, message or instructions, schedule (once, every day, certain days, every N minutes), conversation; and Pause, Run now, Delete, the latest runs. The page sorts them (Needs a look, Active, Paused, Finished) and has a Week view. At the top, the overnight ideas: what you ask for often, which Orion offers to do on its own (“Yes”, “No thanks”). A failure notifies; a missed run or a routine back on track leaves a discreet line. Times are in your time zone, not the server's; when traveling, Orion offers to keep your home time or switch to local time. Requires Orion Sync 0.21.0 ([apps/sync](../sync/README.md#routines)). In the code: `src/main/routines.ts`, `src/shared/schedule.ts`, `src/renderer/src/components/RoutinesPage.tsx`, `RoutineDialog.tsx` and `RoutineCard.tsx`.
+- **Agents' files**: when an agent makes a document for you (a PDF, a spreadsheet, a presentation…), a card with its name shows with “Download”; on the Mac, it lands in Downloads, on iPhone in the share sheet. A file path written in a reply also becomes a button with its name. Requires the Orion Sync service and the Hermes dashboard (`hermes serve`, like the agents' screen): `apps/sync/src/files.ts`, `src/main/files.ts`, `src/renderer/src/components/Files.tsx`.
+- **Nothing technical on screen**: no file path, no server, software, model or provider name, no command, no raw server error (`src/shared/paths.ts`, `src/shared/errors.ts`, and the agents' instructions in `persona.ts`). Except for Orion's creator, whose server announces `creator` ([apps/sync](../sync/README.md#the-creators-server)): their agents talk to them about the behind-the-scenes when they talk about Orion, and the engine's real name is shown (`src/main/selfText.ts`, `src/renderer/src/lib/creator.ts`). A go-ahead request says what the agent wants to do in plain words; the command stays collapsed under “Show details”.
+- **Usage** (Settings): the share of your weekly limit your agents used, as a percentage, by agent and day by day, and the previous weeks. Reset on Monday at 00:00. The limit ($50 per week by default) is set in Settings, Advanced, the same on all your devices; going over it stops nothing (`src/shared/week.ts`, `src/main/usage.ts`).
+- **Attachments**: images are shrunk and sent to the agent. For documents (PDF, Word, RTF, ODT, HTML, text), Orion extracts the text on your Mac.
+- **Documents**: every file you send is kept on your server, with its text, and your agents reuse them: before asking you for a document (résumé, ID, proof document), they check whether they already have it and whether it's up to date, and only ask you to confirm. When reading it, the agent describes it (category, description, document date). The Documents page (the menu at the bottom left) shows them, with a preview (image, a PDF's pages, or text), and ways to download, rename, upload a new version, delete or add. Requires the Orion Sync service ([apps/sync](../sync/README.md#documents)). In the code: `src/main/documents.ts`, `src/renderer/src/components/DocumentsPage.tsx`, `DocumentViewer.tsx` and `PdfView.tsx`.
+- **Agents**: Orion, the lead agent, can do everything with the server's tools. You create other agents with a first name, a role, a mission and a color. Orion can also suggest some: nothing is created without your click.
+- **Groups**: several agents in the same conversation. Only those the question concerns take part: with several, they confer and then one of them replies for all. Or on @mention, of an agent or a whole group.
+- **Pinned**: a strip at the top of the list. Orion is always first there, larger, with its halo, its star and its state. Then the agents, groups or conversations you pin from their menu (“…”, or a long press on iPhone), smaller. They leave the list, and pinning (`pinnedAt`) follows your other devices through sync.
+- **Memory**: Hermes's for Orion, and each agent's own memory, kept on your Mac. Orion's card reads Hermes's through Orion Sync, in less than a second ([below](#agents-memory-and-groups)).
+- **Skills** (the menu at the bottom left): the methods your agents follow for a recurring task (booking a train, cancelling a subscription). “Installed”: what your server has, by origin (written for you, added, built-in), and who uses them; a tap shows the method, changes who uses it, edits it or deletes it. “Find”: a showcase (everyday, technical, provided with your server) and search in the community catalogs, with a preview and the server's check before installing. “New”: write your own. Each agent's card has a “Skills” tab; when you ask an agent to remember how to do something, it suggests a “Create the skill” card. Requires Orion Sync 0.37.0 ([apps/sync](../sync/README.md#skills)). In the code: `src/main/skills.ts`, `src/renderer/src/components/SkillsPage.tsx`, `SkillDialogs.tsx`, and `SkillProposal` in `Proposals.tsx`.
+- **Dedicated profile** (optional): an agent can have its own Hermes profile, with its memory, its skills and its computer.
+- **Connected apps**: Gmail, Calendar, Drive, GitHub, Notion, Slack, Linear… A click opens the authorization in your browser, on behalf of OrionSpace, and several accounts per app. When an agent needs an app that isn't connected, or whose account has expired, it shows a “Connect” card in its reply; once connected, it picks up the task on its own.
+- **Formatted replies**: headings, tables, callouts, and cards with photo, price and link for listings, products or places.
+- **Your Mac's terminal** (optional, Settings, “This Mac”): agents run commands on your Mac. Reading goes through on its own; what changes something or touches sensitive files waits for your go-ahead, once or forever, and everything can be removed or turned off with a click. Requires the Orion Sync service ([apps/sync](../sync/README.md#the-macs-terminal)). In the code: `src/main/mac.ts`, `src/main/macCommand.ts`, `src/renderer/src/components/MacApproval.tsx`.
+- **Your Mac's browser** (optional, Settings, “This Mac”): agents browse in your browser (Dia, Chrome 144 or later), in a window of their own, with your accounts, as long as Orion is open. You need to check “Allow remote debugging” in the tab Orion opens, then “Allow”. Orion uses it unless refused in its card; the other agents, if their card says so. You can take control in that window. While an agent browses, a band at the top of the screen (“Léa is using Dia”) and an icon in the menu bar show it, with **Take control** and **Stop**. Requires the Orion Sync service ([apps/sync](../sync/README.md#the-macs-browser)). In the code: `src/main/browserControl.ts`, `src/main/macBrowser.ts`, `src/main/browserBand.ts` (the band and the icon, page `src/renderer/band.html`).
+- **Settings** (the menu at the bottom left, or ⌘,): your first name, informal or formal address, the theme, the text size, notifications.
 
-Raccourcis : ⌘N nouvelle conversation · ⌘, réglages · ⌘J question à côté · Entrée envoyer · Maj + Entrée nouvelle ligne.
+Shortcuts: ⌘N new conversation · ⌘, settings · ⌘J side question · Return send · Shift + Return new line.
 
-## Ce qui dépend de ton serveur
+## What depends on your server
 
-Orion n'ajoute aucun outil : l'agent a ceux de ton Hermes. Certaines fonctions demandent donc un peu de préparation côté serveur.
+Orion adds no tools: the agent has your Hermes's. Some features therefore need a little preparation on the server side.
 
-### Tâches discrètes
+### Quiet tasks
 
-Hermes n'a pas d'API pour la mémoire. Avec Orion Sync 0.20.0 ou plus (fonction `memory`), le service la lit par le tableau de bord de Hermes, sans l'agent ([apps/sync](../sync/README.md#la-mémoire-de-lagent)). Sans lui, Orion fait lancer une courte commande `python` à l'agent, dans une session temporaire supprimée ensuite (`src/main/quiet.ts`), et lit le résultat exact de l'outil : rien n'est recopié par le modèle. Ajouter ou retirer un souvenir passe toujours par l'outil `memory` de l'agent, dans une telle session.
+Hermes has no API for memory. With Orion Sync 0.20.0 or later (feature `memory`), the service reads it through the Hermes dashboard, without the agent ([apps/sync](../sync/README.md#the-agents-memory)). Without it, Orion has the agent run a short `python` command, in a temporary session deleted afterwards (`src/main/quiet.ts`), and reads the tool's exact result: nothing is copied by the model. Adding or removing a memory always goes through the agent's `memory` tool, in such a session.
 
-Pour la commande, il faut donc :
-- que l'agent ait un terminal, avec `python` sur le serveur, qui voie les fichiers de Hermes (pas le bac à sable) ;
-- que ces commandes ne demandent pas d'approbation. Sinon, Orion arrête la tâche et te propose de passer par une conversation.
+For the command, you therefore need:
+- the agent to have a terminal, with `python` on the server, that sees Hermes's files (not the sandbox);
+- these commands not to ask for approval. Otherwise, Orion stops the task and offers to go through a conversation.
 
-### Questions de l'agent
+### The agent's questions
 
-Elles passent par l'outil `clarify` de Hermes, qui n'est pas activé par défaut pour l'API (la CLI et Discord l'ont). Sur le serveur :
+They go through Hermes's `clarify` tool, which isn't turned on by default for the API (the CLI and Discord have it). On the server:
 
 ```bash
 hermes tools enable clarify --platform api_server
 ```
 
-Sans lui, l'agent pose sa question dans sa réponse, en texte.
+Without it, the agent asks its question in its reply, as text.
 
-### Les applications connectées
+### Connected apps
 
-Gmail, Agenda, Drive, Slack, Notion, Linear, GitHub… passent par **Composio**, derrière compte.orionspace.app, qui seul a sa clé. Ton serveur y est relié par sa clé de serveur (`ACCOUNT_SERVER_KEY`), et Hermes reçoit les outils par le serveur MCP `orion-apps` d'Orion Sync. Le principe et le contrat : [docs/connecteurs.md](../../docs/connecteurs.md) ; l'installation sur ton serveur : [apps/sync/README.md](../sync/README.md#les-applications-connectées).
+Gmail, Calendar, Drive, Slack, Notion, Linear, GitHub… go through **Composio**, behind compte.orionspace.app, which alone has its key. Your server is linked to it by its server key (`ACCOUNT_SERVER_KEY`), and Hermes gets the tools through Orion Sync's `orion-apps` MCP server. The principle and the contract: [docs/connecteurs.md](../../docs/connecteurs.md); installing on your server: [apps/sync/README.md](../sync/README.md#connected-apps).
 
-- L'écran d'autorisation de chaque fournisseur affiche **OrionSpace** : chaque application a son app OAuth à notre nom, chez le fournisseur. Une application sans elle n'est pas proposée.
-- Rien à poser sur le serveur pour Google ni pour Slack : ni client Google, ni app Slack, ni `gh`.
-- Les connecteurs de Nous sont coupés (`tools.connectors.enabled: false`) : leur écran affichait « Hermes Agent ».
+- Each provider's authorization screen shows **OrionSpace**: each app has its own OAuth app in our name, at the provider. An app without one isn't offered.
+- Nothing to set up on the server for Google or Slack: no Google client, no Slack app, no `gh`.
+- Nous's connectors are turned off (`tools.connectors.enabled: false`): their screen showed “Hermes Agent”.
 
-## Agents, mémoire et groupes
+## Agents, memory and groups
 
-- **Orion, l'agent maître**, peut tout faire avec les outils du serveur. Il propose aussi des agents et des groupes : il écrit des blocs ` ```orion-agent ` et ` ```orion-group ` (JSON), que l'app affiche en cartes « Créer… ». Pour supprimer un agent, il écrit un bloc ` ```orion-agent-remove ` (`{"name": "Prénom"}`), affiché en carte « Supprimer… ». Rien ne se fait sans ton clic. Chaque tâche lui donne la liste à jour de tes agents (`src/main/rosterText.ts`) : elle passe avant sa mémoire et les anciennes conversations, qui gardent les agents supprimés depuis, et il ne propose plus ceux-là.
-- **Un agent** a un prénom, un rôle, une mission et une couleur (`src/main/agents.ts`). Son identité part avec chaque tâche (`src/main/persona.ts`). Chaque conversation a sa propre session sur le serveur.
-- **Supprimer un agent** : dans la liste (glisser vers la gauche sur iPhone, clic droit ou « … » sur Mac), dans sa fiche, ou par la carte d'Orion. Ses conversations directes sont effacées avec lui, sur tous tes appareils, et il quitte ses groupes. Sa dernière conversation seule se supprime depuis la conversation.
-- **La mémoire** :
-  - La mémoire générale de Hermes (outil `memory`) est celle d'Orion. Tous les agents s'en servent comme contexte, mais elle ne s'affiche que dans la fiche d'Orion. Avec Orion Sync 0.20.0 ou plus, la fiche la lit par le service, sans l'agent (`GET /orion/v1/memory`) ; sans lui, par une commande que l'agent lance, qui échoue quand son terminal est dans le bac à sable ([Tâches discrètes](#tâches-discrètes)). Ajouter ou retirer un souvenir passe par l'outil `memory` de l'agent (`src/main/memory.ts`).
-  - Chaque autre agent a sa mémoire propre, centrée sur son rôle (`src/main/agentMemory.ts`), gardée sur ton Mac. Elle part avec chacune de ses tâches. L'agent la complète lui-même avec un bloc ` ```orion-memory ` (affiché « Retenu : … »). Tu la gères dans sa fiche : c'est instantané, sans tâche sur le serveur.
-  - Un agent avec profil dédié a la mémoire de son profil sur le serveur.
-- **Un groupe** réunit au moins deux agents (`src/main/orchestrator.ts`). Les agents parlent l'un après l'autre :
-  - **Tour de table** : les spécialistes d'abord, Orion en dernier pour coordonner. Chacun peut répondre PASS (message masqué).
-  - **Sur mention** : seuls les membres @mentionnés répondent, sinon Orion.
-  - Un agent qui en @mentionne un autre lui passe la parole.
-  - **@groupe** : mentionner un groupe, c'est mentionner tous ses membres. Dans un groupe, il est proposé en premier, puis ses membres et tes autres groupes ; ailleurs (Orion, un agent, une conversation libre), tes agents puis tes groupes. Les membres d'un groupe mentionné viennent répondre l'un après l'autre, Orion en dernier ; dans un autre groupe, ils y viennent en invités (leur consigne le leur dit).
-  - Au plus N réponses d'agents par message (3, 6 ou 10). Le bouton Stop arrête tout.
-  - Chaque membre a sa propre session dans le groupe et ne reçoit que les messages qu'il n'a pas encore vus.
-- **Un groupe mené par le serveur** : si le service Orion Sync du serveur le propose ([apps/sync](../sync/README.md#les-groupes)), c'est lui qui mène les groupes, pas l'app (`src/main/groups.ts`). Le Mac et l'iPhone affichent alors exactement la même chose :
-  - seuls les membres pertinents participent (une note de pertinence par membre, avec un seuil) ; personne quand ton message n'appelle pas de réponse (« merci ») ;
-  - à plusieurs, ils se concertent en privé (repliée sous la réponse : « Concertation »), puis le mieux placé répond seul, au nom du groupe ;
-  - les @mentions et le mode « Sur mention » marchent comme avant ; @groupe fait participer tous les membres (au plus 4), et c'est Orion qui rédige la réponse ; le bouton Stop et les feux verts passent par le service.
+- **Orion, the lead agent**, can do everything with the server's tools. It also suggests agents and groups: it writes ` ```orion-agent ` and ` ```orion-group ` blocks (JSON), which the app shows as “Create…” cards. To delete an agent, it writes an ` ```orion-agent-remove ` block (`{"name": "Prénom"}`), shown as a “Delete…” card. Nothing happens without your click. Each task gives it the up-to-date list of your agents (`src/main/rosterText.ts`): it takes precedence over its memory and old conversations, which still have agents deleted since, and it no longer suggests those.
+- **An agent** has a first name, a role, a mission and a color (`src/main/agents.ts`). Its identity goes with each task (`src/main/persona.ts`). Each conversation has its own session on the server.
+- **Deleting an agent**: in the list (swipe left on iPhone, right-click or “…” on Mac), in its card, or through Orion's card. Its direct conversations are erased with it, on all your devices, and it leaves its groups. Its latest conversation alone is deleted from the conversation.
+- **Memory**:
+  - Hermes's general memory (`memory` tool) is Orion's. All agents use it as context, but it's only shown in Orion's card. With Orion Sync 0.20.0 or later, the card reads it through the service, without the agent (`GET /orion/v1/memory`); without it, through a command the agent runs, which fails when its terminal is in the sandbox ([Quiet tasks](#quiet-tasks)). Adding or removing a memory goes through the agent's `memory` tool (`src/main/memory.ts`).
+  - Every other agent has its own memory, focused on its role (`src/main/agentMemory.ts`), kept on your Mac. It goes with each of its tasks. The agent fills it in itself with an ` ```orion-memory ` block (shown as “Remembered: …”). You manage it in its card: it's instant, without a task on the server.
+  - An agent with a dedicated profile has its profile's memory on the server.
+- **A group** brings together at least two agents (`src/main/orchestrator.ts`). The agents speak one after the other:
+  - **Round table**: the specialists first, Orion last to coordinate. Each can answer PASS (hidden message).
+  - **On mention**: only the @mentioned members reply, otherwise Orion.
+  - An agent that @mentions another hands it the floor.
+  - **@group**: mentioning a group means mentioning all its members. In a group, it's suggested first, then its members and your other groups; elsewhere (Orion, an agent, a free conversation), your agents then your groups. The members of a mentioned group come to reply one after the other, Orion last; in another group, they come as guests (their instructions tell them so).
+  - At most N agent replies per message (3, 6 or 10). The Stop button stops everything.
+  - Each member has their own session in the group and only gets the messages they haven't seen yet.
+- **A group run by the server**: if the server's Orion Sync service offers it ([apps/sync](../sync/README.md#groups)), it runs the groups, not the app (`src/main/groups.ts`). The Mac and the iPhone then show exactly the same thing:
+  - only the relevant members take part (a relevance score per member, with a threshold); no one when your message doesn't call for a reply (“thanks”);
+  - with several, they confer privately (collapsed under the reply: “Discussion”), then the best placed replies alone, on behalf of the group;
+  - @mentions and “On mention” mode work as before; @group makes all members take part (at most 4), and Orion writes the reply; the Stop button and go-aheads go through the service.
 
-### Donner à un agent son propre profil Hermes
+### Giving an agent its own Hermes profile
 
-Par défaut, tous les agents tournent sur l'agent Hermes par défaut. Ils partagent ses outils, sa mémoire à long terme et son ordinateur ; seules leur identité et leurs conversations sont séparées.
+By default, all agents run on the default Hermes agent. They share its tools, its long-term memory and its computer; only their identity and their conversations are separate.
 
-Un profil Hermes est un agent à part : sa config, sa mémoire, ses skills, ses sessions et son ordinateur. Le gateway par défaut sert tous les profils à la même adresse, sous `/p/<profil>/`. Chaque préfixe exige la clé du profil ; la clé principale y est refusée.
+A Hermes profile is a separate agent: its config, its memory, its skills, its sessions and its computer. The default gateway serves all profiles at the same address, under `/p/<profil>/`. Each prefix requires the profile's key; the main key is refused there.
 
-1. Sur le serveur, avec l'utilisateur qui fait tourner Hermes, crée le profil :
+1. On the server, as the user running Hermes, create the profile:
 
    ```bash
    hermes profile create lea --clone
    ```
 
-   `--clone` reprend la config (modèle, clés des fournisseurs), les skills et la mémoire de l'agent par défaut, qui divergent ensuite. Sans `--clone`, le profil part vide : configure-le avec `hermes -p lea setup`.
+   `--clone` copies the default agent's config (model, provider keys), skills and memory, which then diverge. Without `--clone`, the profile starts empty: configure it with `hermes -p lea setup`.
 
-2. Donne-lui sa clé, dans `~/.hermes/profiles/lea/.env`. Retire d'abord `API_SERVER_ENABLED`, `API_SERVER_PORT` et `API_SERVER_KEY` copiés par `--clone` : c'est le gateway par défaut qui sert le profil.
+2. Give it its key, in `~/.hermes/profiles/lea/.env`. First remove `API_SERVER_ENABLED`, `API_SERVER_PORT` and `API_SERVER_KEY` copied by `--clone`: the default gateway serves the profile.
 
    ```bash
    sed -i '/^API_SERVER_\(ENABLED\|PORT\|KEY\)=/d' ~/.hermes/profiles/lea/.env
    echo "API_SERVER_KEY=$(openssl rand -hex 32)" >> ~/.hermes/profiles/lea/.env
    ```
 
-3. Le gateway voit le profil en 30 s environ (sinon `hermes gateway restart`). Vérifie avec `hermes -p lea gateway status`. Depuis le Mac, `curl <adresse>/p/lea/v1/health` répond 200 ; un 404 « Unknown or unconfigured profile » veut dire profil inconnu ou sans clé.
+3. The gateway sees the profile in about 30 s (otherwise `hermes gateway restart`). Check with `hermes -p lea gateway status`. From the Mac, `curl <adresse>/p/lea/v1/health` answers 200; a 404 “Unknown or unconfigured profile” means an unknown profile or one without a key.
 
-4. Dans Orion, ouvre la fiche de l'agent, « Avancé : profil dédié sur le serveur » : nom du profil (`lea`), clé (`grep API_SERVER_KEY ~/.hermes/profiles/lea/.env`), puis **Tester** et **Enregistrer**.
+4. In Orion, open the agent's card, “Advanced: dedicated profile on the server”: profile name (`lea`), key (`grep API_SERVER_KEY ~/.hermes/profiles/lea/.env`), then **Test** and **Save**.
 
-Ce qui se passe ensuite :
-- Ses tâches partent vers `/p/<profil>/v1/...`, en conversation directe comme dans un groupe. L'app y met sa clé d'appareil ; Orion Sync la remplace par celle du profil.
-- Le profil est noté sur chaque réponse : Stop, approbations et reprise au lancement visent le bon profil, même si la fiche change entre-temps.
-- La clé part une fois à ton serveur : Orion Sync l'essaie auprès de Hermes, puis la garde. Elle n'est gardée ni sur tes appareils, ni dans la synchro.
-- Orion, l'agent maître, reste sur l'agent par défaut.
+What happens next:
+- Its tasks go to `/p/<profil>/v1/...`, in a direct conversation as in a group. The app puts its device key there; Orion Sync replaces it with the profile's.
+- The profile is noted on each reply: Stop, approvals and resuming at launch target the right profile, even if the card changes in the meantime.
+- The key goes to your server once: Orion Sync tries it with Hermes, then keeps it. It's kept neither on your devices nor in sync.
+- Orion, the lead agent, stays on the default agent.
 
-Pour revenir à l'agent par défaut, vide le nom du profil dans la fiche. Le serveur oublie la clé dès qu'aucun agent n'utilise plus ce profil.
+To go back to the default agent, clear the profile name in the card. The server forgets the key as soon as no agent uses this profile anymore.
 
-## Connecter des applications
+## Connecting apps
 
-Le bouton « Connecter des applications » (`AppsDialog.tsx`) ouvre la liste des applications que ton serveur propose, et tes comptes. Tout passe par ton serveur, sans l'agent (`src/main/account.ts`, `/orion/v1/apps/…`) : la liste arrive en une seconde.
+The “Connect apps” button (`AppsDialog.tsx`) opens the list of apps your server offers, and your accounts. Everything goes through your server, without the agent (`src/main/account.ts`, `/orion/v1/apps/…`): the list arrives in a second.
 
-1. **Connecter** ouvre directement l'autorisation dans ton navigateur (sur iPhone, le navigateur intégré), au nom d'OrionSpace.
-2. Tu choisis ton compte et tu autorises. Le fournisseur revient sur compte.orionspace.app, qui dit « C'est fait ».
-3. Orion relit tes comptes toutes les 2 secondes, et dès que tu reviens dans l'app : le nouveau compte apparaît, avec son adresse ou son espace.
+1. **Connect** opens the authorization directly in your browser (on iPhone, the built-in browser), on behalf of OrionSpace.
+2. You choose your account and authorize. The provider comes back to compte.orionspace.app, which says “Done”.
+3. Orion rereads your accounts every 2 seconds, and as soon as you come back to the app: the new account appears, with its address or workspace.
 
-**Plusieurs comptes** par application : **Ajouter un compte**. Chacun a un nom (« Gmail », « Gmail 2 », ou celui que tu choisis avec le crayon), que l'agent utilise pour choisir lequel prendre. Un compte expiré se **reconnecte** en gardant son nom ; **Déconnecter** révoque l'accès chez le fournisseur quand il le permet.
+**Several accounts** per app: **Add an account**. Each has a name (“Gmail”, “Gmail 2”, or the one you choose with the pencil), which the agent uses to choose which one to take. An expired account is **reconnected** keeping its name; **Disconnect** revokes access at the provider when it allows it.
 
-**Le premier réflexe de l'agent** (`src/main/reflexText.ts`, en tête de sa consigne) : chercher lui-même dans tes applications avant de te demander quoi que ce soit (jamais une photo ou un scan de ce qu'il peut trouver), puis prendre le problème en main. Chaque tâche emporte la liste de tes comptes connectés (`src/main/connectedApps.ts`) : relue quand le service est joint, puis avant une tâche si elle a plus de 2 minutes (au plus 1,5 s d'attente), et tenue à jour par la fenêtre Applications.
+**The agent's first reflex** (`src/main/reflexText.ts`, at the top of its instructions): search your apps itself before asking you anything (never a photo or a scan of what it can find), then take the problem in hand. Each task carries the list of your connected accounts (`src/main/connectedApps.ts`): reread when the service is reached, then before a task if it's more than 2 minutes old (at most 1.5 s of waiting), and kept up to date by the Apps window.
 
-**Depuis une conversation** : quand l'agent a besoin d'une application qui n'est pas connectée, ou qu'un outil lui répond que le compte a expiré, il écrit un bloc ` ```orion-connect ` (`{"toolkit": "gmail", "app": "Gmail", "why": "…", "account": "Travail"}`, `account` facultatif) et termine sa réponse. L'app l'affiche en carte (`Proposals.tsx`, `src/renderer/src/lib/connect.ts` et `connections.tsx`) :
+**From a conversation**: when the agent needs an app that isn't connected, or a tool tells it the account has expired, it writes an ` ```orion-connect ` block (`{"toolkit": "gmail", "app": "Gmail", "why": "…", "account": "Travail"}`, `account` optional) and ends its reply. The app shows it as a card (`Proposals.tsx`, `src/renderer/src/lib/connect.ts` and `connections.tsx`):
 
-- **Connecter** (ou **Reconnecter** un compte expiré, qui garde son nom) ouvre l'autorisation comme la fenêtre, puis suit le compte. Une fois connecté, l'app répond à l'agent « C'est connecté : Gmail (…). Tu peux continuer. », dans la conversation de la carte, même si tu en as ouvert une autre entre-temps. Une application à clé aussi : le compte créé par le formulaire prend la place du lien.
-- **L'app fermée pendant l'autorisation** (avec Orion Sync 0.47.0, fonction `apps-resume`) : la conversation part avec le lien, et c'est ton serveur qui relance l'agent, avec le même texte. Une seule reprise : avant de relancer, l'app demande au serveur si c'est encore à elle (`window.orion.apps.resuming`) ; **Annuler** le prévient aussi (`forget`). Un serveur plus ancien ne reçoit rien de plus.
-- **Déjà connecté** ailleurs (fenêtre Applications, autre appareil) : la carte le dit, et propose **Continuer** sous la dernière réponse. Seul l'appareil qui a cliqué relance l'agent de lui-même.
-- **Une application que ton serveur ne propose pas** : **Voir les applications** ouvre la fenêtre, la recherche remplie.
-- Les blocs des vieilles conversations, d'avant les connecteurs (`{"app": "Slack"}`), sont reconnus par leur nom.
+- **Connect** (or **Reconnect** an expired account, which keeps its name) opens the authorization like the window, then follows the account. Once connected, the app answers the agent “It's connected: Gmail (…). You can continue.”, in the card's conversation, even if you opened another one in the meantime. A key-based app too: the account created by the form takes the link's place.
+- **The app closed during the authorization** (with Orion Sync 0.47.0, feature `apps-resume`): the conversation goes with the link, and your server restarts the agent, with the same text. A single resume: before restarting, the app asks the server whether it's still its turn (`window.orion.apps.resuming`); **Cancel** tells it too (`forget`). An older server gets nothing more.
+- **Already connected** elsewhere (Apps window, another device): the card says so, and offers **Continue** under the last reply. Only the device that clicked restarts the agent on its own.
+- **An app your server doesn't offer**: **See the apps** opens the window, with the search filled in.
+- Blocks in old conversations, from before connectors (`{"app": "Slack"}`), are recognized by their name.
 
-## Tes données
+## Your data
 
-Tout ce qu'Orion garde reste sur ton Mac, dans `~/Library/Application Support/Orion/` :
+Everything Orion keeps stays on your Mac, in `~/Library/Application Support/Orion/`:
 
-| Fichier | Contenu |
+| File | Contents |
 |---|---|
-| `settings.json` | Ton serveur, ta clé d'appareil chiffrée (Trousseau), son identifiant et ton e-mail |
-| `conversations.json` | Historique des conversations et des groupes |
-| `agents.json` | Tes agents |
-| `agent-memory.json` | Mémoire propre de chaque agent |
-| `preferences.json` | Profil, apparence, notifications |
-| `sync.json` | État de la synchronisation avec tes autres appareils |
-| `documents.json` | Les fiches de tes documents (les fichiers eux-mêmes sont sur ton serveur) |
+| `settings.json` | Your server, your encrypted device key (Keychain), its ID and your email |
+| `conversations.json` | Conversation and group history |
+| `agents.json` | Your agents |
+| `agent-memory.json` | Each agent's own memory |
+| `preferences.json` | Profile, appearance, notifications |
+| `sync.json` | Sync state with your other devices |
+| `documents.json` | Your documents' records (the files themselves are on your server) |
 
-Orion ne parle qu'à ton serveur, et, avec un compte Orion, à compte.orionspace.app pour te connecter. Tu peux effacer l'historique dans les Réglages.
+Orion only talks to your server, and, with an Orion account, to compte.orionspace.app to sign you in. You can clear the history in Settings.
 
-**Synchronisation** : Orion Sync, sur ton serveur ([apps/sync](../sync/README.md)), garde tes agents, groupes, conversations et mémoires d'agents les mêmes sur ton Mac, ton iPhone et ton iPad. Ils restent aussi sur chaque appareil. Les clés ne voyagent jamais : chaque appareil a la sienne.
+**Sync**: Orion Sync, on your server ([apps/sync](../sync/README.md)), keeps your agents, groups, conversations and agent memories the same on your Mac, your iPhone and your iPad. They also stay on each device. Keys never travel: each device has its own.
 
-## Comment ça marche
+## How it works
 
-- **Le processus principal parle à Hermes**, à travers Orion Sync : `src/main/hermes.ts`. La clé de l'appareil ne passe jamais par l'interface. La connexion est dans `src/main/account.ts` et `src/main/signin.ts`.
-- **Chaque message lance un run** (`POST /v1/runs`) dans la session Hermes de la conversation. Sans réseau au départ (`shared/outbox.ts`, `sendFailure`), le message attend dans la boîte d'envoi (`src/main/outbox.ts`) au lieu d'une réponse en erreur, puis repart seul avec la même `Idempotency-Key` ; la réponse ne part aux autres appareils qu'une fois son run parti (`holdBack` dans `sync.ts`). Une réponse en échec parce que tous les moteurs sont saturés (`engineBusy`) repart toute seule plus tard, par « Réessayer », depuis l'appareil qui l'a menée (`src/main/busyRetry.ts`, règles dans `shared/busy.ts`, ticket 21).
-- **Le flux de la synchro a un chien de garde** (`src/main/watchdog.ts`) : chaque trame et chaque « : keepalive » (toutes les 15 s) est un signe ; 40 s sans signe, la bande « Connexion perdue » et une reconnexion immédiate, puis de 0,5 à 10 s.
-- **L'app suit le run en direct** (`/v1/runs/{id}/events`) : texte au fil de l'eau, outils utilisés, demandes d'approbation. Elle relit aussi l'état du run toutes les 2,5 s, au cas où le flux coupe.
-- **Le bouton Stop** appelle `/v1/runs/{id}/stop`.
-- **Les approbations** sont envoyées à `/v1/runs/{id}/approval`.
-- **Les réponses sont mises en page** (`MessageItem.tsx`, `Cards.tsx`). La consigne des agents (`persona.ts`) leur demande du Markdown clair : titres, gras pour les chiffres clés, tableaux pour comparer, encadrés pour les conseils, et le vrai lien de chaque source.
-  - Les éléments concrets (annonces, produits, lieux, offres) arrivent dans un bloc ` ```orion-cards ` (JSON) : l'app les affiche en fiches avec photo, prix, badges colorés (`good`, `warn`, `bad`, `info`), détails et bouton « Voir sur… ».
-  - Une réponse avec fiches, tableau, image ou titres s'affiche comme un document, sans bulle et sur toute la largeur.
-  - Une étape que tu dois faire toi-même sur l'écran de l'agent (connexion, code reçu par SMS, CAPTCHA) arrive dans un bloc ` ```orion-screen ` (`{"task": …}`) : l'app l'affiche en carte « À toi de jouer ». « Prendre la main » ouvre l'écran en grand et te donne la main ; « Rendre la main » la rend et répond à l'agent « C'est fait, tu peux continuer. ». Ça marche aussi sur iPhone et iPad ([apps/mobile](../mobile/README.md#ce-qui-change-par-rapport-au-mac)).
-  - Une adresse brute s'affiche comme le nom du site. Un clic sur une image l'ouvre en grand dans le navigateur.
+- **The main process talks to Hermes**, through Orion Sync: `src/main/hermes.ts`. The device key never goes through the interface. Signing in is in `src/main/account.ts` and `src/main/signin.ts`.
+- **Each message starts a run** (`POST /v1/runs`) in the conversation's Hermes session. Without a network at the start (`shared/outbox.ts`, `sendFailure`), the message waits in the outbox (`src/main/outbox.ts`) instead of an error reply, then goes out on its own with the same `Idempotency-Key`; the reply only goes to the other devices once its run has started (`holdBack` in `sync.ts`). A reply that failed because all engines are overloaded (`engineBusy`) goes out again on its own later, through “Retry”, from the device that ran it (`src/main/busyRetry.ts`, rules in `shared/busy.ts`, ticket 21).
+- **The sync stream has a watchdog** (`src/main/watchdog.ts`): each frame and each “: keepalive” (every 15 s) is a sign of life; 40 s without one, the “Connection lost” band and an immediate reconnection, then from 0.5 to 10 s.
+- **The app follows the run live** (`/v1/runs/{id}/events`): text as it comes, tools used, approval requests. It also rereads the run's state every 2.5 s, in case the stream cuts out.
+- **The Stop button** calls `/v1/runs/{id}/stop`.
+- **Approvals** are sent to `/v1/runs/{id}/approval`.
+- **Replies are formatted** (`MessageItem.tsx`, `Cards.tsx`). The agents' instructions (`persona.ts`) ask them for clear Markdown: headings, bold for key figures, tables to compare, callouts for advice, and the real link of each source.
+  - Concrete items (listings, products, places, offers) arrive in an ` ```orion-cards ` block (JSON): the app shows them as cards with photo, price, colored badges (`good`, `warn`, `bad`, `info`), details and a “See on…” button.
+  - A reply with cards, a table, an image or headings is shown as a document, without a bubble and full width.
+  - A step you have to do yourself on the agent's screen (sign-in, code received by text, CAPTCHA) arrives in an ` ```orion-screen ` block (`{"task": …}`): the app shows it as a “Your turn” card. “Take control” opens the screen full size and gives you control; “Give back control” gives it back and answers the agent “Done, you can continue.”. It also works on iPhone and iPad ([apps/mobile](../mobile/README.md#what-changes-compared-to-the-mac)).
+  - A raw address shows as the site's name. Clicking an image opens it full size in the browser.
 
-### Format réel des événements Hermes
+### Actual format of Hermes events
 
-Relevé sur la 0.21.5. Hermes n'utilise pas le champ SSE `event:`. Le type est dans `data.event` :
+Observed on 0.21.5. Hermes doesn't use the SSE `event:` field. The type is in `data.event`:
 
-| `data.event` | Champs utiles |
+| `data.event` | Useful fields |
 |---|---|
 | `message.delta` | `delta` |
 | `tool.started` | `tool`, `preview` |
@@ -275,24 +275,24 @@ Relevé sur la 0.21.5. Hermes n'utilise pas le champ SSE `event:`. Le type est d
 | `reasoning.available` | `text` |
 | `run.completed` | `output`, `usage` (`input_tokens`, `output_tokens`, `cache_read_tokens`) |
 
-Depuis la 0.22, approbations et questions sont dans `pending_controls` de l'état du run (`GET /v1/runs/{id}`), avec `kind` (`approval` ou `clarify`), `prompt_id` et `execution_generation` ; l'app gère aussi les événements `approval.request`, `clarify.request` et `*.settled`. Une question porte `question` (Hermes y ajoute une ligne « Reply "skip" to skip this question. », dans sa langue, que l'app retire), `choices` (le premier marqué « (Recommended) ») et `multi_select`. Les réponses (`/approval`, `/clarify`) doivent contenir exactement `request_id`, `execution_generation` et `choice` ou `answer` : le libellé d'un choix, un texte, ou un tableau JSON de libellés pour plusieurs choix.
+Since 0.22, approvals and questions are in `pending_controls` of the run's state (`GET /v1/runs/{id}`), with `kind` (`approval` or `clarify`), `prompt_id` and `execution_generation`; the app also handles the `approval.request`, `clarify.request` and `*.settled` events. A question carries `question` (Hermes adds a line “Reply "skip" to skip this question.”, in its language, which the app removes), `choices` (the first one marked “(Recommended)”) and `multi_select`. Answers (`/approval`, `/clarify`) must contain exactly `request_id`, `execution_generation` and `choice` or `answer`: a choice's label, a text, or a JSON array of labels for several choices.
 
-Quand le moteur sature, vu sur le serveur avec Hermes 0.22.5 (ticket 21) : Hermes réessaie 3 fois, passe au suivant de `fallback_providers` (relu en marche, sans redémarrage), puis, s'il n'en reste aucun, attend jusqu'à 5 cycles de 15 à 60 s (`agent.auto_recovery_cycles`) avant d'échouer. Pour une saturation, un autre modèle du même fournisseur compte comme secours (seul le même modèle est sauté, `agent/backend_identity.py`). Une bascule ne laisse aucune trace dans le flux des événements (ni `message.interim`, ni ligne d'état), et le `runtime` de `run.completed` arrive vide sur `/v1/runs` (`{"provider":"","model":""}`). Seule la session le dit : `GET /api/sessions/{id}` → `session.model` est le modèle qui a fait la dernière réponse, et redevient celui de l'agent à la réponse suivante (`main/engines.ts`). Une réponse qui échoue malgré tout se termine par un texte avec « 429 » ou « overloaded » (`engineBusy`, `shared/errors.ts`).
+When the engine is overloaded, seen on the server with Hermes 0.22.5 (ticket 21): Hermes retries 3 times, moves to the next one in `fallback_providers` (reread while running, without a restart), then, if none is left, waits up to 5 cycles of 15 to 60 s (`agent.auto_recovery_cycles`) before failing. For an overload, another model from the same provider counts as a backup (only the same model is skipped, `agent/backend_identity.py`). A switch leaves no trace in the event stream (no `message.interim`, no status line), and the `runtime` of `run.completed` arrives empty on `/v1/runs` (`{"provider":"","model":""}`). Only the session says so: `GET /api/sessions/{id}` → `session.model` is the model that made the last reply, and goes back to the agent's on the next reply (`main/engines.ts`). A reply that fails anyway ends with a text containing “429” or “overloaded” (`engineBusy`, `shared/errors.ts`).
 
-Comment un run finit, lu dans `gateway/platforms/api_server_runs.py` (0.22.2) : un Stop donne `run.cancelled` ; `run.interrupted` vient seulement d'un arrêt ou d'un redémarrage du gateway (« Gateway shutdown interrupted the run. »), et l'app le montre comme une coupure, pas comme « Arrêté ». Un run lancé avec `Idempotency-Key` est gardé sur disque : après un redémarrage, `GET /v1/runs/{id}` le dit `interrupted` (« The gateway restarted before this run settled. »). Sans clé, ou une heure après sa fin (`_RUN_STATUS_TTL`), il répond 404 `run_not_found` : deux 404 de suite, et l'app (`follow.ts`) comme le service (`groups.ts`, `watch.ts`) finissent la réponse en le disant, au lieu de l'attendre pour toujours. Le flux `/events` porte `id: <seq>` et accepte `Last-Event-ID` ; sans lui, il rejoue tout depuis le début.
+How a run ends, read in `gateway/platforms/api_server_runs.py` (0.22.2): a Stop gives `run.cancelled`; `run.interrupted` only comes from a gateway stop or restart (“Gateway shutdown interrupted the run.”), and the app shows it as a cut, not as “Stopped”. A run started with `Idempotency-Key` is kept on disk: after a restart, `GET /v1/runs/{id}` reports it `interrupted` (“The gateway restarted before this run settled.”). Without a key, or an hour after it ends (`_RUN_STATUS_TTL`), it answers 404 `run_not_found`: two 404s in a row, and the app (`follow.ts`) as well as the service (`groups.ts`, `watch.ts`) end the reply saying so, instead of waiting for it forever. The `/events` stream carries `id: <seq>` and accepts `Last-Event-ID`; without it, it replays everything from the start.
 
-## Identité visuelle
+## Visual identity
 
-- **Logo** (`build/icon.svg`, `src/renderer/src/components/OrionMark.tsx`) : la mascotte d'Orion, l'agent maître, dans le même style que les mascottes des agents (une forme et deux yeux). Son sourire est la ceinture d'Orion (trois étoiles), et Bételgeuse (orange, la chaleur humaine) brille en badge. Son avatar dans l'app (`AgentAvatar`) reprend les mêmes yeux, la ceinture et le badge. En dessous de 40 px, la ceinture devient trois points.
-- **Couleurs** : la nuit étoilée pour la barre latérale et tes messages, la lumière chaude du jour pour la conversation. L'orange de Bételgeuse sert aux moments humains (« C'est fait »), le violet et le bleu à l'action.
-- **Typographies** : Sora pour les titres et le nom ORION, la police système pour le reste.
-- **Voix** : tutoiement, phrases courtes (« Dis-moi ce qui t'embête. Je m'en occupe. »). L'agent se présente comme Orion, grâce à la consigne envoyée avec chaque tâche (`src/main/persona.ts`).
-- **Orion se connaît** : la consigne lui dit qu'il est Orion, aussi appelé OrionSpace, ce que fait l'app, sa version, et où lire ce qui est nouveau : les notes de version publiques d'`orion-releases` (`src/main/selfText.ts`). Il répond donc à « quoi de neuf ? » ou « comment je fais X dans Orion ? » au lieu de parler d'un produit inconnu.
-- **Icône du Dock** : `build/icon.png`, générée depuis le SVG avec `./node_modules/.bin/electron scripts/render-svg.mjs build/icon.svg build/icon.png 1024 --mac`.
-- **Nom dans le Dock** : en développement, macOS affiche le nom du paquet `Electron.app` (`app.setName` ne change que le menu). `scripts/dev-app-name.mjs` le renomme « Orion » dans son `Info.plist`. Il est relancé après chaque `pnpm install` (`postinstall`).
+- **Logo** (`build/icon.svg`, `src/renderer/src/components/OrionMark.tsx`): the mascot of Orion, the lead agent, in the same style as the agents' mascots (a shape and two eyes). Its smile is Orion's belt (three stars), and Betelgeuse (orange, human warmth) shines as a badge. Its avatar in the app (`AgentAvatar`) uses the same eyes, belt and badge. Below 40 px, the belt becomes three dots.
+- **Colors**: the starry night for the sidebar and your messages, the warm daylight for the conversation. Betelgeuse's orange is for human moments (“Done”), purple and blue for action.
+- **Typefaces**: Sora for headings and the ORION name, the system font for the rest.
+- **Voice**: speaks to you directly, short sentences (“Tell me what's bothering you. I'll take care of it.”). The agent introduces itself as Orion, thanks to the instructions sent with each task (`src/main/persona.ts`).
+- **Orion knows itself**: the instructions tell it that it's Orion, also called OrionSpace, what the app does, its version, and where to read what's new: the public release notes in `orion-releases` (`src/main/selfText.ts`). So it answers “what's new?” or “how do I do X in Orion?” instead of talking about an unknown product.
+- **Dock icon**: `build/icon.png`, generated from the SVG with `./node_modules/.bin/electron scripts/render-svg.mjs build/icon.svg build/icon.png 1024 --mac`.
+- **Name in the Dock**: in development, macOS shows the name of the `Electron.app` bundle (`app.setName` only changes the menu). `scripts/dev-app-name.mjs` renames it “Orion” in its `Info.plist`. It runs again after each `pnpm install` (`postinstall`).
 
-## Licence
+## License
 
-MIT. Voir [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
-Hermes Agent est un projet de Nous Research, sous licence MIT lui aussi.
+Hermes Agent is a Nous Research project, also under the MIT license.

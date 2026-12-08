@@ -50,7 +50,7 @@ export function FormBody({ view, items, live, conversationId }: Body) {
   const shown = (f: FormField, from: Values = values): string => {
     const v = from[f.id];
     if (Array.isArray(v)) return v.join(", ");
-    if (typeof v === "boolean") return v ? "oui" : "non";
+    if (typeof v === "boolean") return v ? "yes" : "no";
     if (f.kind === "date" && typeof v === "string") return dayLabel(v);
     if (f.kind === "document" && typeof v === "string") return documents.find((d) => d.id === v)?.name ?? v;
     return v === undefined || v === "" ? "—" : String(v);
@@ -65,9 +65,9 @@ export function FormBody({ view, items, live, conversationId }: Body) {
       // Un nombre part borné, jamais vide : sur iPhone, toucher « Envoyer » ne fait pas quitter le champ.
       const sent: Values = { ...values };
       for (const f of fields) if (f.kind === "number") sent[f.id] = bounded(f, sent[f.id]);
-      const lines = fields.filter((f) => sent[f.id] !== "" && sent[f.id] !== undefined).map((f) => `- ${f.label} : ${shown(f, sent)}`);
+      const lines = fields.filter((f) => sent[f.id] !== "" && sent[f.id] !== undefined).map((f) => `- ${f.label}: ${shown(f, sent)}`);
       if (live) await putItem(view.id, `${view.id}_values`, { values: sent, submittedAt: Date.now() });
-      await say(conversationId, `Voici les informations pour « ${view.title || "le formulaire"} » :\n${lines.join("\n")}`);
+      await say(conversationId, `Here is the information for “${view.title || "the form"}”:\n${lines.join("\n")}`);
       setValues(sent);
       setEditing(false);
     } catch (e) {
@@ -81,7 +81,7 @@ export function FormBody({ view, items, live, conversationId }: Body) {
     return (
       <div className="flex flex-col gap-2">
         <p className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-          <Check size={14} /> Envoyé
+          <Check size={14} /> Sent
         </p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
           {fields.map((f) => (
@@ -93,7 +93,7 @@ export function FormBody({ view, items, live, conversationId }: Body) {
         </dl>
         <div>
           <Action icon={Pencil} onClick={() => setEditing(true)}>
-            Modifier
+            Edit
           </Action>
         </div>
       </div>
@@ -114,19 +114,19 @@ export function FormBody({ view, items, live, conversationId }: Body) {
           <span className="flex items-center gap-2 text-[12px] font-medium text-muted">
             {f.label}
             {f.required && <span className="text-danger">*</span>}
-            {f.known && <span className="rounded-full bg-accent-soft px-1.5 py-px text-[10px] font-semibold text-accent">déjà connu</span>}
-            {!f.required && f.kind !== "toggle" && <span className="text-faint">facultatif</span>}
+            {f.known && <span className="rounded-full bg-accent-soft px-1.5 py-px text-[10px] font-semibold text-accent">already known</span>}
+            {!f.required && f.kind !== "toggle" && <span className="text-faint">optional</span>}
           </span>
           <Field field={f} value={values[f.id]} onChange={(v) => set(f.id, v)} documents={documents} />
         </label>
       ))}
-      {invalid && <p className="text-[12px] text-danger">« {invalid.label} » ne semble pas complet.</p>}
+      {invalid && <p className="text-[12px] text-danger">“{invalid.label}” doesn't look complete.</p>}
       {error && <p className="text-[12px] text-danger">{error}</p>}
       <div>
         <Action icon={Send} primary disabled={busy || missing.length > 0 || !!invalid || !conversationId} onClick={() => void submit()}>
-          {String(view.spec.submit ?? "Envoyer")}
+          {String(view.spec.submit ?? "Send")}
         </Action>
-        {missing.length > 0 && <span className="ml-3 text-[12px] text-faint">Il manque : {missing.map((f) => f.label).join(", ")}</span>}
+        {missing.length > 0 && <span className="ml-3 text-[12px] text-faint">Missing: {missing.map((f) => f.label).join(", ")}</span>}
       </div>
     </form>
   );
@@ -155,7 +155,7 @@ function NumberField({ field: f, value, onChange }: { field: FormField; value: u
   };
   return (
     <span className="flex items-center gap-2">
-      <button type="button" onClick={() => step(-1)} aria-label="Moins" className="rounded-full border border-border p-1.5 hover:bg-hover">
+      <button type="button" onClick={() => step(-1)} aria-label="Less" className="rounded-full border border-border p-1.5 hover:bg-hover">
         <Minus size={14} />
       </button>
       <input
@@ -170,7 +170,7 @@ function NumberField({ field: f, value, onChange }: { field: FormField; value: u
         onBlur={() => setTyped(null)}
         className={`${box} w-20 text-center tabular-nums`}
       />
-      <button type="button" onClick={() => step(1)} aria-label="Plus" className="rounded-full border border-border p-1.5 hover:bg-hover">
+      <button type="button" onClick={() => step(1)} aria-label="More" className="rounded-full border border-border p-1.5 hover:bg-hover">
         <Plus size={14} />
       </button>
     </span>
@@ -216,7 +216,7 @@ function Field({ field: f, value, onChange, documents }: { field: FormField; val
     case "document":
       return (
         <select value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className={input}>
-          <option value="">Choisir dans mes documents…</option>
+          <option value="">Pick from my documents…</option>
           {documents.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}

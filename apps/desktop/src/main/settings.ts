@@ -73,7 +73,7 @@ export function publicSettings(): Settings {
 
 /** Connecté : l'adresse du serveur, la clé de cet appareil et son identifiant, l'e-mail du compte. */
 export function saveAccount(signed: SignedIn, account: string): Settings {
-  if (!safeStorage.isEncryptionAvailable()) throw new Error("Le Trousseau n'est pas disponible pour chiffrer la clé.");
+  if (!safeStorage.isEncryptionAvailable()) throw new Error("The Keychain isn't available to encrypt the key.");
   const tokenEncrypted = safeStorage.encryptString(signed.key).toString("base64");
   writeStored({ mode: "account", url: signed.url, tokenEncrypted, device: signed.device.id, email: signed.email, account });
   return publicSettings();
@@ -81,7 +81,7 @@ export function saveAccount(signed: SignedIn, account: string): Settings {
 
 /** Connecté à son propre serveur, avec la clé de Hermes : l'adresse, la clé de cet appareil et son identifiant. */
 export function saveServer(signed: SignedIn): Settings {
-  if (!safeStorage.isEncryptionAvailable()) throw new Error("Le Trousseau n'est pas disponible pour chiffrer la clé.");
+  if (!safeStorage.isEncryptionAvailable()) throw new Error("The Keychain isn't available to encrypt the key.");
   const tokenEncrypted = safeStorage.encryptString(signed.key).toString("base64");
   writeStored({ mode: "server", url: signed.url, tokenEncrypted, device: signed.device.id });
   return publicSettings();
@@ -124,5 +124,5 @@ export function saveProfileKey(profile: string, key: string): Promise<void> {
  */
 export function pruneProfileKeys(inUse: Set<string>, left?: string): void {
   if (!left || inUse.has(left)) return;
-  void removeProfile(resolveSettings(), left).catch((e: Error) => console.error(`Clé du profil « ${left} » : ${e.message}`));
+  void removeProfile(resolveSettings(), left).catch((e: Error) => console.error(`Key for profile “${left}”: ${e.message}`));
 }

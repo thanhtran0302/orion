@@ -15,7 +15,7 @@ export function useDocuments(): DocumentsAccess {
 
 /** « 245 Ko », « 1,2 Mo », « 5 Go ». */
 export function fileSize(bytes: number): string {
-  const units = ["octets", "Ko", "Mo", "Go"];
+  const units = ["bytes", "KB", "MB", "GB"];
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) {
@@ -23,12 +23,12 @@ export function fileSize(bytes: number): string {
     unit++;
   }
   const digits = unit > 0 && value < 10 ? 1 : 0;
-  return `${value.toLocaleString("fr-FR", { maximumFractionDigits: digits })} ${units[unit]}`;
+  return `${value.toLocaleString("en-US", { maximumFractionDigits: digits })} ${units[unit]}`;
 }
 
 /** « 3 mars 2026 ». */
 export function day(ms: number): string {
-  return new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(ms).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 }
 
 /** Au-delà, l'aperçu ne charge pas le fichier (il peut peser des Go) : le texte qu'Orion en a tiré, ou rien. */

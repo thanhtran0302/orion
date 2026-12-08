@@ -246,7 +246,7 @@ describe("dans un groupe mené par le service", () => {
     await turn(b, c, userMessage("@Marc c'est fait"), ["marc"]);
     await until(() => b.hermes.runs.some((r) => r.session === `${c.sessionId}-marc` && r.input.includes("c'est fait")));
     const run = b.hermes.runs.find((r) => r.session === `${c.sessionId}-marc` && r.input.includes("c'est fait"))!;
-    assert.match(run.input, /Marc \(rappel programmé « Rappel de test »\) : Les billets !/);
+    assert.match(run.input, /\[Group “Week-end”\]\nMarc \(scheduled reminder “Rappel de test”\): Les billets !\nThe user: @Marc c'est fait\n\nYour turn, Marc: reply to the user\./);
   });
 });
 
@@ -286,10 +286,10 @@ describe("relier à la main une tâche d'avant (scripts/cron-link.ts)", () => {
     fire(job, scriptDoc("Un passage d'avant, à ne pas reprendre."));
     job.last_run_at = "2026-10-27T08:45:49+00:00";
 
-    assert.match(await script("add", job.id, conversationId, "--only-here"), /« Message de midi » reliée à la conversation « Gaby », au nom de Gaby\./);
+    assert.match(await script("add", job.id, conversationId, "--only-here"), /“Message de midi” linked to the conversation “Gaby”, on behalf of Gaby\./);
     assert.equal(job.deliver, "local");
-    assert.match(await script("list"), /default\/ancienne0001\t« Message de midi »/);
-    await assert.rejects(script("add", job.id, conversationId), /déjà reliée/);
+    assert.match(await script("list"), /default\/ancienne0001\t“Message de midi”/);
+    await assert.rejects(script("add", job.id, conversationId), /already linked/);
 
     await sleep(700);
     assert.equal(reminders(await messages(b, conversationId)).length, 0, "les passages d'avant ne sont pas repris");

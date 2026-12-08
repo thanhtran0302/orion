@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { bench, group, messages, replies, turn, userMessage, waitMessages, type Bench } from "./bench.ts";
 
-const RESTARTED = /Le service du serveur a redémarré pendant la réponse/;
+const RESTARTED = /The server's service restarted during the reply/;
 
 describe("redémarrer pendant un tour", () => {
   let b: Bench;

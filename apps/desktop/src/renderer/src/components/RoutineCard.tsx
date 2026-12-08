@@ -40,7 +40,7 @@ function RoutineCard({ change, messageId }: { change: RoutineChange; messageId: 
     } catch (e) {
       const message = ipcError(e);
       setError(message);
-      if (/a changé depuis/.test(message)) setStale(true);
+      if (/changed since|a changé depuis/.test(message)) setStale(true);
     } finally {
       setBusy(false);
     }
@@ -52,8 +52,8 @@ function RoutineCard({ change, messageId }: { change: RoutineChange; messageId: 
   // « Rappel » pour un rappel écrit tel quel ; une tâche que l'agent fera, même une seule fois (« cette nuit à 2 h,
   // prépare-moi un comparatif »), est « Programmé » ; une routine qui part quand quelque chose arrive, « À l'écoute ».
   const title = gone
-    ? `Routine ${change.action === "deleted" || undone ? "supprimée" : "terminée"} · ${change.name}`
-    : `${change.action === "updated" ? "Modifié" : trigger ? "À l'écoute" : routine?.reminder !== undefined ? "Rappel" : "Programmé"} : ${routine!.name}`;
+    ? `Routine ${change.action === "deleted" || undone ? "deleted" : "finished"} · ${change.name}`
+    : `${change.action === "updated" ? "Changed" : trigger ? "Listening" : routine?.reminder !== undefined ? "Reminder" : "Scheduled"}: ${routine!.name}`;
   const Icon = trigger ? Zap : AlarmClock;
 
   return (
@@ -66,16 +66,16 @@ function RoutineCard({ change, messageId }: { change: RoutineChange; messageId: 
       {routine && !gone && !trigger && (
         <p className="mt-0.5 pl-[23px] text-[12px] text-muted">
           {routine.state === "paused"
-            ? `${scheduleText(routine.schedule, routine.timeZone)} · en pause`
+            ? `${scheduleText(routine.schedule, routine.timeZone)} · paused`
             : routine.state === "completed"
-              ? "C'est fait."
-              : `${scheduleText(routine.schedule, routine.timeZone)}${routine.nextRunAt && !once ? ` · prochain : ${whenText(routine.nextRunAt, routine.timeZone)}` : ""}`}
+              ? "Done."
+              : `${scheduleText(routine.schedule, routine.timeZone)}${routine.nextRunAt && !once ? ` · next: ${whenText(routine.nextRunAt, routine.timeZone)}` : ""}`}
         </p>
       )}
       {routine && !gone && routine.state !== "completed" && (
         <div className="mt-2 flex flex-wrap gap-1 pl-[17px]">
           <button onClick={() => edit(routine.key)} className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text">
-            <Pencil size={12} /> Modifier
+            <Pencil size={12} /> Edit
           </button>
           <button
             onClick={() => act(() => (routine.state === "paused" ? window.orion.routines.resume(routine.key) : window.orion.routines.pause(routine.key)))}
@@ -83,18 +83,18 @@ function RoutineCard({ change, messageId }: { change: RoutineChange; messageId: 
             className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-40"
           >
             {routine.state === "paused" ? <Play size={12} /> : <Pause size={12} />}
-            {routine.state === "paused" ? "Reprendre" : "Pause"}
+            {routine.state === "paused" ? "Resume" : "Pause"}
           </button>
           {stale ? (
             <button
-              onClick={() => confirm(`Supprimer « ${routine.name} » ? Ton agent ne le fera plus.`) && act(async () => {
+              onClick={() => confirm(`Delete “${routine.name}”? Your agent won't do it anymore.`) && act(async () => {
                 await window.orion.routines.remove(routine.key);
                 setUndone(true);
               })}
               disabled={busy}
               className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium text-danger hover:bg-hover disabled:opacity-40"
             >
-              Supprimer
+              Delete
             </button>
           ) : (
             <button
@@ -105,7 +105,7 @@ function RoutineCard({ change, messageId }: { change: RoutineChange; messageId: 
               disabled={busy}
               className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-40"
             >
-              <Undo2 size={12} /> Annuler
+              <Undo2 size={12} /> Undo
             </button>
           )}
         </div>
@@ -119,7 +119,7 @@ function RoutineCard({ change, messageId }: { change: RoutineChange; messageId: 
 function triggerState(routine: Routine): string {
   const trigger = routine.trigger!;
   const line = triggerLine(trigger);
-  if (trigger.kind === "message" && trigger.message?.from && trigger.message.from.handles.length === 0) return `${line} · choisis le contact dans la fiche`;
+  if (trigger.kind === "message" && trigger.message?.from && trigger.message.from.handles.length === 0) return `${line} · pick the contact in the form`;
   if (routine.state === "paused") return `${line} · en pause`;
   return line;
 }

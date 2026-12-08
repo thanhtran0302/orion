@@ -56,7 +56,7 @@ describe("télécharger le fichier d'un agent", () => {
     for (const path of ["/etc/passwd", "/home/agent/.env", "relatif/rapport.pdf", "/home/agent/script.sh"]) {
       const res = await download(path);
       assert.equal(res.status, 403, path);
-      assert.match(((await res.json()) as any).error.message, /ne peut pas être téléchargé/);
+      assert.match(((await res.json()) as any).error.message, /This file can't be downloaded\./);
     }
     assert.equal(asked.length, before);
   });
@@ -65,7 +65,7 @@ describe("télécharger le fichier d'un agent", () => {
     assert.equal((await download("/home/agent/secrets.txt")).status, 403);
     const gone = await download("/home/agent/Ancien.pdf");
     assert.equal(gone.status, 404);
-    assert.equal(((await gone.json()) as any).error.message, "Ce fichier n'existe plus.");
+    assert.equal(((await gone.json()) as any).error.message, "This file no longer exists.");
   });
 
   it("seulement avec la clé, et le service l'annonce", async () => {

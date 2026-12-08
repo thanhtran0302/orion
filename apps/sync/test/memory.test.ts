@@ -84,7 +84,7 @@ describe("la mémoire de l'agent", () => {
     down = true;
     const res = await memory();
     assert.equal(res.status, 503);
-    assert.equal(((await res.json()) as { error: { message: string } }).error.message, "La mémoire est momentanément indisponible.");
+    assert.equal(((await res.json()) as { error: { message: string } }).error.message, "Memory is temporarily unavailable.");
   });
 
   it("sans clé : refusé", async () => {

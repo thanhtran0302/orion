@@ -58,9 +58,9 @@ const starting = new Set<string>();
 const leftovers = new Map<string, string>();
 
 /** Une réponse restée en cours sans identifiant de run : l'app a été fermée (ou iOS l'a suspendue) pendant son départ. */
-const LOST = "L'app s'est fermée pendant que la réponse partait : elle n'a pas pu être suivie. Réessaie.";
+const LOST = "The app closed while the reply was being sent: it couldn't be followed. Try again.";
 /** `run.interrupted` : Hermes s'est arrêté ou a redémarré pendant la réponse. Un Stop, lui, donne `run.cancelled`. */
-const INTERRUPTED = "Interrompu : l'agent de ton serveur a redémarré pendant la réponse. Réessaie.";
+const INTERRUPTED = "Interrupted: your server's agent restarted during the reply. Try again.";
 
 export function isRunning(messageId: string): boolean {
   return active.has(messageId);
@@ -120,7 +120,7 @@ export async function runTurn(connect: Connect, conversation: Conversation, repl
       throw e;
     }
     depart(run.run_id ? "sent" : "failed");
-    if (!run.run_id) throw new Error("Le serveur n'a pas renvoyé d'identifiant de tâche.");
+    if (!run.run_id) throw new Error("The server didn't return a task id.");
     // Arrêtée pendant le départ (ici ou sur un autre appareil) : le run s'arrête aussitôt.
     if (reply.status !== "running") {
       await client.stop(run.run_id).catch(() => {});
@@ -241,7 +241,7 @@ export async function answerQuestion(
   question.error = undefined;
   publish(conversation, reply);
   try {
-    if (!question.requestId || question.generation === undefined) throw new Error("Le serveur n'a pas donné de quoi répondre à cette question.");
+    if (!question.requestId || question.generation === undefined) throw new Error("The server didn't provide a way to answer this question.");
     const taken = await connect(reply.profile).clarify(reply.runId, question.requestId, question.generation, wireAnswer(answer));
     question.state = taken ? "answered" : "closed";
     if (taken) question.answer = shownAnswer(answer);
@@ -307,7 +307,7 @@ function applyEvent(reply: ChatMessage, e: HermesEvent): boolean {
       if (typeof e.text === "string") reply.interim = e.text;
       return false;
     case "tool.started":
-      tools.push({ id: randomUUID(), tool: String(e.tool ?? "outil"), preview: str(e.preview), status: "running" });
+      tools.push({ id: randomUUID(), tool: String(e.tool ?? "tool"), preview: str(e.preview), status: "running" });
       return false;
     case "tool.completed": {
       const tool = tools.findLast((t) => t.status === "running" && t.tool === String(e.tool)) ?? tools.findLast((t) => t.status === "running");
@@ -333,7 +333,7 @@ function applyEvent(reply: ChatMessage, e: HermesEvent): boolean {
       return true;
     }
     case "run.failed":
-      reply.error = str(e.error) ?? "La tâche a échoué.";
+      reply.error = str(e.error) ?? "The task failed.";
       settle(reply, "error");
       return true;
     case "run.steered":

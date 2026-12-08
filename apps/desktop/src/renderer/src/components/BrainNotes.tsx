@@ -26,7 +26,7 @@ export function BrainNotes({ message, className = "" }: { message: ChatMessage; 
     <div className={`flex flex-col gap-1 ${className}`}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-1.5 self-start text-[12px] text-muted hover:text-text">
         <Brain size={13} className="shrink-0 text-accent" />
-        Cerveau : {groups.length} pages, {notes} notes
+        Brain: {groups.length} pages, {notes} notes
         <ChevronDown size={12} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && <div className="flex flex-col gap-1 pl-[19px]">{lines}</div>}
@@ -66,23 +66,23 @@ function BrainLine({ group, nested }: { group: BrainNotesGroup; nested: boolean 
       >
         {busy ? <Loader2 size={13} className="mt-0.5 shrink-0 animate-spin" /> : <Brain size={13} className={`mt-0.5 shrink-0 ${undone ? "" : "text-accent"}`} />}
         <span className="min-w-0">
-          {nested ? "" : "Cerveau · "}
+          {nested ? "" : "Brain · "}
           {group.title} : {count} {count > 1 ? "notes" : "note"}
-          {undone && <span> · Annulé</span>}
+          {undone && <span> · Undone</span>}
         </span>
       </button>
       {menu && (
-        <Menu onClose={() => setMenu(false)} className="top-6 left-0" label="Cerveau">
+        <Menu onClose={() => setMenu(false)} className="top-6 left-0" label="Brain">
           <MenuItem
             icon={Eye}
-            label="Voir"
+            label="View"
             onClick={() => {
               setMenu(false);
               openBrainPage(group.pageId);
             }}
           />
-          {!undone && <MenuItem icon={Undo2} label="Annuler" onClick={() => void apply("strike", live.map((e) => e.id))} />}
-          {undone && restorable.length > 0 && <MenuItem icon={RotateCcw} label="Rétablir" onClick={() => void apply("restore", restorable.map((e) => e.id))} />}
+          {!undone && <MenuItem icon={Undo2} label="Undo" onClick={() => void apply("strike", live.map((e) => e.id))} />}
+          {undone && restorable.length > 0 && <MenuItem icon={RotateCcw} label="Restore" onClick={() => void apply("restore", restorable.map((e) => e.id))} />}
         </Menu>
       )}
       {error && <p className="pl-[19px] text-[12px] text-danger">{error}</p>}

@@ -197,7 +197,7 @@ export async function hermesRoute(hermes: FakeHermes, features: string[], req: I
     const text = typeof input === "string" ? input : JSON.stringify(input);
     const session = String(session_id ?? "");
     const run: Run = { id: `run_${randomBytes(6).toString("hex")}`, session, input: text, ...(typeof instructions === "string" ? { instructions } : {}), status: "completed" };
-    if (text.startsWith("Tâche technique pour l'app Orion")) {
+    if (text.startsWith("Technical task for the Orion app")) {
       hermes.sessions.set(session, quietTask(hermes, text));
       run.output = "OK";
     } else {

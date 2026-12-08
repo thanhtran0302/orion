@@ -57,26 +57,26 @@ export type TeamFile = {
 /** Un fichier refusé : le message s'affiche tel quel. */
 export class TeamFileError extends Error {}
 
-const NEWER = "Ce fichier vient d'une version plus récente d'Orion. Mets Orion à jour, puis réessaie.";
-const BRIEF_HEADING = "Consignes partagées";
+const NEWER = "This file comes from a newer version of Orion. Update Orion, then try again.";
+const BRIEF_HEADING = "Shared instructions";
 
 const fail = (message: string): never => {
   throw new TeamFileError(message);
 };
 
 /** « 4 000 ». */
-const count = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const count = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 /** Sans caractères de contrôle ni d'inversion du sens du texte (de quoi cacher un passage à l'écran de revue). */
 const scrub = (text: string) => text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F‎‏‪-‮⁦-⁩]/g, "");
 
 function text(value: unknown, max: number, what: string, options: { required?: boolean; multiline?: boolean } = {}): string {
-  if (value === undefined || value === null) return options.required ? fail(`${what} manque.`) : "";
-  if (typeof value !== "string" && typeof value !== "number") fail(`${what} n'est pas un texte.`);
+  if (value === undefined || value === null) return options.required ? fail(`${what} is missing.`) : "";
+  if (typeof value !== "string" && typeof value !== "number") fail(`${what} isn't text.`);
   const raw = scrub(String(value).replace(/\r\n?/g, "\n"));
   const clean = options.multiline ? raw.trim() : raw.trim().replace(/\s+/g, " ");
-  if (options.required && !clean) fail(`${what} est vide.`);
-  if (clean.length > max) fail(`${what} dépasse ${count(max)} caractères.`);
+  if (options.required && !clean) fail(`${what} is empty.`);
+  if (clean.length > max) fail(`${what} is longer than ${count(max)} characters.`);
   return clean;
 }
 
@@ -95,39 +95,39 @@ export function slugify(name: string, max = 32): string {
 }
 
 const record = (value: unknown, what: string): Record<string, unknown> =>
-  value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : fail(`${what} est mal écrit.`);
+  value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : fail(`${what} is badly written.`);
 
-const list = (value: unknown, what: string): unknown[] => (value === undefined || value === null ? [] : Array.isArray(value) ? value : fail(`${what} doit être une liste.`));
+const list = (value: unknown, what: string): unknown[] => (value === undefined || value === null ? [] : Array.isArray(value) ? value : fail(`${what} must be a list.`));
 
 // ---------------------------------------------------------------- Lire
 
 /** Lit et valide un fichier d'équipe. Refusé (TeamFileError, une phrase prête à afficher) s'il ne passe pas. */
 export function parseTeamFile(source: string): TeamFile {
-  if (new TextEncoder().encode(source).length > TEAM_FILE_MAX_BYTES) fail("Ce fichier est trop gros pour une équipe (128 Ko au plus).");
+  if (new TextEncoder().encode(source).length > TEAM_FILE_MAX_BYTES) fail("This file is too big for a team (128 KB at most).");
   const { front, body, offset } = split(source);
   const doc = parseDocument(front, { schema: "core", uniqueKeys: true, merge: false, strict: true });
   if (doc.errors.length) {
     const line = doc.errors[0].linePos?.[0]?.line;
-    fail(`L'en-tête de ce fichier est mal écrit${line ? ` (ligne ${line + offset})` : ""}.`);
+    fail(`This file's header is badly written${line ? ` (line ${line + offset})` : ""}.`);
   }
-  if (doc.warnings.length) fail("L'en-tête de ce fichier contient des balises qu'Orion ne lit pas.");
+  if (doc.warnings.length) fail("This file's header contains tags Orion doesn't read.");
   let raw: unknown;
   try {
     raw = doc.toJS({ maxAliasCount: 0 });
   } catch {
-    fail("L'en-tête de ce fichier utilise des renvois (alias) : Orion ne les lit pas.");
+    fail("This file's header uses references (aliases): Orion doesn't read them.");
   }
-  const top = record(raw, "L'en-tête de ce fichier");
-  if (top.format !== TEAM_FORMAT) fail("Ce fichier n'est pas une équipe d'Orion.");
-  if (typeof top.version !== "number" || !Number.isInteger(top.version) || top.version < 1) fail("Ce fichier n'a pas de version lisible.");
+  const top = record(raw, "This file's header");
+  if (top.format !== TEAM_FORMAT) fail("This file isn't an Orion team.");
+  if (typeof top.version !== "number" || !Number.isInteger(top.version) || top.version < 1) fail("This file has no readable version.");
   if ((top.version as number) > TEAM_VERSION) fail(NEWER);
 
-  const name = text(top.name, 60, "Le nom de l'équipe", { required: true });
-  const id = top.id === undefined ? slugify(name, 60) || "equipe" : text(top.id, 60, "L'identifiant de l'équipe");
-  if (!TEAM_ID.test(id)) fail("L'identifiant de l'équipe ne doit avoir que des minuscules, des chiffres et des tirets.");
-  const release = top.release === undefined ? "1.0.0" : text(top.release, 20, "La version de l'équipe");
-  if (!/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(release)) fail("La version de l'équipe s'écrit comme 1.0.0.");
-  const category = text(top.category, 40, "La catégorie de l'équipe");
+  const name = text(top.name, 60, "The team's name", { required: true });
+  const id = top.id === undefined ? slugify(name, 60) || "team" : text(top.id, 60, "The team's identifier");
+  if (!TEAM_ID.test(id)) fail("The team's identifier must only have lowercase letters, numbers and hyphens.");
+  const release = top.release === undefined ? "1.0.0" : text(top.release, 20, "The team's version");
+  if (!/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(release)) fail("The team's version is written like 1.0.0.");
+  const category = text(top.category, 40, "The team's category");
 
   const agents = parseAgents(top.agents);
   const keys = new Set(agents.map((a) => a.key));
@@ -142,10 +142,10 @@ export function parseTeamFile(source: string): TeamFile {
     id,
     release,
     name,
-    tagline: text(top.tagline, 200, "La phrase de l'équipe"),
+    tagline: text(top.tagline, 200, "The team's tagline"),
     ...(category ? { category } : {}),
-    description: text(description, 4000, "La description de l'équipe", { multiline: true }),
-    ...(brief ? { brief: text(brief, 4000, "Les consignes partagées", { multiline: true }) } : {}),
+    description: text(description, 4000, "The team's description", { multiline: true }),
+    ...(brief ? { brief: text(brief, 4000, "The shared instructions", { multiline: true }) } : {}),
     agents,
     ...(group ? { group } : {}),
     routines,
@@ -157,7 +157,7 @@ export function parseTeamFile(source: string): TeamFile {
 function split(source: string): { front: string; body: string; offset: number } {
   const text = source.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
   const match = /^(\s*\n)?---[ \t]*\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/.exec(text);
-  if (!match) return fail("Ce fichier n'est pas une équipe d'Orion : il lui manque son en-tête.");
+  if (!match) return fail("This file isn't an Orion team: its header is missing.");
   return { front: match[2] ?? "", body: text.slice(match[0].length), offset: 1 + (match[1] ? match[1].split("\n").length - 1 : 0) };
 }
 
@@ -168,7 +168,7 @@ function parseBody(body: string): { description: string; brief?: string } {
   while (start < lines.length && !lines[start].trim()) start++;
   if (/^#\s/.test(lines[start] ?? "")) start++;
   const rest = lines.slice(start);
-  const at = rest.findIndex((line) => /^##\s+consignes partag[ée]es\s*:?\s*$/i.test(line.trim()));
+  const at = rest.findIndex((line) => /^##\s+(consignes partag[ée]es|shared instructions)\s*:?\s*$/i.test(line.trim()));
   if (at === -1) return { description: rest.join("\n").trim() };
   const after = rest.slice(at + 1);
   const end = after.findIndex((line) => /^#{1,2}\s/.test(line));
@@ -178,52 +178,52 @@ function parseBody(body: string): { description: string; brief?: string } {
 }
 
 function parseAgents(value: unknown): TeamFileAgent[] {
-  const items = list(value, "La liste des agents");
-  if (items.length < 1 || items.length > 8) fail("Une équipe a de 1 à 8 agents.");
+  const items = list(value, "The list of agents");
+  if (items.length < 1 || items.length > 8) fail("A team has 1 to 8 agents.");
   const seen = new Set<string>();
   return items.map((item, i) => {
-    const raw = record(item, `L'agent n° ${i + 1}`);
-    const name = text(raw.name, 32, `Le prénom de l'agent n° ${i + 1}`, { required: true });
-    const key = raw.key === undefined ? slugify(name) : text(raw.key, 32, `La clé de ${name}`);
-    if (!KEY.test(key)) fail(`La clé de ${name} ne doit avoir que des minuscules, des chiffres et des tirets.`);
-    if (key === "orion") fail("« orion » désigne ton agent principal : un agent du fichier ne peut pas s'appeler ainsi.");
-    if (seen.has(key)) fail(`Deux agents ont la même clé « ${key} ».`);
+    const raw = record(item, `Agent no. ${i + 1}`);
+    const name = text(raw.name, 32, `The first name of agent no. ${i + 1}`, { required: true });
+    const key = raw.key === undefined ? slugify(name) : text(raw.key, 32, `${name}'s key`);
+    if (!KEY.test(key)) fail(`${name}'s key must only have lowercase letters, numbers and hyphens.`);
+    if (key === "orion") fail("“orion” refers to your main agent: an agent in the file can't be called that.");
+    if (seen.has(key)) fail(`Two agents have the same key “${key}”.`);
     seen.add(key);
     const color = AGENT_COLORS.includes(raw.color as AgentColor) ? (raw.color as AgentColor) : "blue";
-    return { key, name, role: text(raw.role, 140, `Le rôle de ${name}`), instructions: text(raw.instructions, 4000, `La mission de ${name}`, { multiline: true }), color };
+    return { key, name, role: text(raw.role, 140, `${name}'s role`), instructions: text(raw.instructions, 4000, `${name}'s mission`, { multiline: true }), color };
   });
 }
 
 function parseGroup(value: unknown, keys: Set<string>): TeamFileGroup {
-  const raw = record(value, "Le groupe");
-  const name = text(raw.name, 40, "Le nom du groupe", { required: true });
+  const raw = record(value, "The group");
+  const name = text(raw.name, 40, "The group's name", { required: true });
   const members: string[] = [];
-  for (const m of list(raw.members, "Les membres du groupe")) {
-    const key = text(m, 32, "Un membre du groupe");
-    if (key !== "orion" && !keys.has(key)) fail(`Le groupe cite « ${key} », qui n'est pas un agent de ce fichier.`);
+  for (const m of list(raw.members, "The group's members")) {
+    const key = text(m, 32, "A group member");
+    if (key !== "orion" && !keys.has(key)) fail(`The group mentions “${key}”, which isn't an agent in this file.`);
     if (!members.includes(key)) members.push(key);
   }
-  if (members.length < 2) fail("Un groupe réunit au moins deux agents.");
+  if (members.length < 2) fail("A group brings together at least two agents.");
   const maxTurns = raw.maxTurns === undefined ? 6 : raw.maxTurns;
-  if (typeof maxTurns !== "number" || !Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 12) fail("Le nombre de réponses du groupe va de 1 à 12.");
+  if (typeof maxTurns !== "number" || !Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 12) fail("The group's number of replies goes from 1 to 12.");
   return { name, members, mode: raw.mode === "mentions" ? "mentions" : "round", maxTurns: maxTurns as number };
 }
 
 function parseRoutines(value: unknown, keys: Set<string>): TeamFileRoutine[] {
-  const items = list(value, "La liste des routines");
-  if (items.length > 10) fail("Une équipe a 10 routines au plus.");
+  const items = list(value, "The list of routines");
+  if (items.length > 10) fail("A team has at most 10 routines.");
   const seen = new Set<string>();
   return items.map((item, i) => {
-    const raw = record(item, `La routine n° ${i + 1}`);
-    const name = text(raw.name, 80, `Le nom de la routine n° ${i + 1}`, { required: true });
-    const key = raw.key === undefined ? slugify(name) || `routine-${i + 1}` : text(raw.key, 32, `La clé de la routine « ${name} »`);
-    if (!KEY.test(key)) fail(`La clé de la routine « ${name} » ne doit avoir que des minuscules, des chiffres et des tirets.`);
-    if (seen.has(key)) fail(`Deux routines ont la même clé « ${key} ».`);
+    const raw = record(item, `Routine no. ${i + 1}`);
+    const name = text(raw.name, 80, `The name of routine no. ${i + 1}`, { required: true });
+    const key = raw.key === undefined ? slugify(name) || `routine-${i + 1}` : text(raw.key, 32, `The key of the routine “${name}”`);
+    if (!KEY.test(key)) fail(`The key of the routine “${name}” must only have lowercase letters, numbers and hyphens.`);
+    if (seen.has(key)) fail(`Two routines have the same key “${key}”.`);
     seen.add(key);
-    const agent = text(raw.agent, 32, `L'agent de la routine « ${name} »`, { required: true });
-    if (agent !== "orion" && !keys.has(agent)) fail(`La routine « ${name} » est confiée à « ${agent} », qui n'est pas un agent de ce fichier.`);
-    const schedule = parseSchedule(raw.schedule) ?? fail(`L'horaire de la routine « ${name} » est illisible.`);
-    return { key, agent, name, schedule, prompt: text(raw.prompt, 2000, `La consigne de la routine « ${name} »`, { required: true, multiline: true }) };
+    const agent = text(raw.agent, 32, `The agent of the routine “${name}”`, { required: true });
+    if (agent !== "orion" && !keys.has(agent)) fail(`The routine “${name}” is given to “${agent}”, which isn't an agent in this file.`);
+    const schedule = parseSchedule(raw.schedule) ?? fail(`The schedule of the routine “${name}” can't be read.`);
+    return { key, agent, name, schedule, prompt: text(raw.prompt, 2000, `The instruction of the routine “${name}”`, { required: true, multiline: true }) };
   });
 }
 
@@ -269,16 +269,16 @@ function cronValid(expr: string): boolean {
 }
 
 function parseApps(value: unknown): TeamFileApp[] {
-  const items = list(value, "La liste des applications");
-  if (items.length > 10) fail("Une équipe demande 10 applications au plus.");
+  const items = list(value, "The list of apps");
+  if (items.length > 10) fail("A team asks for at most 10 apps.");
   const apps: TeamFileApp[] = [];
   for (const [i, item] of items.entries()) {
-    const raw = record(item, `L'application n° ${i + 1}`);
-    const toolkit = text(raw.toolkit, 40, `L'application n° ${i + 1}`, { required: true });
-    if (!/^[a-z0-9_]+$/.test(toolkit)) fail(`« ${toolkit} » n'est pas un nom d'application valide.`);
+    const raw = record(item, `App no. ${i + 1}`);
+    const toolkit = text(raw.toolkit, 40, `App no. ${i + 1}`, { required: true });
+    if (!/^[a-z0-9_]+$/.test(toolkit)) fail(`“${toolkit}” isn't a valid app name.`);
     if (apps.some((a) => a.toolkit === toolkit)) continue;
-    const name = text(raw.name, 40, `Le nom de l'application « ${toolkit} »`);
-    apps.push({ toolkit, ...(name ? { name } : {}), why: text(raw.why, 200, `La raison de l'application « ${toolkit} »`), ...(raw.optional === true ? { optional: true } : {}) });
+    const name = text(raw.name, 40, `The name of the app “${toolkit}”`);
+    apps.push({ toolkit, ...(name ? { name } : {}), why: text(raw.why, 200, `The reason for the app “${toolkit}”`), ...(raw.optional === true ? { optional: true } : {}) });
   }
   return apps;
 }
@@ -315,7 +315,7 @@ export function nextRelease(release: string): string {
 /** « Recherche d'emploi.orion.md » : sans les caractères qu'un système de fichiers refuse. */
 export function teamFileName(name: string): string {
   const clean = name.replace(/[\\/:*?"<>|\u0000-\u001F]/g, " ").replace(/\s+/g, " ").replace(/^\.+/, "").trim().slice(0, 60);
-  return `${clean || "Équipe"}${TEAM_FILE_EXTENSION}`;
+  return `${clean || "Team"}${TEAM_FILE_EXTENSION}`;
 }
 
 // ---------------------------------------------------------------- Les routines
@@ -366,13 +366,13 @@ export type TeamWarning = { part: string; text: string };
 /** Les textes d'une équipe qui deviennent des consignes ou s'affichent : où ils sont, et comment on les nomme. */
 function texts(team: TeamFile): { part: string; field: string; subject: string; label: string; text: string }[] {
   return [
-    { part: "description", field: "description", subject: "Cette description", label: "Description", text: team.description },
+    { part: "description", field: "description", subject: "This description", label: "Description", text: team.description },
     ...team.agents.flatMap((a) => [
-      { part: `agent:${a.key}`, field: "role", subject: "Ce rôle", label: `Rôle de ${a.name}`, text: a.role },
-      { part: `agent:${a.key}`, field: "instructions", subject: "Cette mission", label: `Mission de ${a.name}`, text: a.instructions },
+      { part: `agent:${a.key}`, field: "role", subject: "This role", label: `${a.name}'s role`, text: a.role },
+      { part: `agent:${a.key}`, field: "instructions", subject: "This mission", label: `${a.name}'s mission`, text: a.instructions },
     ]),
-    ...(team.brief ? [{ part: "brief", field: "brief", subject: "Ces consignes", label: "Consignes partagées", text: team.brief }] : []),
-    ...team.routines.map((r) => ({ part: `routine:${r.key}`, field: "prompt", subject: "Cette routine", label: `Routine « ${r.name} »`, text: r.prompt })),
+    ...(team.brief ? [{ part: "brief", field: "brief", subject: "These instructions", label: "Shared instructions", text: team.brief }] : []),
+    ...team.routines.map((r) => ({ part: `routine:${r.key}`, field: "prompt", subject: "This routine", label: `Routine “${r.name}”`, text: r.prompt })),
   ];
 }
 
@@ -380,16 +380,16 @@ function texts(team: TeamFile): { part: string; field: string; subject: string; 
 export function teamWarnings(team: TeamFile): TeamWarning[] {
   const warnings: TeamWarning[] = [];
   for (const { part, subject, text: content } of texts(team)) {
-    const verb = subject === "Ces consignes" ? "contiennent" : "contient";
+    const verb = subject === "These instructions" ? "contain" : "contains";
     for (const point of watchPoints(content)) {
       const what =
         point.kind === "email"
-          ? `une adresse e-mail (${point.value}) : vérifie que c'est normal.`
+          ? `an email address (${point.value}): check that this is normal.`
           : point.kind === "phone"
-            ? `un numéro de téléphone (${point.value}) : vérifie que c'est normal.`
+            ? `a phone number (${point.value}): check that this is normal.`
             : point.kind === "link"
-              ? `un lien (${point.value.length > 60 ? `${point.value.slice(0, 60)}…` : point.value}).`
-              : `« ${point.value} » : vérifie ce qui partirait, et vers qui.`;
+              ? `a link (${point.value.length > 60 ? `${point.value.slice(0, 60)}…` : point.value}).`
+              : `“${point.value}”: check what would be sent, and to whom.`;
       warnings.push({ part, text: `${subject} ${verb} ${what}` });
     }
   }

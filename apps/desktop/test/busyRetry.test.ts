@@ -52,12 +52,12 @@ describe("quand le message repart", () => {
 
   it("la ligne sous la réponse : l'heure à la française, ou sans heure quand elle est passée", () => {
     const now = new Date(2026, 10, 7, 14, 0).getTime();
-    assert.equal(tryLabel(new Date(2026, 10, 7, 14, 5).getTime(), now), "à 14 h 05");
-    assert.equal(tryLabel(new Date(2026, 10, 8, 0, 10).getTime(), now), "demain à 0 h 10");
+    assert.equal(tryLabel(new Date(2026, 10, 7, 14, 5).getTime(), now), "at 2:05 PM");
+    assert.equal(tryLabel(new Date(2026, 10, 8, 0, 10).getTime(), now), "tomorrow at 12:10 AM");
     const waiting = { since: now, attempt: 1, next: now + 5 * MIN, device: "mac" };
-    assert.equal(busyLine(waiting, now), "Ton agent est saturé. Je renvoie ton message tout seul dès qu'il peut répondre : prochain essai à 14 h 05.");
-    assert.equal(busyLine(waiting, now + 6 * MIN), "Ton agent est saturé. Je renvoie ton message tout seul dès qu'il peut répondre.");
-    assert.match(busyLine({ since: 0, attempt: 9, end: "gaveUp" }, now)!, /^Ton agent est resté saturé pendant des heures/);
+    assert.equal(busyLine(waiting, now), "Your agent is overloaded. I'll resend your message automatically as soon as it can reply: next try at 2:05 PM.");
+    assert.equal(busyLine(waiting, now + 6 * MIN), "Your agent is overloaded. I'll resend your message automatically as soon as it can reply.");
+    assert.match(busyLine({ since: 0, attempt: 9, end: "gaveUp" }, now)!, /^Your agent stayed overloaded for hours: your message wasn't sent again\. Try again later\./);
     assert.equal(busyLine({ since: 0, attempt: 1, end: "cancelled" }, now), null);
     assert.equal(busyLine({ since: 0, attempt: 1 }, now), null, "pendant un essai");
     assert.equal(waitingBusy(waiting), true);

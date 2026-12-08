@@ -254,6 +254,12 @@ const DRAFT = [
   /\brelis\b/,
   /\brelire\b/,
   /\bdraft\b/,
+  /\bshow (it |them )?(to )?(me|us)\b/,
+  /\blet (me|us) (see|read|check)\b/,
+  /\bbefore (you )?send/,
+  /\bwait\b/,
+  /\bdon'?t send\b/,
+  /\breread\b/,
 ];
 
 export function draftAsked(text: string): boolean {
@@ -519,14 +525,14 @@ export async function review(input: ReviewInput): Promise<Reviewed> {
       return { verdict: judge(pre, null), jev: { error: e instanceof Error ? e.message : String(e) }, ms: Date.now() - started };
     }
   } catch (e) {
-    console.error("Envois, vérification :", e);
+    console.error("Sends, review:", e);
     return { verdict: card(), jev: { error: e instanceof Error ? e.message : String(e) }, ms: Date.now() - started };
   }
 }
 
 /** Ce que Jev lit : ta demande (avec l'heure, dans ton fuseau), l'envoi, et la règle qui pourrait s'appliquer. */
 export function stateOf(preview: Preview, pre: Asking, agentName: string | undefined, zone: string): SendsState {
-  const hour = new Intl.DateTimeFormat("fr-FR", { timeZone: zone, hour: "2-digit", minute: "2-digit" });
+  const hour = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit" });
   return {
     user_request: pre.request.lines.map((l) => ({ at: hour.format(l.at), text: l.text })),
     agent: agentName ?? "Orion",

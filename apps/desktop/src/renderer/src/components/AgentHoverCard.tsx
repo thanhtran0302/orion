@@ -18,8 +18,8 @@ const WIDTH = 264;
  * action (mentionner l'agent).
  */
 export function AgentHoverCard({ agent, hint, className, children }: { agent: Agent; hint?: string; className?: string; children: ReactNode }) {
-  const kind = agent.master ? "Agent maître" : "Agent";
-  const role = agent.role || (agent.master ? "Il peut tout faire, et coordonne tes agents." : "Pas encore de rôle : tu peux lui en donner un dans sa fiche.");
+  const kind = agent.master ? "Master agent" : "Agent";
+  const role = agent.role || (agent.master ? "It can do anything, and coordinates your agents." : "No role yet: you can give it one in its profile.");
   return (
     <HoverCard art={<AgentAvatar agent={agent} size={34} />} title={agent.name} kind={kind} text={role} hint={hint} className={className}>
       {children}
@@ -32,8 +32,8 @@ export function GroupHoverCard({ group, hint, children }: { group: Group; hint?:
   const agents = useAgents();
   const members = groupMembers(group, agents);
   const names = members.map((m) => m.name);
-  const list = names.length <= 1 ? (names[0] ?? "Plus de membres") : `${names.slice(0, -1).join(", ")} et ${names.at(-1)}`;
-  const kind = `Groupe · ${members.length} membre${members.length > 1 ? "s" : ""}`;
+  const list = names.length <= 1 ? (names[0] ?? "No members left") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  const kind = `Group · ${members.length} member${members.length > 1 ? "s" : ""}`;
   return (
     <HoverCard art={<GroupAvatar agents={members} size={34} />} title={group.title} kind={kind} text={list} hint={hint}>
       {children}
@@ -45,9 +45,9 @@ export function GroupHoverCard({ group, hint, children }: { group: Group; hint?:
 export function AppHoverCard({ app, hint, children }: { app: MentionApp; hint?: string; children: ReactNode }) {
   const names = app.accounts.map((a) => a.alias || a.identity).filter((n): n is string => Boolean(n));
   const expired = app.accounts.every((a) => a.status === "expired");
-  const kind = expired ? "Application · à reconnecter" : "Application connectée";
-  const accounts = names.length > 1 ? `Tes comptes : ${names.slice(0, -1).join(", ")} et ${names.at(-1)}.` : names.length ? `Ton compte : ${names[0]}.` : "";
-  const text = `${accounts} Mentionne-la, et ton agent passe par elle.`.trim();
+  const kind = expired ? "App · needs reconnecting" : "Connected app";
+  const accounts = names.length > 1 ? `Your accounts: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.` : names.length ? `Your account: ${names[0]}.` : "";
+  const text = `${accounts} Mention it, and your agent goes through it.`.trim();
   return (
     <HoverCard art={<BrandLogo brand={app.toolkit} name={app.name} src={app.logo} size={34} />} title={app.name} kind={kind} text={text} hint={hint}>
       {children}

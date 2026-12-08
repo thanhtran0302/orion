@@ -102,7 +102,7 @@ export function pinItem(owner: LibraryOwner, key: string, pinned: boolean): void
     return;
   }
   const item = libraryFor(owner).items.find((i) => i.key === key);
-  if (!item) throw new Error("Cet élément n'est plus dans la bibliothèque.");
+  if (!item) throw new Error("This item is no longer in the library.");
   load()[id] = { parent: ownerIdOf(owner), data: { owner, key, kind: item.kind, title: item.title, pinnedAt: at }, at };
   save();
 }

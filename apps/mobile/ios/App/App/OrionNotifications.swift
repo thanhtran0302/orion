@@ -48,13 +48,13 @@ enum OrionNotifications {
     /// « Autoriser une fois » demande Face ID (ou le code) si l'iPhone est verrouillé ; « Refuser » non. Les boutons d'un
     /// rappel non plus : rien ne part de chez l'utilisateur.
     static var categories: Set<UNNotificationCategory> {
-        let approve = UNNotificationAction(identifier: approveOnce, title: "Autoriser une fois", options: [.authenticationRequired])
-        let refuse = UNNotificationAction(identifier: deny, title: "Refuser", options: [.destructive])
-        let refuseOnly = UNNotificationAction(identifier: deny, title: "Refuser", options: [])
-        let dontSend = UNNotificationAction(identifier: deny, title: "Ne pas envoyer", options: [.destructive])
-        let done = UNNotificationAction(identifier: reminderDone, title: "Fait", options: [])
-        let inAnHour = UNNotificationAction(identifier: laterHour, title: "Dans 1 h", options: [])
-        let tomorrow = UNNotificationAction(identifier: laterMorning, title: "Demain matin", options: [])
+        let approve = UNNotificationAction(identifier: approveOnce, title: "Allow once", options: [.authenticationRequired])
+        let refuse = UNNotificationAction(identifier: deny, title: "Decline", options: [.destructive])
+        let refuseOnly = UNNotificationAction(identifier: deny, title: "Decline", options: [])
+        let dontSend = UNNotificationAction(identifier: deny, title: "Don't send", options: [.destructive])
+        let done = UNNotificationAction(identifier: reminderDone, title: "Done", options: [])
+        let inAnHour = UNNotificationAction(identifier: laterHour, title: "In 1 hour", options: [])
+        let tomorrow = UNNotificationAction(identifier: laterMorning, title: "Tomorrow morning", options: [])
         return [
             UNNotificationCategory(identifier: approval, actions: [approve, refuse], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: denyOnly, actions: [refuseOnly], intentIdentifiers: [], options: []),
@@ -200,8 +200,8 @@ struct ActionRequest {
 /// pour un rappel, c'est l'iPhone, avec le texte du service (« Je te le rappelle à 15 h 10 »), même des heures après.
 /// Sinon, une notification locale le dit, avec le texte du service (« Déjà réglé depuis ton Mac. ») ou celui d'un échec.
 enum ActionSender {
-    static let failed = "Ta réponse n'est pas passée. Ouvre Orion pour réessayer."
-    static let gone = "Cette demande n'attend plus de réponse."
+    static let failed = "Your answer didn't go through. Open Orion to try again."
+    static let gone = "This request is no longer waiting for an answer."
 
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
@@ -343,13 +343,13 @@ extension OrionNativePlugin {
         guard let url = call.getString("url"), let scheme = URL(string: url)?.scheme, scheme == "https" || scheme == "http",
               let token = call.getString("token"), token.hasPrefix("ord_"),
               let device = call.getString("device"), !device.isEmpty else {
-            return call.reject("Accès invalide.")
+            return call.reject("Invalid access.")
         }
         do {
             try ActionAccess.save(.init(url: url, token: token, device: device))
             call.resolve()
         } catch {
-            call.reject("Trousseau indisponible : \(error.localizedDescription)")
+            call.reject("Keychain unavailable: \(error.localizedDescription)")
         }
     }
 

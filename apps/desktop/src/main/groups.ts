@@ -91,7 +91,7 @@ function failed(conversation: Conversation, user: ChatMessage, agents: Agent[], 
   const master = members.find((m) => m.master) ?? members[0];
   const reply = agentMessage(master);
   reply.status = "error";
-  reply.error = `Le serveur n'a pas pu lancer la réponse du groupe : ${(e as Error).message}`;
+  reply.error = `The server couldn't start the group's reply: ${(e as Error).message}`;
   conversation.messages.push(reply);
   publish(conversation, reply);
 }
@@ -129,9 +129,9 @@ export async function resendToGroup(conversation: Conversation, { message: user,
  * plutôt que d'ajouter une seconde réponse sous la première.
  */
 export async function retryInGroup(conversation: Conversation, reply: ChatMessage, agents: Agent[], publish: Publish): Promise<void> {
-  if (!serviceHas("retry")) throw new Error("Pour réessayer dans un groupe, le service de ton serveur doit d'abord être mis à jour.");
+  if (!serviceHas("retry")) throw new Error("To retry in a group, your server's service must be updated first.");
   const user = conversation.messages.slice(0, conversation.messages.indexOf(reply)).findLast((m) => m.role === "user");
-  if (!user) throw new Error("Cette réponse ne peut plus être relancée.");
+  if (!user) throw new Error("This reply can no longer be retried.");
   restartMessage(reply, agents.find((a) => a.id === reply.agentId));
   reply.onServer = true;
   conversation.updatedAt = Date.now();
@@ -142,7 +142,7 @@ export async function retryInGroup(conversation: Conversation, reply: ChatMessag
     await callService("/groups/turn", { ...turnRequest(conversation, user, agents, payloads.get(user.id) ?? { images: [], documents: [] }), retry: reply.id });
   } catch (e) {
     reply.status = "error";
-    reply.error = `Le serveur n'a pas pu relancer la réponse du groupe : ${(e as Error).message}`;
+    reply.error = `The server couldn't restart the group's reply: ${(e as Error).message}`;
     delete reply.onServer;
     release(reply);
     publish(conversation, reply);
@@ -189,8 +189,8 @@ export async function stopGroup(conversation: Conversation): Promise<boolean> {
  * service arrête son run s'il travaille, et la fiche des pauses revient par la synchro (le bandeau, holds.ts).
  */
 export async function holdInGroup(conversation: Conversation, agentId: string, held: boolean): Promise<void> {
-  if (conversation.kind !== "group") throw new Error("Seul un membre d'un groupe se met en pause.");
-  if (!serviceHas("holds")) throw new Error("Pour mettre un membre en pause, le service de ton serveur doit d'abord être mis à jour.");
+  if (conversation.kind !== "group") throw new Error("Only a group member can be paused.");
+  if (!serviceHas("holds")) throw new Error("To pause a member, your server's service must be updated first.");
   await callService("/groups/hold", { conversationId: conversation.id, agentId, held });
 }
 

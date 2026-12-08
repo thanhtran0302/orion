@@ -16,9 +16,9 @@ export const TALK_SILENCE_MS = 8000;
 
 /** Les accélérateurs d'Electron, et ce que l'utilisateur lit. */
 export const TALK_KEYS: Record<TalkKey, { accelerator: string; label: string }> = {
-  "ctrl-opt-space": { accelerator: "Control+Alt+Space", label: "⌃⌥Espace" },
-  "ctrl-shift-space": { accelerator: "Control+Shift+Space", label: "⌃⇧Espace" },
-  "opt-shift-space": { accelerator: "Alt+Shift+Space", label: "⌥⇧Espace" },
+  "ctrl-opt-space": { accelerator: "Control+Alt+Space", label: "⌃⌥Space" },
+  "ctrl-shift-space": { accelerator: "Control+Shift+Space", label: "⌃⇧Space" },
+  "opt-shift-space": { accelerator: "Alt+Shift+Space", label: "⌥⇧Space" },
 };
 
 /** Coupé tant que l'utilisateur ne l'a pas allumé : un raccourci global ne doit gêner personne. */
@@ -62,7 +62,7 @@ export function talkTarget(ask: TalkAsk, context: { configured: boolean; agents:
   if (context.agents.some((a) => a.id === wanted)) return { agentId: wanted, autoSend };
   // Le prénom vient de Siri ou de Raccourcis (iOS se souvient de l'agent choisi), jamais d'un lien.
   const name = ask.agentId && ask.agentName ? ask.agentName.replace(/\s+/g, " ").trim().slice(0, 32) : "";
-  return { agentId: orion.id, autoSend, note: `${name || "Cet agent"} n'est plus là : c'est ${orion.name} qui t'écoute.` };
+  return { agentId: orion.id, autoSend, note: `${name || "This agent"} is no longer here: ${orion.name} is listening to you.` };
 }
 
 /** Les réglages du geste, sur cet appareil : Orion (`master`) et l'envoi au silence par défaut. */

@@ -57,7 +57,7 @@ const GRACE_MS = Number(process.env.WATCH_GRACE_MS ?? 15_000);
 const MAX_MS = 12 * 3600_000;
 /** Hermes injoignable aussi longtemps : la réponse ne reviendra pas. */
 const SILENT_MS = Number(process.env.WATCH_SILENT_MS ?? 10 * 60_000);
-const SILENT = "L'agent de ton serveur ne répond plus depuis 10 minutes : cette réponse est perdue. Réessaie.";
+const SILENT = "Your server's agent hasn't responded for 10 minutes: this reply is lost. Try again.";
 const TERMINAL = new Set(["completed", "failed", "cancelled", "interrupted"]);
 
 let deps: Deps;
@@ -79,7 +79,7 @@ export function watchRun(token: string | undefined, request: WatchRequest): void
   memoryBefore(request.runId, request.profile ?? "");
   void keyFor(request.profile, request.profile ? request.key : token)
     .then((key) => follow(new Hermes(deps.hermesUrl, key, request.profile), request, token))
-    .catch((e: unknown) => console.error(`Suivi du run ${request.runId} :`, e))
+    .catch((e: unknown) => console.error(`Following run ${request.runId}:`, e))
     .finally(() => {
       if (watching.get(request.messageId) === request.runId) watching.delete(request.messageId);
       memoryForget(request.runId);
@@ -113,7 +113,7 @@ async function follow(client: Hermes, request: WatchRequest, token: string | und
     for (const [prompt, detail] of asked) {
       if (controls.some((c) => str(c.prompt_id ?? c.request_id ?? c.id) === prompt)) continue;
       asked.delete(prompt);
-      void journalApproval(request, prompt, detail).catch((e: unknown) => console.error("Journal d'une approbation :", e));
+      void journalApproval(request, prompt, detail).catch((e: unknown) => console.error("Log of an approval:", e));
     }
     for (const control of controls) {
       const prompt = str(control.prompt_id ?? control.request_id ?? control.id) ?? String(announced.size);
@@ -129,11 +129,11 @@ async function follow(client: Hermes, request: WatchRequest, token: string | und
       void notify({
         id,
         conversationId: request.conversationId,
-        title: question ? `${request.agentName} te pose une question` : `${request.agentName} attend ton feu vert`,
+        title: question ? `${request.agentName} has a question for you` : `${request.agentName} is waiting for your go-ahead`,
         subtitle: request.title,
         // Une demande de feu vert est technique (une commande) : la notification ne la montre que si Hermes la décrit
         // en entier, en mots simples (actions.ts).
-        body: question ? plain(str(control.question) ?? "") : (readable(control) ?? "Ouvre Orion pour voir ce qu'il veut faire."),
+        body: question ? plain(str(control.question) ?? "") : (readable(control) ?? "Open Orion to see what it wants to do."),
         ...buttons(client, request, control, id),
       });
     }
@@ -159,12 +159,12 @@ async function finish(request: WatchRequest, run: HermesRun, token: string | und
   await sleep(GRACE_MS);
   const stored = await record("message", request.messageId);
   const m = stored?.data as Record<string, any> | null | undefined;
-  if (completed && m) void scheduled(request, m, token, started).catch((e: unknown) => console.error("Tâches planifiées d'une réponse :", e));
+  if (completed && m) void scheduled(request, m, token, started).catch((e: unknown) => console.error("Scheduled tasks of a reply:", e));
   if (!m || m.status !== "running" || m.runId !== request.runId) return;
   // Un Stop donne `cancelled` ; `interrupted` est un redémarrage de Hermes, pas un arrêt voulu.
   m.status = passed ? "passed" : completed ? "done" : run.status === "cancelled" ? "stopped" : "error";
   if (completed && output) m.text = output;
-  if (m.status === "error") m.error = run.status === "interrupted" ? INTERRUPTED : (str(run.error) ?? "La tâche a échoué.");
+  if (m.status === "error") m.error = run.status === "interrupted" ? INTERRUPTED : (str(run.error) ?? "The task failed.");
   const usage = run.usage;
   if (usage) m.usage = { input: usage.input_tokens, output: usage.output_tokens, cacheRead: usage.cache_read_tokens };
   delete m.interim;
@@ -261,10 +261,10 @@ async function settledByTrust(client: Hermes, request: WatchRequest, control: Re
   try {
     await client.approve(request.runId, requestId, generation, "once");
   } catch (e) {
-    console.error(`Approbation par le niveau de confiance (${request.runId}) :`, e instanceof Error ? e.message : e);
+    console.error(`Approval by trust level (${request.runId}):`, e instanceof Error ? e.message : e);
     return false;
   }
-  await answerByTrust({ conversationId: request.conversationId, messageId: request.messageId, requestId, generation }, decision).catch((e: unknown) => console.error("Approbation, enregistrement :", e));
+  await answerByTrust({ conversationId: request.conversationId, messageId: request.messageId, requestId, generation }, decision).catch((e: unknown) => console.error("Approval, saving:", e));
   const word = commandWord(detail);
   void log({
     agentId: caller.agentId,
@@ -272,7 +272,7 @@ async function settledByTrust(client: Hermes, request: WatchRequest, control: Re
     conversationId: request.conversationId,
     area: "agent",
     action: "command",
-    summary: `a fait une action sur son ordinateur${word ? ` (« ${word} »)` : ""}`,
+    summary: `did an action on its computer${word ? ` (“${word}”)` : ""}`,
     decision: "auto",
     rule: decision.rule,
     ...(decision.grant ? { detail: { ruleLabel: decision.grant.label } } : {}),
@@ -296,7 +296,7 @@ async function journalApproval(request: WatchRequest, requestId: string, detail:
     conversationId: request.conversationId,
     area: "agent",
     action: "command",
-    summary: `${answered && approval?.answer !== "deny" ? "a fait" : "voulait faire"} une action sur son ordinateur${word ? ` (« ${word} »)` : ""}`,
+    summary: `${answered && approval?.answer !== "deny" ? "did" : "wanted to do"} an action on its computer${word ? ` (“${word}”)` : ""}`,
     decision: !answered ? "expired" : approval?.answer === "deny" ? "denied" : "approved",
     rule: "card",
     ...(device ? { device } : {}),

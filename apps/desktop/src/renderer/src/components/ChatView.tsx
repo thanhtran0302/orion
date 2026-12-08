@@ -81,24 +81,24 @@ type Props = {
 const SUGGESTIONS: { icon: LucideIcon; title: string; hint: string; prompt: string; teams?: true }[] = [
   {
     icon: FileText,
-    title: "Refaire ma carte d'identité",
-    hint: "Les pièces à fournir et la pré-demande en ligne",
+    title: "Renew my passport",
+    hint: "The documents to provide and the online application",
     prompt:
-      "Je dois refaire ma carte d'identité à Paris. Trouve la liste des pièces à fournir, le lien de la pré-demande en ligne et comment prendre rendez-vous.",
+      "I need to renew my passport. Find the list of documents to provide, the link to the online application and how to book an appointment.",
   },
   {
     icon: Smartphone,
-    title: "Un forfait mobile moins cher",
-    hint: "Les meilleures offres à moins de 15 € par mois",
-    prompt: "Compare les forfaits mobiles à moins de 15 € par mois en France (data, engagement, réseau) et recommande-m'en deux.",
+    title: "A cheaper phone plan",
+    hint: "The best plans under $15 a month",
+    prompt: "Compare phone plans under $15 a month where I live (data, contract, network) and recommend two.",
   },
   {
     icon: Users,
-    title: "Monter mon équipe",
-    hint: "Une équipe prête : des agents, un groupe et des routines",
+    title: "Build my team",
+    hint: "A ready-made team: agents, a group and routines",
     teams: true,
     prompt:
-      "Crée-moi deux agents : un pour mes démarches administratives et un pour mon budget. Puis propose un groupe avec eux deux et toi.",
+      "Create two agents for me: one for my paperwork and one for my budget. Then suggest a group with the two of them and you.",
   },
 ];
 
@@ -310,7 +310,7 @@ export function ChatView(props: Props) {
               }
             : undefined,
           close: () => {
-            if (!confirm(`Fermer « ${conversation.title} » ? Le fil est supprimé, sur tes autres appareils aussi.`)) return;
+            if (!confirm(`Close “${conversation.title}”? The thread is deleted, on your other devices too.`)) return;
             props.onOpen(parent.id);
             props.onRemove(conversation.id);
           },
@@ -409,7 +409,7 @@ export function ChatView(props: Props) {
               {conversation && <TitlePill {...props} conversation={conversation} agent={agent} members={members} isFree={isFree} onAside={aside?.open} onFork={canFork && fork ? () => fork() : undefined} thread={threadActions} threads={threads.length} />}
             </div>
             {props.screen ? (
-              <button onClick={props.screen.onToggle} className="touch-target flex w-10 shrink-0 justify-center rounded-full text-accent" aria-label="L'écran de tes agents">
+              <button onClick={props.screen.onToggle} className="touch-target flex w-10 shrink-0 justify-center rounded-full text-accent" aria-label="Your agents' screen">
                 <Monitor size={21} />
               </button>
             ) : (
@@ -426,8 +426,8 @@ export function ChatView(props: Props) {
                 <button
                   onClick={() => (asideOpen ? closeAside() : aside.open())}
                   aria-pressed={asideOpen}
-                  aria-label="Question à côté"
-                  title="Question à côté (⌘J)"
+                  aria-label="Side question"
+                  title="Side question (⌘J)"
                   className={`rounded-full p-2 hover:bg-hover hover:text-text ${asideOpen ? "bg-selected text-text" : "text-muted"}`}
                 >
                   <MessageCircleQuestion size={16} />
@@ -437,10 +437,10 @@ export function ChatView(props: Props) {
                 <button
                   onClick={props.screen.onToggle}
                   aria-pressed={props.screen.open}
-                  title="L'écran de tes agents"
+                  title="Your agents' screen"
                   className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium hover:bg-hover hover:text-text ${props.screen.open ? "bg-selected text-text" : "text-muted"}`}
                 >
-                  <Monitor size={15} /> Écran
+                  <Monitor size={15} /> Screen
                 </button>
               )}
             </div>
@@ -466,7 +466,7 @@ export function ChatView(props: Props) {
             <Welcome
               art={agent ? <AgentAvatar agent={agent} size={84} /> : <TopicAvatar size={72} />}
               title={conversation.title}
-              text={`Ce fil part de « ${threadActions.parentTitle} ». ${agent?.name ?? "L'assistant"} sait ce qui s'y est dit jusque-là : demande-lui autre chose, il te répond ici sans attendre.`}
+              text={`This thread starts from “${threadActions.parentTitle}”. ${agent?.name ?? "The assistant"} knows what was said there so far: ask it something else, it answers you here without waiting.`}
             />
           ) : visible.length === 0 ? (
             isGroup && conversation ? (
@@ -475,17 +475,17 @@ export function ChatView(props: Props) {
                 title={conversation.title}
                 text={
                   conversation.mode === "mentions"
-                    ? "Écris au groupe et @mentionne le membre qui doit répondre, ou le groupe pour avoir l'avis de tous. Sans mention, c'est Orion qui répond."
-                    : "Écris au groupe : seuls les membres concernés par ta question participent. À plusieurs, ils se concertent, puis l'un d'eux te répond pour tous. @mentionne un membre pour lui parler directement, ou le groupe pour avoir l'avis de tous."
+                    ? "Write to the group and @mention the member who should answer, or the group to get everyone's opinion. Without a mention, Orion answers."
+                    : "Write to the group: only the members concerned by your question take part. When there are several, they confer, then one of them answers for all. @mention a member to talk to them directly, or the group to get everyone's opinion."
                 }
               />
             ) : isFree ? (
-              <Welcome art={<TopicAvatar size={72} />} title="Nouvelle conversation" text="Pose ta question. Tape @ pour faire intervenir un de tes agents, ou tout un groupe." />
+              <Welcome art={<TopicAvatar size={72} />} title="New conversation" text="Ask your question. Type @ to bring in one of your agents, or a whole group." />
             ) : agent && !agent.master ? (
               conversation && offersSetup(conversation, agent) ? (
                 <SetupOffer key={agent.id} agent={agent} conversationId={conversation.id} />
               ) : (
-                <Welcome art={<AgentAvatar agent={agent} size={84} />} title={agent.name} text={agent.role || "Dis-moi ce que tu attends de moi."} />
+                <Welcome art={<AgentAvatar agent={agent} size={84} />} title={agent.name} text={agent.role || "Tell me what you expect from me."} />
               )
             ) : (
               <MasterWelcome master={agent} configured={configured} onSend={(text) => onSend(text, [])} onOpenTeams={props.onOpenTeams} />
@@ -528,11 +528,11 @@ export function ChatView(props: Props) {
                     })}
                     {offerThread && fork && (
                       <p className="fade-in mt-4 text-center text-[13px] text-muted">
-                        Il travaille encore. Tu peux{" "}
+                        It's still working. You can{" "}
                         <button onClick={() => fork()} className="font-medium text-accent hover:underline">
-                          ouvrir un fil à côté
+                          open a side thread
                         </button>{" "}
-                        pour lui demander autre chose.
+                        to ask it something else.
                       </p>
                     )}
                   </div>
@@ -566,12 +566,12 @@ export function ChatView(props: Props) {
           quote={quote}
           placeholder={
             deleted
-              ? "Cet agent a été supprimé"
+              ? "This agent was deleted"
               : isGroup && conversation
-                ? `Envoyer un message à ${conversation.title}`
+                ? `Send a message to ${conversation.title}`
                 : agent
-                  ? `Envoyer un message à ${agent.name}`
-                  : "Envoyer un message · @ pour mentionner un agent ou un groupe"
+                  ? `Send a message to ${agent.name}`
+                  : "Send a message · @ to mention an agent or a group"
           }
         />
 
@@ -589,7 +589,7 @@ export function ChatView(props: Props) {
         {dragging && (
           <div className="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center rounded-panel border-2 border-dashed border-accent bg-accent-soft text-accent">
             <ImagePlus size={30} />
-            <p className="mt-2 text-[15px] font-medium">Dépose tes fichiers ou tes images ici</p>
+            <p className="mt-2 text-[15px] font-medium">Drop your files or images here</p>
           </div>
         )}
       </main>
@@ -661,23 +661,23 @@ function TitlePill(
       </button>
       {open && (
         <Menu onClose={() => setOpen(false)} className="top-12 left-1/2 w-72 -translate-x-1/2" label={title}>
-          {onAside && <MenuItem icon={MessageCircleQuestion} label="Question à côté" hint={isIOS ? undefined : "⌘J"} onClick={close(onAside)} />}
-          {onFork && <MenuItem icon={GitBranch} label="Nouveau fil" onClick={close(onFork)} />}
-          {thread?.bring && <MenuItem icon={CornerUpLeft} label="Rapporter dans la conversation" onClick={close(thread.bring)} />}
-          {thread && <MenuItem icon={X} label="Fermer le fil" onClick={close(thread.close)} />}
-          {routines.available && !isFree && <MenuItem icon={AlarmClock} label="Programmer une routine" onClick={close(() => routines.create(conversation.id))} />}
-          {trust && <MenuItem icon={ShieldCheck} label={conversation.kind === "group" ? "Ce qu'ils peuvent faire seuls" : "Ce qu'il peut faire seul"} onClick={close(() => setTrusting(true))} />}
+          {onAside && <MenuItem icon={MessageCircleQuestion} label="Side question" hint={isIOS ? undefined : "⌘J"} onClick={close(onAside)} />}
+          {onFork && <MenuItem icon={GitBranch} label="New thread" onClick={close(onFork)} />}
+          {thread?.bring && <MenuItem icon={CornerUpLeft} label="Bring back to the conversation" onClick={close(thread.bring)} />}
+          {thread && <MenuItem icon={X} label="Close the thread" onClick={close(thread.close)} />}
+          {routines.available && !isFree && <MenuItem icon={AlarmClock} label="Schedule a routine" onClick={close(() => routines.create(conversation.id))} />}
+          {trust && <MenuItem icon={ShieldCheck} label={conversation.kind === "group" ? "What they can do on their own" : "What it can do on its own"} onClick={close(() => setTrusting(true))} />}
           {(onAside || onFork || thread || (routines.available && !isFree) || trust) && <MenuSeparator />}
           {agent && (
             <>
-              <MenuItem icon={MessageCirclePlus} label="Nouvelle conversation" onClick={close(() => onNewAgentConversation(agent))} />
-              <MenuItem icon={Pencil} label={`Gérer ${agent.name}`} onClick={close(() => onEditAgent(agent))} />
-              {onOpenLibrary && <MenuItem icon={Library} label={`Bibliothèque ${ofName(agent.name)}`} onClick={close(() => onOpenLibrary({ agent }))} />}
-              {mailAddress && <MenuItem icon={Mail} label={`Courrier ${ofName(agent.name)}`} onClick={close(() => openAgentMail(agent.id))} />}
+              <MenuItem icon={MessageCirclePlus} label="New conversation" onClick={close(() => onNewAgentConversation(agent))} />
+              <MenuItem icon={Pencil} label={`Manage ${agent.name}`} onClick={close(() => onEditAgent(agent))} />
+              {onOpenLibrary && <MenuItem icon={Library} label={`${ofName(agent.name)} library`} onClick={close(() => onOpenLibrary({ agent }))} />}
+              {mailAddress && <MenuItem icon={Mail} label={`${ofName(agent.name)} mail`} onClick={close(() => openAgentMail(agent.id))} />}
               {history.length > 1 && (
                 <>
                   <MenuSeparator />
-                  <MenuLabel>Conversations avec {agent.name}</MenuLabel>
+                  <MenuLabel>Conversations with {agent.name}</MenuLabel>
                   <div className="max-h-64 overflow-y-auto">
                     {history.map((c) => (
                       <MenuItem key={c.id} label={c.title} hint={relativeTime(c.updatedAt)} active={c.id === conversation.id} onClick={close(() => onOpen(c.id))} />
@@ -689,10 +689,10 @@ function TitlePill(
           )}
           {conversation.kind === "group" && (
             <>
-              <MenuItem icon={Pencil} label="Modifier le groupe" onClick={close(() => onEditGroup(conversation))} />
-              {onOpenLibrary && <MenuItem icon={Library} label="Bibliothèque du groupe" onClick={close(() => onOpenLibrary({ group: conversation }))} />}
+              <MenuItem icon={Pencil} label="Edit the group" onClick={close(() => onEditGroup(conversation))} />
+              {onOpenLibrary && <MenuItem icon={Library} label="Group library" onClick={close(() => onOpenLibrary({ group: conversation }))} />}
               <MenuSeparator />
-              <MenuLabel>Membres</MenuLabel>
+              <MenuLabel>Members</MenuLabel>
               {members.map((m) => (
                 <div key={m.id} className="flex items-center gap-2.5 px-2.5 py-1.5 text-[13px]">
                   <AgentAvatar agent={m} size={22} />
@@ -707,10 +707,10 @@ function TitlePill(
               <MenuItem
                 icon={Trash2}
                 danger
-                label="Supprimer la conversation"
+                label="Delete the conversation"
                 onClick={close(() => {
-                  const along = threads > 1 ? ` Ses ${threads} fils aussi.` : threads === 1 ? " Son fil aussi." : "";
-                  if (confirm(`Supprimer « ${conversation.title} » ?${along}`)) onRemove(conversation.id);
+                  const along = threads > 1 ? ` Its ${threads} threads too.` : threads === 1 ? " Its thread too." : "";
+                  if (confirm(`Delete “${conversation.title}”?${along}`)) onRemove(conversation.id);
                 })}
               />
             </>
@@ -749,7 +749,7 @@ function ConnectionBand() {
     <div className="fade-in flex shrink-0 justify-center px-4 pb-1.5">
       <div role="status" className="flex items-center gap-2 rounded-full bg-field px-3 py-1 text-[12px] text-muted">
         <CloudOff size={13} aria-hidden="true" />
-        <span>Connexion à ton serveur perdue. Je réessaie…</span>
+        <span>Connection to your server lost. Retrying…</span>
       </div>
     </div>
   );
@@ -776,9 +776,9 @@ function ThreadBand({ title, onBack }: { title: string; onBack: () => void }) {
     <div className="fade-in flex shrink-0 justify-center px-4 pb-1.5">
       <div role="status" className="flex max-w-full items-center gap-2 rounded-full bg-field py-1 pr-1 pl-3 text-[13px]">
         <GitBranch size={14} className="shrink-0 text-muted" />
-        <span className="min-w-0 truncate">Fil de « {title} »</span>
+        <span className="min-w-0 truncate">Thread of “{title}”</span>
         <button onClick={onBack} className="touch-target shrink-0 rounded-full px-2.5 py-0.5 font-medium text-accent hover:bg-hover">
-          Revenir
+          Go back
         </button>
       </div>
     </div>
@@ -790,10 +790,10 @@ function ThreadsBand({ threads, onOpen }: { threads: ConversationSummary[]; onOp
   return (
     <div className="fade-in flex shrink-0 flex-wrap justify-center gap-1.5 px-4 pb-1.5">
       {threads.map((t) => (
-        <button key={t.id} onClick={() => onOpen(t.id)} className="flex max-w-[220px] items-center gap-1.5 rounded-full bg-field px-3 py-1 text-[13px] hover:bg-hover" title={t.running ? `${t.title} · au travail` : t.title}>
+        <button key={t.id} onClick={() => onOpen(t.id)} className="flex max-w-[220px] items-center gap-1.5 rounded-full bg-field px-3 py-1 text-[13px] hover:bg-hover" title={t.running ? `${t.title} · working` : t.title}>
           <GitBranch size={13} className="shrink-0 text-muted" />
           <span className="min-w-0 truncate">{t.title}</span>
-          {t.running && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" aria-label="Au travail" />}
+          {t.running && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" aria-label="Working" />}
         </button>
       ))}
     </div>
@@ -806,9 +806,9 @@ function ReadingBand({ reading }: { reading: Reading }) {
     <div className="fade-in flex shrink-0 justify-center px-4 pb-1.5">
       <div role="status" className="flex items-center gap-2 rounded-full bg-field py-1 pr-1 pl-3 text-[13px]">
         <AudioLines size={14} className="text-accent" />
-        <span>{agent?.name ?? "Orion"} parle</span>
+        <span>{agent?.name ?? "Orion"} is speaking</span>
         <button onClick={stopListening} className="touch-target rounded-full px-2.5 py-0.5 font-medium text-accent hover:bg-hover">
-          Arrêter
+          Stop
         </button>
       </div>
     </div>
@@ -824,7 +824,7 @@ function HoldsBand({ paused, members, onResume }: { paused: string[]; members: A
   return (
     <div className="fade-in flex shrink-0 flex-wrap justify-center gap-1.5 px-4 pb-1.5">
       {paused.map((id) => (
-        <HoldPill key={id} name={members.find((m) => m.id === id)?.name ?? "Un membre"} onResume={onResume && (() => onResume(id))} />
+        <HoldPill key={id} name={members.find((m) => m.id === id)?.name ?? "A member"} onResume={onResume && (() => onResume(id))} />
       ))}
     </div>
   );
@@ -835,7 +835,7 @@ function HoldPill({ name, onResume }: { name: string; onResume?: () => Promise<v
   return (
     <div role="status" className={`flex items-center gap-2 rounded-full bg-field py-1 pl-3 text-[13px] ${onResume ? "pr-1" : "pr-3"}`}>
       <CirclePause size={14} className="shrink-0 text-muted" />
-      <span className="min-w-0 truncate">{name} est en pause</span>
+      <span className="min-w-0 truncate">{name} is paused</span>
       {onResume && (
         <button
           disabled={busy}
@@ -845,7 +845,7 @@ function HoldPill({ name, onResume }: { name: string; onResume?: () => Promise<v
           }}
           className="touch-target shrink-0 rounded-full px-2.5 py-0.5 font-medium text-accent hover:bg-hover disabled:opacity-50"
         >
-          Reprendre
+          Resume
         </button>
       )}
     </div>
@@ -856,9 +856,9 @@ function MasterWelcome({ master, configured, onSend, onOpenTeams }: { master?: A
   return (
     <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center-safe px-6 pb-16 text-center">
       <AgentAvatar agent={master} size={84} badge />
-      <h2 className="display mt-6 text-[28px] leading-tight font-semibold">Dis-moi ce qui t'embête. Je m'en occupe.</h2>
+      <h2 className="display mt-6 text-[28px] leading-tight font-semibold">Tell me what's bothering you. I'll take care of it.</h2>
       <p className="mt-2 max-w-md text-[15px] text-muted">
-        Démarches, recherches, courriers : Orion fait les tâches pénibles et te prévient quand c'est fait. Il peut aussi te monter une équipe d'agents.
+        Errands, research, letters: Orion does the tedious tasks and lets you know when they're done. It can also build you a team of agents.
       </p>
       {configured && <MemoryImportCard />}
       {configured && (

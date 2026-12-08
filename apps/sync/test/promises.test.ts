@@ -23,12 +23,12 @@ const reply = (ref: string, extra: Record<string, unknown> = {}) => ({
 describe("les promesses de la nuit", () => {
   it("la tâche lit la date du jour, les réponses, et ce qui est déjà suivi ou refusé", () => {
     const prompt = promisesPrompt([reply("r1")], ["la réponse de Spiko"], ["relancer Hexa"], "Europe/Paris", now);
-    assert.match(prompt, /^Nous sommes le jeudi 5 novembre 2026 \(2026-11-05\)\./);
-    assert.match(prompt, /\[r1\] Marceau, mercredi 4 novembre 2026/);
-    assert.match(prompt, /Utilisateur : Tu peux relancer Mistral \?/);
-    assert.match(prompt, /Déjà suivi \(ne le propose pas\) : la réponse de Spiko\./);
-    assert.match(prompt, /refusé de suivre \(ne le propose plus\) : relancer Hexa\./);
-    assert.ok(!promisesPrompt([reply("r1")], [], [], "Europe/Paris", now).includes("Déjà suivi"));
+    assert.match(prompt, /^Today is Thursday, November 5, 2026 \(2026-11-05\)\./);
+    assert.match(prompt, /\[r1\] Marceau, Wednesday, November 4, 2026/);
+    assert.match(prompt, /User: Tu peux relancer Mistral \?/);
+    assert.match(prompt, /Already followed \(don't suggest it\): la réponse de Spiko\./);
+    assert.match(prompt, /declined to follow \(don't suggest it anymore\): relancer Hexa\./);
+    assert.ok(!promisesPrompt([reply("r1")], [], [], "Europe/Paris", now).includes("Already followed"));
   });
 
   it("gardées : une vraie réponse, avec une date à venir ou un expéditeur ; une seule par réponse, au plus 3", () => {

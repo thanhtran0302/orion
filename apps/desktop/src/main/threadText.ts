@@ -35,7 +35,7 @@ export function threadIntro(thread: Conversation, parent: Conversation | undefin
   let budget = INTRO_CHARS;
   for (const m of all.slice(-INTRO_MESSAGES).toReversed()) {
     const mine = m.role === "assistant" && m.agentId === speaker?.id;
-    const line = `${mine ? "Toi" : authorOf(m, agents)} : ${contentOf(m)}`;
+    const line = `${mine ? "You" : authorOf(m, agents)}: ${contentOf(m)}`;
     if (line.length > budget) break;
     budget -= line.length;
     lines.unshift(line);
@@ -43,10 +43,10 @@ export function threadIntro(thread: Conversation, parent: Conversation | undefin
   if (lines.length === 0) return "";
   const omitted = all.length - lines.length;
   return [
-    `(L'utilisateur a ouvert ce fil à côté de la conversation « ${parent.title} », qui continue sans ce fil. Voici la fin de cette conversation, jusqu'au moment où il l'a ouvert. Ne refais rien de ce qui y a été fait ou lancé.)`,
-    omitted > 0 ? `(${omitted} messages plus anciens non repris)` : "",
+    `(The user opened this thread beside the conversation “${parent.title}”, which continues without this thread. Here is the end of that conversation, up to when they opened it. Don't redo anything that was done or started there.)`,
+    omitted > 0 ? `(${omitted} older messages not included)` : "",
     ...lines,
-    "(Fin de la conversation d'origine. Son message dans ce fil :)",
+    "(End of the original conversation. Their message in this thread:)",
   ]
     .filter(Boolean)
     .join("\n\n");

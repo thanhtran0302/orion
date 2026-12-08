@@ -140,7 +140,7 @@ export function dropIdea(id: string): boolean {
 
 /** Une action au service : sa réponse, ou son message d'erreur en mots simples. */
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
-  if (!routinesAvailable()) throw new Error("Ton serveur doit être mis à jour pour gérer les routines.");
+  if (!routinesAvailable()) throw new Error("Your server needs to be updated to manage routines.");
   let res: Response;
   try {
     res = await fetchService(path, {
@@ -150,11 +150,11 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
       signal: AbortSignal.timeout(30_000),
     });
   } catch {
-    throw new Error("Les routines sont injoignables. Vérifie ta connexion à Internet.");
+    throw new Error("Routines can't be reached. Check your internet connection.");
   }
   const text = await res.text();
   const data = (text ? JSON.parse(text) : {}) as T & { error?: { message?: string } };
-  if (!res.ok) throw new Error(data.error?.message ?? "Ce changement n'a pas pu se faire. Réessaie dans un instant.");
+  if (!res.ok) throw new Error(data.error?.message ?? "This change couldn't be made. Try again in a moment.");
   return data;
 }
 
@@ -235,7 +235,7 @@ export async function remindLater(key: string, at: number, messageId?: string): 
     return;
   }
   const r = load()[key];
-  if (!r) throw new Error("Ce rappel n'existe plus.");
+  if (!r) throw new Error("This reminder no longer exists.");
   // Une heure de l'appareil, lue dans le fuseau de l'utilisateur.
   const schedule = { kind: "once" as const, at: onceAt(new Date(at)) };
   if (r.schedule?.kind === "once" && r.state === "scheduled") {
@@ -299,7 +299,7 @@ let instructionsTimer: ReturnType<typeof setTimeout> | undefined;
 
 function soonInstructions(): void {
   clearTimeout(instructionsTimer);
-  instructionsTimer = setTimeout(() => void syncInstructions().catch((e: unknown) => console.error("Consigne des routines :", (e as Error).message)), 3000);
+  instructionsTimer = setTimeout(() => void syncInstructions().catch((e: unknown) => console.error("Routine instructions:", (e as Error).message)), 3000);
 }
 
 /**
@@ -390,7 +390,7 @@ export async function noticeTriggers(conversation: Conversation, reply: ChatMess
       });
       if (routine) changes.splice(0, changes.length, ...changes.filter((c) => c.key !== routine.key), { key: routine.key, action: "created", name: routine.name, revision: "" });
     } catch (e) {
-      console.error(`Routine de la réponse ${reply.id} :`, (e as Error).message);
+      console.error(`Routine of reply ${reply.id}:`, (e as Error).message);
     }
   }
   if (changes.length !== (reply.routines?.length ?? 0)) {

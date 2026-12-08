@@ -15,20 +15,20 @@ export type SensitiveKind = "key" | "password" | "card" | "iban" | "ssn" | "emai
 export type Sensitive = { kind: SensitiveKind; secret: boolean; start: number; end: number; value: string };
 
 /** Ce qui remplace un passage retiré. */
-export const REMOVED = "[retiré]";
+export const REMOVED = "[removed]";
 
 const SECRETS: readonly SensitiveKind[] = ["key", "password", "card", "iban", "ssn"];
 
 /** Le passage, en mots : « une adresse e-mail », « un mot de passe »… */
 export const SENSITIVE_LABEL: Record<SensitiveKind, string> = {
-  key: "une clé",
-  password: "un mot de passe",
-  card: "un numéro de carte",
-  iban: "un IBAN",
-  ssn: "un numéro de sécurité sociale",
-  email: "une adresse e-mail",
-  phone: "un numéro de téléphone",
-  address: "une adresse postale",
+  key: "a key",
+  password: "a password",
+  card: "a card number",
+  iban: "an IBAN",
+  ssn: "a social security number",
+  email: "an email address",
+  phone: "a phone number",
+  address: "a postal address",
 };
 
 type Rule = {
@@ -61,7 +61,7 @@ const RULES: Rule[] = [
   // « mot de passe : … », « mot de passe Carrefour : … », « code PIN de la carte = … » (jusqu'à 3 mots entre les deux).
   {
     kind: "password",
-    pattern: /(?:mot de passe|\bmdp|\bcode pin|\bcode secret|\bidentifiant)(?:\s+[\p{L}\d'’-]{1,30}){0,3}?\s*(?:est\s*)?[:=]\s*["'«]?\s*([^\s"'»,;]{3,})/giu,
+    pattern: /(?:mot de passe|password|passcode|\bmdp|\bcode pin|\bpin code|\bcode secret|\bidentifiant|\busername)(?:\s+[\p{L}\d'’-]{1,30}){0,3}?\s*(?:est\s*|is\s*)?[:=]\s*["'«]?\s*([^\s"'»,;]{3,})/giu,
     group: 1,
   },
   { kind: "ssn", pattern: /\b[12] ?\d{2} ?(?:0[1-9]|1[0-2]|[2-9]\d) ?(?:\d{2}|2[AB]) ?\d{3} ?\d{3} ?\d{2}\b/g, check: ssnValid },
@@ -124,7 +124,7 @@ export function excerptOf(item: Sensitive): string {
 export type WatchPoint = { kind: "email" | "phone" | "link" | "risky"; value: string };
 
 // Des bords de mot qui connaissent les accents : `\b` ne voit pas la fin de « envoie à », ni « transférer ».
-const RISKY = /(?<![\p{L}\p{N}])(?:ignore[rsz]?|transf[eéè]r(?:e[rsz]?|ent|ée?s?)|envoie[sz]? (?:à|a|vers)|envoyer (?:à|a|vers)|en copie)(?![\p{L}\p{N}])/giu;
+const RISKY = /(?<![\p{L}\p{N}])(?:ignore[rsz]?|transf[eéè]r(?:e[rsz]?|ent|ée?s?)|envoie[sz]? (?:à|a|vers)|envoyer (?:à|a|vers)|en copie|forward(?:ed|ing)?|send (?:it )?to|disregard)(?![\p{L}\p{N}])/giu;
 
 export function watchPoints(text: string): WatchPoint[] {
   const points: WatchPoint[] = [];

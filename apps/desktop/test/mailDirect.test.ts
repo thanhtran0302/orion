@@ -67,14 +67,14 @@ describe("la vue Mail sans l'agent", () => {
 
   it("les mots : l'heure d'un message, la taille d'une pièce jointe, un nom sans adresse", () => {
     const now = new Date(2026, 10, 9, 18, 0).getTime();
-    assert.equal(mailTime(new Date(2026, 10, 9, 9, 5).getTime(), now), "9 h 05");
-    assert.equal(mailTime(new Date(2026, 10, 3, 18, 30).getTime(), now), "mar. 3 nov., 18 h 30");
-    assert.equal(mailTime(new Date(2025, 0, 1, 8, 0).getTime(), now), "mer. 1er janv. 2025, 8 h 00");
+    assert.equal(mailTime(new Date(2026, 10, 9, 9, 5).getTime(), now), "9:05 AM");
+    assert.equal(mailTime(new Date(2026, 10, 3, 18, 30).getTime(), now), "Tue, Nov 3, 6:30 PM");
+    assert.equal(mailTime(new Date(2025, 0, 1, 8, 0).getTime(), now), "Wed, Jan 1, 2025, 8:00 AM");
     assert.equal(mailTime(0, now), "");
-    assert.equal(fileSize(800), "800 o");
-    assert.equal(fileSize(2048), "2 Ko");
-    assert.equal(fileSize(3_400_000), "3,4 Mo");
-    assert.equal(fileSize(2_000_000), "2 Mo");
+    assert.equal(fileSize(800), "800 B");
+    assert.equal(fileSize(2048), "2 KB");
+    assert.equal(fileSize(3_400_000), "3.4 MB");
+    assert.equal(fileSize(2_000_000), "2 MB");
     assert.equal(fileSize(undefined), "");
     assert.equal(personName('"Jean Dupont" <jean@hexa.fr>'), "Jean Dupont");
     assert.equal(personName("<jean@hexa.fr>"), "jean@hexa.fr");
@@ -92,7 +92,7 @@ describe("la vue Mail sans l'agent", () => {
       { id: "i1", data: { mail: "m1", archived: true, gmailRead: true } },
       { id: "i2", data: { mail: mailKey(mails[1]), gmailRead: true } },
     ];
-    assert.equal(describeView(view, items, true), "2 mails : Jean, Devis ; Banque, Relevé. Archivés dans Gmail par l'utilisateur : Jean, Devis. Marqués comme lus dans Gmail par l'utilisateur : Banque, Relevé.");
-    assert.equal(describeView(view, [], true), "2 mails : Jean, Devis ; Banque, Relevé.");
+    assert.equal(describeView(view, items, true), "2 emails: Jean, Devis; Banque, Relevé. Archived in Gmail by the user: Jean, Devis. Marked as read in Gmail by the user: Banque, Relevé.");
+    assert.equal(describeView(view, [], true), "2 emails: Jean, Devis; Banque, Relevé.");
   });
 });

@@ -115,7 +115,7 @@ export function validAction(raw: unknown): ActionInput {
   const text = (v: unknown, max: number): v is string => typeof v === "string" && v.length > 0 && v.length <= max;
   // Un rappel : l'id de son message, un peu plus long qu'une référence (« cron-profil-tâche-passage »).
   if (r.action === "done" || r.action === "later") {
-    if (!text(r.device, 100) || !text(r.ref, 200) || (r.action === "later" && !Number.isSafeInteger(r.at))) throw new HttpError(400, "Réponse invalide.");
+    if (!text(r.device, 100) || !text(r.ref, 200) || (r.action === "later" && !Number.isSafeInteger(r.at))) throw new HttpError(400, "Invalid answer.");
     return { device: r.device, ref: r.ref, action: r.action, ...(r.action === "later" ? { at: r.at as number } : {}) };
   }
   const ok =
@@ -125,7 +125,7 @@ export function validAction(raw: unknown): ActionInput {
       r.action === "deny" ||
       (r.action === "choice" && Number.isInteger(r.choice) && (r.choice as number) >= 0 && (r.choice as number) <= 2) ||
       (r.action === "reply" && text(r.text, TEXT_MAX) && r.text.trim() !== ""));
-  if (!ok) throw new HttpError(400, "Réponse invalide.");
+  if (!ok) throw new HttpError(400, "Invalid answer.");
   return {
     device: r.device as string,
     ref: r.ref as string,
@@ -155,7 +155,7 @@ export async function perform(caller: Device, input: ActionInput): Promise<{ sta
   } catch (e) {
     // Pas passée (Hermes injoignable, erreur) : le bouton reste possible.
     slot.state = "pending";
-    console.error(`Réponse depuis une notification (${slot.kind}) :`, e instanceof Error ? e.message : e);
+    console.error(`Answer from a notification (${slot.kind}):`, e instanceof Error ? e.message : e);
     throw new HttpError(502, FAILED, "not_sent");
   }
   slot.state = "done";
@@ -163,19 +163,19 @@ export async function perform(caller: Device, input: ActionInput): Promise<{ sta
     slot.settled = outcome === "gone" ? GONE : await elsewhere(caller);
     throw outcome === "gone" ? new HttpError(410, GONE, "expired") : new HttpError(409, slot.settled, "settled");
   }
-  slot.settled = `Déjà réglé depuis ${deviceWord(caller)}.`;
+  slot.settled = `Already handled from ${deviceWord(caller)}.`;
   const text = doneText(slot, reply);
-  if (slot.target) await writeAnswer(slot, reply, caller).catch((e: unknown) => console.error("Réponse depuis une notification, enregistrement :", e));
+  if (slot.target) await writeAnswer(slot, reply, caller).catch((e: unknown) => console.error("Answer from a notification, saving:", e));
   void notifySettled({ id: slot.alertId, conversationId: slot.conversationId || undefined, title: slot.title, subtitle: slot.subtitle, body: text });
   return { state: "done", text, ...(reply.action === "choice" ? { label: choiceLabel(reply.label) } : {}) };
 }
 
-const GONE = "Cette demande n'attend plus de réponse.";
-const FAILED = "Ta réponse n'est pas passée. Ouvre Orion pour réessayer.";
+const GONE = "This request is no longer waiting for an answer.";
+const FAILED = "Your answer didn't go through. Open Orion to try again.";
 
 /** Ce que demande le bouton, s'il convient à cette demande. */
 function replyOf(slot: Slot, input: ActionInput): Reply {
-  const wrong = () => new HttpError(400, "Cette réponse ne convient pas à cette demande.");
+  const wrong = () => new HttpError(400, "This answer doesn't fit this request.");
   if (slot.kind === "hold") {
     if (input.action !== "deny") throw wrong();
     return { action: "deny" };
@@ -184,7 +184,7 @@ function replyOf(slot: Slot, input: ActionInput): Reply {
     if (input.action === "deny") return { action: "deny" };
     if (input.action !== "approve") throw wrong();
     // La notification ne montrait pas l'action en entier : on l'autorise dans l'app, après l'avoir vue.
-    if (!slot.approvable) throw new HttpError(403, "Ouvre Orion pour voir ce qu'il veut faire avant de l'autoriser.", "open_app");
+    if (!slot.approvable) throw new HttpError(403, "Open Orion to see what it wants to do before allowing it.", "open_app");
     return { action: "approve" };
   }
   if (input.action === "choice") {
@@ -197,10 +197,10 @@ function replyOf(slot: Slot, input: ActionInput): Reply {
 }
 
 function doneText(slot: Slot, reply: Reply): string {
-  if (slot.kind === "hold") return "Tu as refusé : rien n'est parti.";
-  if (reply.action === "approve") return "Feu vert donné";
-  if (reply.action === "deny") return "Tu as refusé";
-  return `Réponse envoyée : ${plain(reply.action === "choice" ? choiceLabel(reply.label) : reply.text)}`;
+  if (slot.kind === "hold") return "You declined: nothing went out.";
+  if (reply.action === "approve") return "Go-ahead given";
+  if (reply.action === "deny") return "You declined";
+  return `Answer sent: ${plain(reply.action === "choice" ? choiceLabel(reply.label) : reply.text)}`;
 }
 
 /**
@@ -224,11 +224,11 @@ async function writeAnswer(slot: Slot, reply: Reply, caller: Device): Promise<vo
 async function elsewhere(caller: Device): Promise<string> {
   const others = (await activeDevices().catch(() => [] as Device[])).filter((d) => d.id !== caller.id);
   const macs = others.filter((d) => d.platform === "mac").length;
-  return macs > 0 && macs === others.length ? "Déjà réglé depuis ton Mac." : "Déjà réglé depuis un autre appareil.";
+  return macs > 0 && macs === others.length ? "Already handled from your Mac." : "Already handled from another device.";
 }
 
 function deviceWord(device: Device): string {
-  return /ipad/i.test(device.name) ? "ton iPad" : "ton iPhone";
+  return /ipad/i.test(device.name) ? "your iPad" : "your iPhone";
 }
 
 /** Libellé d'un choix, sans la marque « (Recommended) » que Hermes ajoute au premier (comme groups.ts). */

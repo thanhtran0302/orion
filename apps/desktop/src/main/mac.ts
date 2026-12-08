@@ -121,7 +121,7 @@ function listen(): void {
   const address = `${url!.replace(/\/+$/, "")}/orion/v1/mac/channel?device=${encodeURIComponent(deviceId()!)}&name=${encodeURIComponent(hostname().replace(/\.local$/, ""))}`;
   void (async () => {
     const res = await fetch(address, { headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" }, signal: abort.signal });
-    if (!res.ok || !res.body) throw new Error(`Le service a répondu ${res.status}.`);
+    if (!res.ok || !res.body) throw new Error(`The service responded ${res.status}.`);
     connected = true;
     publish();
     for await (const event of readSse(res.body)) {
@@ -130,7 +130,7 @@ function listen(): void {
     }
   })()
     .catch((e: unknown) => {
-      if (!abort.signal.aborted) console.error(`Terminal du Mac : ${(e as Error).message}`);
+      if (!abort.signal.aborted) console.error(`Mac terminal: ${(e as Error).message}`);
     })
     .finally(() => {
       if (stream !== abort) return;
@@ -205,13 +205,13 @@ async function finish(run: Run, result: Result, decision: MacEntry["decision"], 
     await callService("/mac/result", { id: run.id, device: deviceId(), ...result, ...journal });
   } catch (e) {
     // L'agent a abandonné (délai du service passé) : rien à faire de plus.
-    console.error(`Terminal du Mac : ${(e as Error).message}`);
+    console.error(`Mac terminal: ${(e as Error).message}`);
   }
 }
 
 function execute(run: Run): Promise<Result> {
   const cwd = folder(run.cwd);
-  if (!cwd) return Promise.resolve({ status: "error", error: `Dossier introuvable sur le Mac : ${run.cwd}` });
+  if (!cwd) return Promise.resolve({ status: "error", error: `Folder not found on the Mac: ${run.cwd}` });
   return new Promise((done) => {
     let stdout = "";
     let stderr = "";
@@ -244,7 +244,7 @@ function execute(run: Run): Promise<Result> {
     });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (killed) stderr += `${stderr ? "\n" : ""}(arrêtée au bout de ${RUN_MS / 60_000} minutes)`;
+      if (killed) stderr += `${stderr ? "\n" : ""}(stopped after ${RUN_MS / 60_000} minutes)`;
       done({ status: "done", exitCode: killed ? null : code, stdout, stderr, truncated });
     });
   });

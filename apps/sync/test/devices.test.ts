@@ -104,7 +104,7 @@ describe("une clé d'appareil (device-key.ts)", () => {
       assert.equal(res.data.error.code, "invalid_key", path);
     }
     const lost = await b.request("GET", "/orion/v1/introuvable", undefined, mac.key);
-    assert.deepEqual(lost.data, { error: { code: "not_found", message: "Introuvable." } });
+    assert.deepEqual(lost.data, { error: { code: "not_found", message: "Not found." } });
   });
 });
 
@@ -223,7 +223,7 @@ describe("le relais vers Hermes", () => {
     const approved = await b.request("POST", `/v1/runs/${runId}/approval`, { request_id: ask.prompt_id, execution_generation: 1, choice: "once" }, mac.key);
     assert.equal(approved.status, 200);
     const end = await stream.until((e) => e.event === "run.completed");
-    assert.equal(end.output, "Léa : C'est supprimé.");
+    assert.equal(end.output, "Agent: It's deleted.");
     await stream.close();
 
     const seen = b.hermes.requests.slice(from);
@@ -344,7 +344,7 @@ describe("déconnecter un appareil", () => {
       const res = await b.request("GET", path, undefined, phone.key);
       assert.equal(res.status, 401, path);
       assert.equal(res.data.error.code, "device_revoked", path);
-      assert.equal(res.data.error.message, "Cet appareil a été déconnecté.");
+      assert.equal(res.data.error.message, "This device was signed out.");
     }
     const again = await b.request("DELETE", `/orion/v1/devices/${phone.id}`, undefined, mac.key);
     assert.equal(again.status, 404);
@@ -368,20 +368,20 @@ describe("déconnecter un appareil", () => {
   it("par device-key.ts : refusée au bout d'une minute au plus (ici DEVICE_KNOWN_MS, 1 s)", async () => {
     const old = newKey("Vieux Mac");
     assert.equal((await b.call("/changes?since=0", undefined, old.key)).status, 200);
-    assert.match(deviceKey("revoke", old.id), /« Vieux Mac » déconnecté/);
+    assert.match(deviceKey("revoke", old.id), /“Vieux Mac” signed out/);
     const start = Date.now();
     await until(async () => (await b.call("/changes?since=0", undefined, old.key)).status === 401, 5000);
     assert.ok(Date.now() - start < 2500);
     assert.equal((await b.call("/changes?since=0", undefined, old.key)).data.error.code, "device_revoked");
-    assert.match(deviceKey("revoke", old.id), /Pas d'appareil connecté/);
+    assert.match(deviceKey("revoke", old.id), /No connected device/);
   });
 
   it("par device-key.ts, avec son nom s'il est seul à le porter", () => {
     newKey("Double");
     newKey("Double");
-    assert.throws(() => deviceKey("revoke", "Double"), /Plusieurs appareils/);
+    assert.throws(() => deviceKey("revoke", "Double"), /Several devices/);
     const single = newKey("Unique");
-    assert.match(deviceKey("revoke", "Unique"), /déconnecté/);
+    assert.match(deviceKey("revoke", "Unique"), /signed out/);
     assert.ok(!deviceKey("list").includes(single.id));
   });
 });

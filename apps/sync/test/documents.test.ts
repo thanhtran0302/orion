@@ -166,7 +166,7 @@ describe("le plafond", () => {
     const big = "x".repeat(1024 * 1024 - before.used + 1);
     const res = await upload("Gros.pdf", big);
     assert.equal(res.status, 507);
-    assert.match(res.data.error.message, /plein|ne tient pas/);
+    assert.match(res.data.error.message, /full|doesn't fit/);
 
     const fits = await upload("Juste.pdf", "x".repeat(1024 * 1024 - before.used));
     assert.equal(fits.status, 201);
@@ -245,7 +245,7 @@ describe("envoyer par morceaux", () => {
     assert.equal(first.status, 201);
     const second = await start({ name: "Deux.mp4", size });
     assert.equal(second.status, 507);
-    assert.match(second.data.error.message, /ne tient pas : il reste/);
+    assert.match(second.data.error.message, /doesn't fit: \d+ KB left/);
     assert.equal((await start({ name: "Énorme.mp4", size: quota + 1 })).status, 507, "plus gros que tout le plafond");
 
     // Abandonné : le morceau de fichier part, et la place revient.
@@ -313,16 +313,16 @@ describe("l'outil document_text (serveur MCP orion-documents)", () => {
     const doc = (await upload("Bail.pdf", "%PDF bail", { text: "Bail de location\n" + "x".repeat(70_000) })).data.document;
     const first = await read({ id: doc.id });
     assert.ok(!first.isError);
-    assert.match(first.content[0].text, /^« Bail\.pdf » :\n\nBail de location/);
-    assert.match(first.content[0].text, /redemande avec offset 60000/);
+    assert.match(first.content[0].text, /^“Bail\.pdf”:\n\nBail de location\n/);
+    assert.match(first.content[0].text, /“Bail\.pdf”:\n\nBail de location\n/);
     const next = await read({ id: doc.id, offset: 60_000 });
-    assert.match(next.content[0].text, /à partir du caractère 60000/);
+    assert.match(next.content[0].text, /“Bail\.pdf”, from character 60000:\n\n/);
     assert.doesNotMatch(next.content[0].text, /redemande avec offset/);
   });
 
   it("une image sans texte : le dit ; un identifiant inconnu ou un chemin : refusé", async () => {
     const photo = (await call("POST", "/documents", { name: "Carte.png", mime: "image/png", data: b64("png") })).data.document;
-    assert.match((await read({ id: photo.id })).content[0].text, /n'a pas de texte/);
+    assert.match((await read({ id: photo.id })).content[0].text, /“Carte\.png” has no text \(image or scanned document\): look at it with vision_analyze and its path, /);
     for (const id of ["0000000000000000", "../../etc/passwd", "/etc/passwd", 42]) {
       const result = await read({ id });
       assert.equal(result.isError, true, String(id));

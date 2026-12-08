@@ -5,10 +5,10 @@ import { ipcError } from "./Modal";
 
 /** Pourquoi la commande attend ton feu vert, en une phrase. */
 const WHY: Record<MacRequest["why"], string> = {
-  écriture: "Elle modifie quelque chose sur ton Mac.",
-  sensible: "Elle touche à des fichiers sensibles (clés, mots de passe, jetons…), même si elle ne fait que lire.",
-  complexe: "Orion ne sait pas dire à coup sûr ce qu'elle fait.",
-  "tout demander": "Tu as choisi de valider chaque commande.",
+  écriture: "It changes something on your Mac.",
+  sensible: "It touches sensitive files (keys, passwords, tokens…), even if it only reads.",
+  complexe: "Orion can't tell for sure what it does.",
+  "tout demander": "You chose to approve every command.",
 };
 
 /**
@@ -55,24 +55,24 @@ export function MacApproval({ onOpenConversation }: { onOpenConversation: (id: s
     }
   };
   const minutes = Math.max(1, Math.ceil((request.expiresAt - Date.now()) / 60_000));
-  const rules = request.rules.map((r) => `« ${r} »`).join(", ");
+  const rules = request.rules.map((r) => `“${r}”`).join(", ");
   const options: { key: string; choice: MacChoice; label: string }[] = [
-    { key: "A", choice: "once", label: "Autoriser une fois" },
-    ...(request.rules.length ? [{ key: "B", choice: "always" as const, label: `Toujours autoriser ${rules}` }] : []),
-    { key: request.rules.length ? "C" : "B", choice: "deny", label: "Refuser" },
+    { key: "A", choice: "once", label: "Allow once" },
+    ...(request.rules.length ? [{ key: "B", choice: "always" as const, label: `Always allow ${rules}` }] : []),
+    { key: request.rules.length ? "C" : "B", choice: "deny", label: "Deny" },
   ];
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[72px] z-50 flex justify-center px-4">
-      <div role="alertdialog" aria-label="Feu vert pour une commande sur ce Mac" className="pointer-events-auto fade-in w-full max-w-[560px] rounded-2xl bg-surface p-4 shadow-pop">
+      <div role="alertdialog" aria-label="Go-ahead for a command on this Mac" className="pointer-events-auto fade-in w-full max-w-[560px] rounded-2xl bg-surface p-4 shadow-pop">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <Laptop size={16} className="shrink-0 text-muted" />
-          {request.agent?.name ?? "Un agent"} veut agir sur ton Mac
+          {request.agent?.name ?? "An agent"} wants to act on your Mac
         </p>
         {request.reason && <p className="mt-1 text-[13px]">{request.reason}</p>}
         <p className="mt-1 text-[13px] text-muted">{WHY[request.why]}</p>
         <pre className="selectable mt-2.5 max-h-48 overflow-auto rounded-xl bg-field p-2.5 font-mono text-xs whitespace-pre-wrap">{request.command}</pre>
-        <p className="mt-1.5 text-[12px] text-faint">Dans {request.cwd ?? "ton dossier personnel"}, avec tes droits.</p>
+        <p className="mt-1.5 text-[12px] text-faint">In {request.cwd ?? "your home folder"}, with your permissions.</p>
         {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
         <div className="mt-2 space-y-0.5">
           {options.map((o) => (
@@ -88,10 +88,10 @@ export function MacApproval({ onOpenConversation }: { onOpenConversation: (id: s
           ))}
         </div>
         <p className="mt-2 flex items-center gap-2 text-[12px] text-faint">
-          Sans réponse, refusée dans {minutes} min{pending.length > 1 ? ` · ${pending.length - 1} autre${pending.length > 2 ? "s" : ""} en attente` : ""}
+          Without an answer, denied in {minutes} min{pending.length > 1 ? ` · ${pending.length - 1} more waiting` : ""}
           {request.agent && (
             <button onClick={() => onOpenConversation(request.agent!.conversationId)} className="ml-auto text-accent hover:underline">
-              Ouvrir la conversation
+              Open the conversation
             </button>
           )}
         </p>

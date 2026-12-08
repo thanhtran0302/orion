@@ -9,16 +9,16 @@ import { CURRENT_ONLY, rosterLine } from "../src/main/rosterText.ts";
 describe("les agents de l'utilisateur", () => {
   it("la liste à jour, qui passe avant sa mémoire", () => {
     const line = rosterLine([{ name: "Gabrielle", role: "Assistant couple" }, { name: "Ravi", role: "" }]);
-    assert.match(line, /^Agents existants : Gabrielle \(Assistant couple\) ; Ravi \(sans rôle\)\./);
-    assert.match(line, /elle passe avant ta mémoire et les anciennes conversations/);
-    assert.match(line, /Ne le propose plus, ni seul ni dans un groupe/);
-    assert.match(line, /retire seulement ce qui parle de lui avec ton outil memory/);
+    assert.match(line, /^Existing agents: Gabrielle \(Assistant couple\); Ravi \(no role\)\./);
+    assert.match(line, /it takes precedence over your memory and old conversations/);
+    assert.match(line, /Don't suggest it anymore, alone or in a group/);
+    assert.match(line, /remove only what's about them with your memory tool/);
   });
 
   it("sans autre agent : ceux dont sa mémoire parle ont été supprimés", () => {
     const line = rosterLine([]);
-    assert.match(line, /pas encore d'autre agent que toi/);
-    assert.match(line, /a été supprimé : ne le propose plus/);
+    assert.match(line, /doesn't have any agent other than you yet/);
+    assert.match(line, /was deleted: don't suggest it anymore/);
   });
 
   it("aucun tiret long ni moyen", () => {

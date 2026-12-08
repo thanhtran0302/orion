@@ -148,13 +148,13 @@ describe("le coffre", () => {
       const res = await add({ ...IMPOTS, origin });
       assert.equal(res.status, 400, origin);
     }
-    assert.equal((await add({ ...IMPOTS, origin: "http://edf.fr" })).data.error.message, "Ce site n'est pas sécurisé (pas de cadenas dans ton navigateur) : Orion n'y range pas de mot de passe.");
+    assert.equal((await add({ ...IMPOTS, origin: "http://edf.fr" })).data.error.message, "This site isn't secure (no padlock in your browser): Orion doesn't store a password for it.");
     assert.equal(dashboard.state.calls.filter((c) => c.method === "vault.add").length, 0);
   });
 
   it("sans identifiant ou sans mot de passe : refusé", async () => {
-    assert.equal((await add({ ...IMPOTS, username: " " })).data.error.message, "Écris ton identifiant.");
-    assert.equal((await add({ ...IMPOTS, password: "" })).data.error.message, "Écris ton mot de passe.");
+    assert.equal((await add({ ...IMPOTS, username: " " })).data.error.message, "Write your username.");
+    assert.equal((await add({ ...IMPOTS, password: "" })).data.error.message, "Write your password.");
   });
 
   it("remplacer le mot de passe : une nouvelle connexion au même nom, l'ancienne retirée", async () => {
@@ -180,7 +180,7 @@ describe("le coffre", () => {
     const login = (await add(IMPOTS)).data.login;
     await b.request("POST", `/orion/v1/vault/logins/${login.id}/password`, { password: `${SECRET}-bis` });
     await add({ ...IMPOTS, origin: "http://edf.fr" });
-    assert.match(b.logs(), /Coffre : connexion rangée \(cfspart\.impots\.gouv\.fr\)/);
+    assert.match(b.logs(), /Vault: sign-in stored \(cfspart\.impots\.gouv\.fr\)/);
     assert.ok(!b.logs().includes(SECRET));
   });
 
@@ -223,7 +223,7 @@ describe("les adresses du coffre", () => {
   it("sans nom ni complément : « Mon adresse », et rien de vide n'est envoyé", async () => {
     const res = await addAddress({ origin: "leroymerlin.fr", line1: "  3   place Bellecour ", postalCode: "69002", city: "Lyon", country: "France" });
     assert.equal(res.status, 201);
-    assert.equal(res.data.address.label, "Mon adresse");
+    assert.equal(res.data.address.label, "My address");
     assert.equal(res.data.address.origin, "https://leroymerlin.fr");
     assert.deepEqual(dashboard.state.calls.find((c) => c.method === "vault.add")!.params.secret, { address_line1: "3 place Bellecour", postal_code: "69002", city: "Lyon", country: "France" });
   });
@@ -248,13 +248,13 @@ describe("les adresses du coffre", () => {
 
   it("un champ manquant, un site en http : refusé en mots simples, sans rien envoyer à Hermes", async () => {
     const cases: [Record<string, unknown>, string][] = [
-      [{ ...MAISON, line1: " " }, "Écris le numéro et la rue."],
-      [{ ...MAISON, postalCode: undefined }, "Écris le code postal."],
-      [{ ...MAISON, city: "" }, "Écris la ville."],
-      [{ ...MAISON, country: null }, "Écris le pays."],
-      [{ ...MAISON, city: "x".repeat(201) }, "Une ligne de ton adresse a trop de caractères."],
-      [{ ...MAISON, origin: "" }, "Écris l'adresse du site."],
-      [{ ...MAISON, origin: "http://www.fnac.com" }, "Ce site n'est pas sécurisé (pas de cadenas dans ton navigateur) : Orion n'y range pas ton adresse."],
+      [{ ...MAISON, line1: " " }, "Write the number and street."],
+      [{ ...MAISON, postalCode: undefined }, "Write the postal code."],
+      [{ ...MAISON, city: "" }, "Write the city."],
+      [{ ...MAISON, country: null }, "Write the country."],
+      [{ ...MAISON, city: "x".repeat(201) }, "A line of your address has too many characters."],
+      [{ ...MAISON, origin: "" }, "Write the site's address."],
+      [{ ...MAISON, origin: "http://www.fnac.com" }, "This site isn't secure (no padlock in your browser): Orion doesn't store your address for it."],
     ];
     for (const [address, message] of cases) {
       const res = await addAddress(address);
@@ -281,7 +281,7 @@ describe("les adresses du coffre", () => {
     assert.equal((await b.request<any>("POST", `/orion/v1/vault/addresses/${old.id}`, { ...MAISON, city: "" })).status, 400);
     const gone = await b.request<any>("POST", "/orion/v1/vault/addresses/vault_0000000000ff", MAISON);
     assert.equal(gone.status, 404);
-    assert.equal(gone.data.error.message, "Cette adresse n'est plus dans ton coffre.");
+    assert.equal(gone.data.error.message, "This address is no longer in your vault.");
     assert.deepEqual(dashboard.state.items.map((i) => i.id), [old.id]);
   });
 
@@ -298,7 +298,7 @@ describe("les adresses du coffre", () => {
     const address = (await addAddress(MAISON)).data.address;
     await b.request("POST", `/orion/v1/vault/addresses/${address.id}`, { ...MAISON, line2: `${STREET}-bis` });
     await addAddress({ ...MAISON, origin: "http://www.fnac.com" });
-    assert.match(b.logs(), /Coffre : adresse rangée \(www\.fnac\.com\)/);
+    assert.match(b.logs(), /Vault: address stored \(www\.fnac\.com\)/);
     assert.ok(!b.logs().includes(STREET));
   });
 
@@ -319,9 +319,9 @@ describe("un Hermes sans coffre (avant 0.22.5)", () => {
     assert.ok(!(await features()).includes("vault-addresses"));
     const res = await add(IMPOTS);
     assert.equal(res.status, 404);
-    assert.equal(res.data.error.message, "Ton serveur ne sait pas encore garder tes mots de passe.");
+    assert.equal(res.data.error.message, "Your server can't keep your passwords yet.");
     const address = await addAddress(MAISON);
     assert.equal(address.status, 404);
-    assert.equal(address.data.error.message, "Ton serveur ne sait pas encore garder tes adresses.");
+    assert.equal(address.data.error.message, "Your server can't keep your addresses yet.");
   });
 });

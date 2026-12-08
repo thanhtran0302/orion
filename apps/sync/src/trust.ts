@@ -37,10 +37,10 @@ export const MASTER = "orion";
 
 /** Les noms affichés, pour le journal et les lignes « Autorisé seul · … ». */
 export const LEVEL_NAMES: Record<TrustLevel, string> = {
-  ask: "Me demander avant d'agir",
-  read: "Lire sans demander",
-  sends: "Me demander seulement pour les envois",
-  full: "Me laisser faire",
+  ask: "Ask me before acting",
+  read: "Read without asking",
+  sends: "Ask me only before sending",
+  full: "Let me do it",
 };
 
 /** `device.write` : ajouter, modifier ou supprimer sur le Mac ou l'iPhone (device.ts), comme `app.write`, sauf sans auteur connu. */
@@ -227,7 +227,7 @@ export async function writeAsService(changes: { kind: string; id: string; parent
 
 /** Le texte d'une règle pour le journal et les lignes : « Lire sans demander », « ton autorisation « … » ». */
 export function ruleText(decision: Pick<Decision, "grant" | "level">): string {
-  if (decision.grant) return `ton autorisation « ${decision.grant.label} »`;
+  if (decision.grant) return `your permission “${decision.grant.label}”`;
   return decision.level ? LEVEL_NAMES[decision.level] : "";
 }
 

@@ -162,7 +162,7 @@ pnpm dev
 
 Orion opens on the sign-in page. Two ways in:
 
-- **Your own server, no account:** built from this repository, the apps open on **Your own server** (« Ton propre serveur »; in OrionSpace's own builds, click **Use your own server** first). Give the address of Orion Sync on your server and your Hermes API key (`API_SERVER_KEY`). The key is used once: the server gives this device its own key, and the app never keeps the Hermes key.
+- **Your own server, no account:** built from this repository, the apps open on **Your own server** (in OrionSpace's own builds, click **Use your own server** first). Give the address of Orion Sync on your server and your Hermes API key (`API_SERVER_KEY`). The key is used once: the server gives this device its own key, and the app never keeps the Hermes key.
 - **An OrionSpace account:** your e-mail, then the code you receive. It finds your server by itself.
 
 Either way, the device key is stored encrypted in the Keychain.
@@ -180,7 +180,7 @@ API_SERVER_KEY=<a long random key>      # openssl rand -hex 32
 
 Then restart the gateway (`hermes gateway restart`). The API listens on `127.0.0.1:8642`, and only Orion Sync calls it.
 
-Then Orion Sync, in front of Hermes. Without an account, give it the same key as `HERMES_API_KEY` (in its environment) and expose it over HTTPS: the apps sign in with **Use your own server**, the address and that key. The manual installation (systemd, nginx) is in [`apps/sync/README.md`](apps/sync/README.md#installer-sur-le-serveur) (in French). To check, from your Mac:
+Then Orion Sync, in front of Hermes. Without an account, give it the same key as `HERMES_API_KEY` (in its environment) and expose it over HTTPS: the apps sign in with **Use your own server**, the address and that key. The manual installation (systemd, nginx) is in [`apps/sync/README.md`](apps/sync/README.md#installing-on-the-server) (in French). To check, from your Mac:
 
 ```bash
 curl https://<your-server>/orion/v1/health
@@ -200,7 +200,7 @@ It asks for an **installation code** (`ori_…`), and, for notifications on iPho
 curl https://<your-server>/orion/v1/health
 ```
 
-With an account, `features` must contain `devices` and `accounts`. The step-by-step guides, and the manual installation (systemd, nginx), are in [`apps/sync/README.md`](apps/sync/README.md#installer-sur-le-serveur) (in French).
+With an account, `features` must contain `devices` and `accounts`. The step-by-step guides, and the manual installation (systemd, nginx), are in [`apps/sync/README.md`](apps/sync/README.md#installing-on-the-server) (in French).
 
 ### Run the iOS app from source
 

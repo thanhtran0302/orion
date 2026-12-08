@@ -476,7 +476,7 @@ function specOf(type: ViewType, o: Record<string, unknown>): Record<string, unkn
     case "list":
       return { groups: strs(o.groups, 20, 80), readonly: o.readonly === true };
     case "form":
-      return { fields: arr(o.fields, 30).flatMap((f) => (formField(f) ? [formField(f)!] : [])), submit: str(o.submit, 60) ?? "Envoyer", intro: str(o.intro, 600) };
+      return { fields: arr(o.fields, 30).flatMap((f) => (formField(f) ? [formField(f)!] : [])), submit: str(o.submit, 60) ?? "Send", intro: str(o.intro, 600) };
     case "cards":
       return { cards: arr(o.cards, 30).flatMap((c, i) => (card(c, i) ? [card(c, i)!] : [])), compare: strs(o.compare, 8, 40) };
     case "ui": {
@@ -865,17 +865,17 @@ export function undoChange(id: string, parent: string, view: View, items: { id: 
 /** « 2 ajoutées, 1 cochée » : ce que l'agent a fait aux choses d'une liste. Vide s'il n'a touché qu'à la vue. */
 export function changeText(state: ChangeState): string {
   const count = (kind: ChangeKind) => Object.values(state.kinds).filter((k) => k === kind).length;
-  const words: [ChangeKind, string][] = [["added", "ajoutée"], ["checked", "cochée"], ["unchecked", "décochée"], ["changed", "modifiée"], ["removed", "retirée"]];
-  return words.flatMap(([kind, word]) => (count(kind) ? [`${count(kind)} ${word}${count(kind) > 1 ? "s" : ""}`] : [])).join(", ");
+  const words: [ChangeKind, string][] = [["added", "added"], ["checked", "checked"], ["unchecked", "unchecked"], ["changed", "changed"], ["removed", "removed"]];
+  return words.flatMap(([kind, word]) => (count(kind) ? [`${count(kind)} ${word}`] : [])).join(", ");
 }
 
 /** « Ajouté par Orion », « Coché par Jules » : la ligne d'un élément que l'agent vient de changer. */
 export function changeLabel(kind: ChangeKind, name: string): string {
-  return `${{ added: "Ajouté", checked: "Coché", unchecked: "Décoché", removed: "Retiré", changed: "Changé" }[kind]} par ${name}`;
+  return `${{ added: "Added", checked: "Checked", unchecked: "Unchecked", removed: "Removed", changed: "Changed" }[kind]} by ${name}`;
 }
 
 /** « d'Orion », « de Jules ». */
-export const ofName = (name: string) => (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(name) ? `d'${name}` : `de ${name}`);
+export const ofName = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
 // ---------------------------------------------------------------- Ce que l'agent apprend, et ce qu'on lit à voix haute
 
@@ -920,15 +920,15 @@ export function shortSummary(view: View, items: { id: string; data: ViewItem }[]
   if (view.type === "list") {
     const all = listEntries(items);
     const done = all.filter((x) => x.done).length;
-    return all.length && done === all.length ? "Tout est fait" : `${done} sur ${all.length}`;
+    return all.length && done === all.length ? "All done" : `${done} of ${all.length}`;
   }
   if (view.type === "cards") {
     const kept = items.filter((x) => x.data?.kept === true).length;
-    return kept ? `${kept} retenu${kept > 1 ? "s" : ""}` : `${(view.spec.cards as unknown[] | undefined)?.length ?? 0} fiches`;
+    return kept ? `${kept} kept` : `${(view.spec.cards as unknown[] | undefined)?.length ?? 0} cards`;
   }
-  if (view.type === "mail") return `${(view.spec.mails as unknown[] | undefined)?.length ?? 0} mails`;
+  if (view.type === "mail") return `${(view.spec.mails as unknown[] | undefined)?.length ?? 0} emails`;
   if (view.type === "research") return `${(view.spec.sources as unknown[] | undefined)?.length ?? 0} sources`;
-  if (view.type === "files") return `${(view.spec.files as unknown[] | undefined)?.length ?? 0} fichiers`;
+  if (view.type === "files") return `${(view.spec.files as unknown[] | undefined)?.length ?? 0} files`;
   if (view.type === "images") return `${(view.spec.images as unknown[] | undefined)?.length ?? 0} images`;
   return "";
 }
@@ -938,34 +938,34 @@ export function shortSummary(view: View, items: { id: string; data: ViewItem }[]
  * `forAgent` met les identifiants des choses, pour qu'il puisse les désigner.
  */
 export function describe(view: View, items: { id: string; data: ViewItem }[], forAgent = false): string {
-  const title = view.title || "sans titre";
+  const title = view.title || "untitled";
   const s = view.spec;
   switch (view.type) {
     case "list": {
       const all = listEntries(items);
       const done = all.filter((x) => x.done).map((x) => x.text);
       const left = all.filter((x) => !x.done).map((x) => `${x.text}${x.due ? ` (${x.due})` : ""}`);
-      return `Liste « ${title} » (key ${view.key}) : ${done.length ? `faites : ${done.join(", ")}` : "rien de fait"} ; ${left.length ? `à faire : ${left.join(", ")}` : "plus rien à faire"}.`;
+      return `List “${title}” (key ${view.key}): ${done.length ? `done: ${done.join(", ")}` : "nothing done"}; ${left.length ? `to do: ${left.join(", ")}` : "nothing left to do"}.`;
     }
     case "cards": {
       const cards = (s.cards as CardSpec[] | undefined) ?? [];
       const state = new Map(items.map((x) => [String(x.data?.card ?? ""), x.data]));
-      const kept = cards.filter((c) => state.get(c.id)?.kept === true).map((c) => c.title + (typeof state.get(c.id)?.note === "string" ? ` (note : ${state.get(c.id)!.note})` : ""));
+      const kept = cards.filter((c) => state.get(c.id)?.kept === true).map((c) => c.title + (typeof state.get(c.id)?.note === "string" ? ` (note: ${state.get(c.id)!.note})` : ""));
       const dropped = cards.filter((c) => state.get(c.id)?.dropped === true).map((c) => c.title);
-      return `Fiches « ${title} » (key ${view.key}) : ${kept.length ? `retenues : ${kept.join(", ")}` : "aucune retenue"}${dropped.length ? ` ; écartées : ${dropped.join(", ")}` : ""}.`;
+      return `Cards “${title}” (key ${view.key}): ${kept.length ? `kept: ${kept.join(", ")}` : "none kept"}${dropped.length ? `; set aside: ${dropped.join(", ")}` : ""}.`;
     }
     case "form": {
       const v = items.find((x) => x.data?.values)?.data;
-      return v?.submittedAt ? `Formulaire « ${title} » envoyé.` : `Formulaire « ${title} » pas encore envoyé.`;
+      return v?.submittedAt ? `Form “${title}” sent.` : `Form “${title}” not sent yet.`;
     }
     case "ui": {
       const values = items.find((x) => x.data?.values)?.data?.values as Record<string, unknown> | undefined;
       const set = values ? Object.entries(values).map(([k, v]) => `${k} = ${Array.isArray(v) ? v.join(", ") : String(v)}`) : [];
-      return forAgent ? `Vue « ${title} » (key ${view.key})${set.length ? ` : ${set.join(" ; ")}` : ""}.` : String(s.summary ?? title);
+      return forAgent ? `View “${title}” (key ${view.key})${set.length ? `: ${set.join("; ")}` : ""}.` : String(s.summary ?? title);
     }
     case "draft": {
       const d = items.find((x) => x.data?.draft)?.data?.draft as Record<string, unknown> | undefined;
-      return `Brouillon « ${String(d?.subject ?? s.subject ?? title)} »${d ? " (modifié par l'utilisateur)" : ""}.`;
+      return `Draft “${String(d?.subject ?? s.subject ?? title)}”${d ? " (edited by the user)" : ""}.`;
     }
     case "mail": {
       const mails = (s.mails as MailSpec[] | undefined) ?? [];
@@ -974,18 +974,18 @@ export function describe(view: View, items: { id: string; data: ViewItem }[], fo
       // Ce que l'utilisateur a fait lui-même dans Gmail depuis la vue (ticket 29) : l'agent ne le refait pas.
       const archived = mails.filter((m) => state.get(mailKey(m))?.archived === true).map(named);
       const read = mails.filter((m) => state.get(mailKey(m))?.gmailRead === true && state.get(mailKey(m))?.archived !== true).map(named);
-      return `${mails.length} mails : ${mails.slice(0, 5).map(named).join(" ; ")}.${archived.length ? ` Archivés dans Gmail par l'utilisateur : ${archived.join(" ; ")}.` : ""}${read.length ? ` Marqués comme lus dans Gmail par l'utilisateur : ${read.join(" ; ")}.` : ""}`;
+      return `${mails.length} emails: ${mails.slice(0, 5).map(named).join("; ")}.${archived.length ? ` Archived in Gmail by the user: ${archived.join("; ")}.` : ""}${read.length ? ` Marked as read in Gmail by the user: ${read.join("; ")}.` : ""}`;
     }
     case "agenda": {
       const p = (s.proposals as { start: string; title: string }[] | undefined) ?? [];
-      return p.length ? `${p.length} créneau${p.length > 1 ? "x" : ""} proposé${p.length > 1 ? "s" : ""} : ${p.map((x) => x.start.replace("T", " à ")).join(", ")}.` : `Agenda « ${title} ».`;
+      return p.length ? `${p.length} slot${p.length > 1 ? "s" : ""} suggested: ${p.map((x) => x.start.replace("T", " at ")).join(", ")}.` : `Calendar “${title}”.`;
     }
     case "research":
       return String(s.summary ?? title).replace(/\[\d+\]/g, "");
     case "person":
-      return `Fiche de ${String(s.name ?? title)}${s.relation ? `, ${String(s.relation)}` : ""}.`;
+      return `${String(s.name ?? title)}'s card${s.relation ? `, ${String(s.relation)}` : ""}.`;
     case "order":
-      return `${title || String(s.merchant ?? "Commande")} : ${String(s.state ?? "")}.`;
+      return `${title || String(s.merchant ?? "Order")}: ${String(s.state ?? "")}.`;
     default:
       return title;
   }
@@ -993,78 +993,78 @@ export function describe(view: View, items: { id: string; data: ViewItem }[], fo
 
 // ---------------------------------------------------------------- « Écouter » (shared/speech.ts)
 
-const DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** « jeudi 13 novembre à 14 heures 30 » : une date à dire, à l'heure écrite par l'agent (sans fuseau). */
 export function spokenDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(iso);
   if (!m) return iso;
   const day = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const date = `${DAYS[day.getDay()]} ${Number(m[3]) === 1 ? "premier" : Number(m[3])} ${MONTHS[Number(m[2]) - 1]}`;
+  const date = `${DAYS[day.getDay()]}, ${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}`;
   if (!m[4]) return date;
   const h = Number(m[4]);
   const min = Number(m[5]);
-  return `${date} à ${h} heure${h > 1 ? "s" : ""}${min ? ` ${min}` : ""}`;
+  return `${date} at ${h % 12 || 12}${min ? `:${String(min).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`;
 }
 
-const few = (names: string[], n = 5) => (names.length > n ? `${names.slice(0, n).join(", ")}, et ${names.length - n} autres` : names.join(", "));
-const STATES: Record<string, string> = { cart: "dans le panier", pending: "en attente de ton accord", confirmed: "validée", shipped: "expédiée", delivered: "livrée", cancelled: "annulée", refunded: "remboursée" };
+const few = (names: string[], n = 5) => (names.length > n ? `${names.slice(0, n).join(", ")}, and ${names.length - n} more` : names.join(", "));
+const STATES: Record<string, string> = { cart: "in the cart", pending: "awaiting your approval", confirmed: "confirmed", shipped: "shipped", delivered: "delivered", cancelled: "cancelled", refunded: "refunded" };
 
 /** La phrase d'un bloc de vue, pour « Écouter ». Jamais d'adresse, de numéro ni de lien. */
 export function spokenView(language: string, body: string): string {
   const parsed = parseView(language, body);
   if (!parsed) return "";
   const s = parsed.spec as Record<string, unknown>;
-  const t = parsed.title ? ` : ${parsed.title}` : "";
+  const t = parsed.title ? `: ${parsed.title}` : "";
   const list = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
   switch (parsed.type) {
     case "list": {
       const items = list(s.items).map((i) => String(i.text));
-      if (!items.length) return "J'ai mis la liste à jour.";
-      return `Une liste${t}, ${items.length} chose${items.length > 1 ? "s" : ""} : ${few(items)}.`;
+      if (!items.length) return "I updated the list.";
+      return `A list${t}, ${items.length} item${items.length > 1 ? "s" : ""}: ${few(items)}.`;
     }
     case "form":
-      return `Il me faut quelques informations${t} : ${few(list(s.fields).map((f) => String(f.label)))}. Le formulaire est juste en dessous.`;
+      return `I need a few details${t}: ${few(list(s.fields).map((f) => String(f.label)))}. The form is just below.`;
     case "ui":
       return String(s.summary || parsed.title || "");
     case "cards":
-      return `${list(s.cards).length} fiches${t}.`;
+      return `${list(s.cards).length} cards${t}.`;
     case "mail": {
-      const mails = list(s.mails).map((m) => `${String(m.from).replace(/<[^>]*>|\S+@\S+/g, "").trim() || "un expéditeur"}, ${String(m.subject)}`);
-      return `${mails.length} mail${mails.length > 1 ? "s" : ""} : ${few(mails, 4)}.`;
+      const mails = list(s.mails).map((m) => `${String(m.from).replace(/<[^>]*>|\S+@\S+/g, "").trim() || "a sender"}, ${String(m.subject)}`);
+      return `${mails.length} email${mails.length > 1 ? "s" : ""}: ${few(mails, 4)}.`;
     }
     case "draft":
-      return `Je t'ai préparé un mail${s.subject ? ` : ${String(s.subject)}` : ""}. Tu peux le retoucher avant de l'envoyer.`;
+      return `I prepared an email for you${s.subject ? `: ${String(s.subject)}` : ""}. You can edit it before sending it.`;
     case "agenda": {
       const p = list(s.proposals);
-      if (p.length) return `Je te propose ${p.length} créneau${p.length > 1 ? "x" : ""} : ${p.map((x) => spokenDate(String(x.start))).join(", ")}.`;
+      if (p.length) return `I suggest ${p.length} slot${p.length > 1 ? "s" : ""}: ${p.map((x) => spokenDate(String(x.start))).join(", ")}.`;
       const ev = s.event as Record<string, unknown> | undefined;
-      return ev ? `${String(ev.title || "Un rendez-vous")}, ${spokenDate(String(ev.start))}.` : `Ton agenda${t}.`;
+      return ev ? `${String(ev.title || "An appointment")}, ${spokenDate(String(ev.start))}.` : `Your calendar${t}.`;
     }
     case "reminders":
-      return "Tes rappels sont juste en dessous.";
+      return "Your reminders are just below.";
     case "research":
       return String(s.summary ?? "").replace(/\s*\[\d+\]/g, "");
     case "places":
-      return `${list(s.places).length} lieu${list(s.places).length > 1 ? "x" : ""}${t} : ${few(list(s.places).map((p) => String(p.name)))}.`;
+      return `${list(s.places).length} place${list(s.places).length > 1 ? "s" : ""}${t}: ${few(list(s.places).map((p) => String(p.name)))}.`;
     case "trip":
-      return `Le programme${t}, sur ${list(s.days).length} jour${list(s.days).length > 1 ? "s" : ""}.`;
+      return `The itinerary${t}, over ${list(s.days).length} day${list(s.days).length > 1 ? "s" : ""}.`;
     case "order": {
-      const what = s.kind === "booking" ? "La réservation" : s.kind === "cancellation" ? "La résiliation" : "La commande";
-      const total = typeof s.total === "number" ? `, ${String(s.total).replace(".", ",")} euros` : "";
+      const what = s.kind === "booking" ? "The booking" : s.kind === "cancellation" ? "The cancellation" : "The order";
+      const total = typeof s.total === "number" ? `, ${String(s.total)} ${typeof s.currency === "string" ? s.currency : "euros"}` : "";
       return `${what}${s.merchant ? ` ${String(s.merchant)}` : ""}${total}, ${STATES[String(s.state)] ?? String(s.state ?? "")}.`;
     }
     case "person":
-      return `La fiche de ${String(s.name || "cette personne")}${s.relation ? `, ${String(s.relation)}` : ""}.`;
+      return `${String(s.name || "this person")}'s card${s.relation ? `, ${String(s.relation)}` : ""}.`;
     case "files": {
       const n = list(s.files).length;
       const missing = Array.isArray(s.missing) ? (s.missing as string[]) : [];
-      return `${n} fichier${n > 1 ? "s" : ""}${t}.${missing.length ? ` Il manque : ${few(missing)}.` : ""}`;
+      return `${n} file${n > 1 ? "s" : ""}${t}.${missing.length ? ` Missing: ${few(missing)}.` : ""}`;
     }
     case "images":
       return `${list(s.images).length} image${list(s.images).length > 1 ? "s" : ""}${t}.`;
     case "app":
-      return "Le résultat est juste en dessous.";
+      return "The result is just below.";
   }
 }

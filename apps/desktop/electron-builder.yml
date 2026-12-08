@@ -40,17 +40,17 @@ mac:
   # Contacts, Calendrier, Rappels et Photos sont lus par OrionAccess.app (plus bas), au nom d'Orion ; la position, par
   # OrionAccess lui-même, avec ses propres phrases (scripts/build-access.mjs).
   extendInfo:
-    NSAppleEventsUsageDescription: "Orion ouvre le réglage de ton navigateur pour tes agents, lit tes notes et envoie tes messages quand tu le leur permets."
-    NSContactsUsageDescription: "Tes agents retrouvent un numéro, une adresse ou un anniversaire dans tes contacts."
-    NSCalendarsUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées."
-    NSCalendarsFullAccessUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées."
-    NSRemindersUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels."
-    NSRemindersFullAccessUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels."
-    NSPhotoLibraryUsageDescription: "Tes agents retrouvent une photo pour toi : un ticket, un document, un souvenir."
-    NSLocationUsageDescription: "Tes agents connaissent ta position quand une tâche en a besoin : « près de moi », un trajet, la météo."
-    NSDocumentsFolderUsageDescription: "Tes agents lisent les fichiers des dossiers que tu partages avec eux."
-    NSDesktopFolderUsageDescription: "Tes agents lisent les fichiers des dossiers que tu partages avec eux."
-    NSDownloadsFolderUsageDescription: "Tes agents lisent les fichiers des dossiers que tu partages avec eux."
+    NSAppleEventsUsageDescription: "Orion opens your browser's setting for your agents, reads your notes and sends your messages when you let them."
+    NSContactsUsageDescription: "Your agents find a number, an address or a birthday in your contacts."
+    NSCalendarsUsageDescription: "Your agents read your calendar to organize your days."
+    NSCalendarsFullAccessUsageDescription: "Your agents read your calendar to organize your days."
+    NSRemindersUsageDescription: "Your agents see what you still have to do in Reminders."
+    NSRemindersFullAccessUsageDescription: "Your agents see what you still have to do in Reminders."
+    NSPhotoLibraryUsageDescription: "Your agents find a photo for you: a receipt, a document, a memory."
+    NSLocationUsageDescription: "Your agents know your location when a task needs it: “near me”, a route, the weather."
+    NSDocumentsFolderUsageDescription: "Your agents read the files in the folders you share with them."
+    NSDesktopFolderUsageDescription: "Your agents read the files in the folders you share with them."
+    NSDownloadsFolderUsageDescription: "Your agents read the files in the folders you share with them."
   # OrionAccess.app (native/, scripts/build-access.mjs) : la position, les contacts, l'agenda, les rappels et les photos.
   extraResources:
     - from: native/build/OrionAccess.app

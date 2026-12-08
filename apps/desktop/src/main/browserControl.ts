@@ -100,16 +100,16 @@ export function browserState(): BrowserState {
 export async function setBrowserAccess(patch: Pick<BrowserAccess, "enabled">): Promise<BrowserState> {
   const s = load();
   if (patch.enabled && !s.access.consented) {
-    const name = chosen.browser?.name ?? "ton navigateur";
+    const name = chosen.browser?.name ?? "your browser";
     const parent = deps.window();
     const options = {
       type: "question" as const,
-      buttons: ["Autoriser", "Pas maintenant"],
+      buttons: ["Allow", "Not now"],
       defaultId: 1,
       cancelId: 1,
-      message: `Laisser tes agents utiliser ${name} sur ce Mac ?`,
+      message: `Let your agents use ${name} on this Mac?`,
       detail:
-        "Ils navigueront dans une fenêtre à eux, avec ta connexion internet et tes comptes : tes mails, tes achats, tes démarches. Ils ne touchent pas à tes onglets, et ne tapent jamais un mot de passe ni un code.",
+        "They'll browse in a window of their own, with your internet connection and your accounts: your email, your purchases, your errands. They don't touch your tabs, and never type a password or a code.",
     };
     const { response } = parent ? await dialog.showMessageBox(parent, options) : await dialog.showMessageBox(options);
     if (response !== 0) return publish();
@@ -240,10 +240,10 @@ export async function bindRun(conversation: Conversation, reply: ChatMessage, se
       agentName,
       runId: reply.runId,
     });
-    if (!result.bound) console.error(`Navigateur du Mac : réponse pas liée (${result.reason}).`);
+    if (!result.bound) console.error(`Mac browser: reply not bound (${result.reason}).`);
     return result.bound;
   } catch (e) {
-    console.error(`Navigateur du Mac : ${(e as Error).message}`);
+    console.error(`Mac browser: ${(e as Error).message}`);
     return false;
   }
 }
@@ -315,11 +315,11 @@ function listen(): void {
   const { url, token } = resolveSettings();
   const abort = new AbortController();
   stream = abort;
-  const name = chosen.browser?.name ?? "le navigateur du Mac";
+  const name = chosen.browser?.name ?? "the Mac browser";
   const address = `${url!.replace(/\/+$/, "")}/orion/v1/browser/channel?device=${encodeURIComponent(deviceId()!)}&name=${encodeURIComponent(hostname().replace(/\.local$/, ""))}&browser=${encodeURIComponent(name)}`;
   void (async () => {
     const res = await fetch(address, { headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" }, signal: abort.signal });
-    if (!res.ok || !res.body) throw new Error(`Le service a répondu ${res.status}.`);
+    if (!res.ok || !res.body) throw new Error(`The service responded ${res.status}.`);
     // Le service renvoie les liaisons encore vivantes à chaque connexion : celles d'avant la coupure (dont un « unbind »
     // a pu se perdre) repartent de zéro.
     sessions.clear();
@@ -337,7 +337,7 @@ function listen(): void {
     }
   })()
     .catch((e: unknown) => {
-      if (!abort.signal.aborted) console.error(`Navigateur du Mac : ${(e as Error).message}`);
+      if (!abort.signal.aborted) console.error(`Mac browser: ${(e as Error).message}`);
     })
     .finally(() => {
       if (stream !== abort) return;
@@ -414,7 +414,7 @@ async function finish(command: Command, reply: Reply, agent: string | undefined,
     await callService("/browser/result", { id: command.id, device: deviceId(), ...reply });
   } catch (e) {
     // Hermes a abandonné (délai passé) : rien à faire de plus.
-    console.error(`Navigateur du Mac : ${(e as Error).message}`);
+    console.error(`Mac browser: ${(e as Error).message}`);
   }
 }
 

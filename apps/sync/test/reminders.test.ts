@@ -260,7 +260,7 @@ describe("depuis la notification", () => {
 
     const done = await act({ ref: m.id, action: "done" });
     assert.equal(done.status, 200, JSON.stringify(done.data));
-    assert.deepEqual(done.data, { state: "done", text: "C'est noté" });
+    assert.deepEqual(done.data, { state: "done", text: "Noted" });
     const after = await current(c, m.id);
     assert.ok(after.reminder.done >= m.createdAt);
     assert.equal(after.reminder.later, undefined);
@@ -272,13 +272,13 @@ describe("depuis la notification", () => {
     const replaced = apns.pushed.filter((p) => p.payload.aps["interruption-level"] === "passive");
     assert.deepEqual(
       replaced.map((p) => [p.token, p.headers["apns-collapse-id"], p.payload.aps.alert.body, p.payload.aps.category]),
-      [[IPAD_TOKEN, m.id.slice(0, 64), "C'est noté", undefined]],
+      [[IPAD_TOKEN, m.id.slice(0, 64), "Noted", undefined]],
     );
 
     const again = await act({ ref: m.id, action: "later", at: Date.now() + 3_600_000 });
     assert.equal(again.status, 409);
     assert.equal(again.data.error.code, "settled");
-    assert.equal(again.data.error.message, "C'est déjà noté.");
+    assert.equal(again.data.error.message, "It's already noted.");
   });
 
   it("« Dans 1 h » : un rappel unique de plus, à l'heure de l'utilisateur ; le message dit quand il revient", async () => {
@@ -294,7 +294,7 @@ describe("depuis la notification", () => {
     assert.equal(later.status, 200, JSON.stringify(later.data));
     const when = Math.floor(at / 60_000) * 60_000;
     assert.equal(later.data.text, laterText(when, PARIS));
-    assert.match(later.data.text, /^Je te le rappelle (à|demain à) \d{1,2} h( \d\d)?$/);
+    assert.match(later.data.text, /^I'll remind you (at|tomorrow at) \d{1,2}(:\d\d)? [AP]M$/);
 
     // Le même rappel, une fois, à l'heure murale de Paris avec son décalage ; la tâche qui revient ne bouge pas.
     assert.equal(created.length, 1);
@@ -315,7 +315,7 @@ describe("depuis la notification", () => {
 
     const again = await act({ ref: m.id, action: "done" });
     assert.equal(again.status, 409);
-    assert.equal(again.data.error.message, `Déjà reporté : ${laterText(when, PARIS).replace(/^J/, "j")}.`);
+    assert.equal(again.data.error.message, `Already postponed: ${laterText(when, PARIS)}.`);
   });
 
   it("un passage plus récent est arrivé : le bouton de l'ancien ne fait rien", async () => {
@@ -329,7 +329,7 @@ describe("depuis la notification", () => {
     await until(async () => (await fiche(key))?.lastRunAt === Date.parse(j.last_run_at));
     const old = await act({ ref: first.id, action: "done" });
     assert.equal(old.status, 410);
-    assert.equal(old.data.error.message, "Ce rappel est déjà revenu depuis.");
+    assert.equal(old.data.error.message, "This reminder has already come back since.");
     assert.equal((await fiche(key)).doneAt, undefined);
   });
 
@@ -417,9 +417,9 @@ describe("les mots et les heures", () => {
   // Dimanche 8 novembre 2026, 14 h 55 à Paris.
   const NOW = Date.parse("2026-11-08T14:55:00+01:00");
   it("quand il revient", () => {
-    assert.equal(laterText(Date.parse("2026-11-08T15:10:00+01:00"), PARIS, NOW), "Je te le rappelle à 15 h 10");
-    assert.equal(laterText(Date.parse("2026-11-09T09:00:00+01:00"), PARIS, NOW), "Je te le rappelle demain à 9 h");
-    assert.equal(laterText(Date.parse("2026-11-12T09:00:00+01:00"), PARIS, NOW), "Je te le rappelle jeudi à 9 h");
+    assert.equal(laterText(Date.parse("2026-11-08T15:10:00+01:00"), PARIS, NOW), "I'll remind you at 3:10 PM");
+    assert.equal(laterText(Date.parse("2026-11-09T09:00:00+01:00"), PARIS, NOW), "I'll remind you tomorrow at 9 AM");
+    assert.equal(laterText(Date.parse("2026-11-12T09:00:00+01:00"), PARIS, NOW), "I'll remind you Thursday at 9 AM");
   });
 
   it("un rappel qu'un agent crée se reconnaît, même avec des apostrophes typographiques", () => {

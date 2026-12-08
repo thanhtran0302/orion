@@ -143,13 +143,13 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
                     "glass": glass,
                 ])
             } catch {
-                call.reject("Trousseau indisponible : \(error.localizedDescription)")
+                call.reject("Keychain unavailable: \(error.localizedDescription)")
             }
         }
     }
 
     @objc func writeFile(_ call: CAPPluginCall) {
-        guard let url = fileURL(call), let text = call.getString("data") else { return call.reject("Fichier invalide.") }
+        guard let url = fileURL(call), let text = call.getString("data") else { return call.reject("Invalid file.") }
         files.async {
             do {
                 try Data(text.utf8).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -161,7 +161,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
     }
 
     @objc func removeFile(_ call: CAPPluginCall) {
-        guard let url = fileURL(call) else { return call.reject("Fichier invalide.") }
+        guard let url = fileURL(call) else { return call.reject("Invalid file.") }
         files.async {
             try? FileManager.default.removeItem(at: url)
             call.resolve()
@@ -189,7 +189,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
 
     @objc func fetch(_ call: CAPPluginCall) {
         guard let id = call.getString("id"), let raw = call.getString("url"), let url = URL(string: raw),
-              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return call.reject("Adresse invalide.") }
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return call.reject("Invalid address.") }
         var request = URLRequest(url: url)
         request.httpMethod = call.getString("method") ?? "GET"
         for (name, value) in call.getObject("headers") ?? [:] {
@@ -197,7 +197,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
         }
         // Des octets (un morceau de document) arrivent en base64, le reste en texte.
         if let raw = call.getString("bodyBase64") {
-            guard let data = Data(base64Encoded: raw) else { return call.reject("Corps invalide.") }
+            guard let data = Data(base64Encoded: raw) else { return call.reject("Invalid body.") }
             request.httpBody = data
         } else if let body = call.getString("body") {
             request.httpBody = Data(body.utf8)
@@ -260,9 +260,9 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
         // Données cellulaires coupées, itinérance coupée à l'étranger, appel en cours : rien n'est parti. Sans code, la
         // boîte d'envoi croyait que la demande avait pu arriver, et abandonnait le message au bout de 30 min au lieu de 12 h.
         case .dataNotAllowed, .internationalRoamingOff, .callIsActive: return ("ENETUNREACH", "Pas de connexion Internet.")
-        case .networkConnectionLost: return ("", "La connexion au serveur a été coupée.")
-        case .appTransportSecurityRequiresSecureConnection: return ("", "iOS refuse cette adresse http : utilise une adresse https.")
-        case .cancelled: return ("", "Requête annulée.")
+        case .networkConnectionLost: return ("", "The connection to the server was cut.")
+        case .appTransportSecurityRequiresSecureConnection: return ("", "iOS refuses this http address: use an https address.")
+        case .cancelled: return ("", "Request cancelled.")
         default: return ("", error.localizedDescription)
         }
     }
@@ -344,7 +344,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
     }
 
     @objc func open(_ call: CAPPluginCall) {
-        guard let url = URL(string: call.getString("url") ?? "") else { return call.reject("Adresse invalide.") }
+        guard let url = URL(string: call.getString("url") ?? "") else { return call.reject("Invalid address.") }
         DispatchQueue.main.async {
             UIApplication.shared.open(url) { _ in call.resolve() }
         }
@@ -379,7 +379,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
     /// en entier), puis la feuille de partage. Une erreur du serveur arrive en JSON : son message est rendu.
     @objc func download(_ call: CAPPluginCall) {
         guard let raw = call.getString("url"), let source = URL(string: raw),
-              let scheme = source.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return call.reject("Adresse invalide.") }
+              let scheme = source.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return call.reject("Invalid address.") }
         var request = URLRequest(url: source)
         for (name, value) in call.getObject("headers") ?? [:] {
             if let value = value as? String { request.setValue(value, forHTTPHeaderField: name) }
@@ -387,12 +387,12 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
         let name = (call.getString("name") ?? "Document").replacingOccurrences(of: "/", with: "-")
         session.downloadTask(with: request) { location, response, error in
             guard let location, let http = response as? HTTPURLResponse else {
-                return call.reject(error?.localizedDescription ?? "Le serveur ne répond pas. Réessaie dans un instant.")
+                return call.reject(error?.localizedDescription ?? "The server isn't responding. Try again in a moment.")
             }
             guard http.statusCode == 200 else {
                 let body = (try? Data(contentsOf: location)).flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any]
                 let message = (body?["error"] as? [String: Any])?["message"] as? String
-                return call.reject(message ?? "Le serveur a répondu \(http.statusCode).")
+                return call.reject(message ?? "The server answered \(http.statusCode).")
             }
             let url: URL
             do {
@@ -420,13 +420,13 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
         DispatchQueue.main.async {
             guard let presenter = self.bridge?.viewController else {
                 try? FileManager.default.removeItem(at: dir)
-                return call.reject("Fenêtre indisponible.")
+                return call.reject("Window unavailable.")
             }
             // Une autre feuille déjà ouverte (deux téléchargements à la fois) : UIKit refuse la seconde sans rien dire,
             // et l'appel restait sans réponse (le bouton « Télécharger » attendait pour toujours). On le dit.
             guard presenter.presentedViewController == nil, presenter.view.window != nil else {
                 try? FileManager.default.removeItem(at: dir)
-                return call.reject("Une autre fenêtre est ouverte par-dessus Orion : ferme-la, puis réessaie.")
+                return call.reject("Another window is open over Orion: close it, then try again.")
             }
             let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
             sheet.completionWithItemsHandler = { activity, completed, _, _ in
@@ -453,10 +453,10 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
     @objc func startDictation(_ call: CAPPluginCall) {
         SFSpeechRecognizer.requestAuthorization { status in
             guard status == .authorized else {
-                return call.reject("Autorise la reconnaissance vocale pour Orion, dans Réglages > Orion.", "denied")
+                return call.reject("Allow speech recognition for Orion, in Settings > Orion.", "denied")
             }
             AVAudioApplication.requestRecordPermission { granted in
-                guard granted else { return call.reject("Autorise le micro pour Orion, dans Réglages > Orion.", "denied") }
+                guard granted else { return call.reject("Allow the microphone for Orion, in Settings > Orion.", "denied") }
                 DispatchQueue.main.async { self.beginDictation(call) }
             }
         }
@@ -465,9 +465,9 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
     private func beginDictation(_ call: CAPPluginCall) {
         endDictation()
         endSpeech(state: "cancel")
-        let language = Locale.preferredLanguages.first ?? "fr-FR"
+        let language = Locale.preferredLanguages.first ?? "en-US"
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language)) ?? SFSpeechRecognizer(), recognizer.isAvailable else {
-            return call.reject("La reconnaissance vocale n'est pas disponible pour le moment.")
+            return call.reject("Speech recognition isn't available right now.")
         }
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
@@ -489,7 +489,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
         } catch {
             engine.inputNode.removeTap(onBus: 0)
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-            return call.reject("Le micro n'a pas pu démarrer : \(error.localizedDescription)")
+            return call.reject("The microphone couldn't start: \(error.localizedDescription)")
         }
         dictationEngine = engine
         dictationRequest = request
@@ -617,7 +617,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
         let rate = Float(call.getDouble("rate") ?? 1)
         let append = call.getBool("append") ?? false
         DispatchQueue.main.async {
-            guard self.dictationRequest == nil else { return call.reject("Un message vocal est en cours.") }
+            guard self.dictationRequest == nil else { return call.reject("A voice message is in progress.") }
             if append, self.speechId != nil {
                 self.speechId = id
             } else {
@@ -631,11 +631,11 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
                     try session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
                     try session.setActive(true)
                 } catch {
-                    return call.reject("La lecture n'a pas pu démarrer : \(error.localizedDescription)")
+                    return call.reject("Reading aloud couldn't start: \(error.localizedDescription)")
                 }
                 self.speechId = id
             }
-            let voice = voiceId.flatMap { AVSpeechSynthesisVoice(identifier: $0) } ?? self.frenchVoice()
+            let voice = voiceId.flatMap { AVSpeechSynthesisVoice(identifier: $0) } ?? self.defaultVoice()
             let speed = min(max(AVSpeechUtteranceDefaultSpeechRate * rate, AVSpeechUtteranceMinimumSpeechRate), AVSpeechUtteranceMaximumSpeechRate)
             for part in parts {
                 let utterance = AVSpeechUtterance(string: part)
@@ -658,7 +658,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
     /// Les voix françaises de l'iPhone, pour la fiche d'un agent (« Sa voix ») : identifiant, nom (« Audrey (améliorée) »),
     /// langue, qualité. Celles téléchargées dans Réglages, Accessibilité, Contenu énoncé comprises.
     @objc func speechVoices(_ call: CAPPluginCall) {
-        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("fr") }.map { voice -> [String: Any] in
+        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }.map { voice -> [String: Any] in
             let quality: String
             switch voice.quality {
             case .premium: quality = "premium"
@@ -671,10 +671,10 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
     }
 
     /// Une voix « améliorée » ou « premium » si l'utilisateur en a téléchargé une, sinon la voix française par défaut.
-    private func frenchVoice() -> AVSpeechSynthesisVoice? {
-        let best = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "fr-FR" }.max { $0.quality.rawValue < $1.quality.rawValue }
+    private func defaultVoice() -> AVSpeechSynthesisVoice? {
+        let best = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "en-US" }.max { $0.quality.rawValue < $1.quality.rawValue }
         if let best, best.quality != .default { return best }
-        return AVSpeechSynthesisVoice(language: "fr-FR")
+        return AVSpeechSynthesisVoice(language: "en-US")
     }
 
     private func endSpeech(state: String) {
@@ -692,7 +692,7 @@ public class OrionNativePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionDataDeleg
 
     /// Texte d'un document RTF (le reste des documents est lu dans la webview).
     @objc func extractText(_ call: CAPPluginCall) {
-        guard let data = Data(base64Encoded: call.getString("data") ?? "") else { return call.reject("Document illisible.") }
+        guard let data = Data(base64Encoded: call.getString("data") ?? "") else { return call.reject("Unreadable document.") }
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 let text = try NSAttributedString(data: data, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil).string
@@ -752,5 +752,5 @@ enum Keychain {
 
 struct KeychainError: LocalizedError {
     let status: OSStatus
-    var errorDescription: String? { SecCopyErrorMessageString(status, nil) as String? ?? "erreur \(status)" }
+    var errorDescription: String? { SecCopyErrorMessageString(status, nil) as String? ?? "error \(status)" }
 }

@@ -247,11 +247,11 @@ type Deps = {
 let deps: Deps;
 const jobs = new Map<string, Job>();
 
-const RESTARTED = "Le service du serveur a redémarré pendant la réponse : réessaie.";
+const RESTARTED = "The server's service restarted during the reply: try again.";
 /** Hermes ne connaît plus le run : il a redémarré sans le garder, ou le run est fini depuis plus d'une heure. */
-export const FORGOTTEN = "Interrompu : l'agent de ton serveur a redémarré et a perdu cette réponse. Réessaie.";
+export const FORGOTTEN = "Interrupted: your server's agent restarted and lost this reply. Try again.";
 /** `run.interrupted` : Hermes s'est arrêté ou a redémarré pendant la réponse. Un Stop, lui, donne `run.cancelled`. */
-export const INTERRUPTED = "Interrompu : l'agent de ton serveur a redémarré pendant la réponse. Réessaie.";
+export const INTERRUPTED = "Interrupted: your server's agent restarted during the reply. Try again.";
 
 /**
  * Au démarrage : les pauses des groupes sont relues (elles survivent à un redémarrage), et ce qu'un arrêt du service a
@@ -434,7 +434,7 @@ function answerHeld(token: string | undefined, roster: Roster, agentIds: string[
       sessionId: sessionFor(conversation, member),
       names: roster.names,
       since: Date.now(),
-      input: `À toi, ${member.name} : tu reviens de ta pause. Réponds à ces messages, en une seule réponse.`,
+      input: `Your turn, ${member.name}: you're back from your pause. Reply to these messages, in a single reply.`,
       started: () => {},
       held: true,
     });
@@ -507,7 +507,7 @@ function launch(job: Job): void {
   const id = job.conversationId;
   jobs.set(id, job);
   void drive(job)
-    .catch((e: unknown) => console.error(`Conversation ${id} :`, e))
+    .catch((e: unknown) => console.error(`Conversation ${id}:`, e))
     .finally(() => {
       if (jobs.get(id) !== job) return;
       // Arrivé juste après la dernière vérification de `drive` : le même tour continue, au lieu de le perdre.
@@ -588,7 +588,7 @@ export async function approveTurn(conversationId: string, messageId: string, app
       conversationId,
       area: "agent",
       action: "command",
-      summary: `${choice === "deny" ? "voulait faire" : "a fait"} une action sur son ordinateur${word ? ` (« ${word} »)` : ""}`,
+      summary: `${choice === "deny" ? "wanted to take" : "took"} an action on its computer${word ? ` (“${word}”)` : ""}`,
       decision: choice === "deny" ? "denied" : "approved",
       rule: "card",
       ...((by && "deviceName" in by ? by.deviceName : device) ? { device: by && "deviceName" in by ? by.deviceName : device } : {}),
@@ -611,7 +611,7 @@ async function trustApproval(conversationId: string, reply: Message, approval: A
   try {
     decision = await trustDecide("agent.approval", { agentId, conversationId, messageId: reply.id, via: "reply" }, { command: approval.detail });
   } catch (e) {
-    console.error("Niveau de confiance :", e);
+    console.error("Trust level:", e);
     return false;
   }
   if (decision.verdict !== "allow") return false;
@@ -625,7 +625,7 @@ async function trustApproval(conversationId: string, reply: Message, approval: A
     conversationId,
     area: "agent",
     action: "command",
-    summary: `a fait une action sur son ordinateur${word ? ` (« ${word} »)` : ""}`,
+    summary: `took an action on its computer${word ? ` (“${word}”)` : ""}`,
     decision: "auto",
     rule: decision.rule,
     ...(decision.grant ? { detail: { ruleLabel: decision.grant.label } } : {}),
@@ -645,7 +645,7 @@ export async function answerTurn(conversationId: string, messageId: string, ques
   delete question.error;
   await current.flush();
   try {
-    if (!question.requestId || question.generation === undefined) throw new Error("Cette question n'attend plus de réponse.");
+    if (!question.requestId || question.generation === undefined) throw new Error("This question is no longer waiting for an answer.");
     // Plusieurs choix : un tableau JSON de libellés, comme ailleurs dans Hermes.
     const wire = Array.isArray(answer) ? JSON.stringify(answer) : answer;
     const taken = await current.client.clarify(current.runId, question.requestId, question.generation, wire);
@@ -727,7 +727,7 @@ function writer(job: Job, reply: Message, before: () => void = () => {}): { soon
         before();
         await saveMessages(job.conversationId, [reply]);
       })
-      .catch((e: unknown) => console.error(`Groupe ${job.conversationId} :`, e));
+      .catch((e: unknown) => console.error(`Group ${job.conversationId}:`, e));
     return chain;
   };
   return {
@@ -778,7 +778,7 @@ async function groupReply(job: Job, batch: Turn[], outcome: { answered: boolean;
   const payloads = new Map<string, Payload>(batch.map((t) => [t.user.id, t.payload]));
   const usage: Usage = {};
   for (const m of users) delete m.delivery;
-  if (members.length === 0) throw new Error("Ce groupe n'a plus de membres.");
+  if (members.length === 0) throw new Error("This group has no members anymore.");
 
   // 1. Qui participe : jamais un membre en pause (« stop @Léa »).
   const cap = Math.max(1, Math.min(MAX_SPEAKERS, conversation.maxTurns ?? 6));
@@ -858,7 +858,7 @@ async function groupReply(job: Job, batch: Turn[], outcome: { answered: boolean;
     if (held.has(helper.id)) continue;
     const entry: Contribution = { agentId: helper.id, text: "", status: "running" };
     reply.deliberation!.push(entry);
-    reply.interim = `${helper.name} apporte son point de vue à ${lead.name}…`;
+    reply.interim = `${helper.name} is giving ${lead.name} their view…`;
     speaker = helper;
     await out.flush();
     const seen = await historyOf(conversation.id);
@@ -947,7 +947,7 @@ async function groupReply(job: Job, batch: Turn[], outcome: { answered: boolean;
 
 /** Ce qu'on rappelle à l'agent qui reprend la main : ses résultats sont arrivés juste avant. */
 const TASKS_BACK =
-  "(Les sous-tâches que tu as lancées en arrière-plan sont terminées : leurs résultats viennent d'arriver, juste avant ce message. Appuie-toi dessus, sans relancer les mêmes recherches.)";
+  "(The subtasks you started in the background are finished: their results just arrived, right before this message. Build on them, without running the same searches again.)";
 
 /** La relance vient du service : une réponse menée par un appareil au même moment attend d'abord sa fin (au plus 15 min). */
 const QUIET_MS = 15 * 60_000;
@@ -1005,7 +1005,7 @@ async function resume(job: Job, f: FollowUp & { token?: string }): Promise<void>
   f.started(reply.id);
 
   const closing =
-    f.input ?? (group ? `${TASKS_BACK}\n\nÀ toi, ${member.name} : donne au groupe la suite que tu avais annoncée.` : `${TASKS_BACK}\n\nDonne maintenant la suite que tu avais annoncée.`);
+    f.input ?? (group ? `${TASKS_BACK}\n\nYour turn, ${member.name}: give the group the follow-up you had announced.` : `${TASKS_BACK}\n\nNow give the follow-up you had announced.`);
   const conversation = { id: f.conversationId, title: f.title, sessionId: f.sessionId, updatedAt: Date.now() };
   const body = group && !f.hold ? `${transcript(conversation, member, history, f.names, new Map()).body}\n\n${closing}` : closing;
   const text = intro ? `${intro}\n\n${body}` : body;
@@ -1082,7 +1082,7 @@ async function launches(member: Member, token: string | undefined, sessionId: st
       },
     }));
   } catch (e) {
-    console.error(`Sous-tâches de ${member.name} :`, e);
+    console.error(`Subtasks of ${member.name}:`, e);
     return [];
   }
 }
@@ -1141,7 +1141,7 @@ function alertPending(reply: Message, speaker: Member, conversationId: string, s
             },
           })
         : {};
-    void notify({ ...base, id, title: `${speaker.name} attend ton feu vert`, body: phrase ?? "Ouvre Orion pour voir ce qu'il veut faire.", ...buttons });
+    void notify({ ...base, id, title: `${speaker.name} is waiting for your go-ahead`, body: phrase ?? "Open Orion to see what it wants to do.", ...buttons });
   }
   for (const q of reply.questions ?? []) {
     if (q.state !== "pending") continue;
@@ -1163,7 +1163,7 @@ function alertPending(reply: Message, speaker: Member, conversationId: string, s
             },
           })
         : {};
-    void notify({ ...base, id, title: `${speaker.name} te pose une question`, body: plain(q.question), ...buttons });
+    void notify({ ...base, id, title: `${speaker.name} has a question for you`, body: plain(q.question), ...buttons });
   }
 }
 
@@ -1171,7 +1171,7 @@ function alertPending(reply: Message, speaker: Member, conversationId: string, s
 async function settled(taken: boolean, state: string, error: string | undefined, messageId: string, requestId: string): Promise<Outcome> {
   if (taken && state === "answered") return "done";
   // Hermes l'a refusée (erreur, injoignable) : elle n'est pas passée, le bouton reste possible.
-  if (taken && state === "failed") throw new Error(error ?? "Réponse refusée par Hermes.");
+  if (taken && state === "failed") throw new Error(error ?? "Reply refused by Hermes.");
   return (await answeredIn(messageId, requestId)) ? "elsewhere" : "gone";
 }
 
@@ -1179,8 +1179,8 @@ async function settled(taken: boolean, state: string, error: string | undefined,
 
 
 const TRIAGE_INSTRUCTIONS =
-  "Tu répartis la parole dans un groupe d'agents. Tu ne réponds jamais toi-même à l'utilisateur et tu n'utilises aucun outil : " +
-  "tu renvoies seulement l'objet JSON demandé, sur une ligne, sans texte autour.";
+  "You distribute the floor in a group of agents. You never reply to the user yourself and you don't use any tool: " +
+  "you only return the requested JSON object, on one line, with no text around it.";
 
 /**
  * Qui participe, selon l'interrupteur de Jev (`JEV_TRIAGE`, jev.ts) : la tâche habituelle seule (`off`), la tâche
@@ -1225,7 +1225,7 @@ async function decide(
 
 /** La fin de la conversation, telle que la tâche de triage et Jev la lisent. */
 export function triageLines(members: Member[], recent: Message[]): TriageLine[] {
-  const name = (id?: string) => members.find((m) => m.id === id)?.name ?? "un agent";
+  const name = (id?: string) => members.find((m) => m.id === id)?.name ?? "an agent";
   return recent
     .filter((m) => m.text && m.status !== "passed" && m.status !== "running")
     .slice(-CONTEXT)
@@ -1265,22 +1265,22 @@ export async function triage(token: string | undefined, members: Member[], recen
 }
 
 function triagePrompt(members: Member[], recent: Message[], text: string): string {
-  const lines = triageLines(members, recent).map((l) => `${l.from} : ${l.text}`);
+  const lines = triageLines(members, recent).map((l) => `${l.from}: ${l.text}`);
   return [
-    "Membres du groupe (id : nom, rôle) :",
-    ...members.map((m) => `- ${m.id} : ${m.name}, ${m.master ? "agent maître, coordonne et sait tout faire" : m.role || "sans rôle précis"}`),
+    "Group members (id: name, role):",
+    ...members.map((m) => `- ${m.id}: ${m.name}, ${m.master ? "master agent, coordinates and can do anything" : m.role || "no specific role"}`),
     "",
-    lines.length ? `Fin de la conversation :\n${lines.join("\n")}\n` : "",
-    `Nouveau message de l'utilisateur : « ${text.slice(0, 1500)} »`,
+    lines.length ? `End of the conversation:\n${lines.join("\n")}\n` : "",
+    `New message from the user: “${text.slice(0, 1500)}”`,
     "",
-    "Pour chaque membre, note de 0 à 1 à quel point il est utile qu'il participe à la réponse à CE message :",
-    "- 0,9 ou plus : c'est exactement son rôle ; 0,6 : il apporte quelque chose de propre que les autres n'apporteraient pas ; moins de 0,6 : rien de plus que les autres.",
-    "- Une question simple, une salutation, une précision, une suite de la conversation : un seul membre à 0,6 ou plus (le plus concerné par son rôle, ou celui qui vient de parler).",
-    "- Plusieurs membres à 0,6 ou plus seulement quand le message touche vraiment plusieurs rôles, ou quand l'utilisateur demande l'avis de chacun.",
-    "- L'agent maître : haut seulement s'il faut coordonner, trancher, ou si aucun rôle ne correspond.",
-    '- "reply": false seulement si le message n\'appelle aucune réponse (un « ok » ou un « merci » après une réponse, une note pour plus tard) ; sinon true.',
-    '- "lead" : parmi ceux à 0,6 ou plus, le mieux placé pour rédiger la réponse unique du groupe.',
-    'Réponds uniquement : {"reply": true, "scores": {"id": 0.8, "id2": 0.1}, "lead": "id", "why": "une phrase courte"}',
+    "For each member, rate from 0 to 1 how useful it is for them to take part in the reply to THIS message:",
+    "- 0.9 or more: it's exactly their role; 0.6: they bring something of their own the others wouldn't; less than 0.6: nothing more than the others.",
+    "- A simple question, a greeting, a clarification, a follow-up of the conversation: a single member at 0.6 or more (the most concerned by their role, or the one who just spoke).",
+    "- Several members at 0.6 or more only when the message really touches several roles, or when the user asks for everyone's opinion.",
+    "- The master agent: high only if coordinating or deciding is needed, or if no role fits.",
+    '- "reply": false only if the message calls for no reply (an “ok” or a “thanks” after a reply, a note for later); otherwise true.',
+    '- "lead": among those at 0.6 or more, the best placed to write the group\'s single reply.',
+    'Answer only: {"reply": true, "scores": {"id": 0.8, "id2": 0.1}, "lead": "id", "why": "a short sentence"}',
   ].join("\n");
 }
 
@@ -1345,16 +1345,16 @@ function transcript(conversation: Conversation, member: Member, history: Message
   const all = unseen(history, member);
   const messages = all.slice(-TRANSCRIPT_LIMIT);
   const omitted = all.length - messages.length;
-  const name = (id?: string) => members.find((m) => m.id === id)?.name ?? "Un agent";
+  const name = (id?: string) => members.find((m) => m.id === id)?.name ?? "An agent";
   const lines = messages.map((m) => {
     // Un « merci » auquel un agent a réagi au lieu de répondre : on n'y revient pas (reactions.ts).
     const reacted = autoReactionNote(m, member.id);
-    return `${m.role === "user" ? "L'utilisateur" : name(m.agentId)}${m.reminder ? ` (rappel programmé « ${m.reminder.name} »)` : ""} : ${withReply(m, member, members)}${attachmentNote(m, payloads)}${reacted ? `\n${reacted}` : ""}`;
+    return `${m.role === "user" ? "The user" : name(m.agentId)}${m.reminder ? ` (scheduled reminder “${m.reminder.name}”)` : ""}: ${withReply(m, member, members)}${attachmentNote(m, payloads)}${reacted ? `\n${reacted}` : ""}`;
   });
   const documents = messages.flatMap((m) => payloads.get(m.id)?.documents ?? []);
   // Les réactions de l'utilisateur sur ses réponses depuis la dernière : une ligne, pas une réponse.
   const reactions = reactionNote(history, member.id);
-  const body = [`[Groupe « ${conversation.title} »]`, omitted > 0 ? `(${omitted} messages plus anciens non repris)` : "", reactions, ...lines, ...documents];
+  const body = [`[Group “${conversation.title}”]`, omitted > 0 ? `(${omitted} older messages not included)` : "", reactions, ...lines, ...documents];
   return { body: body.filter(Boolean).join("\n"), images: imagesOf(messages, payloads) };
 }
 
@@ -1369,12 +1369,12 @@ function helperInput(
   payloads: Map<string, Payload>,
 ): RunInput {
   const { body, images } = transcript(conversation, helper, history, members, payloads);
-  const name = (id: string) => members.find((m) => m.id === id)?.name ?? "Un agent";
-  const said = deliberation.filter((c) => c.agentId !== helper.id && c.status === "done" && c.text).map((c) => `- ${name(c.agentId)} : ${c.text}`);
+  const name = (id: string) => members.find((m) => m.id === id)?.name ?? "An agent";
+  const said = deliberation.filter((c) => c.agentId !== helper.id && c.status === "done" && c.text).map((c) => `- ${name(c.agentId)}: ${c.text}`);
   const closing = [
-    `Concertation avant de répondre à l'utilisateur (il ne la voit pas). Participent : ${chosen.map((m) => m.name).join(", ")}. C'est ${lead.name} qui rédigera la réponse unique du groupe.`,
-    said.length ? `Déjà dit dans la concertation :\n${said.join("\n")}` : "",
-    `À toi, ${helper.name} : donne à ${lead.name} ce que ton rôle apporte pour cette réponse (faits, chiffres, vérifications, réserves), en quelques lignes, sans t'adresser à l'utilisateur et sans répéter ce qui est déjà dit. Si tu n'as rien d'utile à ajouter, réponds exactement PASS.`,
+    `Discussion before replying to the user (they don't see it). Taking part: ${chosen.map((m) => m.name).join(", ")}. ${lead.name} will write the group's single reply.`,
+    said.length ? `Already said in the discussion:\n${said.join("\n")}` : "",
+    `Your turn, ${helper.name}: give ${lead.name} what your role brings to this reply (facts, figures, checks, caveats), in a few lines, without addressing the user and without repeating what's already been said. If you have nothing useful to add, reply exactly PASS.`,
   ];
   return { text: `${body}\n\n${closing.filter(Boolean).join("\n\n")}`, images };
 }
@@ -1386,13 +1386,13 @@ function withIntro(intro: string, input: RunInput): RunInput {
 
 function leadInput(conversation: Conversation, lead: Member, history: Message[], contributions: Contribution[], members: Named[], payloads: Map<string, Payload>): RunInput {
   const { body, images } = transcript(conversation, lead, history, members, payloads);
-  const name = (id: string) => members.find((m) => m.id === id)?.name ?? "Un agent";
+  const name = (id: string) => members.find((m) => m.id === id)?.name ?? "An agent";
   const closing = contributions.length
     ? [
-        `Concertation du groupe (l'utilisateur ne l'a pas vue) :\n${contributions.map((c) => `- ${name(c.agentId)} : ${c.text}`).join("\n")}`,
-        `À toi, ${lead.name} : réponds à l'utilisateur au nom du groupe, en une seule réponse. Intègre ce qui est utile dans ces apports (dis qui a apporté quoi quand c'est utile), sans les recopier ni répéter ce qui a déjà été dit.`,
+        `The group's discussion (the user hasn't seen it):\n${contributions.map((c) => `- ${name(c.agentId)}: ${c.text}`).join("\n")}`,
+        `Your turn, ${lead.name}: reply to the user on behalf of the group, in a single reply. Include what's useful in these contributions (say who brought what when it helps), without copying them or repeating what's already been said.`,
       ].join("\n\n")
-    : `À toi, ${lead.name} : réponds à l'utilisateur.`;
+    : `Your turn, ${lead.name}: reply to the user.`;
   return { text: `${body}\n\n${closing}`, images };
 }
 
@@ -1400,12 +1400,12 @@ function leadInput(conversation: Conversation, lead: Member, history: Message[],
 function withReply(m: Message, member: Member, members: Named[]): string {
   if (!m.replyTo) return m.text;
   const author = m.replyTo.agentId;
-  const whose = author === member.id ? "à ton message" : author ? `au message de ${members.find((a) => a.id === author)?.name ?? "un agent"}` : "à ce message";
+  const whose = author === member.id ? "to your message" : author ? `to ${members.find((a) => a.id === author)?.name ?? "an agent"}'s message` : "to this message";
   const quote = m.replyTo.excerpt
     .split("\n")
     .map((line) => `> ${line}`)
     .join("\n");
-  return `(En réponse ${whose} :)\n${quote}\n\n${m.text}`;
+  return `(In reply ${whose}:)\n${quote}\n\n${m.text}`;
 }
 
 /** Images des messages, les plus récentes d'abord, dans la limite de Hermes. */
@@ -1424,7 +1424,7 @@ function imagesOf(messages: Message[], payloads: Map<string, Payload>): string[]
 
 function attachmentNote(m: Message, payloads: Map<string, Payload>): string {
   if (!m.attachments?.length || payloads.has(m.id)) return "";
-  return ` [pièces jointes : ${m.attachments.map((a) => a.name).join(", ")}]`;
+  return ` [attachments: ${m.attachments.map((a) => a.name).join(", ")}]`;
 }
 
 // ---------------------------------------------------------------- Un run
@@ -1456,7 +1456,7 @@ async function play(job: Job, member: Member, token: string | undefined, reply: 
   try {
     client = await clientFor(member, token);
     const run = await client.createRun(input, sessionId, randomUUID(), member.instructions);
-    if (!run.run_id) throw new Error("Ton agent n'a pas pu commencer. Réessaie dans un instant.");
+    if (!run.run_id) throw new Error("Your agent couldn't start. Try again in a moment.");
     runId = run.run_id;
   } catch (e) {
     return { status: "error", text: "", error: e instanceof Error ? e.message : String(e) };
@@ -1553,10 +1553,10 @@ function applyEvent(reply: Message, e: HermesEvent, label?: string): Played | un
   switch (e.event) {
     case "message.interim":
       // Pendant la concertation, la petite phrase dit qui travaille.
-      if (typeof e.text === "string") reply.interim = label ? `${label} : ${e.text}` : e.text;
+      if (typeof e.text === "string") reply.interim = label ? `${label}: ${e.text}` : e.text;
       return;
     case "tool.started":
-      tools.push({ id: randomUUID(), tool: String(e.tool ?? "outil"), preview: str(e.preview), status: "running" });
+      tools.push({ id: randomUUID(), tool: String(e.tool ?? "tool"), preview: str(e.preview), status: "running" });
       return;
     case "tool.completed": {
       const tool = tools.findLast((t) => t.status === "running" && t.tool === String(e.tool)) ?? tools.findLast((t) => t.status === "running");
@@ -1577,7 +1577,7 @@ function applyEvent(reply: Message, e: HermesEvent, label?: string): Played | un
     case "run.completed":
       return { status: "done", text: typeof e.output === "string" ? e.output : "", usage: usageOf(e.usage) };
     case "run.failed":
-      return { status: "error", text: "", error: str(e.error) ?? "La tâche a échoué." };
+      return { status: "error", text: "", error: str(e.error) ?? "The task failed." };
     case "run.cancelled":
       return { status: "stopped", text: "" };
     case "run.interrupted":

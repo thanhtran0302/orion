@@ -1,93 +1,93 @@
 # Orion iOS
 
-Orion sur iPhone et iPad : les mêmes fonctions que l'app Mac ([apps/desktop](../desktop)), avec le même code. Toutes les fonctions, et ce qui change sur iOS : [docs/fonctions.md](../../docs/fonctions.md).
+Orion on iPhone and iPad: the same features as the Mac app ([apps/desktop](../desktop)), with the same code. All features, and what changes on iOS: [docs/fonctions.md](../../docs/fonctions.md).
 
-> **Statut** : version 0.1, distribuée par TestFlight.
+> **Status**: version 0.1, distributed through TestFlight.
 
-## Comment c'est fait
+## How it's built
 
-L'app est une webview [Capacitor](https://capacitorjs.com) 8. Elle fait tourner **le code de l'app Mac, tel quel** :
+The app is a [Capacitor](https://capacitorjs.com) 8 webview. It runs **the Mac app's code, as is**:
 
-- l'interface (`apps/desktop/src/renderer`), qui s'adapte au téléphone (`lib/platform.ts`, variantes `ios:` et `phone:` de `styles.css`) ;
-- le processus principal (`apps/desktop/src/main`) et le preload, dans la même webview.
+- the interface (`apps/desktop/src/renderer`), which adapts to the phone (`lib/platform.ts`, `ios:` and `phone:` variants in `styles.css`);
+- the main process (`apps/desktop/src/main`) and the preload, in the same webview.
 
-`vite.config.ts` branche ce code sur des équivalents iOS :
+`vite.config.ts` plugs this code into iOS equivalents:
 
-| Sur le Mac | Sur iOS |
+| On the Mac | On iOS |
 |---|---|
-| `electron` (fenêtre, IPC, safeStorage, Notification…) | `src/shims/electron.ts` |
-| `node:fs` (fichiers de userData) | `src/shims/fs.ts` : tout est lu au démarrage, puis écrit au fil de l'eau |
-| `fetch` de Node (sans CORS, flux SSE) | `src/fetch.ts` |
+| `electron` (window, IPC, safeStorage, Notification…) | `src/shims/electron.ts` |
+| `node:fs` (userData files) | `src/shims/fs.ts`: everything is read at startup, then written as it goes |
+| Node's `fetch` (no CORS, SSE streams) | `src/fetch.ts` |
 | `attachments.ts` (nativeImage, `textutil`) | `src/main/attachments.ts` |
-| `updates.ts` (electron-updater) | `src/main/updates.ts` : les mises à jour passent par TestFlight |
-| `mac.ts` (le terminal du Mac pour les agents) | `src/main/mac.ts` : rien sur iOS, les Réglages n'en parlent pas |
-| `deviceNative.ts` (ce que les agents peuvent lire : OrionAccess.app, Notes, les dossiers du Mac) | `src/main/deviceNative.ts` : le plugin natif (`DeviceAccess.swift`, avec le `DeviceData.swift` du Mac), les dossiers choisis dans Fichiers |
+| `updates.ts` (electron-updater) | `src/main/updates.ts`: updates go through TestFlight |
+| `mac.ts` (the Mac's terminal for agents) | `src/main/mac.ts`: nothing on iOS, Settings don't mention it |
+| `deviceNative.ts` (what agents can read: OrionAccess.app, Notes, the Mac's folders) | `src/main/deviceNative.ts`: the native plugin (`DeviceAccess.swift`, with the Mac's `DeviceData.swift`), folders chosen in Files |
 
-Le reste passe par le plugin natif `ios/App/App/OrionNative.swift` : fichiers, clé du Trousseau, requêtes vers Hermes (URLSession), thème, badge, partage.
+The rest goes through the native plugin `ios/App/App/OrionNative.swift`: files, Keychain key, requests to Hermes (URLSession), theme, badge, sharing.
 
-Une nouvelle fonction de l'app Mac arrive donc sur iOS sans rien faire, tant qu'elle n'utilise pas une nouvelle API d'Electron ou de Node. Sinon, il faut l'ajouter aux équivalents.
+So a new feature of the Mac app arrives on iOS without doing anything, as long as it doesn't use a new Electron or Node API. Otherwise, it has to be added to the equivalents.
 
-## Développer
+## Developing
 
-Prérequis : Xcode stable (testé avec Xcode 27.1), Node.js 22, pnpm 10. Une bêta de Xcode suffit pour le simulateur, mais App Store Connect refuse les builds faits avec elle. Les dépendances de l'interface viennent de `apps/desktop` : installe-les aussi.
+Requirements: stable Xcode (tested with Xcode 27.1), Node.js 22, pnpm 10. An Xcode beta is enough for the simulator, but App Store Connect refuses builds made with it. The interface's dependencies come from `apps/desktop`: install them too.
 
 ```bash
 cd ../desktop && pnpm install
 cd ../mobile && pnpm install
-pnpm sync        # build de l'interface, puis copie dans le projet Xcode
-pnpm open        # ouvre le projet dans Xcode, puis ▶︎ sur un simulateur ou ton iPhone
-pnpm typecheck   # vérifie aussi le code du Mac avec les équivalents iOS
+pnpm sync        # build the interface, then copy it into the Xcode project
+pnpm open        # open the project in Xcode, then ▶︎ on a simulator or your iPhone
+pnpm typecheck   # also checks the Mac code with the iOS equivalents
 ```
 
-Après chaque modification du code (Mac ou iOS) : `pnpm sync`, puis relance depuis Xcode.
+After each code change (Mac or iOS): `pnpm sync`, then run again from Xcode.
 
-En Debug, Xcode affiche la console de la webview ; Safari (menu Développement) l'inspecte.
+In Debug, Xcode shows the webview's console; Safari (Develop menu) inspects it.
 
-## Envoyer sur TestFlight
+## Sending to TestFlight
 
-L'app existe dans App Store Connect (créée au premier envoi, le 20 octobre 2026). Pour chaque nouveau build :
+The app exists in App Store Connect (created on the first upload, October 20, 2026). For each new build:
 
 ```bash
 pnpm testflight
 ```
 
-Le script construit, archive, signe (signature automatique, équipe `ZZFMM59KZH`) et envoie. Il prend `/Applications/Xcode.app` même si `xcode-select` vise une bêta (autre Xcode : `DEVELOPER_DIR=… pnpm testflight`). Le numéro de build est la date et l'heure. Le build apparaît dans TestFlight après le traitement d'Apple, en général une dizaine de minutes.
+The script builds, archives, signs (automatic signing, team `ZZFMM59KZH`) and uploads. It uses `/Applications/Xcode.app` even if `xcode-select` points to a beta (another Xcode: `DEVELOPER_DIR=… pnpm testflight`). The build number is the date and time. The build appears in TestFlight after Apple's processing, usually about ten minutes.
 
-Le script écrit ensuite ce numéro dans `ios.json`, à la racine du dépôt public [orion-releases](https://github.com/thanhtran0302/orion-releases) (avec `gh`). Les apps installées le lisent au lancement puis toutes les heures (`src/main/updates.ts`) : un build plus récent que le leur, envoyé depuis plus de 20 minutes, fait apparaître « Mettre à jour » en bas de la liste, qui ouvre TestFlight.
+The script then writes this number to `ios.json`, at the root of the public [orion-releases](https://github.com/thanhtran0302/orion-releases) repository (with `gh`). Installed apps read it at launch then every hour (`src/main/updates.ts`): a build newer than theirs, uploaded more than 20 minutes ago, makes “Update” appear at the bottom of the list, which opens TestFlight.
 
-**Premier envoi** (déjà fait) : App Store Connect doit connaître l'app (`io.github.thanhtran0302.orion`, le même identifiant que l'app Mac). Xcode la crée depuis l'Organizer : **Distribute App**, puis **App Store Connect**. Il faut d'abord avoir accepté le dernier contrat de licence du programme sur <https://developer.apple.com/account>.
+**First upload** (already done): App Store Connect must know the app (`io.github.thanhtran0302.orion`, the same identifier as the Mac app). Xcode creates it from the Organizer: **Distribute App**, then **App Store Connect**. You must first have accepted the program's latest license agreement on <https://developer.apple.com/account>.
 
-## Ce qui change par rapport au Mac
+## What changes compared to the Mac
 
-- **Messages vocaux** : champ vide, le micro remplace le bouton Envoyer. Un toucher lance l'enregistrement, et le texte s'écrit pendant que tu parles. Ensuite, tu l'envoies, tu le corriges dans le champ (crayon) ou tu l'annules. La reconnaissance vocale d'Apple transcrit sur l'iPhone quand il le peut : c'est gratuit, ça marche hors ligne, et rien ne part ailleurs. Seul le texte va à l'agent, avec une mention « message vocal » qui lui dit que la transcription a pu mal comprendre un mot. La bulle affiche « Message vocal » et la durée. Côté code : `startDictation`, `stopDictation` et `cancelDictation` du plugin natif, et `src/main/voice.ts`. La première fois, iOS demande l'accès au micro et à la reconnaissance vocale.
-- **Parler à Orion d'un geste** (ticket #46) : l'action « Parler à Orion » (`ios/App/App/Talk.swift` : `TalkIntent`, `AgentEntity`, `OrionShortcuts`) pour le bouton Action, Siri (« Parle à Orion », « Dicte à Orion », « Parle à Léa dans Orion ») et l'app Raccourcis, dans la cible `App` (pas d'extension). Elle ne fait qu'ouvrir l'app et ranger la demande ; le plugin la remet au JavaScript seulement app au premier plan (événement `talk`, gardé jusqu'à ce qu'on l'écoute), comme le lien `orion://parler` (`CFBundleURLTypes` dans `Info.plist`, `appUrlOpen` de @capacitor/app). `src/talk.ts` les écoute après le premier rendu, puis c'est le code du Mac (`apps/desktop/src/main/talk.ts`). La dictée part avec `startDictation({ endpointMs: 1200, silenceMs: 8000 })` : elle s'arrête d'elle-même 1,2 s après le dernier mot (ou 8 s sans rien entendu), et l'événement `ended` porte `durationMs`. Les prénoms des agents arrivent à Siri par `talkTargets` (`src/main/talkNative.ts`). Réglages > Bouton Action et Siri : l'agent, « Envoyer quand je me tais ». Pas encore de bouton dans le Centre de contrôle (il demande une extension de widget).
-- **Gestes** (`apps/desktop/src/renderer/src/lib/gestures.ts`) :
-  - sur iPhone, une conversation arrive de la droite, et glisser depuis le bord gauche ramène à la liste, en suivant le doigt (`PhoneStack`) ;
-  - sur iPhone, les menus et les fenêtres montent du bas de l'écran ; on les ferme en les tirant vers le bas ou en touchant à côté (`Sheet`) ;
-  - sur iPhone, glisser une ligne de la liste vers la gauche sort « Options » et « Supprimer », et un appui long ouvre ses options ;
-  - sur iPhone et iPad, glisser une réponse d'agent vers la droite y répond ;
-  - sur iPhone, les réponses d'agent prennent toute la largeur : leurs actions (Répondre, Copier, Copier en Markdown, Sélectionner le texte) s'ouvrent par un appui long sur la bulle (`MessageSheet`), et Copier a aussi son bouton sous la bulle ;
-  - « Copier » met dans le presse-papiers le texte, le HTML et du RTF (méthode `copy` du plugin natif, avec `html` : le RTF est fait par `NSAttributedString`), pour que Mail, Notes ou Gmail gardent la mise en forme ; un build d'avant ignore `html` et copie le texte ;
-  - l'appui long et le glissement pour répondre vibrent un peu (méthode `haptic` du plugin natif).
-- **Notifications** : Hermes n'envoie pas de notifications push, le service de synchro le fait ([apps/sync](../sync/README.md#les-notifications), avec une clé APNs à installer une fois). Il prévient même app fermée, quand une réponse est prête ou qu'un agent attend ton feu vert, et pas tant qu'Orion est au premier plan sur un de tes appareils. Toucher la notification ouvre la conversation (`src/push.ts`, `ios/App/App/AppDelegate.swift`, droit `aps-environment` dans `App.entitlements`). Sans clé APNs ni relais, Orion ne prévient que pendant qu'il est ouvert, ou dans la trentaine de secondes qu'iOS lui laisse en arrière-plan.
-- **Applications** (Gmail, Slack, Notion…) : l'autorisation s'ouvre dans le navigateur intégré, par-dessus Orion. Le fournisseur revient sur compte.orionspace.app, pas sur l'iPhone : passer dans Safari pendant l'autorisation ne gêne plus rien. Touche « OK » pour revenir dans Orion, qui voit le nouveau compte tout seul (docs/connecteurs.md).
-- **L'écran des agents** : le même que sur le Mac (bouton en haut à droite d'une conversation, ou « Prendre la main » sur la carte « À toi de jouer »), en portrait comme en paysage.
-  - Un toucher fait un clic, deux doigts font défiler, et pincer zoome la page dans le navigateur de l'agent (noVNC).
-  - « Clavier » ouvre celui de l'iPhone : ce qu'on tape passe par un champ caché, puis part à l'écran touche par touche (`lib/screenKeys.ts`). Un clavier physique d'iPad marche aussi, avec Tab, Échap et les flèches.
-  - « Agrandir » montre l'écran en taille réelle : un doigt qui glisse déplace la partie visible, et un toucher reste un clic.
-  - En paysage (un écran de moins de 500 points de haut), les commandes passent dans une colonne à droite, et l'écran prend toute la hauteur.
-  - Le flux passe en `wss:` : c'est ce qu'accepte la politique de sécurité de `index.html`.
-- **Ce que tes agents peuvent lire** (Réglages) : la position, les contacts, l'agenda, les rappels, les photos et des dossiers choisis dans Fichiers (iCloud Drive, Sur mon iPhone…), avec la fenêtre d'autorisation d'iOS la première fois (phrases dans `Info.plist`). Seulement pendant qu'Orion est ouvert. Pas les notes : iOS ne les ouvre à aucune app. Côté code : `src/main/deviceNative.ts`, `ios/App/App/DeviceAccess.swift`, et `apps/desktop/native/DeviceData.swift`, partagé avec le Mac (référencé par le projet Xcode). [docs/fonctions.md](../../docs/fonctions.md#ce-que-les-agents-peuvent-lire).
-- **Pièces jointes** : photos, PDF, Word (.docx), ODT, RTF, HTML et texte. Le vieux format Word (.doc) et les .webarchive ne sont pas lus sur iOS.
-- **Fichiers des agents** : « Télécharger » ouvre la feuille de partage (Enregistrer dans Fichiers, AirDrop, Mail…), au lieu du dossier Téléchargements du Mac (`src/main/downloads.ts`).
-- **Se connecter** : la même page de connexion que sur le Mac : **Utiliser ton propre serveur** (l'adresse d'Orion Sync et la clé de l'API Hermes, sans compte), ou ton e-mail puis le code. Avec le code, iOS propose au-dessus du clavier le code reçu dans Mail, et coller les 6 chiffres d'un coup marche aussi. L'adresse d'orionspace.ai est fixée au build : `ORION_ACCOUNT_URL=… pnpm sync` pour un orionspace.ai local, et `pnpm testflight` l'ignore toujours.
+- **Voice messages**: with an empty field, the microphone replaces the Send button. A tap starts recording, and the text is written as you speak. Then you send it, correct it in the field (pencil) or cancel it. Apple's speech recognition transcribes on the iPhone when it can: it's free, works offline, and nothing goes elsewhere. Only the text goes to the agent, with a “voice message” note telling it the transcription may have misheard a word. The bubble shows “Voice message” and the duration. In the code: the native plugin's `startDictation`, `stopDictation` and `cancelDictation`, and `src/main/voice.ts`. The first time, iOS asks for access to the microphone and speech recognition.
+- **Talk to Orion in one gesture** (ticket #46): the “Talk to Orion” action (`ios/App/App/Talk.swift`: `TalkIntent`, `AgentEntity`, `OrionShortcuts`) for the Action button, Siri (“Talk to Orion”, “Dictate to Orion”, “Talk to Léa in Orion”) and the Shortcuts app, in the `App` target (no extension). It only opens the app and stores the request; the plugin hands it to JavaScript only with the app in the foreground (`talk` event, kept until someone listens), like the `orion://parler` link (`CFBundleURLTypes` in `Info.plist`, @capacitor/app's `appUrlOpen`). `src/talk.ts` listens for them after the first render, then it's the Mac's code (`apps/desktop/src/main/talk.ts`). Dictation starts with `startDictation({ endpointMs: 1200, silenceMs: 8000 })`: it stops on its own 1.2 s after the last word (or 8 s without hearing anything), and the `ended` event carries `durationMs`. The agents' first names reach Siri through `talkTargets` (`src/main/talkNative.ts`). Settings > Action button and Siri: the agent, “Send when I stop talking”. No Control Center button yet (it requires a widget extension).
+- **Gestures** (`apps/desktop/src/renderer/src/lib/gestures.ts`):
+  - on iPhone, a conversation slides in from the right, and swiping from the left edge goes back to the list, following the finger (`PhoneStack`);
+  - on iPhone, menus and windows come up from the bottom of the screen; you close them by pulling them down or tapping outside (`Sheet`);
+  - on iPhone, swiping a list row to the left reveals “Options” and “Delete”, and a long press opens its options;
+  - on iPhone and iPad, swiping an agent reply to the right replies to it;
+  - on iPhone, agent replies take the full width: their actions (Reply, Copy, Copy as Markdown, Select text) open with a long press on the bubble (`MessageSheet`), and Copy also has its button under the bubble;
+  - “Copy” puts the text, HTML and RTF on the clipboard (the native plugin's `copy` method, with `html`: the RTF is made by `NSAttributedString`), so Mail, Notes or Gmail keep the formatting; an older build ignores `html` and copies the text;
+  - the long press and the swipe to reply vibrate slightly (the native plugin's `haptic` method).
+- **Notifications**: Hermes doesn't send push notifications, the sync service does ([apps/sync](../sync/README.md#notifications), with an APNs key to install once). It notifies even with the app closed, when a reply is ready or an agent is waiting for your go-ahead, and not while Orion is in the foreground on one of your devices. Tapping the notification opens the conversation (`src/push.ts`, `ios/App/App/AppDelegate.swift`, `aps-environment` entitlement in `App.entitlements`). Without an APNs key or a relay, Orion only notifies while it's open, or in the thirty or so seconds iOS gives it in the background.
+- **Apps** (Gmail, Slack, Notion…): the authorization opens in the built-in browser, over Orion. The provider comes back to compte.orionspace.app, not to the iPhone: switching to Safari during the authorization no longer gets in the way. Tap “OK” to go back to Orion, which sees the new account on its own (docs/connecteurs.md).
+- **The agents' screen**: the same as on the Mac (button at the top right of a conversation, or “Take control” on the “Your turn” card), in portrait and landscape.
+  - A tap clicks, two fingers scroll, and pinching zooms the page in the agent's browser (noVNC).
+  - “Keyboard” opens the iPhone's: what you type goes through a hidden field, then goes to the screen key by key (`lib/screenKeys.ts`). An iPad's physical keyboard works too, with Tab, Esc and the arrows.
+  - “Enlarge” shows the screen at actual size: a sliding finger moves the visible part, and a tap stays a click.
+  - In landscape (a screen less than 500 points tall), the controls move to a column on the right, and the screen takes the full height.
+  - The stream goes over `wss:`: that's what `index.html`'s security policy accepts.
+- **What your agents can read** (Settings): location, contacts, calendar, reminders, photos and folders chosen in Files (iCloud Drive, On My iPhone…), with iOS's permission window the first time (sentences in `Info.plist`). Only while Orion is open. Not notes: iOS doesn't open them to any app. In the code: `src/main/deviceNative.ts`, `ios/App/App/DeviceAccess.swift`, and `apps/desktop/native/DeviceData.swift`, shared with the Mac (referenced by the Xcode project). [docs/fonctions.md](../../docs/fonctions.md#ce-que-les-agents-peuvent-lire).
+- **Attachments**: photos, PDF, Word (.docx), ODT, RTF, HTML and text. The old Word format (.doc) and .webarchive files aren't read on iOS.
+- **Agents' files**: “Download” opens the share sheet (Save to Files, AirDrop, Mail…), instead of the Mac's Downloads folder (`src/main/downloads.ts`).
+- **Signing in**: the same sign-in page as on the Mac: **Use your own server** (the Orion Sync address and the Hermes API key, no account needed), or your email then the code. With the code, iOS suggests the code received in Mail above the keyboard, and pasting the 6 digits at once works too. The orionspace.ai address is fixed at build time: `ORION_ACCOUNT_URL=… pnpm sync` for a local orionspace.ai, and `pnpm testflight` always ignores it.
 
-## Tes données
+## Your data
 
-Tout reste sur l'appareil, dans le dossier de l'app (`Application Support/Orion`), avec les mêmes fichiers que sur le Mac. Grâce à Orion Sync, sur ton serveur ([apps/sync](../sync/README.md)), tes agents et conversations sont les mêmes que sur le Mac. La clé de l'appareil est chiffrée avec une clé gardée dans le Trousseau d'iOS, qui ne quitte pas l'appareil : après une restauration sur un autre iPhone, Orion montre la page de connexion, et l'iPhone reçoit une nouvelle clé.
+Everything stays on the device, in the app's folder (`Application Support/Orion`), with the same files as on the Mac. Thanks to Orion Sync, on your server ([apps/sync](../sync/README.md)), your agents and conversations are the same as on the Mac. The device key is encrypted with a key kept in the iOS Keychain, which never leaves the device: after a restore onto another iPhone, Orion shows the sign-in page, and the iPhone gets a new key.
 
-## Licence
+## License
 
-MIT. Voir [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
-Hermes Agent est un projet de Nous Research, sous licence MIT lui aussi.
+Hermes Agent is a Nous Research project, also under the MIT license.

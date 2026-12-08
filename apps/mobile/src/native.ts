@@ -117,6 +117,6 @@ export async function boot(): Promise<BootInfo> {
 }
 
 export function bootInfo(): BootInfo {
-  if (!info) throw new Error("Orion n'a pas encore démarré.");
+  if (!info) throw new Error("Orion hasn't started yet.");
   return info;
 }

@@ -20,13 +20,13 @@ type Props = {
 /** Un groupe existant : ses réglages, et sa bibliothèque (ce que ses agents t'y ont donné, ticket 48). */
 export type GroupTab = "settings" | "library";
 const TABS: { id: GroupTab; label: string }[] = [
-  { id: "settings", label: "Réglages" },
-  { id: "library", label: "Bibliothèque" },
+  { id: "settings", label: "Settings" },
+  { id: "library", label: "Library" },
 ];
 
 const MODES: { value: GroupMode; title: string; hint: string }[] = [
-  { value: "round", title: "Libre", hint: "Le groupe décide qui te répond : un seul, quelques-uns ou tous, selon la question." },
-  { value: "mentions", title: "Sur mention", hint: "Seuls les membres que tu @mentionnes répondent (sinon, Orion)." },
+  { value: "round", title: "Open", hint: "The group decides who answers you: one, a few or all, depending on the question." },
+  { value: "mentions", title: "On mention", hint: "Only the members you @mention answer (otherwise, Orion)." },
 ];
 
 /** Créer ou modifier un groupe : nom, membres, règles de parole ; pour un groupe existant, aussi sa bibliothèque. */
@@ -52,8 +52,8 @@ export function GroupDialog({ group, onClose, onSaved, onRemoved, initialTab, on
 
   return (
     <Modal
-      title={group ? `Modifier ${group.title}` : "Créer un groupe"}
-      subtitle="Les agents d'un groupe se parlent entre eux pour avancer sur ta demande."
+      title={group ? `Edit ${group.title}` : "Create a group"}
+      subtitle="The agents in a group talk to each other to move forward on your request."
       onClose={onClose}
       width={tab === "library" ? "max-w-2xl" : undefined}
     >
@@ -78,17 +78,17 @@ export function GroupDialog({ group, onClose, onSaved, onRemoved, initialTab, on
           <LibraryPanel owner={{ groupId: group.id }} onOpenAt={onOpenAt} />
           <div className="mt-6 flex">
             <button onClick={onClose} className="ml-auto rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover">
-              Fermer
+              Close
             </button>
           </div>
         </>
       ) : (
       <>
-      <label className={labelClass} htmlFor="group-name">Nom du groupe</label>
-      <input id="group-name" value={input.name} onChange={(e) => set({ name: e.target.value })} placeholder="Équipe paperasse" maxLength={40} className={inputClass} autoFocus />
+      <label className={labelClass} htmlFor="group-name">Group name</label>
+      <input id="group-name" value={input.name} onChange={(e) => set({ name: e.target.value })} placeholder="Paperwork team" maxLength={40} className={inputClass} autoFocus />
 
-      <p className={labelClass}>Membres</p>
-      {agents.length < 2 && <p className="mt-1.5 text-[13px] text-muted">Crée d'abord au moins un autre agent qu'Orion.</p>}
+      <p className={labelClass}>Members</p>
+      {agents.length < 2 && <p className="mt-1.5 text-[13px] text-muted">First create at least one agent other than Orion.</p>}
       <ul className="mt-2 space-y-1">
         {agents.map((agent) => (
           <li key={agent.id}>
@@ -97,14 +97,14 @@ export function GroupDialog({ group, onClose, onSaved, onRemoved, initialTab, on
               <AgentAvatar agent={agent} size={26} />
               <span className="min-w-0">
                 <span className="block text-[13px] font-medium">{agent.name}</span>
-                <span className="block truncate text-xs text-muted">{agent.master ? "Agent maître" : agent.role}</span>
+                <span className="block truncate text-xs text-muted">{agent.master ? "Master agent" : agent.role}</span>
               </span>
             </label>
           </li>
         ))}
       </ul>
 
-      <p className={labelClass}>Qui répond ?</p>
+      <p className={labelClass}>Who answers?</p>
       <div className="mt-2 grid gap-2">
         {MODES.map((m) => (
           <label key={m.value} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${input.mode === m.value ? "border-accent bg-accent-soft" : "border-border hover:bg-hover"}`}>
@@ -117,21 +117,21 @@ export function GroupDialog({ group, onClose, onSaved, onRemoved, initialTab, on
         ))}
       </div>
 
-      <label className={labelClass} htmlFor="group-turns">Réponses d'agents par message, au maximum</label>
+      <label className={labelClass} htmlFor="group-turns">Agent replies per message, at most</label>
       <select id="group-turns" value={input.maxTurns} onChange={(e) => set({ maxTurns: Number(e.target.value) })} className={inputClass}>
         {[3, 6, 10].map((n) => (
           <option key={n} value={n}>{n}</option>
         ))}
       </select>
 
-      <label className={labelClass} htmlFor="group-brief">Consignes partagées (facultatif)</label>
+      <label className={labelClass} htmlFor="group-brief">Shared instructions (optional)</label>
       <textarea
         id="group-brief"
         value={input.brief}
         onChange={(e) => set({ brief: e.target.value })}
         rows={3}
         maxLength={4000}
-        placeholder="Ce que tous les membres doivent savoir ou respecter dans ce groupe."
+        placeholder="What all members must know or follow in this group."
         className={fieldClass("resize-none")}
       />
 
@@ -141,22 +141,22 @@ export function GroupDialog({ group, onClose, onSaved, onRemoved, initialTab, on
         {group && onRemoved && (
           <button
             onClick={async () => {
-              if (!confirm(`Supprimer le groupe « ${group.title} » et sa discussion ?`)) return;
+              if (!confirm(`Delete the group “${group.title}” and its discussion?`)) return;
               await window.orion.conversations.remove(group.id);
               onRemoved(group);
             }}
             className="rounded-full px-3 py-2 text-[13px] font-medium text-danger hover:bg-hover"
           >
-            Supprimer
+            Delete
           </button>
         )}
         {group && (
           <button onClick={() => setSharing(true)} className="rounded-full px-3 py-2 text-[13px] font-medium text-muted hover:bg-hover hover:text-text">
-            Partager l'équipe…
+            Share the team…
           </button>
         )}
         <button onClick={onClose} className="ml-auto rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover">
-          Annuler
+          Cancel
         </button>
         <button
           disabled={!input.name.trim() || input.agentIds.length < 2 || saving}
@@ -173,7 +173,7 @@ export function GroupDialog({ group, onClose, onSaved, onRemoved, initialTab, on
           }}
           className="send-button rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40"
         >
-          {group ? "Enregistrer" : "Créer le groupe"}
+          {group ? "Save" : "Create the group"}
         </button>
       </div>
       </>

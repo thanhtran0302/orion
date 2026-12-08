@@ -41,9 +41,9 @@ function answer(mode: string, action: string, args: string[], input: Record<stri
   if (mode === "prod") {
     if (action === "etat") return { ok: true, processes: [pm2("buy-house", "buyhouse")] };
     if (["demarrer", "arreter", "redemarrer"].includes(action)) return { ok: true, process: { ...pm2(args[0], "buyhouse", action === "arreter" ? "stopped" : "online"), restarts: 4 } };
-    if (action === "journal") return { ok: true, out: `GET / 200\nlignes demandées : ${args[1]}`, err: "Avertissement : lent" };
+    if (action === "journal") return { ok: true, out: `GET / 200\nlines requested: ${args[1]}`, err: "Warning: slow" };
     if (action === "mettre-en-ligne") {
-      return { ok: true, steps: [{ command: "git pull --ff-only", code: 0, output: "Déjà à jour." }, { command: "pnpm install --frozen-lockfile", code: 0, output: "" }, { command: "pnpm build", code: 0, output: "Construit." }] };
+      return { ok: true, steps: [{ command: "git pull --ff-only", code: 0, output: "Already up to date." }, { command: "pnpm install --frozen-lockfile", code: 0, output: "" }, { command: "pnpm build", code: 0, output: "Built." }] };
     }
   }
   if (mode === "dev") {
@@ -52,7 +52,7 @@ function answer(mode: string, action: string, args: string[], input: Record<stri
         ok: true,
         projects: [
           { project: "buyhouse", branch: "orion/titre", head: "abc1234 Un titre plus clair", ahead: 1, behind: 0, files: [{ path: "src/a.ts", status: "M", added: 3, removed: 1 }, { path: "src/nouveau.ts", status: "?", added: 10, removed: 0 }] },
-          { project: "notes", branch: "main", head: "def5678 Début", ahead: 0, behind: 2, files: [] },
+          { project: "notes", branch: "main", head: "def5678 Start", ahead: 0, behind: 2, files: [] },
         ],
         processes: [pm2("buyhouse-dev", "buyhouse"), pm2("autre", null, "stopped")],
       };
@@ -71,7 +71,7 @@ function answer(mode: string, action: string, args: string[], input: Record<stri
     if (action === "committer") return { ok: true, commit: "fed9876", subject: String(input?.message ?? "").split("\n")[0] };
     if (action === "pousser") return { ok: true, branch: "orion/titre", output: "To github.com:exemple/buyhouse.git\n * [new branch] orion/titre -> orion/titre" };
     if (["demarrer", "arreter", "redemarrer"].includes(action)) return { ok: true, process: pm2(args[0], args[0].split("-dev")[0], action === "arreter" ? "stopped" : "online") };
-    if (action === "journal") return { ok: true, out: "prêt sur 127.0.0.1:4101", err: "" };
+    if (action === "journal") return { ok: true, out: "ready on 127.0.0.1:4101", err: "" };
   }
   return { ok: false, error: "Action inconnue." };
 }
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
   const flag = (kind: string) => join(state, `${kind}-${mode}-${action}`);
   if (existsSync(flag("slow"))) await new Promise((r) => setTimeout(r, Number(readFileSync(flag("slow"), "utf8"))));
   if (existsSync(flag("crash"))) return void process.stdout.write("Segmentation fault\n");
-  if (existsSync(flag("fail"))) return void process.stdout.write(JSON.stringify({ ok: false, error: readFileSync(flag("fail"), "utf8"), steps: [{ command: "pnpm build", code: 1, output: "Erreur de type dans src/a.ts" }] }));
+  if (existsSync(flag("fail"))) return void process.stdout.write(JSON.stringify({ ok: false, error: readFileSync(flag("fail"), "utf8"), steps: [{ command: "pnpm build", code: 1, output: "Type error in src/a.ts" }] }));
   process.stdout.write(JSON.stringify(answer(mode, action, args, input)));
 }
 

@@ -69,12 +69,12 @@ describe("la configuration", () => {
       return () => parseSetup(c);
     };
     assert.throws(broken((c) => delete c.profile), /profile/);
-    assert.throws(broken((c) => (c.projects[0].id = "buy house")), /id valide/);
-    assert.throws(broken((c) => (c.projects[1].id = "buyhouse")), /même id/);
+    assert.throws(broken((c) => (c.projects[0].id = "buy house")), /project 1 has no valid id/);
+    assert.throws(broken((c) => (c.projects[1].id = "buyhouse")), /two projects have the same id/);
     assert.throws(broken((c) => (c.projects[0].prod.processes = ["buy-house; rm -rf /"])), /processes/);
     assert.throws(broken((c) => (c.projects[0].prod.deploy = "pnpm build")), /deploy/);
-    assert.throws(broken((c) => (c.projects[0].dev.dir = "projets/buyhouse")), /chemin absolu/);
-    assert.throws(broken((c) => (c.devUser = "root;")), /comptes Unix/);
+    assert.throws(broken((c) => (c.projects[0].dev.dir = "projets/buyhouse")), /buyhouse: dev\.dir is an absolute path/);
+    assert.throws(broken((c) => (c.devUser = "root;")), /devUser and prodUser: Unix account names/);
   });
 });
 
@@ -108,13 +108,13 @@ describe("les projets pour l'app", () => {
   });
 
   it("l'un qui échoue n'empêche pas l'autre : les sites gardent leurs noms, en état inconnu", async () => {
-    fake.set("fail", "prod", "etat", "PM2 ne répond pas.");
+    fake.set("fail", "prod", "etat", "PM2 isn't responding.");
     fake.set("crash", "dev", "etat", "");
     try {
       const { status, data } = await b.call("/projects");
       assert.equal(status, 200);
-      assert.equal(data.prodError, "PM2 ne répond pas.");
-      assert.equal(data.devError, "Le serveur a répondu sans qu'on le comprenne.");
+      assert.equal(data.prodError, "Can't reach the live sites of the server.");
+      assert.equal(data.devError, "Can't reach the working copies of the server.");
       assert.deepEqual(data.projects[0].prod.processes.map((p: any) => [p.name, p.status]), [["buy-house", "unknown"]]);
       assert.equal(data.projects[0].dev, null);
       assert.deepEqual(data.devProcesses, []);
@@ -145,18 +145,18 @@ describe("les projets pour l'app", () => {
     assert.deepEqual(calls().at(-1), { mode: "dev", action: "pousser", args: ["buyhouse"], input: null });
 
     // Un échec du script : sa phrase, et une ligne « Échec ».
-    fake.set("fail", "dev", "pousser", "Le dépôt refuse la branche.");
+    fake.set("fail", "dev", "pousser", "The repository refuses the branch.");
     const refused = await post("/projects/buyhouse/push");
     fake.set("fail", "dev", "pousser", null);
     assert.equal(refused.status, 409);
-    assert.equal(refused.data.error.message, "Le dépôt refuse la branche.");
+    assert.equal(refused.data.error.message, "The repository refuses the branch.");
 
     let lines: any[] = [];
     await until(async () => (lines = await journal()).length >= 4, 3000);
     assert.deepEqual(lines.map((l) => [l.summary, l.decision, l.agentId]).reverse().slice(0, 4), [
-      ["Tu as annulé les changements de « src/mon fichier.ts » (copie de travail de Buy House)", "changed", undefined],
-      ["Tu as enregistré un commit (copie de travail de Buy House)", "changed", undefined],
-      ["Tu as poussé la branche (copie de travail de Buy House)", "changed", undefined],
+      ["You undid the changes to “src/mon fichier.ts” (working copy of Buy House)", "changed", undefined],
+      ["You made a commit (working copy of Buy House)", "changed", undefined],
+      ["You pushed the branch (working copy of Buy House)", "changed", undefined],
       ["Échec : pousser la branche (copie de travail de Buy House)", "failed", undefined],
     ]);
     assert.equal(lines.find((l) => l.summary.includes("commit")).detail.title, "Un titre plus clair");
@@ -191,14 +191,14 @@ describe("les projets pour l'app", () => {
     assert.deepEqual(calls().at(-1), { mode: "dev", action: "arreter", args: ["buyhouse-dev"], input: null });
 
     const logs = await b.call("/projects/buyhouse/processes/buy-house/logs?lines=50");
-    assert.deepEqual(logs.data, { out: "GET / 200\nlignes demandées : 50", err: "Avertissement : lent" });
+    assert.deepEqual(logs.data, { out: "GET / 200\nlines requested: 50", err: "Warning: slow" });
     await b.call("/projects/buyhouse/processes/buy-house/logs?lines=9999");
     assert.deepEqual(calls().at(-1)?.args, ["buy-house", "500"]);
     await b.call("/projects/buyhouse/processes/buy-house/logs?lines=abc");
     assert.deepEqual(calls().at(-1)?.args, ["buy-house", "200"]);
 
-    await until(async () => (await journal()).some((l) => l.summary === "Tu as arrêté buyhouse-dev (copie de travail de Buy House)"), 3000);
-    assert.ok((await journal()).some((l) => l.summary === "Tu as redémarré buy-house (Buy House)"));
+    await until(async () => (await journal()).some((l) => l.summary === "You stopped buyhouse-dev (working copy of Buy House)"), 3000);
+    assert.ok((await journal()).some((l) => l.summary === "You restarted buy-house (Buy House)"));
   });
 
   it("la mise en ligne répond tout de suite (202), une seule à la fois, et sa fin se lit dans GET /projects", async () => {
@@ -217,7 +217,7 @@ describe("les projets pour l'app", () => {
       assert.deepEqual(deploy.steps.map((s: any) => [s.command, s.code]), [["git pull --ff-only", 0], ["pnpm install --frozen-lockfile", 0], ["pnpm build", 0]]);
       assert.equal(calls().filter((c) => c.action === "mettre-en-ligne").length, 1);
       assert.deepEqual(calls().find((c) => c.action === "mettre-en-ligne")?.args, ["buyhouse"]);
-      await until(async () => (await journal()).some((l) => l.summary === "Tu as mis en ligne Buy House"), 3000);
+      await until(async () => (await journal()).some((l) => l.summary === "You deployed Buy House"), 3000);
     } finally {
       fake.set("slow", "prod", "mettre-en-ligne", null);
     }
@@ -255,21 +255,21 @@ describe("le serveur MCP orion-projets", () => {
 
   it("projets_liste et projet_journal lisent sans rien demander", async () => {
     const list = text(await tool("projets_liste"));
-    assert.match(list, /^Buy House \(id buyhouse, dépôt exemple\/buyhouse\) · https:\/\/buyhouse\.example\.com$/m);
-    assert.match(list, /- En ligne : buy-house en marche depuis 2 h \(3 redémarrages, 1,5 % de processeur, 118 Mo\)\./);
-    assert.match(list, /- Ta copie : \/home\/dev\/projets\/buyhouse, port 4101 · branche orion\/titre, abc1234 Un titre plus clair, 1 commit d'avance, 0 de retard · 2 fichiers changés : M src\/a\.ts \(\+3 −1\), \? src\/nouveau\.ts \(\+10 −0\)\./);
-    assert.match(list, /- Mise en ligne : git pull --ff-only → pnpm install --frozen-lockfile → pnpm build\./);
-    assert.match(list, /^Notes \(id notes, dépôt exemple\/notes\)\n- Rien en ligne sur ce serveur\./m);
-    assert.match(list, /Les process de tes copies \(PM2 du compte dev\) : buyhouse-dev en marche/);
+    assert.match(list, /^Buy House \(id buyhouse, repository exemple\/buyhouse\) · https:\/\/buyhouse\.example\.com$/m);
+    assert.match(list, /- Live: buy-house running for 2 h \(3 restarts, 1\.5% CPU, 118 MB\)\./);
+    assert.match(list, /- Your copy: \/home\/dev\/projets\/buyhouse, port 4101 · branch orion\/titre, abc1234 Un titre plus clair, 1 commit ahead, 0 behind · 2 changed files: M src\/a\.ts \(\+3 −1\), \? src\/nouveau\.ts \(\+10 −0\)\./);
+    assert.match(list, /- Deployment: git pull --ff-only → pnpm install --frozen-lockfile → pnpm build\./);
+    assert.match(list, /^Notes \(id notes, repository exemple\/notes\)\n- Nothing live on this server\./m);
+    assert.match(list, /The processes of your copies \(PM2 of the dev account\): buyhouse-dev running/);
 
     const logs = await tool("projet_journal", { projet: "buyhouse", process: "buy-house", lignes: 20 });
     assert.equal(logs.isError, undefined);
-    assert.match(text(logs), /Le journal de buy-house \(site en ligne de Buy House\)[\s\S]*Sortie :\nGET \/ 200\nlignes demandées : 20[\s\S]*Erreurs :\nAvertissement : lent/);
-    assert.match(text(await tool("projet_journal", { projet: "buyhouse", process: "buyhouse-dev" })), /ta copie de Buy House[\s\S]*prêt sur 127\.0\.0\.1:4101/);
+    assert.match(text(logs), /The log of buy-house \(live site of Buy House\)[\s\S]*Output:\nGET \/ 200\nlines requested: 20[\s\S]*Errors:\nWarning: slow/);
+    assert.match(text(await tool("projet_journal", { projet: "buyhouse", process: "buyhouse-dev" })), /your copy of Buy House[\s\S]*ready on 127\.0\.0\.1:4101/);
 
     const unknown = await tool("projet_journal", { projet: "inconnu", process: "x" });
     assert.equal(unknown.isError, true);
-    assert.equal(text(unknown), "Ce projet n'existe pas sur ce serveur. Les projets : buyhouse, notes.");
+    assert.equal(text(unknown), "This project doesn't exist on this server. The projects: buyhouse, notes.");
     assert.equal((await latest("access")).length, 0, "lire ne montre aucune carte");
   });
 
@@ -279,18 +279,18 @@ describe("le serveur MCP orion-projets", () => {
     const card = await pendingAccess();
     assert.deepEqual(
       { kind: card.kind, app: card.app, appName: card.appName, summary: card.summary, agentName: card.agentName, conversationId: card.conversationId, choices: card.choices },
-      { kind: "write", app: "projets", appName: "Buy House", summary: "redémarrer buy-house", agentName: "Dev", conversationId, choices: ["once", "deny"] },
+      { kind: "write", app: "projets", appName: "Buy House", summary: "restart buy-house", agentName: "Dev", conversationId, choices: ["once", "deny"] },
     );
     assert.deepEqual(card.actions, [
       {
         tool: "projet_site",
         kind: "write",
-        label: "Redémarrer buy-house",
+        label: "Restart buy-house",
         fields: [
-          { label: "Projet", value: "Buy House" },
+          { label: "Project", value: "Buy House" },
           { label: "Process", value: "buy-house" },
-          { label: "Action", value: "Redémarrer" },
-          { label: "Adresse", value: "https://buyhouse.example.com" },
+          { label: "Action", value: "Restart" },
+          { label: "Address", value: "https://buyhouse.example.com" },
         ],
       },
     ]);
@@ -300,11 +300,11 @@ describe("le serveur MCP orion-projets", () => {
     assert.equal((await b.call(`/access/${card.id}`, { decision: "once" })).status, 200);
     const result = await pending;
     assert.equal(result.isError, undefined);
-    assert.match(text(result), /^C'est fait : buy-house redémarré\. Maintenant : buy-house en marche depuis 2 h \(4 redémarrages/);
+    assert.match(text(result), /^Done: buy-house restarted\. Now: buy-house running for 2 h \(4 restarts/);
     assert.deepEqual(calls().at(-1), { mode: "prod", action: "redemarrer", args: ["buy-house"], input: null });
     let line: any;
     await until(async () => (line = (await journal()).find((l) => l.agentId === agentId)) !== undefined, 3000);
-    assert.deepEqual([line.agentName, line.summary, line.decision, line.rule, line.conversationId], ["Dev", "a redémarré buy-house (Buy House)", "approved", "card", conversationId]);
+    assert.deepEqual([line.agentName, line.summary, line.decision, line.rule, line.conversationId], ["Dev", "restarted buy-house (Buy House)", "approved", "card", conversationId]);
   });
 
   it("projet_mettre_en_ligne : la carte montre les étapes ; un refus ne fait rien, un accord met en ligne", async () => {
@@ -313,33 +313,33 @@ describe("le serveur MCP orion-projets", () => {
     const card = await pendingAccess();
     assert.equal(card.summary, "mettre en ligne Buy House");
     assert.deepEqual(card.actions[0].fields, [
-      { label: "Projet", value: "Buy House" },
-      { label: "Étape 1", value: "git pull --ff-only" },
-      { label: "Étape 2", value: "pnpm install --frozen-lockfile" },
-      { label: "Étape 3", value: "pnpm build" },
+      { label: "Project", value: "Buy House" },
+      { label: "Step 1", value: "git pull --ff-only" },
+      { label: "Step 2", value: "pnpm install --frozen-lockfile" },
+      { label: "Step 3", value: "pnpm build" },
       { label: "Process", value: "buy-house" },
-      { label: "Adresse", value: "https://buyhouse.example.com" },
+      { label: "Address", value: "https://buyhouse.example.com" },
     ]);
     await b.call(`/access/${card.id}`, { decision: "deny" });
     const no = await refused;
-    assert.match(text(no), /^Rien n'a été fait : l'utilisateur a refusé de mettre en ligne Buy House\. Ne réessaie pas/);
+    assert.match(text(no), /^Nothing was done: the user declined to let you mettre en ligne Buy House\. Don't try again; tell them, and ask them how they want to proceed\./);
     assert.equal(calls().length, before);
 
     const approved = tool("projet_mettre_en_ligne", { projet: "buyhouse" });
     await b.call(`/access/${(await pendingAccess()).id}`, { decision: "once" });
     const yes = await approved;
     assert.equal(yes.isError, undefined);
-    assert.match(text(yes), /^Mise en ligne de Buy House réussie \(\d+ s\)\.\n- \[ok\] git pull --ff-only\n- \[ok\] pnpm install --frozen-lockfile\n- \[ok\] pnpm build$/);
+    assert.match(text(yes), /^Deployment of Buy House succeeded \(\d+ s\)\.\n- \[ok\] git pull --ff-only\n- \[ok\] pnpm install --frozen-lockfile\n- \[ok\] pnpm build$/);
     assert.deepEqual(calls().at(-1), { mode: "prod", action: "mettre-en-ligne", args: ["buyhouse"], input: null });
 
     // Une étape qui échoue : l'agent le lit, avec la fin de sa sortie.
-    fake.set("fail", "prod", "mettre-en-ligne", "La construction a échoué.");
+    fake.set("fail", "prod", "mettre-en-ligne", "The build failed.");
     const broken = tool("projet_mettre_en_ligne", { projet: "buyhouse" });
     await b.call(`/access/${(await pendingAccess()).id}`, { decision: "once" });
     const failed = await broken;
     fake.set("fail", "prod", "mettre-en-ligne", null);
     assert.equal(failed.isError, true);
-    assert.match(text(failed), /^La mise en ligne de Buy House a échoué : La construction a échoué\.\n- \[échec, code 1\] pnpm build\n\nLa fin de la sortie de « pnpm build » :\nErreur de type dans src\/a\.ts$/);
+    assert.match(text(failed), /^The deployment of Buy House failed: The build failed\.\n- \[failed, code 1\] pnpm build\n\nThe end of the output of “pnpm build”:\nType error in src\/a\.ts$/);
 
     let lines: string[][] = [];
     await until(async () => (lines = (await journal()).filter((l) => l.agentId === agentId).map((l) => [l.summary, l.decision])).length >= 4, 3000);
@@ -353,37 +353,37 @@ describe("le serveur MCP orion-projets", () => {
   it("sans réponse à temps, rien n'est fait ; un process de la copie ou une action inconnue : pas de carte", async () => {
     const before = calls().length;
     const late = await tool("projet_site", { projet: "buyhouse", process: "buy-house", action: "arreter" });
-    assert.match(text(late), /^Rien n'a été fait : l'utilisateur n'a pas répondu à temps pour arrêter buy-house\./);
+    assert.match(text(late), /^Nothing was done: the user didn't answer in time to let you stop buy-house\. Don't try again on your own; tell them it's waiting for their approval in Orion\./);
     assert.equal((await latest("access")).filter((a) => a.state === "expired").length, 1);
     assert.equal(calls().length, before);
 
     const cards = (await latest("access")).length;
     const copy = await tool("projet_site", { projet: "buyhouse", process: "buyhouse-dev", action: "redemarrer" });
     assert.equal(copy.isError, true);
-    assert.match(text(copy), /« buyhouse-dev » n'est pas un site en ligne de Buy House\. Ses process en ligne : buy-house\. Les process de ta copie se gèrent avec PM2/);
-    assert.match(text(await tool("projet_site", { projet: "buyhouse", process: "buy-house", action: "supprimer" })), /demarrer, arreter ou redemarrer/);
-    assert.match(text(await tool("projet_mettre_en_ligne", { projet: "notes" })), /Notes n'a pas de mise en ligne prévue/);
+    assert.match(text(copy), /“buyhouse-dev” isn't a live site of Buy House\. Its live processes: buy-house\. The processes of your copy are managed with PM2 in your terminal\./);
+    assert.match(text(await tool("projet_site", { projet: "buyhouse", process: "buy-house", action: "supprimer" })), /action: demarrer \(start\), arreter \(stop\) or redemarrer \(restart\)\./);
+    assert.match(text(await tool("projet_mettre_en_ligne", { projet: "notes" })), /Notes has no deployment planned on this server: tell the user\./);
     assert.equal((await latest("access")).length, cards);
     assert.equal(calls().length, before);
   });
 });
 
 describe("les règles de l'agent Dev", () => {
-  const DEV_RULES = /Ton terminal est le compte `dev` du serveur : le réseau marche, pas de sudo/;
+  const DEV_RULES = /Your terminal is the server's `dev` account: the network works, no sudo/;
 
   it("un run du profil des projets reçoit les règles du développeur ; les autres, celles du bac à sable", async () => {
     const dev = await b.request("POST", "/p/lea/v1/runs", { input: "Change le titre", session_id: "s-dev-1", instructions: "Tu es Dev." }, PROFILE_KEY);
     assert.equal(dev.status, 202);
     const devRun = b.hermes.runs.find((r) => r.session === "s-dev-1")!;
     assert.equal(devRun.guarded, false, "pas les règles de tous");
-    assert.ok(devRun.received.startsWith("Règles de la plateforme OrionSpace."));
+    assert.ok(devRun.received.startsWith("OrionSpace platform rules."));
     assert.match(devRun.received, DEV_RULES);
-    assert.match(devRun.received, /  - buyhouse : Buy House, dépôt exemple\/buyhouse, dans \/home\/dev\/projets\/buyhouse, port 4101\n  - notes : Notes/);
+    assert.match(devRun.received, /  - buyhouse: Buy House, repository exemple\/buyhouse, in \/home\/dev\/projets\/buyhouse, port 4101\n  - notes: Notes/);
     assert.match(devRun.received, /projets_liste[\s\S]*projet_mettre_en_ligne/);
-    assert.match(devRun.received, /branche orion\/<sujet-court>/);
-    assert.match(devRun.received, /```orion-changes contenant \{"projet":"<id>"\}/);
-    assert.match(devRun.received, /N'y ouvre jamais d'adresse file:\/\//);
-    assert.doesNotMatch(devRun.received, /bac à sable/);
+    assert.match(devRun.received, /an orion\/<short-topic> branch/);
+    assert.match(devRun.received, /```orion-changes block containing \{"projet":"<id>"\}/);
+    assert.match(devRun.received, /Never open a file:\/\/, chrome:\/\//);
+    assert.doesNotMatch(devRun.received, /sandbox/);
     assert.match(devRun.received, /\n\nTu es Dev\.$/);
 
     const main = await b.request("POST", "/v1/runs", { input: "Bonjour", session_id: "s-main-1" });
@@ -422,7 +422,7 @@ describe("éteint", () => {
       await b.request("POST", "/p/lea/v1/runs", { input: "Bonjour", session_id: session }, PROFILE_KEY);
       assert.equal(b.hermes.runs.find((r) => r.session === session)?.guarded, true, label);
     }
-    assert.match(b.logs(), /illisible\.json ne se lit pas/);
-    assert.match(b.logs(), /il manque PROJECTS_SSH_KEY_PROD et PROJECTS_SSH_KEY_DEV/);
+    assert.match(b.logs(), /illisible\.json can't be read/);
+    assert.match(b.logs(), /PROJECTS_SSH_KEY_PROD and PROJECTS_SSH_KEY_DEV are missing/);
   });
 });

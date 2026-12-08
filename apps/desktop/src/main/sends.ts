@@ -100,7 +100,7 @@ export async function decideSend(id: string, decision: "send" | "cancel"): Promi
     signal: AbortSignal.timeout(120_000),
   });
   const data = (await res.json().catch(() => ({}))) as { send?: Omit<HeldSend, "id">; error?: { message?: string } };
-  if (!res.ok || !data.send) throw new Error(data.error?.message ?? "Ta décision n'est pas arrivée au serveur. Réessaie.");
+  if (!res.ok || !data.send) throw new Error(data.error?.message ?? "Your decision didn't reach the server. Try again.");
   const send = { ...data.send, id };
   putSend(send);
   return send;
@@ -110,10 +110,10 @@ export async function decideSend(id: string, decision: "send" | "cancel"): Promi
 export function notifySend(send: HeldSend, show: () => void): void {
   if (!Notification.isSupported()) return;
   const first = send.previews[0];
-  const what = first?.action === "message" ? "un message" : first?.action === "post" ? "une publication" : "un mail";
+  const what = first?.action === "message" ? "a message" : first?.action === "post" ? "a post" : "an email";
   const n = new Notification({
-    title: `${send.agentName ?? "Ton agent"} veut envoyer ${what}`,
-    body: [first?.to.length ? `À ${first.to.join(", ")}` : "", first?.subject ? `« ${first.subject} »` : ""].filter(Boolean).join(" : ") || "Vérifie-le avant qu'il parte.",
+    title: `${send.agentName ?? "Your agent"} wants to send ${what}`,
+    body: [first?.to.length ? `To ${first.to.join(", ")}` : "", first?.subject ? `“${first.subject}”` : ""].filter(Boolean).join(": ") || "Check it before it goes out.",
   });
   n.on("click", show);
   n.show();

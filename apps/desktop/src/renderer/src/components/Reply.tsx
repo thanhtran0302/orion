@@ -33,7 +33,7 @@ export const AsideContext = createContext<{ open: () => void; ask: (input: Aside
 /** Fourni par une conversation directe (ticket #24) : « Continuer dans un fil » à partir de ce message. */
 export const ThreadContext = createContext<((messageId: string) => void) | null>(null);
 
-export const TONE_LABELS: Record<AsideTone, string> = { simple: "Plus simple", polite: "Plus poli", direct: "Plus direct", warm: "Plus chaleureux" };
+export const TONE_LABELS: Record<AsideTone, string> = { simple: "Simpler", polite: "More polite", direct: "More direct", warm: "Warmer" };
 const TONES = Object.keys(TONE_LABELS) as AsideTone[];
 
 const EXCERPT = 600;
@@ -67,8 +67,8 @@ export function MessageActions({ message, text = message.text }: { message: Chat
         <button
           onClick={() => reply({ messageId: message.id, agentId: message.agentId, excerpt: excerptOf(message.text) })}
           className={ACTION}
-          aria-label="Répondre à ce message"
-          title="Répondre"
+          aria-label="Reply to this message"
+          title="Reply"
         >
           <Reply size={15} />
         </button>
@@ -89,8 +89,8 @@ function ListenButton({ message, text }: { message: ChatMessage; text: string })
     <button
       onClick={() => (reading ? stopListening() : listen(message, text, voice))}
       className={ACTION}
-      aria-label={reading ? "Arrêter la lecture" : "Écouter ce message"}
-      title={reading ? "Arrêter la lecture" : "Écouter"}
+      aria-label={reading ? "Stop reading" : "Listen to this message"}
+      title={reading ? "Stop reading" : "Listen"}
     >
       {reading ? <CircleStop size={15} /> : <Volume2 size={15} />}
     </button>
@@ -113,8 +113,8 @@ export function CopyButton({ text, rich = false, className = ACTION }: { text: s
         setTimeout(() => setCopied(false), 1500);
       }}
       className={className}
-      aria-label={copied ? "Message copié" : "Copier le message"}
-      title={copied ? "Copié" : "Copier"}
+      aria-label={copied ? "Message copied" : "Copy the message"}
+      title={copied ? "Copied" : "Copy"}
     >
       {copied ? <Check size={15} /> : <Copy size={15} />}
     </button>
@@ -202,19 +202,19 @@ export function SelectionToolbar({ container }: { container: RefObject<HTMLEleme
 
   // iPhone : « Plus… » garde le passage dans une feuille (toucher la barre efface la sélection).
   const moreSheet = more && aside && (
-    <Sheet label="Passage sélectionné" role="menu" onClose={() => setMore(null)}>
+    <Sheet label="Selected passage" role="menu" onClose={() => setMore(null)}>
       {(close) => (
         <div className="px-2 pb-1">
           <p className="mb-2 line-clamp-2 px-3 text-[13px] text-muted">{more.text}</p>
           <MenuItem
             icon={Shrink}
-            label="Raccourcir"
+            label="Shorten"
             onClick={() => {
               aside.ask({ agentId: more.agentId, selection: { text: more.text, action: "shorten" } });
               close();
             }}
           />
-          <MenuLabel>Changer le ton</MenuLabel>
+          <MenuLabel>Change the tone</MenuLabel>
           {TONES.map((tone) => (
             <MenuItem
               key={tone}
@@ -227,7 +227,7 @@ export function SelectionToolbar({ container }: { container: RefObject<HTMLEleme
           ))}
           <MenuItem
             icon={Copy}
-            label="Copier"
+            label="Copy"
             onClick={() => {
               void copy(more.text).then((ok) => ok && haptic("selection"));
               close();
@@ -257,13 +257,13 @@ export function SelectionToolbar({ container }: { container: RefObject<HTMLEleme
       <div
         data-selection-toolbar
         role="toolbar"
-        aria-label="Texte sélectionné"
+        aria-label="Selected text"
         style={{ left: selected.left, top: selected.top, transform: `translate(-50%, ${selected.below ? "0" : "-100%"})` }}
         className="pop-in fixed z-50 flex items-center gap-0.5 rounded-full bg-surface p-1 text-text shadow-pop"
       >
         {tones ? (
           <>
-            <button onMouseDown={keep} onClick={() => setTones(false)} className="touch-target rounded-full p-1.5 text-muted hover:bg-hover hover:text-text" aria-label="Retour">
+            <button onMouseDown={keep} onClick={() => setTones(false)} className="touch-target rounded-full p-1.5 text-muted hover:bg-hover hover:text-text" aria-label="Back">
               <ChevronLeft size={15} />
             </button>
             {TONES.map((tone) => (
@@ -283,14 +283,14 @@ export function SelectionToolbar({ container }: { container: RefObject<HTMLEleme
                   done();
                 }}
                 className={item}
-                title="Mettre ce passage dans ton message, pour y répondre"
+                title="Put this passage in your message, to reply to it"
               >
-                <TextQuote size={14} /> Citer
+                <TextQuote size={14} /> Quote
               </button>
             )}
             {withAside && (
               <button onMouseDown={keep} onClick={() => act("explain")} className={item}>
-                <Lightbulb size={14} /> Expliquer
+                <Lightbulb size={14} /> Explain
               </button>
             )}
             {withAside && isIOS ? (
@@ -301,19 +301,19 @@ export function SelectionToolbar({ container }: { container: RefObject<HTMLEleme
                   done();
                 }}
                 className={item}
-                aria-label="Plus d'actions sur ce passage"
+                aria-label="More actions on this passage"
               >
-                <Ellipsis size={14} /> Plus…
+                <Ellipsis size={14} /> More…
               </button>
             ) : (
               <>
                 {withAside && (
                   <>
                     <button onMouseDown={keep} onClick={() => act("shorten")} className={item}>
-                      <Shrink size={14} /> Raccourcir
+                      <Shrink size={14} /> Shorten
                     </button>
                     <button onMouseDown={keep} onClick={() => setTones(true)} className={item} aria-haspopup="menu">
-                      Ton <ChevronDown size={13} />
+                      Tone <ChevronDown size={13} />
                     </button>
                   </>
                 )}
@@ -326,7 +326,7 @@ export function SelectionToolbar({ container }: { container: RefObject<HTMLEleme
                   }}
                   className={item}
                 >
-                  {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copié" : "Copier"}
+                  {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
                 </button>
               </>
             )}
@@ -346,10 +346,10 @@ export function ReplyPreview({ reply, onCancel }: { reply: ReplyTo; onCancel: ()
     <div className="flex items-start gap-2.5 px-4 pt-3">
       <Reply size={15} className="mt-0.5 shrink-0 text-accent" />
       <div className="min-w-0 flex-1 border-l-2 border-accent pl-2.5">
-        <p className="text-[12px] font-medium text-muted">Répondre à {agent?.name ?? "Orion"}</p>
+        <p className="text-[12px] font-medium text-muted">Replying to {agent?.name ?? "Orion"}</p>
         <p className="line-clamp-2 text-[13px] whitespace-pre-line text-muted">{reply.excerpt}</p>
       </div>
-      <button onClick={onCancel} className="touch-target shrink-0 rounded-full p-1 text-faint hover:bg-hover hover:text-text ios:-mt-2.5 ios:-mr-2" aria-label="Ne plus répondre à ce message" title="Annuler (Échap)">
+      <button onClick={onCancel} className="touch-target shrink-0 rounded-full p-1 text-faint hover:bg-hover hover:text-text ios:-mt-2.5 ios:-mr-2" aria-label="Stop replying to this message" title="Cancel (Esc)">
         <X size={14} />
       </button>
     </div>
@@ -361,7 +361,7 @@ export function ReplyQuote({ reply }: { reply: ReplyTo }) {
   const agent = useAgent(reply.agentId);
   const show = () => void flashMessage(reply.messageId);
   return (
-    <button onClick={show} className="flex max-w-[75%] items-start gap-1.5 rounded-2xl px-3 py-1.5 text-left text-[12px] text-muted hover:bg-hover" title="Voir le message">
+    <button onClick={show} className="flex max-w-[75%] items-start gap-1.5 rounded-2xl px-3 py-1.5 text-left text-[12px] text-muted hover:bg-hover" title="Show the message">
       <Reply size={13} className="mt-0.5 shrink-0" />
       <span className="line-clamp-2 min-w-0">
         <span className="font-medium text-text">{agent?.name ?? "Orion"}</span> · {reply.excerpt}
@@ -492,19 +492,19 @@ export function MessageSheet({
   // Une réponse qui n'a pas encore de texte : seulement « Arrêter ».
   const written = Boolean(message.text.trim());
   return (
-    <Sheet label={`Réponse de ${name}`} role="menu" onClose={onClose}>
+    <Sheet label={`${name}'s reply`} role="menu" onClose={onClose}>
       {(close) => (
         <div className="px-2 pb-1">
           {/* Une marge, pas un espacement intérieur : la troisième ligne se verrait dans l'espacement. */}
           <p className="mb-2 line-clamp-2 px-3 text-[13px] text-muted">
-            <span className="font-medium text-text">{name}</span> · {written ? excerptOf(message.text) : "en train de répondre"}
+            <span className="font-medium text-text">{name}</span> · {written ? excerptOf(message.text) : "replying"}
           </p>
           {/* Réagir sans rien écrire : rien ne part à l'agent sur le moment. */}
           {written && message.status !== "running" && <ReactionPicker message={message} onDone={close} className="mb-1 justify-between px-1" />}
           {onPause && (
             <MenuItem
               icon={CirclePause}
-              label={`Arrêter ${name}`}
+              label={`Stop ${name}`}
               onClick={() => {
                 onPause();
                 close();
@@ -515,7 +515,7 @@ export function MessageSheet({
             <>
               <MenuItem
                 icon={reading ? CircleStop : Volume2}
-                label={reading ? "Arrêter la lecture" : "Écouter"}
+                label={reading ? "Stop reading" : "Listen"}
                 onClick={() => {
                   if (reading) stopListening();
                   else listen(message, shown, agent?.voice);
@@ -525,7 +525,7 @@ export function MessageSheet({
               {onReply && (
                 <MenuItem
                   icon={Reply}
-                  label="Répondre"
+                  label="Reply"
                   onClick={() => {
                     onReply({ messageId: message.id, agentId: message.agentId, excerpt: excerptOf(message.text) });
                     close();
@@ -534,7 +534,7 @@ export function MessageSheet({
               )}
               <MenuItem
                 icon={Copy}
-                label="Copier"
+                label="Copy"
                 onClick={() => {
                   void copier.rich(shown).then((ok) => ok && haptic("selection"));
                   close();
@@ -542,7 +542,7 @@ export function MessageSheet({
               />
               <MenuItem
                 icon={Hash}
-                label="Copier en Markdown"
+                label="Copy as Markdown"
                 onClick={() => {
                   void copier.markdown(shown).then((ok) => ok && haptic("selection"));
                   close();
@@ -550,7 +550,7 @@ export function MessageSheet({
               />
               <MenuItem
                 icon={TextSelect}
-                label="Sélectionner le texte"
+                label="Select text"
                 onClick={() => {
                   onSelectText();
                   close();
@@ -572,7 +572,7 @@ export function MessageSheet({
           {aside && (
             <MenuItem
               icon={MessageCircleQuestion}
-              label="Question à côté…"
+              label="Side question…"
               onClick={() => {
                 aside.open();
                 close();
@@ -582,7 +582,7 @@ export function MessageSheet({
           {thread && written && message.status !== "running" && (
             <MenuItem
               icon={GitBranch}
-              label="Continuer dans un fil"
+              label="Continue in a thread"
               onClick={() => {
                 thread(message.id);
                 close();
@@ -635,15 +635,15 @@ export function MessageMenu({ message, x, y, onReply, onClose }: { message: Chat
   };
   return createPortal(
     <div ref={box} className="fixed z-50" style={at}>
-      <Menu onClose={onClose} className="top-0 left-0" label={assistant ? `Réponse de ${agent?.name ?? "Orion"}` : "Ton message"}>
+      <Menu onClose={onClose} className="top-0 left-0" label={assistant ? `${agent?.name ?? "Orion"}'s reply` : "Your message"}>
         {assistant && message.text.trim() && message.status !== "running" && <ReactionPicker message={message} onDone={onClose} className="mb-1 justify-between border-b border-border pb-1" />}
-        <MenuItem icon={Copy} label="Copier" onClick={act(() => void copier.rich(shown))} />
-        <MenuItem icon={Hash} label="Copier en Markdown" onClick={act(() => void copier.markdown(shown))} />
-        {assistant && onReply && <MenuItem icon={Reply} label="Répondre" onClick={act(() => onReply({ messageId: message.id, agentId: message.agentId, excerpt: excerptOf(message.text) }))} />}
-        {assistant && <MenuItem icon={reading ? CircleStop : Volume2} label={reading ? "Arrêter la lecture" : "Écouter"} onClick={act(() => (reading ? stopListening() : listen(message, shown, agent?.voice)))} />}
-        {assistant && aside && <MenuItem icon={MessageCircleQuestion} label="Question à côté…" onClick={act(() => aside.open())} />}
+        <MenuItem icon={Copy} label="Copy" onClick={act(() => void copier.rich(shown))} />
+        <MenuItem icon={Hash} label="Copy as Markdown" onClick={act(() => void copier.markdown(shown))} />
+        {assistant && onReply && <MenuItem icon={Reply} label="Reply" onClick={act(() => onReply({ messageId: message.id, agentId: message.agentId, excerpt: excerptOf(message.text) }))} />}
+        {assistant && <MenuItem icon={reading ? CircleStop : Volume2} label={reading ? "Stop reading" : "Listen"} onClick={act(() => (reading ? stopListening() : listen(message, shown, agent?.voice)))} />}
+        {assistant && aside && <MenuItem icon={MessageCircleQuestion} label="Side question…" onClick={act(() => aside.open())} />}
         {learnIn && <MenuItem icon={LEARN_ICON} label={LEARN_LABEL} onClick={act(() => learnFrom(learnIn, message, excerptOf(message.text)))} />}
-        {thread && !message.outbox && <MenuItem icon={GitBranch} label="Continuer dans un fil" onClick={act(() => thread(message.id))} />}
+        {thread && !message.outbox && <MenuItem icon={GitBranch} label="Continue in a thread" onClick={act(() => thread(message.id))} />}
       </Menu>
     </div>,
     document.body,

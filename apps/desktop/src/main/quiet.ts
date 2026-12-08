@@ -13,24 +13,24 @@ const WAIT_MS = 240_000;
 /** Une tâche courte, hors de toute conversation : la session est supprimée ensuite. Renvoie les messages de la session. */
 export async function quietTask(client: HermesClient, task: string): Promise<SessionMessage[]> {
   const session = `orion-tache-${randomUUID().slice(0, 8)}`;
-  const text = `Tâche technique pour l'app Orion, invisible pour l'utilisateur : fais exactement ce qui est demandé, rien d'autre, puis réponds seulement OK.\n\n${task}`;
+  const text = `Technical task for the Orion app, invisible to the user: do exactly what is asked, nothing else, then reply only OK.\n\n${task}`;
   try {
     const run = await client.createRun({ text }, session, randomUUID());
-    if (!run.run_id) throw new Error("Le serveur n'a pas lancé la tâche.");
+    if (!run.run_id) throw new Error("The server didn't start the task.");
     const deadline = Date.now() + WAIT_MS;
     for (;;) {
       await new Promise((r) => setTimeout(r, 1000));
       const state = await client.getRun(run.run_id);
       if (state.status && TERMINAL.has(state.status)) {
-        if (state.status !== "completed") throw new Error("L'agent n'a pas pu terminer. Réessaie dans un instant.");
+        if (state.status !== "completed") throw new Error("The agent couldn't finish. Try again in a moment.");
         break;
       }
       if (state.pending_controls?.length || Date.now() > deadline) {
         await client.stop(run.run_id).catch(() => {});
         throw new Error(
           state.pending_controls?.length
-            ? "L'agent demande une autorisation pour ça. Réessaie depuis une conversation."
-            : "L'agent est très occupé en ce moment (une autre tâche tourne sans doute). Réessaie dans un instant.",
+            ? "The agent is asking for permission for this. Try again from a conversation."
+            : "The agent is very busy right now (another task is probably running). Try again in a moment.",
         );
       }
     }

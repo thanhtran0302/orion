@@ -89,12 +89,12 @@ describe("les outils des appareils", () => {
   it("sans appareil à l'écoute, le dit tout de suite", async () => {
     const data = await call("device_location");
     assert.equal(data.result.isError, true);
-    assert.match(text(data), /Aucun appareil de l'utilisateur n'est joignable/);
+    assert.match(text(data), /None of the user's devices can be reached: Orion must be open on their iPhone or Mac\. Tell them to open it, then try again\./);
   });
 
   it("une recherche de contacts sans rien à chercher", async () => {
     const phone = await fakeDevice("ios-0", "iphone", ["contacts"], () => ({ ok: true, text: "rien" }));
-    assert.match(text(await call("device_contacts", {})), /Il faut ce qu'on cherche/);
+    assert.match(text(await call("device_contacts", {})), /It needs what you're looking for \(the “query” parameter\)\./);
     assert.equal(phone.received.length, 0);
     phone.close();
   });
@@ -115,16 +115,16 @@ describe("le relais vers les appareils", () => {
     assert.equal(text(await call("device_contacts", { query: "Marie", device: "iphone" })), "Position de l'iPhone (contacts)");
     mac.close();
     phone.close();
-    await until(async () => (await call("device_location")).result.content[0].text.startsWith("Aucun"));
+    await until(async () => (await call("device_location")).result.content[0].text.startsWith("None of"));
   });
 
   it("une donnée que l'utilisateur n'a pas autorisée, ou un appareil absent", async () => {
     const phone = await fakeDevice("ios-2", "iphone", ["location"], () => ({ ok: true, text: "ok" }));
     const contacts = await call("device_contacts", { query: "Marie" });
     assert.equal(contacts.result.isError, true);
-    assert.match(text(contacts), /pas autorisé ses agents à lire ses contacts sur son iPhone/);
-    assert.match(text(await call("device_location", { device: "mac" })), /Son Mac n'est pas joignable[\s\S]*son iPhone/);
-    assert.match(text(await call("device_notes", { query: "x" })), /ne se lisent que sur le Mac/);
+    assert.match(text(contacts), /The user hasn't allowed their agents to read their contacts on their iPhone\. Don't work around it: tell them they can allow it in Orion, Settings, “What your agents can read”\./);
+    assert.match(text(await call("device_location", { device: "mac" })), /Their Mac can't be reached \(Orion isn't open on it\)\. Reachable now: their iPhone\./);
+    assert.match(text(await call("device_notes", { query: "x" })), /Notes can only be read on the user's Mac, with Orion open: iOS doesn't open them to any app\./);
     assert.equal(phone.received.length, 0);
     phone.close();
   });
@@ -147,7 +147,7 @@ describe("le relais vers les appareils", () => {
 
   it("un appareil qui ne répond pas, ou qui part : le suivant prend le relais", async () => {
     const silent = await fakeDevice("ios-4", "iphone", ["contacts"], () => null);
-    assert.match(text(await call("device_contacts", { query: "a" })), /Son iPhone n'a pas répondu à temps/);
+    assert.match(text(await call("device_contacts", { query: "a" })), /Their iPhone didn't answer in time\./);
     // L'iPhone (préféré pour la position) part en pleine demande : le Mac répond.
     const leaving = await fakeDevice("ios-5", "iphone", ["location"], () => null);
     const mac = await fakeDevice("mac-5", "mac", ["location"], () => ({ ok: true, text: "Position du Mac" }));
@@ -200,15 +200,15 @@ describe("les messages du Mac", () => {
 
   it("les messages et les appels ne se lisent que sur le Mac", async () => {
     const phone = await fakeDevice("ios-m", "iphone", ["location"], () => ({ ok: true, text: "x" }));
-    assert.match(text(await call("device_messages")), /que depuis le Mac de l'utilisateur/);
-    assert.match(text(await call("device_calls", { missed: true })), /appels ne se lisent/);
-    assert.match(text(await call("device_send_message", { to: "Marie", text: "Coucou" })), /Son Mac n'est pas joignable/);
+    assert.match(text(await call("device_messages")), /Messages \(iMessage, SMS\) can only be read and sent from the user's Mac, with Orion open: iOS doesn't open them to any app\./);
+    assert.match(text(await call("device_calls", { missed: true })), /Calls can only be read and placed from the user's Mac, with Orion open: iOS doesn't open them to any app\./);
+    assert.match(text(await call("device_send_message", { to: "Marie", text: "Coucou" })), /Their Mac can't be reached \(Orion isn't open on it\)\. Reachable now: their iPhone\./);
     phone.close();
   });
 
   it("le code de connexion : seulement le Mac, avec le site de la page", async () => {
     const phone = await fakeDevice("ios-c", "iphone", ["location"], () => ({ ok: true, text: "x" }));
-    assert.match(text(await call("device_login_code", { site: "lumen-demo.fr" })), /Son Mac n'est pas joignable/);
+    assert.match(text(await call("device_login_code", { site: "lumen-demo.fr" })), /Their Mac can't be reached \(Orion isn't open on it\)\. Reachable now: their iPhone\./);
     const asks: { kind: string; args: Record<string, unknown> }[] = [];
     const mac = await fakeDevice("mac-c", "mac", ["codes"], (ask) => {
       asks.push({ kind: ask.kind, args: ask.args });
@@ -228,7 +228,7 @@ describe("les messages du Mac", () => {
     await until(async () => (await pending()).length === 1, 5000);
     const [held] = await pending();
     assert.deepEqual(held.previews, [
-      { app: "messages", action: "message", account: "iMessage, depuis ton Mac", to: ["Marie Dupont (+33 6 12 34 56 78)"], cc: [], body: long.trim(), attachments: [] },
+      { app: "messages", action: "message", account: "iMessage, from your Mac", to: ["Marie Dupont (+33 6 12 34 56 78)"], cc: [], body: long.trim(), attachments: [] },
     ]);
     assert.equal(mac.sent.length, 0, "rien n'est parti avant le feu vert");
     assert.equal((await b.call(`/sends/${held.id}`, { decision: "send" })).status, 200);
@@ -245,12 +245,12 @@ describe("les messages du Mac", () => {
     const refused = call("device_send_message", { to: "Marie", text: "Non" });
     await until(async () => (await pending()).length === 1, 5000);
     await b.call(`/sends/${(await pending())[0].id}`, { decision: "cancel" });
-    assert.match(text(await refused), /Rien n'est parti : l'utilisateur a refusé/);
+    assert.match(text(await refused), /Nothing went out: the user declined this send after seeing its preview\. Don't send it again as is; ask them what they want to change\./);
     assert.match(text(await call("device_send_message", { to: "Personne", text: "?" })), /Aucun contact ne s'appelle/);
     assert.equal((await pending()).length, 0);
 
     const late = await call("device_send_message", { to: "Marie", text: "Plus tard" });
-    assert.match(text(late), /pas donné son feu vert à temps/);
+    assert.match(text(late), /Nothing went out: the user didn't give their go-ahead in time\. The preview stays on their devices, they can send it themselves; don't send it again, just tell them it's waiting for them\./);
     const held = (await sends()).find((s) => s.state === "late" && s.previews[0].body === "Plus tard");
     assert.ok(held);
     assert.equal(mac.sent.length, 0);
@@ -310,13 +310,13 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
 
   it("des arguments qui ne vont pas : rien n'est demandé à personne", async () => {
     const phone = await changer("ios-w0", "iphone", ["reminders", "calendar", "contacts"]);
-    assert.match(text(await call("device_reminder_add", {})), /Il faut un titre/);
-    assert.match(text(await call("device_calendar_add", { title: "Dentiste" })), /Il faut le début/);
-    assert.match(text(await call("device_calendar_add", { title: "Dentiste", start: "jeudi 14h" })), /s'écrit 2026-11-06T14:00/);
-    assert.match(text(await call("device_reminder_update", { id: "iphone:R1" })), /Rien à changer/);
-    assert.match(text(await call("device_calendar_delete", {})), /Il faut l'identifiant/);
-    assert.match(text(await call("device_contact_add", { phones: ["06 12 34 56 78"] })), /au moins un prénom/);
-    assert.match(text(await call("device_contact_add", { given_name: "Paul", emails: ["paul"] })), /e-mail n'a pas la bonne forme/);
+    assert.match(text(await call("device_reminder_add", {})), /It needs a title \(“title”\)\./);
+    assert.match(text(await call("device_calendar_add", { title: "Dentiste" })), /It needs the start \(“start”\)\./);
+    assert.match(text(await call("device_calendar_add", { title: "Dentiste", start: "jeudi 14h" })), /“start” is written 2026-11-06T14:00 \(in the user's time\), or 2026-11-06 for the day only\./);
+    assert.match(text(await call("device_reminder_update", { id: "iphone:R1" })), /Nothing to change: give what changes \(the title, the time, …\)\./);
+    assert.match(text(await call("device_calendar_delete", {})), /It needs the identifier \(“id”\) given by device_calendar\./);
+    assert.match(text(await call("device_contact_add", { phones: ["06 12 34 56 78"] })), /It needs at least a first name, a last name or a company\./);
+    assert.match(text(await call("device_contact_add", { given_name: "Paul", emails: ["paul"] })), /An email address isn't in the right format\./);
     assert.equal(phone.received.length, 0);
     assert.equal((await latest("access")).length, 0);
     phone.close();
@@ -330,18 +330,18 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     assert.equal(card.kind, "write");
     assert.equal(card.agentName, "Léa");
     assert.equal(card.messageId, c.replyId);
-    assert.equal(card.summary, "ajouter un rappel");
-    assert.equal(card.appName, "Rappels de ton iPhone");
+    assert.equal(card.summary, "add a reminder");
+    assert.equal(card.appName, "Reminders on your iPhone");
     assert.deepEqual(card.choices, ["once", "conversation", "always", "deny"]);
     assert.deepEqual(card.actions, [
       {
         tool: "device_reminder_add",
         kind: "write",
-        label: "Ajouter un rappel",
+        label: "Add a reminder",
         fields: [
-          { label: "Titre", value: "Appeler la CAF" },
-          { label: "Échéance", value: "2026-11-07T09:00" },
-          { label: "Liste", value: "Perso" },
+          { label: "Title", value: "Appeler la CAF" },
+          { label: "Due", value: "2026-11-07T09:00" },
+          { label: "List", value: "Perso" },
         ],
       },
     ]);
@@ -352,10 +352,10 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     const grant = (await latest("grant")).find((g) => g.agentId === "lea");
     assert.equal(grant.toolkit, "device");
     assert.equal(grant.tool, "DEVICE_REMINDER_ADD");
-    assert.equal(grant.label, "Ajouter un rappel sur tes appareils");
+    assert.equal(grant.label, "Add a reminder on your devices");
     await until(async () => (await journal()).length > 0, 3000);
     const [entry] = await journal();
-    assert.equal(entry.summary, "a ajouté un rappel « Appeler la CAF » (Rappels de ton iPhone)");
+    assert.equal(entry.summary, "added a reminder “Appeler la CAF” (Reminders on your iPhone)");
     assert.equal(entry.decision, "approved");
     assert.equal(entry.rule, "card");
 
@@ -365,13 +365,13 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     await until(async () => (line = (await latest("access")).find((a) => a.auto)) !== undefined, 3000);
     assert.equal(line.state, "allowed");
     assert.equal(line.messageId, c.replyId);
-    assert.equal(line.auto, "ton autorisation « Ajouter un rappel sur tes appareils »");
+    assert.equal(line.auto, "your permission “Add a reminder on your devices”");
     // Un autre outil (supprimer) demande encore.
     const removal = call("device_reminder_delete", { id: "iphone:R9" });
     const again = await pendingAccess();
-    assert.equal(again.summary, "supprimer un rappel");
+    assert.equal(again.summary, "delete a reminder");
     await b.call(`/access/${again.id}`, { decision: "deny" });
-    assert.match(text(await removal), /l'utilisateur a refusé/);
+    assert.match(text(await removal), /Nothing was done: the user declined\. Don't try again; tell them, and ask them how they want to proceed\./);
     await c.done();
     phone.close();
   });
@@ -382,16 +382,16 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     const phone = await changer("ios-w2", "iphone", ["calendar"]);
     const pending = call("device_calendar_delete", { id: "iphone:EK-42:abc" });
     const card = await pendingAccess();
-    assert.equal(card.appName, "Agenda de ton iPhone");
+    assert.equal(card.appName, "Calendar on your iPhone");
     assert.deepEqual(card.actions[0].fields, [
-      { label: "Événement", value: "Dentiste" },
+      { label: "Event", value: "Dentiste" },
       { label: "Date", value: "jeu. 6 nov., 14:00–14:30" },
-      { label: "Calendrier", value: "Perso" },
+      { label: "Calendar", value: "Perso" },
     ]);
     assert.deepEqual(phone.received.map((a) => a.args), [{ action: "lookup", id: "EK-42:abc" }]);
     assert.equal(mac.received.length, 0, "le Mac, préféré d'habitude, n'est pas celui de l'identifiant");
     await b.call(`/access/${card.id}`, { decision: "deny" });
-    assert.match(text(await pending), /Rien n'a été fait : l'utilisateur a refusé/);
+    assert.match(text(await pending), /Nothing was done: the user declined\. Don't try again; tell them, and ask them how they want to proceed\./);
     assert.equal(phone.received.length, 1);
     // Introuvable : pas de carte.
     const lost = await call("device_calendar_delete", { id: "iphone:perdu" });
@@ -409,12 +409,12 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     assert.deepEqual(mac.received.map((a) => a.args), [{ action: "lookup", id: "R1" }, { action: "update", id: "R1", completed: true }]);
     let line: any;
     await until(async () => (line = (await latest("access")).find((a) => a.messageId === c.replyId)) !== undefined, 3000);
-    assert.equal(line.summary, "cocher un rappel");
-    assert.equal(line.auto, "Me demander seulement pour les envois");
+    assert.equal(line.summary, "check off a reminder");
+    assert.equal(line.auto, "Ask me only before sending");
     assert.deepEqual(line.actions[0].fields, [
-      { label: "Rappel", value: "Dentiste" },
-      { label: "Échéance", value: "jeu. 6 nov., 14:00–14:30" },
-      { label: "Liste", value: "Perso" },
+      { label: "Reminder", value: "Dentiste" },
+      { label: "Due", value: "jeu. 6 nov., 14:00–14:30" },
+      { label: "List", value: "Perso" },
     ]);
     await c.done();
     mac.close();
@@ -426,11 +426,11 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     const card = await pendingAccess();
     assert.equal(card.messageId, undefined);
     assert.deepEqual(card.choices, ["once", "deny"]);
-    assert.equal(card.summary, "ajouter un contact");
+    assert.equal(card.summary, "add a contact");
     assert.deepEqual(card.actions[0].fields, [
-      { label: "Nom", value: "Paul Martin" },
-      { label: "Téléphone", value: "06 12 34 56 78" },
-      { label: "E-mail", value: "paul@exemple.fr" },
+      { label: "Name", value: "Paul Martin" },
+      { label: "Phone", value: "06 12 34 56 78" },
+      { label: "Email", value: "paul@exemple.fr" },
     ]);
     await b.call(`/access/${card.id}`, { decision: "once" });
     assert.equal(text(await pending), "Fait sur iphone : add");
@@ -441,7 +441,7 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
   it("sans réponse à temps : rien n'est fait", async () => {
     const phone = await changer("ios-w5", "iphone", ["reminders"]);
     const data = await call("device_reminder_add", { title: "Rien" });
-    assert.match(text(data), /n'a pas répondu à temps/);
+    assert.match(text(data), /didn't answer in time/);
     assert.equal(phone.received.length, 0);
     phone.close();
   });
@@ -451,7 +451,7 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     const phone = await changer("ios-w6", "iphone", ["reminders"]);
     const add = call("device_reminder_add", { title: "Pain", device: "iphone" });
     const card = await pendingAccess();
-    assert.equal(card.appName, "Rappels de ton iPhone");
+    assert.equal(card.appName, "Reminders on your iPhone");
     phone.close();
     await new Promise((r) => setTimeout(r, 200));
     await b.call(`/access/${card.id}`, { decision: "once" });
@@ -462,7 +462,7 @@ describe("ajouter, modifier, supprimer sur les appareils (ticket 13)", () => {
     phone2.close();
     await new Promise((r) => setTimeout(r, 200));
     await b.call(`/access/${second.id}`, { decision: "once" });
-    assert.match(text(await removal), /Son iPhone n'est plus joignable[\s\S]*rien n'a été fait/);
+    assert.match(text(await removal), /Their iPhone can no longer be reached \(Orion closed or the device asleep\): nothing was done\. Tell them to open Orion on it, then try again\./);
     mac.close();
   });
 });

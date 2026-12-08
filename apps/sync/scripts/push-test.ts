@@ -8,8 +8,8 @@ import { pushTest } from "../src/push.ts";
 
 try {
   const results = await pushTest();
-  if (results.length === 0) console.log("Aucun appareil inscrit : ouvre Orion sur l'iPhone (iOS demande l'autorisation la première fois).");
-  for (const r of results) console.log(`${r.device} : ${r.ok ? `envoyée (${r.environment})` : `non envoyée : ${r.reason}`}`);
+  if (results.length === 0) console.log("No registered device: open Orion on the iPhone (iOS asks for permission the first time).");
+  for (const r of results) console.log(`${r.device}: ${r.ok ? `sent (${r.environment})` : `not sent: ${r.reason}`}`);
   process.exitCode = results.every((r) => r.ok) ? 0 : 1;
 } catch (e) {
   console.error((e as Error).message);

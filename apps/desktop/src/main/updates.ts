@@ -31,7 +31,7 @@ export function startUpdates(onChange: (status: UpdateStatus) => void): void {
   // Une app téléchargée lancée sans avoir été glissée dans Applications par le Finder : macOS la fait tourner depuis
   // une copie isolée, en lecture seule (App Translocation). La mise à jour ne pourrait pas la remplacer.
   if (process.platform === "darwin" && app.getAppPath().includes("/AppTranslocation/")) {
-    set({ state: "error", error: "macOS fait tourner Orion depuis une copie isolée : glisse-le dans Applications depuis le Finder, puis rouvre-le, pour qu'il puisse se mettre à jour." });
+    set({ state: "error", error: "macOS is running Orion from an isolated copy: drag it into Applications from the Finder, then reopen it, so it can update itself." });
     return;
   }
   autoUpdater.autoDownload = true;

@@ -28,9 +28,9 @@ describe("un agent vierge propose « Configure-moi »", () => {
   });
 
   it("la phrase de la carte et la réponse écrite à l'avance, au tutoiement ou au vouvoiement", () => {
-    assert.equal(setupOffer("Zoé"), "Je suis Zoé. Dis-moi ce que tu attends de moi : je me configure en quelques questions.");
-    assert.match(setupGreeting("tu"), /^Super ! Dis-moi en quelques mots ce que tu veux que je fasse\./);
-    assert.match(setupGreeting("vous"), /^Super ! Dites-moi en quelques mots ce que vous voulez que je fasse\./);
+    assert.equal(setupOffer("Zoé"), "I'm Zoé. Tell me what you expect from me: I'll set myself up in a few questions.");
+    assert.match(setupGreeting("tu"), /^Great! Tell me in a few words what you want me to do\. For example: “sort my emails every morning” or “watch ticket prices to Lisbon”\./);
+    assert.match(setupGreeting("vous"), /^Great! Tell me in a few words what you'd like me to do\. For example: “sort my emails every morning” or “watch ticket prices to Lisbon”\./);
   });
 });
 

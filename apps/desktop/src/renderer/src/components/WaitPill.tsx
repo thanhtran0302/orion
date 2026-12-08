@@ -29,7 +29,7 @@ export function WaitPill({ conversationId, messages, isGroup }: { conversationId
             <span className="min-w-0 flex-1 truncate text-left">{waitsCount(waits.length)}</span>
             <ChevronDown size={14} className="shrink-0 rotate-180" />
           </button>
-          <ul className="max-h-60 overflow-y-auto border-t border-border" aria-label="Ce qui est attendu">
+          <ul className="max-h-60 overflow-y-auto border-t border-border" aria-label="What's expected">
             {waits.map((w) => (
               <WaitRow
                 key={w.id}
@@ -49,7 +49,7 @@ export function WaitPill({ conversationId, messages, isGroup }: { conversationId
         <button
           onClick={() => setOpen(true)}
           aria-expanded="false"
-          title="Voir ce qui est attendu"
+          title="Show what's expected"
           className="fade-in flex max-w-full items-center gap-1.5 rounded-full bg-field py-1 pr-2 pl-2.5 text-[12px] text-muted hover:bg-hover hover:text-text"
         >
           <Hourglass size={13} className="shrink-0 text-accent" />
@@ -82,13 +82,13 @@ function WaitRow({ wait: w, conversationId, name, isGroup, onShow }: { wait: Ope
       <p className="text-[13px] leading-snug">{w.what}</p>
       {confirming ? (
         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
-          <span className="text-muted">Ne plus attendre ? {name} ne reprendra pas ta demande tout seul.</span>
+          <span className="text-muted">Stop waiting? {name} won't pick up your request on its own.</span>
           <span className="ml-auto flex shrink-0 gap-3">
             <button onClick={() => void stop()} disabled={busy} className="touch-target font-medium text-danger hover:underline disabled:opacity-40">
-              {busy ? "Un instant…" : "Ne plus attendre"}
+              {busy ? "One moment…" : "Stop waiting"}
             </button>
             <button onClick={() => setConfirming(false)} disabled={busy} className="touch-target font-medium text-muted hover:text-text disabled:opacity-40">
-              Garder
+              Keep
             </button>
           </span>
         </div>
@@ -97,10 +97,10 @@ function WaitRow({ wait: w, conversationId, name, isGroup, onShow }: { wait: Ope
           <span className="min-w-0 text-muted">{waitDetail(w, Date.now(), isGroup ? name : undefined)}</span>
           <span className="ml-auto flex shrink-0 gap-3">
             <button onClick={onShow} className="touch-target font-medium text-muted hover:text-text">
-              Voir le message
+              Show the message
             </button>
             <button onClick={() => setConfirming(true)} className="touch-target font-medium text-muted hover:text-text">
-              Arrêter
+              Stop
             </button>
           </span>
         </div>

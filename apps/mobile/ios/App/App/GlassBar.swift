@@ -74,7 +74,7 @@ final class GlassBar: UIView {
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) n'est pas utilisé")
+        fatalError("init(coder:) is not used")
     }
 
     /// Montre la barre avec ces boutons, ou la cache (`nil`).

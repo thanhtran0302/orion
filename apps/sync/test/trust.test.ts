@@ -98,14 +98,14 @@ describe("lire, modifier, envoyer", () => {
   });
 
   it("en mots simples : pour la carte et pour le journal", () => {
-    assert.deepEqual(toolWords("GMAIL_FETCH_EMAILS"), { label: "Lire tes e-mails", done: "a lu tes e-mails" });
-    assert.deepEqual(toolWords("GOOGLECALENDAR_CREATE_EVENT"), { label: "Créer un événement", done: "a créé un événement" });
-    assert.deepEqual(toolWords("GMAIL_CREATE_EMAIL_DRAFT"), { label: "Créer un e-mail", done: "a créé un e-mail" });
-    assert.deepEqual(toolWords("LINEAR_DO_SOMETHING"), { label: "Modifier quelque chose dans Linear", done: "a modifié quelque chose dans Linear" });
+    assert.deepEqual(toolWords("GMAIL_FETCH_EMAILS"), { label: "Read your emails", done: "read your emails" });
+    assert.deepEqual(toolWords("GOOGLECALENDAR_CREATE_EVENT"), { label: "Create an event", done: "created an event" });
+    assert.deepEqual(toolWords("GMAIL_CREATE_EMAIL_DRAFT"), { label: "Create an email", done: "created an email" });
+    assert.deepEqual(toolWords("LINEAR_DO_SOMETHING"), { label: "Change something in Linear", done: "changed something in Linear" });
     assert.deepEqual(fieldsOf({ summary: "Dîner", start_datetime: "2026-11-12T20:00", attendees: ["paul@exemple.fr", { email: "julie@exemple.fr" }], description: "un long texte" }), [
-      { label: "Titre", value: "Dîner" },
+      { label: "Title", value: "Dîner" },
       { label: "Date", value: "2026-11-12T20:00" },
-      { label: "Avec", value: "paul@exemple.fr, julie@exemple.fr" },
+      { label: "With", value: "paul@exemple.fr, julie@exemple.fr" },
     ]);
   });
 });
@@ -217,7 +217,7 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     assert.equal((await latest("access")).length, 0);
     await until(async () => (await journal("?agent=lea")).some((e) => e.action === "read"), 3000);
     const [read] = (await journal("?agent=lea")).filter((e) => e.action === "read");
-    assert.equal(read.summary, "a lu tes e-mails (Gmail « Perso »)");
+    assert.equal(read.summary, "read your emails (Gmail “Perso”)");
     assert.equal(read.decision, "auto");
     assert.equal(read.rule, "level:read");
     assert.equal(read.agentName, "Léa");
@@ -233,13 +233,13 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     assert.equal(card.kind, "write");
     assert.equal(card.agentName, "Léa");
     assert.equal(card.messageId, c.replyId);
-    assert.equal(card.summary, "créer un e-mail");
+    assert.equal(card.summary, "create an email");
     assert.equal(card.appName, "Gmail");
     assert.equal(card.account, "Perso");
     assert.deepEqual(card.choices, ["once", "conversation", "always", "deny"]);
     assert.deepEqual(card.actions[0].fields, [
-      { label: "Titre", value: "Fuite" },
-      { label: "Avec", value: "syndic@exemple.fr" },
+      { label: "Title", value: "Fuite" },
+      { label: "With", value: "syndic@exemple.fr" },
     ]);
     assert.equal(forwarded.length, before, "rien n'est fait avant la réponse");
     const answered = await b.call(`/access/${card.id}`, { decision: "always" });
@@ -251,7 +251,7 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     assert.equal(grants[0].scope, "agent");
     assert.equal(grants[0].agentId, "lea");
     assert.equal(grants[0].tool, "GMAIL_CREATE_EMAIL_DRAFT");
-    assert.equal(grants[0].label, "Créer un e-mail dans Gmail « Perso »");
+    assert.equal(grants[0].label, "Create an email in Gmail “Perso”");
     assert.equal((await b.call(`/access/${card.id}`, { decision: "once" })).status, 409, "pas deux fois");
 
     // Le suivant passe seul.
@@ -260,18 +260,18 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     await until(async () => (await journal("?agent=lea")).some((e) => e.rule === `grant:${grants[0].id}`), 3000);
     const auto = (await journal("?agent=lea")).find((e) => e.rule === `grant:${grants[0].id}`);
     assert.equal(auto.decision, "auto");
-    assert.equal(auto.detail.ruleLabel, "Créer un e-mail dans Gmail « Perso »");
+    assert.equal(auto.detail.ruleLabel, "Create an email in Gmail “Perso”");
 
     // Le même brouillon sur l'autre compte : la carte revient.
     const other = apps([draft("Travail")]);
     const again = await pendingAccess();
     assert.equal(again.account, "Travail");
     await b.call(`/access/${again.id}`, { decision: "deny" });
-    assert.match(await other, /Rien n'a été fait : l'utilisateur a refusé/);
+    assert.match(await other, /Nothing was done: the user declined/);
     assert.equal(forwarded.length, before + 2, "refusé : rien n'est fait");
     await until(async () => (await journal("?agent=lea")).some((e) => e.decision === "denied"), 3000);
     const denied = (await journal("?agent=lea")).find((e) => e.decision === "denied");
-    assert.equal(denied.summary, "voulait créer un e-mail (Gmail « Travail »)");
+    assert.equal(denied.summary, "wanted to create an email (Gmail “Travail”)");
 
     // Retirée (sur l'iPhone) : la demande suivante montre la carte.
     await b.call("/changes", { device: "iphone-de-sophie", changes: [{ kind: "grant", id: grants[0].id, parent: "lea", data: null, at: Date.now() + 1000 }] });
@@ -280,7 +280,7 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     await b.call(`/access/${back.id}`, { decision: "once" });
     assert.match(await removed, /successful/);
     assert.equal((await latest("grant")).length, 0, "« Une fois » n'écrit rien");
-    await until(async () => (await journal()).some((e) => e.area === "settings" && /retiré l'autorisation/.test(e.summary)), 3000);
+    await until(async () => (await journal()).some((e) => e.area === "settings" && /removed the permission/.test(e.summary)), 3000);
     await c.done();
   });
 
@@ -288,7 +288,7 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     const c = await conversation("lea");
     const before = forwarded.length;
     const text = await apps([{ tool_slug: "GOOGLECALENDAR_CREATE_EVENT", account: "Perso", arguments: { summary: "Dîner" } }]);
-    assert.match(text, /n'a pas répondu à temps/);
+    assert.match(text, /didn't answer in time/);
     assert.equal(forwarded.length, before);
     assert.ok((await latest("access")).some((a) => a.state === "expired"));
     await c.done();
@@ -299,7 +299,7 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     const first = apps([fetchMails()]);
     const card = await pendingAccess();
     assert.equal(card.kind, "read");
-    assert.equal(card.summary, "lire tes e-mails");
+    assert.equal(card.summary, "read your emails");
     await b.call(`/access/${card.id}`, { decision: "conversation" });
     assert.match(await first, /successful/);
     assert.match(await apps([fetchMails()]), /successful/, "la suite de la conversation passe");
@@ -313,7 +313,7 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     const other = apps([fetchMails()]);
     const again = await pendingAccess();
     await b.call(`/access/${again.id}`, { decision: "deny" });
-    assert.match(await other, /refusé/);
+    assert.match(await other, /the user declined/);
     await d.done();
   });
 
@@ -352,14 +352,14 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     assert.deepEqual(forwarded.slice(before), ["GMAIL_SEND_EMAIL@Perso"]);
     await until(async () => (await journal("?agent=lea")).some((e) => e.action === "send"), 3000);
     const sent = (await journal("?agent=lea")).find((e) => e.action === "send");
-    assert.equal(sent.summary, "a envoyé un mail à syndic@exemple.fr (Gmail « Perso »)");
+    assert.equal(sent.summary, "sent an email to syndic@exemple.fr (Gmail “Perso”)");
     assert.equal(sent.rule, "level:full");
     await c.setTrust("sends");
     const held = apps([sendMail]);
     let pending: any;
     await until(async () => (pending = (await latest("send")).find((s) => s.state === "pending")) !== undefined, 5000);
     await b.call(`/sends/${pending.id}`, { decision: "cancel" });
-    assert.match(await held, /Rien n'est parti/);
+    assert.match(await held, /Nothing went out/);
     await c.done();
   });
 
@@ -376,10 +376,10 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     const [answer] = (await latest("answer")).filter((a) => a.messageId === c.replyId);
     assert.equal(answer.by, "trust");
     assert.equal(answer.rule, "level:sends");
-    assert.equal(answer.label, "Me demander seulement pour les envois");
+    assert.equal(answer.label, "Ask me only before sending");
     await until(async () => (await journal("?agent=lea")).some((e) => e.area === "agent"), 3000);
     const line = (await journal("?agent=lea")).find((e) => e.area === "agent");
-    assert.equal(line.summary, "a fait une action sur son ordinateur (« rm »)");
+    assert.equal(line.summary, "did an action on its computer (“rm”)");
     assert.equal(line.decision, "auto");
     assert.doesNotMatch(JSON.stringify(line), /tmp\/essai/, "jamais la commande entière");
     await c.done();
@@ -427,17 +427,17 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     assert.equal(reply.approvals[0].state, "answered");
     assert.equal(reply.approvals[0].answer, "once");
     assert.equal(reply.approvals[0].by, "trust");
-    assert.equal(reply.approvals[0].label, "Me demander seulement pour les envois");
+    assert.equal(reply.approvals[0].label, "Ask me only before sending");
   });
 
-  it("le journal : un réglage changé, les filtres, l'export (UTF-8, `;`) et « Effacer »", async () => {
+  it("le journal : un réglage changé, les filtres, l'export (UTF-8, `,`) et « Effacer »", async () => {
     const now = Date.now();
     await write([{ kind: "agent", id: "marc", data: { name: "Marc", role: "Voyages", instructions: "", color: "green", trust: "ask", createdAt: now, updatedAt: now + 5000 }, at: now + 5000 }]);
     // Celui de Marc : un test d'avant peut écrire le sien (le niveau d'un groupe) un peu plus tard.
     const marc = (e: any) => e.action === "level" && e.agentId === "marc";
     await until(async () => (await journal()).some(marc), 3000);
     const level = (await journal()).find(marc);
-    assert.equal(level.summary, "Tu as passé Marc à « Me demander avant d'agir »");
+    assert.equal(level.summary, "You set Marc to “Ask me before acting”");
     assert.equal(level.agentId, "marc");
     const page = await b.call<{ entries: any[]; more: boolean }>("/journal?limit=2");
     assert.equal(page.data.entries.length, 2);
@@ -449,9 +449,9 @@ describe("le service : les niveaux, les cartes, le journal", () => {
     const bytes = new Uint8Array(await csv.arrayBuffer());
     assert.deepEqual([...bytes.slice(0, 3)], [0xef, 0xbb, 0xbf], "l'indicateur UTF-8");
     const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
-    assert.match(text, /^﻿Date;Agent;Conversation;Domaine;Action;Décision;Règle;Appareil;Détail\r\n/);
-    assert.match(text, /Léa;Avec lea;Applications;Lecture : a lu tes e-mails \(Gmail « Perso »\);Seul;Lire sans demander/);
-    assert.match(text, /Marc;;Réglages;Niveau : Tu as passé Marc à « Me demander avant d'agir »;Changé;Me demander avant d'agir/);
+    assert.match(text, /^﻿Date,Agent,Conversation,Area,Action,Decision,Rule,Device,Detail\r\n/);
+    assert.match(text, /Léa,Avec lea,Apps,Read: read your emails \(Gmail “Perso”\),On its own,Read without asking/);
+    assert.match(text, /Marc,,Settings,Level: You set Marc to “Ask me before acting”,Changed,Ask me before acting/);
     assert.doesNotMatch(text, /Bonjour, il y a une fuite/, "jamais le corps d'un message");
     assert.equal((await b.request("DELETE", "/orion/v1/journal")).status, 204);
     assert.equal((await journal()).length, 0);

@@ -21,8 +21,8 @@ import { BrowserWindow, emitBeforeQuit, markReady, setAppActive, shell } from ".
 Object.assign(globalThis, { Buffer, process: { env: {}, platform: "ios", versions: {}, loadEnvFile: () => {} } });
 
 // Comme le terminal d'Electron pour le processus principal : les erreurs non rattrapées vont dans la console (Xcode).
-window.addEventListener("error", (e) => console.error(`Erreur : ${e.error?.stack ?? e.message}`));
-window.addEventListener("unhandledrejection", (e) => console.error(`Erreur : ${(e.reason as Error)?.stack ?? String(e.reason)}`));
+window.addEventListener("error", (e) => console.error(`Error: ${e.error?.stack ?? e.message}`));
+window.addEventListener("unhandledrejection", (e) => console.error(`Error: ${(e.reason as Error)?.stack ?? String(e.reason)}`));
 
 async function start(): Promise<void> {
   const info = await boot();
@@ -116,6 +116,6 @@ function listenToSystem(): void {
 }
 
 void start().catch((e: Error) => {
-  console.error("Démarrage :", e);
-  document.body.textContent = `Orion n'a pas pu démarrer : ${e.message}`;
+  console.error("Startup:", e);
+  document.body.textContent = `Orion couldn't start: ${e.message}`;
 });

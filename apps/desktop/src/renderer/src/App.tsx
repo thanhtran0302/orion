@@ -336,7 +336,7 @@ export function App() {
   const handBack = () => {
     if (!handoff) return;
     setHandoff(null);
-    void orion.chat.send(handoff.conversationId, "C'est fait, tu peux continuer.", [], { replyTo: handoff.request }).catch((e) => setNotice(ipcError(e)));
+    void orion.chat.send(handoff.conversationId, "Done, you can continue.", [], { replyTo: handoff.request }).catch((e) => setNotice(ipcError(e)));
   };
 
   // ⌘N : nouvelle conversation libre · ⌘, : réglages · Échap : quitter les réglages

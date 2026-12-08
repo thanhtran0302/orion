@@ -24,4 +24,4 @@ export function stripSpeakerName(text: string, name: string | undefined): string
 }
 
 /** « Ce que Léa… », « Ce qu'Orion… » : « que » s'élide devant une voyelle ou un h muet. */
-export const thatName = (name: string): string => (/^[aeiouyàâäéèêëîïôöûüh]/i.test(name) ? `qu'${name}` : `que ${name}`);
+export const thatName = (name: string): string => name;

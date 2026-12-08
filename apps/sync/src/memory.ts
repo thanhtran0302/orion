@@ -30,15 +30,15 @@ export async function readMemory(profile?: string): Promise<Memory> {
   try {
     dir = await memoryDir(profile ?? "");
   } catch (e) {
-    if (e instanceof DashboardError || e instanceof TypeError) throw new MemoryError(503, "La mémoire est momentanément indisponible.");
-    throw new MemoryError(404, "Ce profil n'existe pas sur le serveur.");
+    if (e instanceof DashboardError || e instanceof TypeError) throw new MemoryError(503, "Memory is temporarily unavailable.");
+    throw new MemoryError(404, "This profile doesn't exist on the server.");
   }
   const read = async (file: string): Promise<string> => {
     try {
       return (await readText(`${dir}/${file}`, profile || undefined)).replace(/^﻿/, "");
     } catch (e) {
       if (e instanceof DashboardError && e.status === 404) return "";
-      throw new MemoryError(503, "La mémoire est momentanément indisponible.");
+      throw new MemoryError(503, "Memory is temporarily unavailable.");
     }
   };
   const [memory, user] = await Promise.all([read("MEMORY.md"), read("USER.md")]);

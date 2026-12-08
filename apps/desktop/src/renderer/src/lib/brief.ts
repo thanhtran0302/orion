@@ -61,5 +61,6 @@ export async function setBriefPrefs(current: BriefPrefs, patch: Partial<BriefPre
 /** « 9 h 30 », à l'heure de l'appareil, en espaces insécables : l'heure ne se coupe jamais en fin de ligne. */
 export function hourOf(at: number): string {
   const d = new Date(at);
-  return d.getMinutes() ? `${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, "0")}` : `${d.getHours()}\u00a0h`;
+  const h = d.getHours();
+  return `${h % 12 || 12}${d.getMinutes() ? `:${String(d.getMinutes()).padStart(2, "0")}` : ""}\u00a0${h < 12 ? "AM" : "PM"}`;
 }

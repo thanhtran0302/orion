@@ -14,7 +14,7 @@ import { fieldClass, ipcError } from "./Modal";
  * toucher de l'utilisateur.
  */
 
-const hour = (at: number) => new Date(at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const hour = (at: number) => new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
 // ---------------------------------------------------------------- Sous la réponse
 
@@ -76,19 +76,19 @@ function SendLineItem({ send }: { send: HeldSend }) {
         {line.kind === "sent" && send.decidedAt && <span className="text-faint">· {hour(send.decidedAt)}</span>}
         {line.kind === "leaving" && (
           <button onClick={() => void cancel()} disabled={busy} className="ml-1 rounded-full bg-field px-2.5 py-0.5 font-medium hover:bg-hover disabled:opacity-50">
-            {busy ? "Un instant…" : "Annuler"}
+            {busy ? "One moment…" : "Undo"}
           </button>
         )}
         {line.kind === "sent" && (
           <button onClick={() => setOpen((o) => !o)} className="text-faint underline-offset-2 hover:text-text hover:underline" aria-expanded={open}>
-            Pourquoi ?
+            Why?
           </button>
         )}
       </p>
       {first && line.kind !== "blocked" && (
         <p className="mt-0.5 truncate pl-[19px] text-faint">
           {sendSummary(first)}
-          {excerptOf(first) && ` · « ${excerptOf(first)} »`}
+          {excerptOf(first) && ` · “${excerptOf(first)}”`}
         </p>
       )}
       {open && (
@@ -97,10 +97,10 @@ function SendLineItem({ send }: { send: HeldSend }) {
           {available && first?.to.length === 1 && (
             <p className="mt-1">
               {asked ? (
-                <span className="text-ok">La prochaine fois, je te demande avant d'écrire à {personOf(first.to[0])}.</span>
+                <span className="text-ok">Next time, I'll ask you before writing to {personOf(first.to[0])}.</span>
               ) : (
                 <button onClick={() => void askNextTime()} className="text-accent hover:underline">
-                  Me demander la prochaine fois pour {personOf(first.to[0])}
+                  Ask me next time for {personOf(first.to[0])}
                 </button>
               )}
             </p>
@@ -115,7 +115,7 @@ function SendLineItem({ send }: { send: HeldSend }) {
 // ---------------------------------------------------------------- Le formulaire d'une règle
 
 /** Des sortes de message, à toucher plutôt qu'à écrire. */
-const KINDS = ["un merci court", "un « bien reçu »", "un « d'accord »"];
+const KINDS = ["a short thank-you", "a “got it”", "an “okay”"];
 
 /**
  * Une règle à ajouter : l'agent, l'application, le compte, la personne, et pour « Laisser partir » la sorte de message.
@@ -146,13 +146,13 @@ export function RuleEditor({ initial, onDone, onCancel, heading = true }: { init
   const select = "selectable mt-1 w-full rounded-xl border border-transparent bg-field px-2.5 py-2 text-[14px] outline-none focus:border-accent focus:bg-surface";
   return (
     <div className="space-y-2.5 px-4 py-3" data-rule-editor={rule.effect}>
-      {heading && <p className="text-[13px] font-medium">{allow ? "Laisser partir sans me demander" : "Toujours me demander"}</p>}
+      {heading && <p className="text-[13px] font-medium">{allow ? "Let it go out without asking me" : "Always ask me"}</p>}
       <div className="grid grid-cols-2 gap-2 phone:grid-cols-1">
         <label className="text-[12px] text-muted">
           Agent
           <select value={rule.agentId ?? ""} onChange={(e) => set({ agentId: e.target.value || undefined })} className={select}>
-            {!allow && <option value="">Tous tes agents</option>}
-            {allow && !rule.agentId && <option value="">Choisis un agent</option>}
+            {!allow && <option value="">All your agents</option>}
+            {allow && !rule.agentId && <option value="">Pick an agent</option>}
             {agents.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -161,10 +161,10 @@ export function RuleEditor({ initial, onDone, onCancel, heading = true }: { init
           </select>
         </label>
         <label className="text-[12px] text-muted">
-          Application
+          App
           <select value={rule.app ?? ""} onChange={(e) => set({ app: e.target.value || undefined })} className={select}>
-            {!allow && <option value="">Toutes</option>}
-            {allow && !rule.app && <option value="">Choisis une application</option>}
+            {!allow && <option value="">All</option>}
+            {allow && !rule.app && <option value="">Pick an app</option>}
             {apps.map(([key, name]) => (
               <option key={key} value={key}>
                 {name}
@@ -173,19 +173,19 @@ export function RuleEditor({ initial, onDone, onCancel, heading = true }: { init
           </select>
         </label>
         <label className="text-[12px] text-muted">
-          Personne{allow ? "" : " (facultatif)"}
-          <input value={rule.to ?? ""} onChange={(e) => set({ to: e.target.value, toLabel: undefined })} placeholder="Paul Martin, une adresse, un numéro" maxLength={200} className={fieldClass("mt-1")} />
+          Person{allow ? "" : " (optional)"}
+          <input value={rule.to ?? ""} onChange={(e) => set({ to: e.target.value, toLabel: undefined })} placeholder="Paul Martin, an address, a number" maxLength={200} className={fieldClass("mt-1")} />
         </label>
         <label className="text-[12px] text-muted">
-          Compte (facultatif)
-          <input value={rule.account ?? ""} onChange={(e) => set({ account: e.target.value || undefined })} placeholder="Travail, ou une adresse" maxLength={200} className={fieldClass("mt-1")} />
+          Account (optional)
+          <input value={rule.account ?? ""} onChange={(e) => set({ account: e.target.value || undefined })} placeholder="Work, or an address" maxLength={200} className={fieldClass("mt-1")} />
         </label>
       </div>
       {allow && (
         <div>
           <label className="text-[12px] text-muted">
-            Sorte de message, sans chiffre ni lien
-            <input value={rule.content ?? ""} onChange={(e) => set({ content: e.target.value })} placeholder="un merci court" maxLength={200} className={fieldClass("mt-1")} />
+            Kind of message, with no numbers or links
+            <input value={rule.content ?? ""} onChange={(e) => set({ content: e.target.value })} placeholder="a short thank-you" maxLength={200} className={fieldClass("mt-1")} />
           </label>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {KINDS.map((k) => (
@@ -194,16 +194,16 @@ export function RuleEditor({ initial, onDone, onCancel, heading = true }: { init
               </button>
             ))}
           </div>
-          <p className="mt-1.5 text-[12px] text-faint">Jamais pour une publication, une pièce jointe, un transfert, plusieurs personnes.</p>
+          <p className="mt-1.5 text-[12px] text-faint">Never for a post, an attachment, a forward, or several people.</p>
         </div>
       )}
-      {ready && <p className="text-[12px] text-muted">« {ruleLabel({ ...rule, ...(rule.to ? { toLabel: rule.toLabel ?? personOf(rule.to) } : {}) }, agentName)} »</p>}
+      {ready && <p className="text-[12px] text-muted">“{ruleLabel({ ...rule, ...(rule.to ? { toLabel: rule.toLabel ?? personOf(rule.to) } : {}) }, agentName)}”</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => void save()} disabled={!ready || busy} className="send-button rounded-full px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50">
-          {busy ? "Un instant…" : "Ajouter la règle"}
+          {busy ? "One moment…" : "Add the rule"}
         </button>
         <button onClick={onCancel} className="rounded-full bg-field px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-          Annuler
+          Cancel
         </button>
       </div>
       {error && <p className="text-[12px] text-danger">{error}</p>}
@@ -238,7 +238,7 @@ export function RuleProposal({ json }: { json: string }) {
   const target = proposal.kind === "add" ? undefined : list.find((r) => r.id === proposal.id);
   const rule = proposal.kind === "remove" ? undefined : { ...proposal.rule, label: proposal.rule.label ?? ruleLabel(proposal.rule, agent?.name) };
   const already = proposal.kind === "add" && rule ? list.some((r) => sameRule(r, rule)) : false;
-  const title = proposal.kind === "add" ? `${agent?.name ?? "Orion"} te propose une règle` : proposal.kind === "remove" ? `${agent?.name ?? "Orion"} propose de retirer une règle` : `${agent?.name ?? "Orion"} propose de changer une règle`;
+  const title = proposal.kind === "add" ? `${agent?.name ?? "Orion"} suggests a rule` : proposal.kind === "remove" ? `${agent?.name ?? "Orion"} suggests removing a rule` : `${agent?.name ?? "Orion"} suggests changing a rule`;
   const confirm = async () => {
     setState("saving");
     setError(null);
@@ -266,33 +266,33 @@ export function RuleProposal({ json }: { json: string }) {
         <ShieldCheck size={13} />
         {title}
       </p>
-      {proposal.kind !== "add" && <p className={`mt-3 text-[14px] ${proposal.kind === "replace" ? "text-muted line-through" : "font-medium"}`}>{target ? target.label : "Cette règle n'existe plus."}</p>}
+      {proposal.kind !== "add" && <p className={`mt-3 text-[14px] ${proposal.kind === "replace" ? "text-muted line-through" : "font-medium"}`}>{target ? target.label : "This rule no longer exists."}</p>}
       {rule && (
         <>
           <p className="display mt-3 text-[15px] font-semibold">
-            {rule.effect === "allow" ? "Laisser partir sans te demander : " : "Toujours te demander : "}
+            {rule.effect === "allow" ? "Let it go out without asking you: " : "Always ask you: "}
             {rule.label}
           </p>
-          {rule.effect === "allow" && <p className="mt-1 text-[13px] text-muted">Seulement {rule.content} : sans chiffre, sans lien, sans pièce jointe.</p>}
+          {rule.effect === "allow" && <p className="mt-1 text-[13px] text-muted">Only {rule.content}: no numbers, no links, no attachments.</p>}
         </>
       )}
       {!available ? (
-        <p className="mt-3 text-[13px] text-muted">Ton serveur ne sait pas encore laisser partir un envoi sans te demander : il faut mettre à jour son service Orion.</p>
+        <p className="mt-3 text-[13px] text-muted">Your server can't let a message go out without asking you yet: its Orion service needs to be updated.</p>
       ) : state === "done" || already ? (
         <p className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-ok">
-          <Check size={14} /> {proposal.kind === "remove" ? "Règle retirée" : proposal.kind === "replace" ? "Règle changée" : "Règle ajoutée"} · elle se voit dans Réglages
+          <Check size={14} /> {proposal.kind === "remove" ? "Rule removed" : proposal.kind === "replace" ? "Rule changed" : "Rule added"} · you can see it in Settings
         </p>
       ) : state === "no" ? (
         <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted">
-          <Undo2 size={13} /> Rien n'a changé.
+          <Undo2 size={13} /> Nothing changed.
         </p>
       ) : proposal.kind !== "add" && !target ? null : (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button onClick={() => void confirm()} disabled={state === "saving"} className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50">
-            {state === "saving" ? "Un instant…" : proposal.kind === "add" ? "Ajouter la règle" : proposal.kind === "remove" ? "Retirer la règle" : "Changer la règle"}
+            {state === "saving" ? "One moment…" : proposal.kind === "add" ? "Add the rule" : proposal.kind === "remove" ? "Remove the rule" : "Change the rule"}
           </button>
           <button onClick={decline} className="rounded-xl bg-field px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-            Non merci
+            No thanks
           </button>
         </div>
       )}

@@ -12,5 +12,5 @@ export function thisDevice(owner: string): { name: string; platform: "mac" | "io
   } catch {
     /* pas de nom : on en fait un */
   }
-  return { name: (name || (owner ? `Mac de ${owner}` : "Mac")).slice(0, 60), platform: "mac" };
+  return { name: (name || (owner ? `${owner}'s Mac` : "Mac")).slice(0, 60), platform: "mac" };
 }

@@ -84,11 +84,11 @@ export function AccessCard({ request }: { request: AccessRequest }) {
             onClick={() => void answer(b.choice)}
             className={`flex w-full items-center rounded-xl px-2.5 py-2 text-left text-[14px] hover:bg-hover disabled:opacity-50 ${b.choice === "deny" ? "text-danger" : ""} ${b === buttons[0] ? "font-medium" : ""}`}
           >
-            {busy === b.choice ? "Un instant…" : b.label}
+            {busy === b.choice ? "One moment…" : b.label}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-muted">{left > 0 ? `${request.agentName ?? "Ton agent"} attend ta réponse encore ${left} min.` : `${request.agentName ?? "Ton agent"} attend ta réponse, moins d'une minute encore.`}</p>
+      <p className="mt-2 text-[12px] text-muted">{left > 0 ? `${request.agentName ?? "Your agent"} is waiting for your answer for ${left} more min.` : `${request.agentName ?? "Your agent"} is waiting for your answer, less than a minute left.`}</p>
       {error && <p className="mt-2 text-[12px] text-danger">{error}</p>}
     </div>
   );
@@ -105,7 +105,7 @@ export function AccessPrompt({ requests, onClose }: { requests: AccessRequest[];
   }, [requests.length, onClose]);
   if (requests.length === 0) return null;
   return (
-    <Modal title="Avant qu'il agisse" subtitle="Ton agent attend ta réponse pour continuer." onClose={onClose} width="max-w-lg">
+    <Modal title="Before it acts" subtitle="Your agent is waiting for your answer to continue." onClose={onClose} width="max-w-lg">
       <div className="mt-4 space-y-3">
         {requests.map((r) => (
           <AccessCard key={r.id} request={r} />

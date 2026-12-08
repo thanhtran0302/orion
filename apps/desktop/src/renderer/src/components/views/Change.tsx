@@ -7,7 +7,7 @@ import { ipcError } from "../Modal";
 /** « Orion a changé la liste : 1 ajoutée, 2 cochées », « Orion a mis cette vue à jour ». */
 export function changeSentence(change: Change, list: boolean): string {
   const what = changeText(change);
-  return list && what ? `${change.name} a changé la liste : ${what}` : `${change.name} a mis cette vue à jour`;
+  return list && what ? `${change.name} changed the list: ${what}` : `${change.name} updated this view`;
 }
 
 /**
@@ -24,7 +24,7 @@ export function ChangeBar({ viewId, change, list }: { viewId: string; change: Ch
       <span className="min-w-0 flex-1 text-muted">{changeSentence(change, list)}</span>
       {change.canUndo && (
         <button type="button" onClick={() => void undoView(viewId).catch((e) => setError(ipcError(e)))} className="flex items-center gap-1 font-medium text-accent">
-          <Undo2 size={12} /> Annuler
+          <Undo2 size={12} /> Undo
         </button>
       )}
       {error && <p className="w-full text-danger">{error}</p>}
@@ -38,12 +38,12 @@ export function ChangeBar({ viewId, change, list }: { viewId: string; change: Ch
  */
 export function ChangeUndo({ viewId, change }: { viewId: string; change: Change }) {
   const [error, setError] = useState<string | null>(null);
-  if (change.undone) return <span className="text-[12px] text-faint">Annulé</span>;
+  if (change.undone) return <span className="text-[12px] text-faint">Undone</span>;
   if (!change.canUndo) return null;
   return (
     <>
       <button type="button" onClick={() => void undoView(viewId).catch((e) => setError(ipcError(e)))} className="flex items-center gap-1 text-[13px] font-medium text-accent">
-        <Undo2 size={13} /> Annuler
+        <Undo2 size={13} /> Undo
       </button>
       {error && <span className="text-[12px] text-danger">{error}</span>}
     </>

@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
     --config) CONFIG=${2:?}; shift 2 ;;
     --hermes-home) HERMES_HOME_OPT=${2:?}; shift 2 ;;
     --cles-github) GITHUB=1; shift ;;
-    *) echo "Option inconnue : $1" >&2; exit 2 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -44,14 +44,14 @@ ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*" >&2; }
 die() { printf '  \033[31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 step() { printf '\n\033[1m%s\033[0m\n' "$*"; }
-[ "$(id -u)" = 0 ] || die "à lancer avec sudo."
+[ "$(id -u)" = 0 ] || die "run it with sudo."
 
 backup() { [ -e "$1" ] && [ ! -e "$1.avant-projets" ] && cp -p "$1" "$1.avant-projets"; return 0; }
 
 # ---------------------------------------------------------------- La liste des projets
 
-step "La liste des projets"
-[ -f "$CONFIG" ] || die "pas de liste des projets ($CONFIG) : écris-la d'après $HERE/projets/orion-projets.exemple.json."
+step "The project list"
+[ -f "$CONFIG" ] || die "no project list ($CONFIG): write it based on $HERE/projets/orion-projets.exemple.json."
 chown root:root "$CONFIG"
 chmod 644 "$CONFIG"
 eval "$(python3 -I - "$CONFIG" << 'PY'
@@ -63,35 +63,35 @@ def bad(msg):
     print(f"die {shlex.quote(msg)}"); sys.exit(0)
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 for key in ("profile", "devUser", "prodUser"):
-    if not WORD.match(str(data.get(key, ""))): bad(f"« {key} » manque ou n'est pas un nom simple.")
+    if not WORD.match(str(data.get(key, ""))): bad(f"“{key}” is missing or isn't a simple name.")
 print(f"PROFILE={shlex.quote(data['profile'])} DEV_USER={shlex.quote(data['devUser'])} PROD_USER={shlex.quote(data['prodUser'])}")
 ids, repos, devs, prods = [], [], [], []
 seen_ports = set()
 for p in data.get("projects", []):
     pid = str(p.get("id", ""))
-    if not WORD.match(pid): bad(f"identifiant de projet invalide : {pid!r}")
+    if not WORD.match(pid): bad(f"invalid project identifier: {pid!r}")
     dev = p.get("dev") or {}
     repo = str(p.get("repo", ""))
-    if repo and not REPO.match(repo): bad(f"{pid} : dépôt invalide ({repo!r}, attendu « compte/dépôt »)")
-    if not PATH.match(str(dev.get("dir", ""))): bad(f"{pid} : dossier de la copie invalide")
+    if repo and not REPO.match(repo): bad(f"{pid}: invalid repository ({repo!r}, expected “account/repository”)")
+    if not PATH.match(str(dev.get("dir", ""))): bad(f"{pid}: invalid copy folder")
     port = dev.get("port")
     if port is not None:
-        if not isinstance(port, int) or not 4100 <= port <= 4199 or port in seen_ports: bad(f"{pid} : port {port!r} (4100 à 4199, un par projet)")
+        if not isinstance(port, int) or not 4100 <= port <= 4199 or port in seen_ports: bad(f"{pid}: port {port!r} (4100 to 4199, one per project)")
         seen_ports.add(port)
     prod = p.get("prod") or {}
-    if prod and not PATH.match(str(prod.get("dir", ""))): bad(f"{pid} : dossier en ligne invalide")
+    if prod and not PATH.match(str(prod.get("dir", ""))): bad(f"{pid}: invalid live folder")
     for name in prod.get("processes", []) or []:
-        if not WORD.match(str(name)): bad(f"{pid} : processus invalide {name!r}")
+        if not WORD.match(str(name)): bad(f"{pid}: invalid process {name!r}")
     ids.append(pid); repos.append(repo); devs.append(dev["dir"]); prods.append(str(prod.get("dir", "")))
 for name, values in (("P_ID", ids), ("P_REPO", repos), ("P_DEV", devs), ("P_PROD", prods)):
     print(f"{name}=({' '.join(shlex.quote(v) for v in values)})")
 PY
 )"
-ok "${#P_ID[@]} projet(s) : ${P_ID[*]:-aucun} ; compte $DEV_USER, profil $PROFILE, sites en ligne sous $PROD_USER"
-id -u "$PROD_USER" > /dev/null 2>&1 || die "le compte des sites en ligne ($PROD_USER) n'existe pas."
+ok "${#P_ID[@]} project(s): ${P_ID[*]:-none}; account $DEV_USER, profile $PROFILE, live sites under $PROD_USER"
+id -u "$PROD_USER" > /dev/null 2>&1 || die "the live sites' account ($PROD_USER) doesn't exist."
 SSH_PORT=$(sshd -T 2> /dev/null | awk '/^port / && !p {p = $2} END {print p}' || true)
 SSH_PORT=${SSH_PORT:-22}
-command -v pm2 > /dev/null || warn "PM2 est introuvable : l'état des sites ne marchera pas."
+command -v pm2 > /dev/null || warn "PM2 can't be found: the sites' status won't work."
 
 # ---------------------------------------------------------------- Hermes
 
@@ -101,7 +101,7 @@ HH=""
 for candidate in "$HERMES_HOME_OPT" "${sudo_home:+$sudo_home/.hermes}" /root/.hermes /home/*/.hermes; do
   if [ -n "$candidate" ] && [ -f "$candidate/config.yaml" ]; then HH=$candidate; break; fi
 done
-[ -n "$HH" ] || die "Hermes introuvable (pas de config.yaml dans ~/.hermes) : donne son dossier avec --hermes-home."
+[ -n "$HH" ] || die "Hermes not found (no config.yaml in ~/.hermes): give its folder with --hermes-home."
 HUSER=$(stat -c %U "$HH")
 HUHOME=$(getent passwd "$HUSER" | cut -d: -f6)
 HUID=$(id -u "$HUSER")
@@ -114,14 +114,14 @@ HPY="$HH/hermes-agent/venv/bin/python"
 
 # ---------------------------------------------------------------- Le compte dev
 
-step "Le compte $DEV_USER"
+step "The $DEV_USER account"
 if ! id -u "$DEV_USER" > /dev/null 2>&1; then
   useradd -m -s /bin/bash -c "Orion Dev" "$DEV_USER"
-  ok "compte créé"
+  ok "account created"
 fi
 passwd -l "$DEV_USER" > /dev/null 2>&1 || true
 for group in sudo admin wheel docker lxd adm systemd-journal; do
-  if [[ " $(id -nG "$DEV_USER") " == *" $group "* ]]; then gpasswd -d "$DEV_USER" "$group" > /dev/null; warn "retiré du groupe $group"; fi
+  if [[ " $(id -nG "$DEV_USER") " == *" $group "* ]]; then gpasswd -d "$DEV_USER" "$group" > /dev/null; warn "removed from the group $group"; fi
 done
 DEV_HOME=$(getent passwd "$DEV_USER" | cut -d: -f6)
 DEV_UID=$(id -u "$DEV_USER")
@@ -129,23 +129,23 @@ DEV_GROUP=$(id -gn "$DEV_USER")
 chmod 750 "$DEV_HOME"
 install -d -o "$DEV_USER" -g "$DEV_GROUP" -m 750 "$DEV_HOME/projets"
 as_dev() { runuser -u "$DEV_USER" -- env HOME="$DEV_HOME" USER="$DEV_USER" PATH=/usr/local/bin:/usr/bin:/bin "$@"; }
-ok "$DEV_USER (uid $DEV_UID) : pas de mot de passe, pas de sudo, copies dans $DEV_HOME/projets"
+ok "$DEV_USER (uid $DEV_UID): no password, no sudo, copies in $DEV_HOME/projets"
 
 # ---------------------------------------------------------------- Ce que dev ne voit pas
 
-step "Ce que $DEV_USER ne voit pas"
-command -v setfacl > /dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -q acl > /dev/null && ok "acl installé"; }
+step "What $DEV_USER doesn't see"
+command -v setfacl > /dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -q acl > /dev/null && ok "acl installed"; }
 hidden=()
 for home in /home/*; do [ -d "$home" ] && [ "$home" != "$DEV_HOME" ] && hidden+=("$home"); done
 for dir in "${P_PROD[@]}" /srv/orion-documents /srv/orion-travail /opt/orion-sync "$SYNC_DIR" "$HH"; do
   [ -n "$dir" ] && [ -e "$dir" ] && hidden+=("$dir")
 done
 for path in "${hidden[@]}"; do setfacl -m "u:$DEV_USER:---" "$path"; done
-ok "fermés à $DEV_USER : ${hidden[*]}"
+ok "closed to $DEV_USER: ${hidden[*]}"
 
 # ---------------------------------------------------------------- Les limites
 
-step "Les limites de $DEV_USER"
+step "The limits of $DEV_USER"
 SLICE="user-$DEV_UID.slice"
 install -d "/etc/systemd/system/$SLICE.d"
 cat > "/etc/systemd/system/$SLICE.d/50-orion-dev.conf" << 'EOF'
@@ -161,16 +161,16 @@ systemctl daemon-reload
 if systemctl is-active --quiet "$SLICE"; then
   systemctl set-property --runtime "$SLICE" MemoryHigh=3G MemoryMax=4G MemorySwapMax=512M CPUQuota=300% TasksMax=4096
 fi
-ok "4 Go de mémoire, 3 processeurs, 4 096 processus au plus"
+ok "4 GB of memory, 3 processors, 4,096 processes at most"
 
 # ---------------------------------------------------------------- Le réseau
 
-step "Le réseau de $DEV_USER"
+step "The network of $DEV_USER"
 install -d -m 755 "$LIB"
 install -m 755 "$HERE/projets/orion-dev-reseau" "$LIB/orion-dev-reseau"
 cat > /etc/systemd/system/orion-dev-reseau.service << EOF
 [Unit]
-Description=Orion : le réseau du compte $DEV_USER (projets.sh)
+Description=Orion: the network of the $DEV_USER account (projets.sh)
 After=network-pre.target ufw.service docker.service
 Wants=network-pre.target
 
@@ -185,14 +185,14 @@ EOF
 systemctl daemon-reload
 systemctl enable --quiet orion-dev-reseau.service
 systemctl restart orion-dev-reseau.service
-if as_dev curl -s -m 3 -o /dev/null http://169.254.169.254/; then die "$DEV_USER joint encore l'adresse des métadonnées."; fi
-if as_dev curl -s -m 3 -o /dev/null "http://127.0.0.1:$SSH_PORT/"; then die "$DEV_USER joint encore la machine elle-même."; fi
-as_dev curl -s -m 10 -o /dev/null https://github.com || warn "$DEV_USER ne joint pas GitHub : à vérifier."
-ok "Internet oui ; ni la machine (sauf ses ports $PORTS et le DNS), ni les métadonnées, ni les réseaux privés"
+if as_dev curl -s -m 3 -o /dev/null http://169.254.169.254/; then die "$DEV_USER still reaches the metadata address."; fi
+if as_dev curl -s -m 3 -o /dev/null "http://127.0.0.1:$SSH_PORT/"; then die "$DEV_USER still reaches the machine itself."; fi
+as_dev curl -s -m 10 -o /dev/null https://github.com || warn "$DEV_USER doesn't reach GitHub: to check."
+ok "Internet yes; not the machine (except its ports $PORTS and DNS), not the metadata, not private networks"
 
 # ---------------------------------------------------------------- Le script des projets
 
-step "Le script des projets"
+step "The projects script"
 install -m 755 "$HERE/projets/orion-projets" "$LIB/orion-projets"
 install -m 755 "$HERE/projets/apercu-chrome" "$LIB/apercu-chrome"
 ok "$LIB/orion-projets"
@@ -212,10 +212,10 @@ authorize() {
   mv "$file.tmp" "$file"
 }
 
-step "Les clés d'Orion Sync"
+step "Orion Sync's keys"
 SYNC_USER=$(systemctl show -p User --value orion-sync 2> /dev/null || true)
 SYNC_USER=${SYNC_USER:-orion-sync}
-id -u "$SYNC_USER" > /dev/null 2>&1 || die "le compte d'Orion Sync ($SYNC_USER) n'existe pas."
+id -u "$SYNC_USER" > /dev/null 2>&1 || die "Orion Sync's account ($SYNC_USER) doesn't exist."
 install -d -m 750 -o root -g "$(id -gn "$SYNC_USER")" "$SYNC_DIR"
 for who in prod dev; do
   key="$SYNC_DIR/projets-$who"
@@ -225,18 +225,18 @@ for who in prod dev; do
   chmod 644 "$key.pub"
 done
 ssh-keyscan -p "$SSH_PORT" -t ed25519 127.0.0.1 2> /dev/null > "$SYNC_DIR/projets_known_hosts.tmp"
-[ -s "$SYNC_DIR/projets_known_hosts.tmp" ] || die "ssh-keyscan n'a rien rendu sur le port $SSH_PORT."
+[ -s "$SYNC_DIR/projets_known_hosts.tmp" ] || die "ssh-keyscan returned nothing on port $SSH_PORT."
 chmod 644 "$SYNC_DIR/projets_known_hosts.tmp"
 mv "$SYNC_DIR/projets_known_hosts.tmp" "$SYNC_DIR/projets_known_hosts"
 authorize "$PROD_USER" "from=\"127.0.0.1,::1\",command=\"$LIB/orion-projets prod\",restrict" "$SYNC_DIR/projets-prod.pub" orion-sync-projets-prod
 authorize "$DEV_USER" "from=\"127.0.0.1,::1\",command=\"$LIB/orion-projets dev\",restrict" "$SYNC_DIR/projets-dev.pub" orion-sync-projets-dev
 check=$(runuser -u "$SYNC_USER" -- ssh -i "$SYNC_DIR/projets-prod" -p "$SSH_PORT" -o UserKnownHostsFile="$SYNC_DIR/projets_known_hosts" \
   -o StrictHostKeyChecking=yes -o BatchMode=yes "$PROD_USER@127.0.0.1" etat 2> /dev/null || true)
-case $check in '{"ok": true'*) ok "Orion Sync lit l'état des sites en ligne" ;; *) warn "Orion Sync ne lit pas l'état des sites : $check" ;; esac
+case $check in '{"ok": true'*) ok "Orion Sync reads the live sites' status" ;; *) warn "Orion Sync doesn't read the sites' status: $check" ;; esac
 
 # ---------------------------------------------------------------- Git et GitHub
 
-step "Git et GitHub pour $DEV_USER"
+step "Git and GitHub for $DEV_USER"
 git_name=$(runuser -u "$PROD_USER" -- git config --global user.name 2> /dev/null || true)
 git_email=$(runuser -u "$PROD_USER" -- git config --global user.email 2> /dev/null || true)
 as_dev git config --global user.name "${git_name:-Orion Dev}"
@@ -249,7 +249,7 @@ known="$DEV_HOME/.ssh/known_hosts"
 if ! grep -q "^github.com ssh-ed25519 " "$known" 2> /dev/null; then
   line=$(ssh-keyscan -t ed25519 github.com 2> /dev/null | grep "^github.com ssh-ed25519 " || true)
   [ -n "$line" ] && [ "$(printf '%s\n' "$line" | ssh-keygen -lf - | awk '{print $2}')" = "$GITHUB_ED25519" ] \
-    || die "la clé de github.com ne correspond pas à celle que publie GitHub."
+    || die "github.com's key doesn't match the one GitHub publishes."
   printf '%s\n' "$line" >> "$known"
 fi
 chown "$DEV_USER:$DEV_GROUP" "$known"
@@ -259,7 +259,7 @@ sshconf="$DEV_HOME/.ssh/config"
 gh_user=$PROD_USER
 for i in "${!P_ID[@]}"; do
   id=${P_ID[$i]} repo=${P_REPO[$i]} dir=${P_DEV[$i]}
-  [ -n "$repo" ] || { warn "$id : pas de dépôt, pas de copie"; continue; }
+  [ -n "$repo" ] || { warn "$id: no repository, no copy"; continue; }
   key="$DEV_HOME/.ssh/github-$id"
   [ -f "$key" ] || as_dev ssh-keygen -q -t ed25519 -N "" -C "orion-dev-$id" -f "$key"
   if ! grep -q "^Host github-$id\$" "$sshconf"; then
@@ -268,33 +268,33 @@ for i in "${!P_ID[@]}"; do
   if [ "$GITHUB" = 1 ]; then
     pub=$(cut -d' ' -f1,2 "$key.pub")
     if runuser -u "$gh_user" -- gh api "repos/$repo/keys" --jq '.[].key' 2> /dev/null | grep -xF "$pub" > /dev/null; then
-      ok "$id : clé de déploiement déjà sur $repo"
+      ok "$id: deploy key already on $repo"
     elif runuser -u "$gh_user" -- gh api -X POST "repos/$repo/keys" -f title="Orion Dev ($(hostname))" -f key="$pub" -F read_only=false > /dev/null; then
-      ok "$id : clé de déploiement ajoutée à $repo (lecture et écriture)"
+      ok "$id: deploy key added to $repo (read and write)"
     else
-      warn "$id : la clé n'a pas pu être ajoutée à $repo"
+      warn "$id: the key couldn't be added to $repo"
     fi
   fi
   if [ -d "$dir/.git" ]; then
-    ok "$id : copie déjà là ($dir)"
+    ok "$id: copy already there ($dir)"
   elif as_dev git clone -q "git@github-$id:$repo.git" "$dir" 2> /dev/null; then
-    ok "$id : copie clonée dans $dir"
+    ok "$id: copy cloned into $dir"
   else
-    warn "$id : clonage impossible (la clé $key.pub est-elle sur $repo ? relance avec --cles-github)"
+    warn "$id: cloning impossible (is the key $key.pub on $repo? run again with --cles-github)"
   fi
 done
 
 # ---------------------------------------------------------------- Le profil Hermes
 
-step "Le profil Hermes « $PROFILE »"
+step "The Hermes profile “$PROFILE”"
 PDIR="$HH/profiles/$PROFILE"
 if [ ! -d "$PDIR" ]; then
   as_hermes hermes profile create "$PROFILE" --no-alias \
-    --description "Agent de code : travaille sur les projets de l'utilisateur dans ses copies, teste, build et montre ses changements." \
+    --description "Coding agent: works on the user's projects in its copies, tests, builds and shows its changes." \
     < /dev/null > /dev/null
-  ok "profil créé"
+  ok "profile created"
 fi
-[ -f "$PDIR/config.yaml" ] || die "le profil $PROFILE n'a pas de config.yaml ($PDIR)."
+[ -f "$PDIR/config.yaml" ] || die "the profile $PROFILE has no config.yaml ($PDIR)."
 backup "$PDIR/config.yaml"
 backup "$PDIR/.env"
 penv="$PDIR/.env"
@@ -353,7 +353,7 @@ profile = yaml.safe_load(open(path)) or {}
 source = (main.get("mcp_servers") or {}).get("orion-mac") or {}
 auth = (source.get("headers") or {}).get("Authorization")
 if not auth:
-    sys.exit("pas de serveur orion-mac dans la configuration de Hermes : la clé MCP d'Orion Sync est introuvable.")
+    sys.exit("no orion-mac server in Hermes's configuration: Orion Sync's MCP key can't be found.")
 servers = profile.setdefault("mcp_servers", {}) or {}
 servers["orion-projets"] = {"url": "http://127.0.0.1:8650/mcp/projets", "headers": {"Authorization": auth}, "timeout": 960}
 profile["mcp_servers"] = servers
@@ -364,19 +364,18 @@ mv "$PDIR/config.yaml.tmp" "$PDIR/config.yaml"
 chown "$HUSER:$(id -gn "$HUSER")" "$PDIR/config.yaml"
 chmod 600 "$PDIR/config.yaml"
 cat > "$PDIR/SOUL.md" << 'EOF'
-Tu es Dev, l'agent de code d'OrionSpace (Orion). Tu travailles sur les projets de l'utilisateur comme un développeur
-soigneux : tu lis avant d'écrire, tu fais de petits changements, tu lances les tests et le build, et tu dis simplement
-ce que tu as fait et pourquoi. Tu ne touches aux sites en ligne qu'avec son accord. Tu tutoies l'utilisateur et tu
-réponds en français, sauf s'il écrit dans une autre langue.
+You are Dev, OrionSpace's coding agent (Orion). You work on the user's projects like a careful developer: you read
+before you write, you make small changes, you run the tests and the build, and you simply say what you did and why.
+You only touch the live sites with their approval. You reply in the language the user writes in.
 EOF
 chown "$HUSER:$(id -gn "$HUSER")" "$PDIR/SOUL.md"
-ok "terminal et fichiers en SSH dans $DEV_USER@127.0.0.1:$SSH_PORT ($DEV_HOME/projets), modèle ${MODEL_DEFAULT:-par défaut}, outils orion-projets"
+ok "terminal and files over SSH in $DEV_USER@127.0.0.1:$SSH_PORT ($DEV_HOME/projets), model ${MODEL_DEFAULT:-default}, orion-projets tools"
 
 # ---------------------------------------------------------------- L'aperçu
 
-step "L'aperçu des copies"
+step "The copies' preview"
 "$LIB/apercu-chrome" | sed 's/^/  /'
-ok "le navigateur de l'écran ouvre http://127.0.0.1:<port> des copies (rien d'autre de la machine)"
+ok "the screen's browser opens the copies' http://127.0.0.1:<port> (nothing else of the machine)"
 
 # ---------------------------------------------------------------- Orion Sync
 
@@ -395,14 +394,14 @@ if [ -f "$SYNC_ENV" ]; then
   set_sync PROJECTS_KNOWN_HOSTS "$SYNC_DIR/projets_known_hosts"
   ok "$SYNC_ENV : PROJECTS_*"
 else
-  warn "pas de $SYNC_ENV : ajoute PROJECTS_CONFIG, PROJECTS_SSH_KEY_PROD, PROJECTS_SSH_KEY_DEV, PROJECTS_SSH_PORT=$SSH_PORT, PROJECTS_KNOWN_HOSTS à l'environnement d'Orion Sync."
+  warn "no $SYNC_ENV: add PROJECTS_CONFIG, PROJECTS_SSH_KEY_PROD, PROJECTS_SSH_KEY_DEV, PROJECTS_SSH_PORT=$SSH_PORT, PROJECTS_KNOWN_HOSTS to Orion Sync's environment."
 fi
 
-step "Ensuite"
+step "Next"
 cat << EOF
-  1. Recharger Hermes pour qu'il serve le profil : systemctl --user reload hermes-gateway (sous $HUSER).
-  2. Redémarrer Orion Sync (0.45.0 ou plus) : sudo systemctl restart orion-sync.
-  3. Donner à Orion Sync la clé du profil (API_SERVER_KEY de $penv) : dans l'app, ou PUT /orion/v1/profiles/$PROFILE.
-  4. Dans l'app, page Projets : « Crée ton agent Dev ».
-  5. Pour que Dev confie le travail à Claude Code : sudo -iu $DEV_USER, puis claude (connexion à ton compte).
+  1. Reload Hermes so it serves the profile: systemctl --user reload hermes-gateway (as $HUSER).
+  2. Restart Orion Sync (0.45.0 or later): sudo systemctl restart orion-sync.
+  3. Give Orion Sync the profile's key (API_SERVER_KEY in $penv): in the app, or PUT /orion/v1/profiles/$PROFILE.
+  4. In the app, Projects page: “Create your Dev agent”.
+  5. For Dev to hand work to Claude Code: sudo -iu $DEV_USER, then claude (sign in to your account).
 EOF

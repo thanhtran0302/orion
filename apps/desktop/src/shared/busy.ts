@@ -40,16 +40,16 @@ export function waitingBusy(busy: BusyRetry | undefined): busy is BusyRetry & { 
 /** L'heure du prochain essai, à la française : « 14 h 05 », « demain à 0 h 10 ». */
 export function tryLabel(at: number, now: number): string {
   const date = new Date(at);
-  const time = `${date.getHours()} h ${String(date.getMinutes()).padStart(2, "0")}`;
+  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  return day(date) === day(new Date(now)) ? `à ${time}` : `demain à ${time}`;
+  return day(date) === day(new Date(now)) ? `at ${time}` : `tomorrow at ${time}`;
 }
 
 /** La ligne sous la réponse, ou null quand elle n'a rien à dire de la saturation (la ligne d'erreur habituelle). */
 export function busyLine(busy: BusyRetry | undefined, now: number): string | null {
-  if (busy?.end === "gaveUp") return "Ton agent est resté saturé pendant des heures : ton message n'est pas reparti. Réessaie plus tard.";
+  if (busy?.end === "gaveUp") return "Your agent stayed overloaded for hours: your message wasn't sent again. Try again later.";
   if (!waitingBusy(busy)) return null;
-  const head = "Ton agent est saturé. Je renvoie ton message tout seul dès qu'il peut répondre";
+  const head = "Your agent is overloaded. I'll resend your message automatically as soon as it can reply";
   // Une heure passée : l'appareil qui relance n'était pas là (fermé, en veille). Il le fera à son retour.
-  return busy.next > now ? `${head} : prochain essai ${tryLabel(busy.next, now)}.` : `${head}.`;
+  return busy.next > now ? `${head}: next try ${tryLabel(busy.next, now)}.` : `${head}.`;
 }

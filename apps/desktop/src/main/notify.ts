@@ -86,19 +86,19 @@ export function notifyUser(deps: NotifyDeps, conversation: Conversation, message
   for (const approval of message.approvals ?? []) {
     if (approval.state !== "pending" || asked.has(approval.id)) continue;
     asked.add(approval.id);
-    alert(deps, conversation.id, `${name} attend ton feu vert`, "Ouvre Orion pour voir ce qu'il veut faire.");
+    alert(deps, conversation.id, `${name} is waiting for your go-ahead`, "Open Orion to see what it wants to do.");
   }
   for (const question of message.questions ?? []) {
     if (question.state !== "pending" || asked.has(question.id)) continue;
     asked.add(question.id);
-    alert(deps, conversation.id, `${name} te pose une question`, plain(question.question) || "Ouvre la conversation pour répondre.");
+    alert(deps, conversation.id, `${name} has a question for you`, plain(question.question) || "Open the conversation to answer.");
   }
   // L'agent d'une mission attend ta réponse (missions.ts) : une fois par question, si elle vient d'être posée.
   for (const mission of message.missions ?? []) {
     const key = `mission:${mission.id}:${mission.askedAt}`;
     if (mission.state !== "needs_input" || !mission.question || asked.has(key) || Date.now() - (mission.askedAt ?? 0) > REMINDER_FRESH_MS) continue;
     asked.add(key);
-    alert(deps, conversation.id, `${getAgent(mission.to)?.name ?? "Ton agent"} a une question pour toi`, plain(mission.question));
+    alert(deps, conversation.id, `${getAgent(mission.to)?.name ?? "Your agent"} has a question for you`, plain(mission.question));
   }
   // Le rappel d'une tâche planifiée arrive fini, écrit par le service : il prévient s'il vient d'arriver, pas au retour
   // d'un Mac resté éteint.
@@ -113,7 +113,7 @@ export function notifyUser(deps: NotifyDeps, conversation: Conversation, message
     if (message.reminder.done || message.reminder.later) return;
     if (asked.has(message.id) || Date.now() - message.createdAt > REMINDER_FRESH_MS) return;
     asked.add(message.id);
-    const body = outcome === "failed" ? `« ${message.reminder.name} » n'a pas pu se faire` : plain(message.text) || "Ton rappel est arrivé.";
+    const body = outcome === "failed" ? `“${message.reminder.name}” couldn't run` : plain(message.text) || "Your reminder is here.";
     alert(deps, conversation.id, name, body, outcome ? undefined : reminderButtons(deps, message, name));
     return;
   }
@@ -124,7 +124,7 @@ export function notifyUser(deps: NotifyDeps, conversation: Conversation, message
   if (!answering.delete(message.id) || message.status !== "done") return;
   // Le travail d'un agent dans le fil d'une mission ne prévient pas (comme sur l'iPhone) : son compte rendu, ou sa question, le fera.
   if (conversation.mission && message.onServer) return;
-  alert(deps, conversation.id, name, plain(message.text) || "Ta réponse est prête.");
+  alert(deps, conversation.id, name, plain(message.text) || "Your reply is ready.");
 }
 
 /**
@@ -158,7 +158,7 @@ export function notifyMeeting(deps: NotifyDeps, meeting: BriefMeeting): void {
  */
 export function notifyLoginCode(deps: NotifyDeps, used: { site: string; link: boolean; from?: string; agent?: string; conversationId?: string }): void {
   if (!used.site || !getPreferences().notify || deps.window()?.isFocused() || pushActive()) return;
-  const body = `${used.link ? "Lien de connexion ouvert" : "Code tapé"} pour ${used.site}${used.from ? ` · ${used.from}` : ""}`;
+  const body = `${used.link ? "Sign-in link opened" : "Code typed"} for ${used.site}${used.from ? ` · ${used.from}` : ""}`;
   void show(deps, { title: used.agent ?? "Orion", body }, () => {
     deps.focus();
     if (used.conversationId) deps.open(used.conversationId);
@@ -185,7 +185,7 @@ function alert(deps: NotifyDeps, conversationId: string, title: string, body: st
   );
 }
 
-const FAILED = "Ta réponse n'est pas passée. Ouvre Orion pour réessayer.";
+const FAILED = "Your reply didn't go through. Open Orion to try again.";
 
 /**
  * La notification d'un rappel qui arrive a les mêmes boutons que sa bulle (tickets 31 et 8) : « Fait », puis les choix
@@ -200,16 +200,16 @@ function reminderButtons(deps: NotifyDeps, message: ChatMessage, title: string):
   const labels = laterChoices().map((c) => c.label);
   return {
     id: message.id,
-    labels: ["Fait", ...labels],
+    labels: ["Done", ...labels],
     onAction: (index) => {
       // Les heures se comptent au moment du clic : la notification a pu attendre.
       const choice = index > 0 ? laterChoices().find((c) => c.label === labels[index - 1]) : undefined;
       const task =
         index === 0
-          ? reminderDone(key, true, message.id).then(() => "C'est noté")
+          ? reminderDone(key, true, message.id).then(() => "Noted")
           : choice
             ? remindLater(key, choice.at.getTime(), message.id).then(() => laterLine(choice.at.getTime(), routine?.timeZone ?? null))
-            : Promise.reject(new Error("Choisis une heure à venir dans Orion."));
+            : Promise.reject(new Error("Choose a time in the future in Orion."));
       void task.then(
         (text) => show(deps, { id: message.id, title, body: text, silent: true }),
         (e: unknown) => show(deps, { id: message.id, title, body: (e instanceof Error && e.message) || FAILED, silent: true }),
@@ -220,7 +220,7 @@ function reminderButtons(deps: NotifyDeps, message: ChatMessage, title: string):
 
 /** Notification d'essai, depuis les Réglages : elle part même quand Orion est au premier plan. */
 export function testNotification(deps: NotifyDeps): Promise<NotificationStatus> {
-  return show(deps, { title: "Orion", body: "Les notifications marchent : Orion te préviendra ici." });
+  return show(deps, { title: "Orion", body: "Notifications work: Orion will let you know here." });
 }
 
 export async function openNotificationSettings(): Promise<void> {
@@ -240,7 +240,7 @@ export function watchWindow(window: BrowserWindow): void {
  * `onAction` : un de ses boutons (`actions`), par son rang.
  */
 function show(deps: NotifyDeps, options: NotificationConstructorOptions, onClick?: () => void, onAction?: (index: number) => void): Promise<NotificationStatus> {
-  if (!Notification.isSupported()) return Promise.resolve(remember({ state: "blocked", error: "Notifications non prises en charge.", at: Date.now() }, deps));
+  if (!Notification.isSupported()) return Promise.resolve(remember({ state: "blocked", error: "Notifications aren't supported.", at: Date.now() }, deps));
   return new Promise((resolve) => {
     const notification = new Notification(options);
     live.add(notification);

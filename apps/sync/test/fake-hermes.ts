@@ -321,60 +321,60 @@ export const OVERLOADED = "Error code: 429 - {'error': {'code': '1305', 'message
 async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
   run.status = "running";
   const t = run.input;
-  const name = /À toi, ([^ :]+)/.exec(t)?.[1] ?? "Agent";
+  const name = /Your turn, ([^ :]+)/.exec(t)?.[1] ?? "Agent";
 
-  if (fake.busy > 0 && !run.instructions.startsWith("Tu répartis la parole") && !t.startsWith("Appelle ton outil memory")) {
+  if (fake.busy > 0 && !run.instructions.startsWith("You distribute the floor") && !t.startsWith("Call your memory tool")) {
     fake.busy--;
     run.status = "failed";
     emit(run, { event: "run.failed", error: OVERLOADED });
     return;
   }
 
-  if (t.startsWith("Appelle ton outil memory")) {
+  if (t.startsWith("Call your memory tool")) {
     // Ticket #19 : le service fait écrire la mémoire par l'outil memory, un appel par ligne.
     for (const line of t.split("\n").filter((l) => l.startsWith("{"))) {
       const ok = fake.memoryTool?.(JSON.parse(line), run.profile) ?? false;
       addRow(fake, run.session, { role: "tool", tool_name: "memory", content: JSON.stringify(ok ? { success: true } : { success: false, error: "No entry matched." }) });
     }
-    run.output = "Fait.";
-  } else if (t.startsWith("[Orion] L'utilisateur demande d'arrêter")) {
+    run.output = "Done.";
+  } else if (t.startsWith("[Orion] The user asks to stop")) {
     for (const d of fake.delegations.filter((x) => x.session === run.session && !x.done)) finishDelegation(fake, d, "interrupted");
-    run.output = "Arrêtées.";
-  } else if (t.startsWith("[Orion] Ta routine") && !/supprime/i.test(t)) {
+    run.output = "Stopped.";
+  } else if (t.startsWith("[Orion] Your routine") && !/supprime/i.test(t)) {
     if (/en panne/i.test(t)) {
       run.status = "failed";
       emit(run, { event: "run.failed", error: "Le modèle ne répond pas." });
       return;
     }
-    const subjects = [...t.matchAll(/sujet « ([^»]*) »/g)].map((m) => m[1]);
-    run.output = /rien à dire/i.test(t) ? "[SILENT]" : `Résumé : ${subjects.join(" ; ") || "c'est arrivé"}.`;
-  } else if (/sous-tâches que tu as lancées/.test(t)) {
-    run.output = `${name} : Voici la synthèse des sous-tâches.`;
-  } else if (t.startsWith("[Mission confiée")) {
+    const subjects = [...t.matchAll(/subject “([^”]*)”/g)].map((m) => m[1]);
+    run.output = /rien à dire/i.test(t) ? "[SILENT]" : `Summary: ${subjects.join("; ") || "it arrived"}.`;
+  } else if (/subtasks you started/.test(t)) {
+    run.output = `${name}: Here is the summary of the subtasks.`;
+  } else if (t.startsWith("[Mission given")) {
     if (/patience/i.test(t) && !(await work(run, 4000))) return;
     emit(run, { event: "tool.started", tool: "web_search", preview: "devis déménagement" });
     emit(run, { event: "tool.completed", tool: "web_search", duration: 0.5 });
-    run.output = /demande-moi/i.test(t) ? "J'ai trois devis, mais il me manque une chose.\n\n**BESOIN DE TOI :** Quel est ton budget maximum ?" : "Voici le tableau des devis.";
-  } else if (t.startsWith("[Réponse de l'utilisateur à ta question]")) {
+    run.output = /demande-moi/i.test(t) ? "I have three quotes, but I'm missing one thing.\n\n**NEED YOU:** What's your maximum budget?" : "Here is the table of quotes.";
+  } else if (t.startsWith("[The user's answer to your question]")) {
     if (/patience/i.test(t) && !(await work(run, 4000))) return;
-    const said = /^« (.*) »$/m.exec(t)?.[1] ?? "";
-    run.output = /encore/i.test(said) ? "Merci.\nBESOIN DE TOI : Et pour quelle date ?" : `Voici le tableau des devis, avec ton budget (${said}).`;
-  } else if (/^\[Compte rendu de mission/m.test(t)) {
-    run.output = "Voici ce que Marc a trouvé.";
-  } else if (run.instructions.startsWith("Tu relis les demandes")) {
+    const said = /^“(.*)”$/m.exec(t)?.[1] ?? "";
+    run.output = /encore/i.test(said) ? "Thanks.\nNEED YOU: And for what date?" : `Here is the table of quotes, with your budget (${said}).`;
+  } else if (/^\[Mission report/m.test(t)) {
+    run.output = "Here is what Marc found.";
+  } else if (run.instructions.startsWith("You reread a user's requests")) {
     // Le rêve de nuit : une idée sur les messages qui parlent de factures, et une sans preuve, que le service doit écarter.
     const refs = [...t.matchAll(/^\[(m\d+)\][^\n]*factures/gim)].map((m) => m[1]);
     const ideas = refs.length >= 2 ? [{ nom: "Point des factures", consigne: "Fais le point sur les factures à payer.", horaire: "0 8 * * 1", reperes: refs, raison: "Tu me demandes chaque lundi le point sur tes factures." }] : [];
     ideas.push({ nom: "Idée inventée", consigne: "Rien.", horaire: "0 9 * * *", reperes: ["m999"], raison: "Sans preuve." });
     run.output = JSON.stringify({ idees: ideas });
-  } else if (run.instructions.startsWith("Tu relis des échanges")) {
+  } else if (run.instructions.startsWith("You reread exchanges")) {
     // Le carnet d'erreurs, la nuit : une leçon sur l'échange où l'utilisateur dit « HT », et une sans échange, que le
     // service doit écarter.
-    const ref = /^\[(e\d+)\][^\n]*\nRéponse : [^\n]*\nUtilisateur : [^\n]*\bHT\b/m.exec(t)?.[1];
+    const ref = /^\[(e\d+)\][^\n]*\nReply: [^\n]*\nUser: [^\n]*\bHT\b/m.exec(t)?.[1];
     const lessons = ref ? [{ repere: ref, erreur: "J'ai donné le prix TTC.", pourquoi: "Tu factures en HT.", lecon: "Pour un devis, je donne d'abord le HT." }] : [];
     lessons.push({ repere: "e999", erreur: "Inventée.", pourquoi: "Sans échange.", lecon: "Rien." });
     run.output = JSON.stringify({ lecons: lessons });
-  } else if (run.instructions.startsWith("Tu relis des conversations récentes")) {
+  } else if (run.instructions.startsWith("You reread recent conversations")) {
     const answer = fake.facts ? fake.facts(t) : JSON.stringify({ learned: [], outdated: [] });
     if (answer === null) {
       run.status = "failed";
@@ -382,7 +382,7 @@ async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
       return;
     }
     run.output = answer;
-  } else if (run.instructions.startsWith("Tu lis des mails pour tenir à jour le cerveau")) {
+  } else if (run.instructions.startsWith("You read emails to keep a user's brain")) {
     const answer = fake.brainMail ? fake.brainMail(t) : JSON.stringify({ notes: [], done: [] });
     if (answer === null) {
       run.status = "failed";
@@ -396,8 +396,8 @@ async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
       emit(run, { event: "tool.completed", tool: "mcp_orion_brain_brain_note", duration: 3 });
       run.output = JSON.stringify({ notes: [], done: [] });
     } else run.output = answer;
-  } else if (run.instructions.startsWith("Tu prépares un brouillon de réponse")) {
-    const answer = fake.drafts ? fake.drafts(t) : "Bonjour,\n\nC'est noté, je vous envoie ça.\n\nThanh";
+  } else if (run.instructions.startsWith("You prepare a draft reply")) {
+    const answer = fake.drafts ? fake.drafts(t) : "Hello,\n\nNoted, I'll send it to you.\n\nThanh";
     if (answer === null) {
       run.status = "failed";
       emit(run, { event: "run.failed", error: "Le modèle ne répond pas." });
@@ -408,20 +408,20 @@ async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
       addRow(fake, run.session, { role: "tool", tool_name: "mcp_orion_apps_COMPOSIO_MULTI_EXECUTE_TOOL", content: "{}" });
       if (!(await work(run, 3000))) return;
       emit(run, { event: "tool.completed", tool: "mcp_orion_apps_COMPOSIO_MULTI_EXECUTE_TOOL", duration: 3 });
-      run.output = "C'est envoyé.";
+      run.output = "It's sent.";
     } else run.output = answer;
-  } else if (run.instructions.startsWith("Tu écris des titres de fiches")) {
+  } else if (run.instructions.startsWith("You write titles for cards")) {
     // Les titres en français des savoir-faire (skills.ts) : « Titre de <nom> », sauf pour un nom qui contient « muet ».
-    const names = [...t.matchAll(/^- ([a-z0-9-]+) : /gm)].map((m) => m[1]).filter((n) => !n.includes("muet"));
-    run.output = JSON.stringify(Object.fromEntries(names.map((n) => [n, { title: `Titre de ${n}.`, summary: `Sert à ${n}.` }])));
-  } else if (run.instructions.startsWith("Tu répartis la parole")) {
+    const names = [...t.matchAll(/^- ([a-z0-9-]+): /gm)].map((m) => m[1]).filter((n) => !n.includes("muet"));
+    run.output = JSON.stringify(Object.fromEntries(names.map((n) => [n, { title: `Title of ${n}.`, summary: `Used for ${n}.` }])));
+  } else if (run.instructions.startsWith("You distribute the floor")) {
     run.output = "```json\n" + JSON.stringify(decide(t)) + "\n```";
-    if (/triage cassé/i.test(t)) run.output = "Je ne sais pas trop.";
-  } else if ((/préviens-moi quand la mairie/i.test(t) && !t.includes("[Orion]")) || t.includes("[Orion] C'est le moment prévu : relancer la mairie")) {
+    if (/triage cassé/i.test(t)) run.output = "I'm not too sure.";
+  } else if ((/préviens-moi quand la mairie/i.test(t) && !t.includes("[Orion]")) || t.includes("[Orion] It's the planned time: relancer la mairie")) {
     // Une attente (waits.ts) : un bloc orion-wait sur une date, dans 5 jours ; relancé, il attend de nouveau.
     const until = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
     const wait = { what: "relancer la mairie", until, then: "Relance-la et dis-le au groupe." };
-    run.output = `${name} : Je relance la mairie dans 5 jours si elle n'a pas répondu.\n\n\`\`\`orion-wait\n${JSON.stringify(wait)}\n\`\`\``;
+    run.output = `${name}: I'll follow up with the town hall in 5 days if they haven't replied.\n\n\`\`\`orion-wait\n${JSON.stringify(wait)}\n\`\`\``;
   } else if (/délègue/i.test(t)) {
     emit(run, { event: "tool.started", tool: "delegate_task", preview: "2 tasks: Chercher A | Chercher B" });
     const d: FakeDelegation = { id: `deleg_${randomUUID().slice(0, 8)}`, session: run.session, goals: ["Chercher A. Avec des détails.", "Chercher B"], done: false, timer: undefined as never };
@@ -430,7 +430,7 @@ async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
     d.timer = setTimeout(() => finishDelegation(fake, d, "completed"), /lentement/i.test(t) ? 8000 : 1500);
     fake.delegations.push(d);
     emit(run, { event: "tool.completed", tool: "delegate_task", duration: 0 });
-    run.output = `${name} : C'est parti, je reviens vers toi.`;
+    run.output = `${name}: On it, I'll get back to you.`;
   } else if (/rappelle-moi/i.test(t)) {
     emit(run, { event: "tool.started", tool: "cronjob_manage", preview: "create" });
     const job: FakeJob = {
@@ -449,13 +449,13 @@ async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
     const created = { success: true, job_id: job.id, name: job.name, schedule: "once in 1m", deliver: job.deliver, message: `Cron job '${job.name}' created.` };
     addRow(fake, run.session, { role: "tool", tool_name: "cronjob_manage", content: JSON.stringify(created) });
     emit(run, { event: "tool.completed", tool: "cronjob_manage", duration: 0 });
-    run.output = `${name} : C'est noté, je te le rappellerai.`;
-  } else if (t.includes("Concertation avant de répondre")) {
-    emit(run, { event: "message.interim", text: "Je vérifie les prix" });
+    run.output = `${name}: Noted, I'll remind you.`;
+  } else if (t.includes("Discussion before replying")) {
+    emit(run, { event: "message.interim", text: "Checking the prices" });
     emit(run, { event: "tool.started", tool: "web_search", preview: "prix des trains" });
     if (/lentement/i.test(t) && !(await work(run, 4000))) return;
     emit(run, { event: "tool.completed", tool: "web_search", duration: 0.5 });
-    run.output = /rien à dire/i.test(t) ? "PASS" : `${name} : Le train coûte **35 €**.`;
+    run.output = /rien à dire/i.test(t) ? "PASS" : `${name}: The train costs **€35**.`;
   } else if (/supprime|nettoie/i.test(t)) {
     // « nettoie » : une demande que Hermes décrit en mots simples, sans commande (actions.ts, `readable`).
     const what = /nettoie/i.test(t) ? { description: "Supprimer les fichiers temporaires du téléchargement" } : { command: "rm -rf /tmp/essai" };
@@ -467,14 +467,14 @@ async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
     if (run.status === "cancelled") return;
     run.status = "running";
     run.pending = [];
-    run.output = `${name} : ${choice === "deny" ? "Rien supprimé." : "C'est supprimé."}`;
+    run.output = `${name}: ${choice === "deny" ? "Nothing deleted." : "It's deleted."}`;
   } else if (/question/i.test(t)) {
     const control = {
       kind: "clarify",
       prompt_id: `clr_${randomUUID().slice(0, 6)}`,
       execution_generation: 1,
-      question: 'Quel jour ?\nReply "skip" to skip this question.',
-      choices: ["Samedi (Recommended)", "Dimanche"],
+      question: 'Which day?\nReply "skip" to skip this question.',
+      choices: ["Saturday (Recommended)", "Sunday"],
     };
     run.pending = [control];
     emit(run, { event: "clarify.request", ...control });
@@ -482,12 +482,12 @@ async function play(fake: FakeHermes, run: FakeRun): Promise<void> {
     if (run.status === "cancelled") return;
     run.pending = [];
     emit(run, { event: "clarify.settled", prompt_id: control.prompt_id });
-    run.output = `${name} : Va pour ${answer}.`;
+    run.output = `${name}: ${answer} it is.`;
   } else {
     if (/patience/i.test(t) && !(await work(run, 4000))) return;
-    const helped = t.includes("Concertation du groupe") ? "avec l'apport du groupe" : "seule";
-    const said = [...t.matchAll(/L'utilisateur : (.*)/g)].at(-1)?.[1] ?? "";
-    run.output = `${name} : Réponse ${helped} à « ${said} ».`;
+    const helped = t.includes("The group's discussion") ? "with the group's input" : "alone";
+    const said = [...t.matchAll(/The user: (.*)/g)].at(-1)?.[1] ?? "";
+    run.output = `${name}: Reply ${helped} to “${said}”.`;
   }
 
   for (const word of run.output.split(/(?<= )/)) {
@@ -511,16 +511,16 @@ function finishDelegation(fake: FakeHermes, d: FakeDelegation, status: string): 
   if (d.done) return;
   d.done = true;
   clearTimeout(d.timer);
-  const tasks = d.goals.map((goal, i) => [``, `--- ${status === "completed" ? "✓" : "✗"} TASK ${i + 1}/${d.goals.length}: ${goal}  (status=${status}, api_calls=3, ${12.5 + i}s) ---`, `Résultat ${i + 1}`]);
+  const tasks = d.goals.map((goal, i) => [``, `--- ${status === "completed" ? "✓" : "✗"} TASK ${i + 1}/${d.goals.length}: ${goal}  (status=${status}, api_calls=3, ${12.5 + i}s) ---`, `Result ${i + 1}`]);
   const content = [`[ASYNC DELEGATION BATCH COMPLETE — ${d.id}]`, "A background fan-out unit you dispatched earlier has finished.", ...tasks.flat()].join("\n");
   addRow(fake, d.session, { role: "user", content, display_kind: "async_delegation_complete" });
 }
 
 /** La décision du choix des participants, d'après la liste des membres (« - id : nom, rôle ») et le message. */
 function decide(t: string): Record<string, unknown> {
-  const members = [...t.matchAll(/^- (\S+) : [^,\n]+, (.*)$/gm)].map((m) => ({ id: m[1], master: m[2].startsWith("agent maître") }));
+  const members = [...t.matchAll(/^- (\S+): [^,\n]+, (.*)$/gm)].map((m) => ({ id: m[1], master: m[2].startsWith("master agent") }));
   const experts = members.filter((m) => !m.master);
-  const message = /Nouveau message de l'utilisateur : « ([\s\S]*?) »/.exec(t)?.[1] ?? "";
+  const message = /New message from the user: “([\s\S]*?)”/.exec(t)?.[1] ?? "";
   const scores = Object.fromEntries(members.map((m) => [m.id, 0.2]));
   if (/merci/i.test(message)) return { reply: false, scores: {}, why: "Un simple merci." };
   const first = experts[0] ?? members[0];

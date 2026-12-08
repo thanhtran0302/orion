@@ -5,7 +5,7 @@
 	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>fr</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Orion</string>
 	<key>CFBundleExecutable</key>
@@ -16,7 +16,7 @@
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
 	<array>
-		<string>fr</string>
+		<string>en</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
@@ -49,23 +49,23 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Pour prendre une photo et la joindre à un message.</string>
+	<string>To take a photo and attach it to a message.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Orion se connecte à ton serveur Hermes quand il est sur ton réseau local.</string>
+	<string>Orion connects to your Hermes server when it's on your local network.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Pour enregistrer tes messages vocaux, et joindre une vidéo avec du son à un message.</string>
+	<string>To record your voice messages, and attach a video with sound to a message.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Pour transcrire tes messages vocaux en texte, sur l'iPhone quand il le peut.</string>
+	<string>To transcribe your voice messages into text, on the iPhone when it can.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Pour joindre une photo à un message, et pour que tes agents retrouvent une photo quand tu le leur permets.</string>
+	<string>To attach a photo to a message, and so your agents can find a photo when you let them.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Tes agents connaissent ta position quand une tâche en a besoin : « près de moi », un trajet, la météo.</string>
+	<string>Your agents know your location when a task needs it: “near me”, a route, the weather.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Tes agents retrouvent un numéro, une adresse ou un anniversaire dans tes contacts.</string>
+	<string>Your agents find a number, an address or a birthday in your contacts.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Tes agents lisent ton agenda pour organiser tes journées.</string>
+	<string>Your agents read your calendar to organize your days.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Tes agents voient ce qu'il te reste à faire dans Rappels.</string>
+	<string>Your agents see what you still have to do in Reminders.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

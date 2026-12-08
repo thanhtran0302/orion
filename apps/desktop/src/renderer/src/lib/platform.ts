@@ -15,13 +15,13 @@ export type Device = "Mac" | "iPhone" | "iPad" | "Web";
 export const device: Device = isWeb ? "Web" : !isIOS ? "Mac" : root.dataset.device === "iPad" ? "iPad" : "iPhone";
 
 /** « ce Mac », « cet iPhone », « cet iPad », « ce navigateur ». */
-export const thisDevice = device === "Mac" ? "ce Mac" : device === "Web" ? "ce navigateur" : `cet ${device}`;
+export const thisDevice = device === "Mac" ? "this Mac" : device === "Web" ? "this browser" : `this ${device}`;
 
 /** « ton Mac », « ton iPhone », « ton iPad », « ton navigateur ». */
-export const yourDevice = device === "Web" ? "ton navigateur" : `ton ${device}`;
+export const yourDevice = device === "Web" ? "your browser" : `your ${device}`;
 
 /** « macOS », « iOS » (iPadOS compris) ou « le navigateur ». */
-export const systemName = isIOS ? "iOS" : isWeb ? "le navigateur" : "macOS";
+export const systemName = isIOS ? "iOS" : isWeb ? "the browser" : "macOS";
 
 /** Largeur de téléphone : un seul panneau à la fois (la liste, ou la conversation, ou les réglages). */
 const narrow = window.matchMedia("(max-width: 767px)");

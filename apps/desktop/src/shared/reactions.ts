@@ -73,15 +73,15 @@ export function reactionNote(messages: ChatMessage[], speakerId: string | undefi
     .sort((a, b) => a.r.at - b.r.at)
     .slice(-NOTE_MAX);
   if (items.length === 0) return "";
-  const parts = items.map(({ m, r }) => `${r.emoji} à « ${excerpt(m.text) || "ta réponse"} »`);
-  return `(Depuis ta dernière réponse, l'utilisateur a réagi sans rien écrire : ${parts.join(" ; ")}. Inutile d'y répondre.)`;
+  const parts = items.map(({ m, r }) => `${r.emoji} to “${excerpt(m.text) || "your reply"}”`);
+  return `(Since your last reply, the user reacted without writing anything: ${parts.join("; ")}. No need to reply to it.)`;
 }
 
 /** Un message de l'utilisateur auquel un agent a réagi au lieu de répondre : ce qu'en lit l'agent qui le reçoit ensuite. */
 export function autoReactionNote(message: ChatMessage, speakerId: string | undefined): string {
   const r = autoReaction(message);
   if (!r) return "";
-  return `(Il n'appelait pas de réponse : ${r.agentId === speakerId ? "tu y as réagi" : "il a eu"} ${r.emoji}. N'y reviens pas.)`;
+  return `(It didn't call for a reply: ${r.agentId === speakerId ? "you reacted with" : "it got"} ${r.emoji}. Don't come back to it.)`;
 }
 
 // ---------------------------------------------------------------- Un message qui n'appelle pas de réponse

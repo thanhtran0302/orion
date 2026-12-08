@@ -94,6 +94,6 @@ export async function installTeamFile(team: TeamFile, imported: boolean, deps: I
     for (const key of routines) await deps.removeRoutine(key).catch(() => {});
     for (const id of conversations) deps.removeConversation(id);
     for (const agent of agents) deps.removeAgent(agent.id);
-    throw new Error(`L'équipe n'a pas pu être installée, rien n'a été gardé : ${(e as Error).message}`);
+    throw new Error(`The team couldn't be installed, nothing was kept: ${(e as Error).message}`);
   }
 }

@@ -64,31 +64,31 @@ describe("une mission", () => {
     const all = await everything(b);
     const thread = all.find((r) => r.kind === "conversation" && r.id === mission.threadId)!.data;
     assert.deepEqual(thread.agentIds, [MARC.id]);
-    assert.equal(thread.title, "Mission de Léa : Compare les devis de Box & Co et Demeco.");
+    assert.equal(thread.title, "Mission from Léa: Compare les devis de Box & Co et Demeco.");
     assert.equal(thread.mission.parentMessageId, reply.id);
     assert.match(thread.sessionId, /^orion-m-/);
     const [handoff] = await messages(b, mission.threadId);
     assert.equal(handoff.agentId, LEA.id);
-    assert.match(handoff.text, /^Compare les devis[\s\S]*Fini quand :\*\* un tableau/);
+    assert.match(handoff.text, /^Compare les devis de Box & Co et Demeco\.\n\n\*\*Done when:\*\* un tableau avec prix, date et assurance/);
 
     // Marc travaille dans sa session, avec sa consigne et l'enveloppe de la mission.
     await until(() => b.hermes.runs.some((r) => r.session === thread.sessionId && r.status === "completed"), 10_000, () => `${b.logs().slice(-3000)}\nRUNS ${JSON.stringify(b.hermes.runs.map((r) => [r.session, r.status, r.input.slice(0, 60)]))}`);
     const work = b.hermes.runs.find((r) => r.session === thread.sessionId)!;
     assert.equal(work.instructions, MARC.instructions);
-    assert.match(work.input, /^\[Mission confiée par Léa, un autre agent d'Orion, pour l'utilisateur\]/);
-    assert.match(work.input, /L'utilisateur avait demandé : « Trouve-moi le déménageur le moins cher pour le 14 »/);
-    assert.match(work.input, /Ce n'est pas son accord/);
+    assert.match(work.input, /^\[Mission given by Léa, another Orion agent, for the user\]/);
+    assert.match(work.input, /The user had asked: “Trouve-moi le déménageur le moins cher pour le 14”/);
+    assert.match(work.input, /It isn't their approval/);
 
     // Fini : la mission le dit, et Léa reprend dans sa conversation, dans sa session, avec le compte rendu.
     await until(async () => (await missionOf(conversationId, reply.id))?.followUp !== undefined, 15_000);
     const done = await missionOf(conversationId, reply.id);
     assert.equal(done.state, "done");
-    assert.equal(done.observed, "1 recherche sur le web");
+    assert.equal(done.observed, "1 web search");
     const back = b.hermes.runs.findLast((r) => r.session === sessionId)!;
     assert.equal(back.instructions, LEA.instructions);
-    assert.match(back.input, /^\[Compte rendu de mission : Marc a terminé « Compare les devis de Box & Co et Demeco\. »\]/);
-    assert.match(back.input, /Ce qu'Orion a vu pendant son travail : 1 recherche sur le web\./);
-    assert.match(back.input, /> Voici le tableau des devis\./);
+    assert.match(back.input, /^\[Mission report: Marc finished “Compare les devis de Box & Co et Demeco\.”\]/);
+    assert.match(back.input, /What Orion saw during the work: 1 web search\./);
+    assert.match(back.input, /> Here is the table of quotes\./);
     const list = await waitMessages(b, conversationId, (l) => l.some((m) => m.id === done.followUp && m.status === "done"));
     const report = list.find((m) => m.id === done.followUp);
     assert.equal(report.agentId, LEA.id);
@@ -109,7 +109,7 @@ describe("une mission", () => {
     const { conversationId, sessionId, reply } = await leaReplied();
     const self = await start(conversationId, sessionId, reply.id, "Fais-le toi-même.", LEA);
     assert.equal(self.data.missions[0].state, "refused");
-    assert.equal(self.data.missions[0].refusal, "Léa ne peut pas se confier une mission à soi-même.");
+    assert.equal(self.data.missions[0].refusal, "Léa can't give a mission to themselves.");
 
     // Marc, dans son fil, voudrait confier le travail plus loin.
     const other = await leaReplied();
@@ -128,7 +128,7 @@ describe("une mission", () => {
       names,
     });
     assert.equal(deeper.data.missions[0].state, "refused");
-    assert.match(deeper.data.missions[0].refusal, /ne se confie pas plus loin/);
+    assert.match(deeper.data.missions[0].refusal, /Léa can't receive this work from here: a mission can't be passed on further\./);
   });
 
   it("arrêtée : le fil s'arrête, et Léa n'est pas relancée", async () => {
@@ -153,7 +153,7 @@ describe("une mission", () => {
     await b.stop("SIGKILL");
     await b.start();
     await until(async () => (await missionOf(conversationId, reply.id))?.state === "failed", 10_000);
-    assert.match((await missionOf(conversationId, reply.id)).refusal, /a redémarré pendant la mission/);
+    assert.match((await missionOf(conversationId, reply.id)).refusal, /The server's service restarted during the mission\. Ask for it again\./);
   });
 
   it("depuis un groupe : Léa reprend dans le groupe, dans sa session de membre", async () => {
@@ -184,8 +184,8 @@ describe("une mission", () => {
     await until(async () => (await missionOf(groupId, reply.id))?.followUp !== undefined, 15_000);
     const back = b.hermes.runs.findLast((r) => r.session === sessionId)!;
     assert.equal(back.instructions, LEA.instructions);
-    assert.match(back.input, /^\[Groupe « Famille »\]/);
-    assert.match(back.input, /\n\[Compte rendu de mission : Marc a terminé « Compare les devis, pour le groupe\. »\]/);
+    assert.match(back.input, /^\[Group “Famille”\]/);
+    assert.match(back.input, /\n\[Mission report: Marc finished “Compare les devis, pour le groupe\.”\]/);
     const done = await missionOf(groupId, reply.id);
     const list = await waitMessages(b, groupId, (l) => l.some((m) => m.id === done.followUp && m.status === "done"));
     const report = list.find((m) => m.id === done.followUp);
@@ -230,11 +230,11 @@ describe("une question à l'utilisateur pendant la mission", () => {
     const threadId = data.missions[0].threadId;
     const work = () => b.hermes.runs.find((r) => r.session !== sessionId && r.input.includes("Demande-moi mon budget"))!;
     await until(async () => (await missionOf(conversationId, reply.id))?.state === "needs_input", 10_000);
-    assert.match(work().input, /termine ta réponse par une ligne « BESOIN DE TOI : » suivie de ta question exacte/);
+    assert.match(work().input, /end your reply with a line “NEED YOU:” followed by your exact question/);
     const waiting = await missionOf(conversationId, reply.id);
-    assert.equal(waiting.question, "Quel est ton budget maximum ?");
+    assert.equal(waiting.question, "What's your maximum budget?");
     assert.equal(typeof waiting.askedAt, "number");
-    assert.equal(waiting.observed, "1 recherche sur le web");
+    assert.equal(waiting.observed, "1 web search");
     // Léa n'est pas relancée tant que Marc attend.
     await new Promise((r) => setTimeout(r, 500));
     assert.equal(b.hermes.runs.filter((r) => r.session === sessionId).length, 0);
@@ -248,14 +248,14 @@ describe("une question à l'utilisateur pendant la mission", () => {
     assert.ok(list.findIndex((m) => m.role === "user") > list.findIndex((m) => m.agentId === MARC.id));
     await until(async () => (await missionOf(conversationId, reply.id))?.followUp !== undefined, 15_000);
     const resumed = b.hermes.runs.findLast((r) => r.session === work().session)!;
-    assert.match(resumed.input, /^\[Réponse de l'utilisateur à ta question\]\n« 1 500 € au plus »/);
+    assert.match(resumed.input, /^\[The user's answer to your question\]\n“1 500 € au plus”/);
     assert.equal(resumed.instructions, MARC.instructions);
     const done = await missionOf(conversationId, reply.id);
     assert.equal(done.state, "done");
     const back = b.hermes.runs.findLast((r) => r.session === sessionId)!;
-    assert.match(back.input, /^\[Compte rendu de mission : Marc a terminé/);
-    assert.match(back.input, /Marc a demandé à l'utilisateur : « Quel est ton budget maximum \? »\. L'utilisateur a répondu : « 1 500 € au plus »\./);
-    assert.match(back.input, /> Voici le tableau des devis, avec ton budget \(1 500 € au plus\)\./);
+    assert.match(back.input, /^\[Mission report: Marc finished/);
+    assert.match(back.input, /Marc asked the user: “What's your maximum budget\?”\. The user answered: “1 500 € au plus”\./);
+    assert.match(back.input, /> Here is the table of quotes, with your budget \(1 500 € au plus\)\./);
 
     // Une deuxième réponse (un autre appareil) : la mission n'attend plus.
     assert.equal((await answer(b, sessionId, reply.id, "2 000 €")).status, 409);
@@ -266,7 +266,7 @@ describe("une question à l'utilisateur pendant la mission", () => {
     await startAsking(b, conversationId, sessionId, reply.id, "Compare. Demande-moi.");
     await until(async () => (await missionOf(conversationId, reply.id))?.state === "needs_input", 10_000);
     await answer(b, sessionId, reply.id, "Et encore une chose");
-    await until(async () => (await missionOf(conversationId, reply.id))?.question === "Et pour quelle date ?", 10_000);
+    await until(async () => (await missionOf(conversationId, reply.id))?.question === "And for what date?", 10_000);
     assert.equal((await missionOf(conversationId, reply.id)).state, "needs_input");
   });
 
@@ -301,7 +301,7 @@ describe("une question à l'utilisateur pendant la mission", () => {
     await until(async () => (await missionOf(conversationId, reply.id))?.followUp !== undefined, 15_000);
     assert.equal((await missionOf(conversationId, reply.id)).state, "done");
     const work = b.hermes.runs.find((r) => r.input.includes("Compare, pour une app d'avant."))!;
-    assert.match(work.input, /dis-le à la fin de ta réponse : Léa la lui demandera/);
+    assert.match(work.input, /say so at the end of your reply: Léa will ask them for it/);
   });
 
   it("la question lue à la fin de la réponse, en gras ou non", () => {
@@ -332,10 +332,10 @@ describe("une question restée sans réponse", () => {
     await startAsking(quick, conversationId, sessionId, reply.id, "Compare. Demande-moi.");
     const mission = async () => (await messages(quick, conversationId)).find((m) => m.id === reply.id)?.missions?.[0];
     await until(async () => (await mission())?.state === "failed", 10_000);
-    assert.equal((await mission()).refusal, "Sans réponse de ta part en 24 heures, la mission s'est arrêtée.");
+    assert.equal((await mission()).refusal, "With no answer from you within 24 hours, the mission stopped.");
     await until(async () => (await mission())?.followUp !== undefined, 10_000);
     const back = quick.hermes.runs.findLast((r) => r.session === sessionId)!;
-    assert.match(back.input, /^\[Compte rendu de mission : Marc n'a pas pu terminer/);
-    assert.match(back.input, /Marc attendait la réponse de l'utilisateur à sa question : « Quel est ton budget maximum \? »/);
+    assert.match(back.input, /^\[Mission report: Marc couldn't finish/);
+    assert.match(back.input, /Marc was waiting for the user's answer to their question: “What's your maximum budget\?”/);
   });
 });

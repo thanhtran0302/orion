@@ -47,9 +47,9 @@ export function OngoingPage({ items, onOpen, onStop, onStopTasks, onStopMission,
     <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
       <header className="drag safe-top flex h-[64px] shrink-0 items-center px-6 phone:h-[52px] phone:gap-1 phone:px-2">
         {onBack && <BackButton onClick={onBack} />}
-        <h1 className="display text-[17px] font-semibold">En cours</h1>
+        <h1 className="display text-[17px] font-semibold">Ongoing</h1>
         {!onBack && (
-          <button onClick={onClose} className="touch-target no-drag ml-auto rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Fermer" title="Fermer (Échap)">
+          <button onClick={onClose} className="touch-target no-drag ml-auto rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Close" title="Close (Esc)">
             <X size={18} />
           </button>
         )}
@@ -58,19 +58,19 @@ export function OngoingPage({ items, onOpen, onStop, onStopTasks, onStopMission,
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[680px] px-6 pb-12 phone:px-4">
           <p className="mt-1 px-1 text-[13px] leading-relaxed text-muted">
-            Ce que tes agents font en ce moment, sur tous tes appareils. Les sous-tâches et les missions confiées à un autre agent continuent après leur réponse : l'agent reprend tout seul quand elles reviennent.
+            What your agents are doing right now, on all your devices. Subtasks and missions handed to another agent keep going after their reply: the agent picks up on its own when they come back.
           </p>
 
-          <Section title="En ce moment">
+          <Section title="Right now">
             {current.length === 0 ? (
-              <p className="px-4 py-6 text-center text-[13px] text-muted">Rien en cours. Tes agents attendent tes demandes.</p>
+              <p className="px-4 py-6 text-center text-[13px] text-muted">Nothing ongoing. Your agents are waiting for your requests.</p>
             ) : (
               current.map((item) => <AnyRow key={rowKey(item)} item={item} now={now} onOpen={onOpen} onStop={onStop} onStopTasks={onStopTasks} onStopMission={onStopMission} />)
             )}
           </Section>
 
           {recent.length > 0 && (
-            <Section title="Ces dernières 24 heures">
+            <Section title="Last 24 hours">
               {recent.map((item) => (
                 <AnyRow key={rowKey(item)} item={item} now={now} onOpen={onOpen} onStop={onStop} onStopTasks={onStopTasks} onStopMission={onStopMission} />
               ))}
@@ -92,13 +92,13 @@ function AnyRow({ onStopMission, ...props }: RowProps) {
 
 /** Où en est une mission, en quelques mots : ce que fait son fil, ce qu'il attend de toi, ou comment elle a fini. */
 function missionStatus(item: Ongoing, mission: Mission, fromName: string): { text: string; warn?: boolean; live?: boolean } {
-  if (item.waiting === "answer") return { text: mission.question ? `Attend ta réponse : ${mission.question.replace(/\s+/g, " ")}` : "Attend ta réponse", warn: true };
-  if (item.waiting === "approval") return { text: "Attend ton feu vert", warn: true };
-  if (item.waiting === "question") return { text: "Te pose une question", warn: true };
-  if (mission.state === "running") return { text: item.doing ?? "Travaille sur la mission…", live: true };
-  if (mission.state === "done") return { text: mission.followUp ? `Terminée · ${fromName} a repris avec le compte rendu` : `Terminée · ${fromName} reprend avec le compte rendu…` };
-  if (mission.state === "stopped") return { text: "Arrêtée" };
-  return { text: mission.refusal ?? "N'a pas pu terminer" };
+  if (item.waiting === "answer") return { text: mission.question ? `Waiting for your answer: ${mission.question.replace(/\s+/g, " ")}` : "Waiting for your answer", warn: true };
+  if (item.waiting === "approval") return { text: "Waiting for your go-ahead", warn: true };
+  if (item.waiting === "question") return { text: "Has a question for you", warn: true };
+  if (mission.state === "running") return { text: item.doing ?? "Working on the mission…", live: true };
+  if (mission.state === "done") return { text: mission.followUp ? `Done · ${fromName} picked up with the report` : `Done · ${fromName} is picking up with the report…` };
+  if (mission.state === "stopped") return { text: "Stopped" };
+  return { text: mission.refusal ?? "Couldn't finish" };
 }
 
 /**
@@ -122,13 +122,13 @@ function MissionRow({ item, mission, now, onOpen, onStopMission }: Omit<RowProps
 
   return (
     <div className="px-4 py-3">
-      <button onClick={() => onOpen(item.conversationId)} className="flex w-full min-w-0 items-start gap-3 text-left" aria-label={`Ouvrir la mission de ${agent?.name ?? "ton agent"}`}>
+      <button onClick={() => onOpen(item.conversationId)} className="flex w-full min-w-0 items-start gap-3 text-left" aria-label={`Open ${agent?.name ?? "your agent"}'s mission`}>
         <AgentAvatar agent={agent} size={34} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-1.5">
-            <span className="shrink-0 text-[14px] font-medium">{agent?.name ?? "Agent supprimé"}</span>
+            <span className="shrink-0 text-[14px] font-medium">{agent?.name ?? "Deleted agent"}</span>
             <span className="flex min-w-0 items-center gap-1 truncate text-[12px] text-faint">
-              · <Send size={10} className="shrink-0 self-center" /> Mission de {from?.name ?? "Orion"}
+              · <Send size={10} className="shrink-0 self-center" /> Mission from {from?.name ?? "Orion"}
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-0.5 pl-2 text-[12px] text-faint tabular-nums">
               {elapsed((mission.endedAt ?? now) - mission.startedAt)}
@@ -149,10 +149,10 @@ function MissionRow({ item, mission, now, onOpen, onStopMission }: Omit<RowProps
             onClick={() => void stop()}
             disabled={stopping}
             className="touch-target flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium text-danger hover:bg-hover disabled:opacity-50"
-            title="Arrêter cette mission : son fil s'arrête, et personne n'est relancé"
+            title="Stop this mission: its thread stops, and no one is restarted"
           >
             {stopping ? <Loader2 size={12} className="animate-spin" /> : <Square size={10} />}
-            Arrêter
+            Stop
           </button>
         </div>
       )}
@@ -187,7 +187,7 @@ function Row({ item, now, onOpen, onStop, onStopTasks }: Omit<RowProps, "onStopM
 
   return (
     <div className="px-4 py-3">
-      <button onClick={() => onOpen(item.conversationId)} className="flex w-full min-w-0 items-start gap-3 text-left" aria-label={`Ouvrir ${item.conversationTitle}`}>
+      <button onClick={() => onOpen(item.conversationId)} className="flex w-full min-w-0 items-start gap-3 text-left" aria-label={`Open ${item.conversationTitle}`}>
         <AgentAvatar agent={agent} size={34} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-1.5">
@@ -202,7 +202,7 @@ function Row({ item, now, onOpen, onStop, onStopTasks }: Omit<RowProps, "onStopM
             <span className={`mt-0.5 flex items-center gap-1.5 text-[13px] ${item.waiting ? "text-warn-text" : "text-muted"}`}>
               {!item.waiting && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" />}
               <span className="min-w-0 truncate">
-                {item.waiting === "approval" ? "Attend ton feu vert" : item.waiting === "question" ? "Te pose une question" : (item.doing ?? "Écrit sa réponse…")}
+                {item.waiting === "approval" ? "Waiting for your go-ahead" : item.waiting === "question" ? "Has a question for you" : (item.doing ?? "Writing its reply…")}
               </span>
             </span>
           ) : (
@@ -234,10 +234,10 @@ function Row({ item, now, onOpen, onStop, onStopTasks }: Omit<RowProps, "onStopM
             onClick={() => void stop()}
             disabled={stopping}
             className="touch-target flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium text-danger hover:bg-hover disabled:opacity-50"
-            title={item.kind === "reply" ? "Arrêter cette réponse" : "L'agent arrête ses sous-tâches, en quelques secondes"}
+            title={item.kind === "reply" ? "Stop this reply" : "The agent stops its subtasks, in a few seconds"}
           >
             {stopping ? <Loader2 size={12} className="animate-spin" /> : <Square size={10} />}
-            Arrêter
+            Stop
           </button>
         </div>
       )}

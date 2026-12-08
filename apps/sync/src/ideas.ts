@@ -41,8 +41,8 @@ const CHECK_MS = Number(process.env.IDEAS_CHECK_MS ?? 15 * 60_000);
 const RUN_WAIT_MS = 4 * 60_000;
 
 const INSTRUCTIONS =
-  "Tu relis les demandes d'un utilisateur à ses agents pour repérer ce qui revient. Tu n'utilises aucun outil et tu ne réponds jamais " +
-  "à l'utilisateur : tu renvoies seulement l'objet JSON demandé, sur une ligne, sans texte autour.";
+  "You reread a user's requests to their agents to spot what comes back. You don't use any tool and you never reply " +
+  "to the user: you only return the requested JSON object, on one line, with no text around it.";
 
 export type Idea = {
   name: string;
@@ -75,7 +75,7 @@ export function startIdeas(next: Deps): void {
   if (!ideasAvailable()) return;
   const tick = () => {
     void dreamIfNight()
-      .catch((e: unknown) => console.error("Idées :", e))
+      .catch((e: unknown) => console.error("Ideas:", e))
       .finally(() => setTimeout(tick, CHECK_MS).unref());
   };
   setTimeout(tick, Math.min(CHECK_MS, 60_000)).unref();
@@ -106,21 +106,21 @@ async function dreamIfNight(): Promise<void> {
   await saveIdeas(ideas);
   // Le carnet d'erreurs (lessons.ts) : les corrections que les agents n'ont pas transformées en leçon. Son échec ne
   // refait pas le rêve des idées.
-  const lessons = await dreamLessons().catch((e: unknown) => (console.error("Carnet d'erreurs :", e), null));
+  const lessons = await dreamLessons().catch((e: unknown) => (console.error("Mistakes notebook:", e), null));
   if (lessons) await saveProposals(lessons);
   // Les promesses restées sans attente (promises.ts), seulement quand le brief, qui les montre, est allumé.
   const promises = promisesWanted(profile)
-    ? await dreamPromises().catch((e: unknown) => (console.error("Promesses :", e), null))
+    ? await dreamPromises().catch((e: unknown) => (console.error("Promises:", e), null))
     : null;
   if (promises) await savePromises(promises);
   // Les faits appris et corrigés (facts.ts), écrits dans la mémoire d'Orion ; le brief du matin les montre tout de suite.
-  const facts = factsWanted(profile) ? await dreamFacts().catch((e: unknown) => (console.error("Appris cette nuit :", e), null)) : null;
+  const facts = factsWanted(profile) ? await dreamFacts().catch((e: unknown) => (console.error("Learned overnight:", e), null)) : null;
   // Le cerveau rempli avec les mails du jour (brainMail.ts, ticket #25), quand l'utilisateur l'a allumé.
-  const brain = brainMailWanted(profile) ? await dreamBrainMail().catch((e: unknown) => (console.error("Cerveau, la nuit :", e), null)) : null;
+  const brain = brainMailWanted(profile) ? await dreamBrainMail().catch((e: unknown) => (console.error("Brain, overnight:", e), null)) : null;
   if (facts?.length || brain?.pages.length) await rebuildIfOn().catch(() => {});
   await noteDream(day, ideas.length);
   console.log(
-    `Idées : ${ideas.length} cette nuit${lessons ? `, leçons : ${lessons.length}` : ""}${promises ? `, promesses : ${promises.length}` : ""}${facts ? `, appris : ${facts.length}` : ""}${brain ? `, cerveau : ${brain.pages.length} pages` : ""}.`,
+    `Ideas: ${ideas.length} tonight${lessons ? `, lessons: ${lessons.length}` : ""}${promises ? `, promises: ${promises.length}` : ""}${facts ? `, learned: ${facts.length}` : ""}${brain ? `, brain: ${brain.pages.length} pages` : ""}.`,
   );
 }
 
@@ -150,31 +150,31 @@ async function recentRequests(now: number): Promise<Line[]> {
     .map((l, i) => ({ ...l, ref: `m${i + 1}` }));
 }
 
-const dayOf = (at: number, zone: string | undefined) => new Intl.DateTimeFormat("fr-FR", { timeZone: zone, dateStyle: "short" }).format(at);
+const dayOf = (at: number, zone: string | undefined) => new Intl.DateTimeFormat("en-US", { timeZone: zone, dateStyle: "short" }).format(at);
 const stamp = (at: number, zone: string | undefined) =>
-  new Intl.DateTimeFormat("fr-FR", { timeZone: zone, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(at);
+  new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(at);
 const normalized = (name: string) => name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 export function dreamPrompt(lines: Line[], routines: string[], declined: string[], zone: string, tu: boolean): string {
-  const you = tu ? "en le tutoyant (« Tu me demandes chaque lundi matin le point sur tes factures. »)" : "en le vouvoyant (« Vous me demandez chaque lundi matin le point sur vos factures. »)";
+  const you = "addressing them as “you” (“You ask me every Monday morning for an update on your invoices.”)";
   return [
-    `Voici ce que l'utilisateur a demandé à ses agents ces ${DAYS} derniers jours, un message par ligne : [repère] jour, date et heure (fuseau ${zone}) · agent : texte.`,
+    `Here's what the user asked their agents over the last ${DAYS} days, one message per line: [marker] day, date and time (time zone ${zone}) · agent: text.`,
     "",
-    ...lines.map((l) => `[${l.ref}] ${stamp(l.at, zone)} · ${l.agentName ?? "groupe"} : ${l.text}`),
+    ...lines.map((l) => `[${l.ref}] ${stamp(l.at, zone)} · ${l.agentName ?? "group"}: ${l.text}`),
     "",
-    routines.length ? `Ses routines actuelles (ne les propose pas de nouveau) : ${routines.join(" ; ")}.` : "Il n'a encore aucune routine.",
-    declined.length ? `Idées qu'il a refusées (ne les propose plus) : ${declined.join(" ; ")}.` : "",
+    routines.length ? `Their current routines (don't suggest them again): ${routines.join("; ")}.` : "They don't have any routine yet.",
+    declined.length ? `Ideas they declined (don't suggest them anymore): ${declined.join("; ")}.` : "",
     "",
-    "Trouve les demandes qu'il fait régulièrement et qu'un agent pourrait faire tout seul, à heure fixe : le même genre de demande, au moins deux jours différents (un point du lundi, un résumé de ses mails chaque matin, surveiller un prix, préparer quelque chose chaque semaine…).",
-    "Pas une conversation ponctuelle, pas une suite de messages du même jour, pas ce qui demande sa présence ou son accord à chaque fois.",
-    `Au plus ${MAX_IDEAS} idées, les plus nettes. Aucune si rien ne revient vraiment : c'est la réponse la plus fréquente.`,
-    "Pour chaque idée :",
-    "- \"nom\" : 2 à 5 mots (« Point des factures ») ;",
-    "- \"consigne\" : ce que l'agent doit faire, complète, lue seule sans la conversation ; elle s'adresse à l'agent et parle de l'utilisateur à la troisième personne (« ses mails », « ses critères ») ;",
-    `- "horaire" : une expression cron à 5 champs, à son heure (fuseau ${zone}), d'après le moment où il le demande d'habitude ;`,
-    "- \"reperes\" : les repères des messages où il le demandait, au moins deux, sur au moins deux jours différents ;",
-    `- "raison" : une phrase, ${you}. C'est l'agent qui lui parle de ses affaires à lui : « ton agenda », « tes mails », jamais « mon agenda ».`,
-    'Réponds uniquement : {"idees": [{"nom": "…", "consigne": "…", "horaire": "0 8 * * 1", "reperes": ["m3", "m17"], "raison": "…"}]}',
+    "Find the requests they make regularly that an agent could do on its own, at a set time: the same kind of request, on at least two different days (a Monday update, a summary of their emails every morning, watching a price, preparing something every week…).",
+    "Not a one-off conversation, not a series of messages on the same day, not something that needs their presence or approval each time.",
+    `At most ${MAX_IDEAS} ideas, the clearest ones. None if nothing really comes back: that's the most frequent answer.`,
+    "For each idea:",
+    "- \"nom\": 2 to 5 words (“Invoices update”);",
+    "- \"consigne\": what the agent should do, complete, readable on its own without the conversation; it addresses the agent and talks about the user in the third person (“their emails”, “their criteria”);",
+    `- "horaire": a 5-field cron expression, in their time (time zone ${zone}), based on when they usually ask for it;`,
+    "- \"reperes\": the markers of the messages where they asked for it, at least two, on at least two different days;",
+    `- "raison": a sentence, ${you}. It's the agent talking to them about their own affairs: “your calendar”, “your emails”, never “my calendar”.`,
+    'Answer only, in English, with these exact keys: {"idees": [{"nom": "…", "consigne": "…", "horaire": "0 8 * * 1", "reperes": ["m3", "m17"], "raison": "…"}]}',
   ]
     .filter((l, i, all) => l !== "" || all[i - 1] !== "")
     .join("\n");
@@ -253,7 +253,7 @@ export async function saveIdeas(ideas: Idea[]): Promise<void> {
 
 async function ideaOf(id: string): Promise<Idea> {
   const data = (await record("routineIdea", id))?.data as Idea | null | undefined;
-  if (!data) throw new HttpError(404, "Cette idée n'est plus proposée.");
+  if (!data) throw new HttpError(404, "This idea is no longer suggested.");
   return data;
 }
 

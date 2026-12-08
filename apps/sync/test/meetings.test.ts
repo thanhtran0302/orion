@@ -90,7 +90,7 @@ describe("l'invitation et les invités", () => {
       { name: "Paul", email: "paul@exemple.fr" },
     ]);
     assert.equal(m.notes, "Voir les plans avant");
-    assert.equal(m.people, "Martin Dupont et 2 autres");
+    assert.equal(m.people, "Martin Dupont and 2 others");
   });
 });
 
@@ -109,19 +109,19 @@ describe("la préparation", () => {
       mail({ id: "gm:x:4", from: "Inconnu", address: "autre@exemple.fr", subject: "Rien à voir" }),
     ], NOW, PARIS);
     assert.deepEqual(lines, [
-      "Avec Martin Dupont et Paul Durand.",
-      "Léa Petit ne viendra pas.",
-      "Dans l'invitation : Ordre du jour : devis cuisine",
-      "Martin Dupont t'a écrit aujourd'hui à\u00a08\u00a0h\u00a012 : « Devis cuisine ». Une question ou une demande qui attend une réponse.",
-      "Martin Dupont t'a écrit hier : « Relance ». Une question ou une demande qui attend une réponse.",
+      "With Martin Dupont and Paul Durand.",
+      "Léa Petit won't come.",
+      "In the invitation: Ordre du jour : devis cuisine",
+      "Martin Dupont wrote to you today at\u00a08:12\u00a0AM: “Devis cuisine”. Une question ou une demande qui attend une réponse.",
+      "Martin Dupont wrote to you yesterday: “Relance”. Une question ou une demande qui attend une réponse.",
     ]);
     const older = prepOf(meeting({ guests: [guests[1]] }), [mail({ address: "paul@exemple.fr", from: "Paul Durand", at: at("08:00") - 3 * 86_400_000 })], NOW, PARIS);
-    assert.deepEqual(older, ["Paul Durand t'a écrit le 4 nov. : « Devis cuisine ». Une question ou une demande qui attend une réponse."], "un seul invité : la ligne du rendez-vous le nomme déjà");
+    assert.deepEqual(older, ["Paul Durand wrote to you on Nov 4: “Devis cuisine”. Une question ou une demande qui attend une réponse."], "un seul invité : la ligne du rendez-vous le nomme déjà");
   });
 
   it("beaucoup d'invités : quatre noms, puis « et 3 autres »", () => {
     const many = Array.from({ length: 7 }, (_, i) => ({ name: `Invité ${i + 1}` }));
-    assert.deepEqual(prepOf(meeting({ guests: many }), [], NOW, PARIS), ["Avec Invité 1, Invité 2, Invité 3, Invité 4 et 3 autres."]);
+    assert.deepEqual(prepOf(meeting({ guests: many }), [], NOW, PARIS), ["With Invité 1, Invité 2, Invité 3, Invité 4 and 3 others."]);
   });
 
   it("rien à dire : pas de préparation", () => {
@@ -182,11 +182,11 @@ describe("le rappel", () => {
   });
 
   it("le texte : les minutes qui restent vraiment, l'heure, le lieu ou la visio, jamais les invités", () => {
-    assert.equal(reminderTitle(meeting({ start: NOW + 10 * MIN }), NOW), "Dans 10\u00a0min : Appel avec Martin Dupont");
-    assert.equal(reminderTitle(meeting({ start: NOW + 3 * MIN + 20_000 }), NOW), "Dans 3\u00a0min : Appel avec Martin Dupont");
-    assert.equal(reminderTitle(meeting({ start: NOW + 10_000 }), NOW), "Dans 1\u00a0min : Appel avec Martin Dupont");
-    assert.equal(reminderBody(meeting({ start: at("09:30"), end: at("10:00"), join: "https://meet.google.com/abc", people: "Martin Dupont" }), PARIS), "9\u00a0h\u00a030 – 10\u00a0h · en visio");
-    assert.equal(reminderBody(meeting({ start: at("14:00"), end: at("14:30"), where: "12 rue des Lilas" }), PARIS), "14\u00a0h – 14\u00a0h\u00a030 · 12 rue des Lilas");
+    assert.equal(reminderTitle(meeting({ start: NOW + 10 * MIN }), NOW), "In 10\u00a0min: Appel avec Martin Dupont");
+    assert.equal(reminderTitle(meeting({ start: NOW + 3 * MIN + 20_000 }), NOW), "In 3\u00a0min: Appel avec Martin Dupont");
+    assert.equal(reminderTitle(meeting({ start: NOW + 10_000 }), NOW), "In 1\u00a0min: Appel avec Martin Dupont");
+    assert.equal(reminderBody(meeting({ start: at("09:30"), end: at("10:00"), join: "https://meet.google.com/abc", people: "Martin Dupont" }), PARIS), "9:30\u00a0AM – 10\u00a0AM · video call");
+    assert.equal(reminderBody(meeting({ start: at("14:00"), end: at("14:30"), where: "12 rue des Lilas" }), PARIS), "2\u00a0PM – 2:30\u00a0PM · 12 rue des Lilas");
   });
 });
 
@@ -326,8 +326,8 @@ describe("les rendez-vous, par le service", () => {
     assert.equal(chantier.guests, undefined);
     assert.equal(chantier.notes, undefined);
     assert.equal(chantier.join, "https://meet.google.com/abc-defg-hij");
-    assert.deepEqual(chantier.prep.slice(0, 3), ["Avec Martin Dupont et Paul Durand.", "Léa Petit ne viendra pas.", "Dans l'invitation : Voir les plans de la cuisine"]);
-    assert.match(chantier.prep[3], /^Martin Dupont t'a écrit (aujourd'hui à\s.+|hier) : « Devis cuisine : il manque deux justificatifs »\. Une échéance, ou des pièces à envoyer\.$/);
+    assert.deepEqual(chantier.prep.slice(0, 3), ["With Martin Dupont and Paul Durand.", "Léa Petit won't come.", "In the invitation: Voir les plans de la cuisine"]);
+    assert.match(chantier.prep[3], /^Martin Dupont wrote to you (today at\s.+|yesterday): “Devis cuisine : il manque deux justificatifs”\. A deadline, or documents to send\.$/);
     assert.equal(first.meetings.find((m: any) => m.title === "Point rapide").prep, undefined, "rien à préparer");
 
     // Annulé, et l'autre déplacé de 5 secondes, après la lecture : la relecture d'avant le rappel le voit.
@@ -338,11 +338,11 @@ describe("les rendez-vous, par le service", () => {
 
     await until(() => titles().length >= 2, 20_000, () => ({ pushed: titles(), logs: b.logs().slice(-2000) }));
     assert.ok(calendarReads > readsBefore, "l'agenda a été relu avant de prévenir");
-    assert.deepEqual(titles().sort(), ["Dans 10\u00a0min : Déplacé", "Dans 10\u00a0min : Point rapide"]);
+    assert.deepEqual(titles().sort(), ["In 10 min: Déplacé", "In 10 min: Point rapide"]);
     const point = apns.pushed.find((p) => p.payload.aps.alert.title.endsWith("Point rapide"))!;
     assert.equal(point.payload.open, "brief");
     assert.equal(point.payload.conversationId, undefined);
-    assert.match(point.payload.aps.alert.body, /^\d+\u00a0h(\u00a0\d\d)? – \d+\u00a0h(\u00a0\d\d)? · 12 rue des Lilas$/);
+    assert.match(point.payload.aps.alert.body, /^\d{1,2}:\d\d\s[AP]M – \d{1,2}:\d\d\s[AP]M · 12 rue des Lilas$/);
     assert.match(String(point.headers["apns-collapse-id"]), /^rdv:[0-9a-f]{24}$/);
 
     // La fiche dit quel rappel est parti : le Mac prévient à son tour.

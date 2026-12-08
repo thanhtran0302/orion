@@ -42,7 +42,7 @@ export async function query(kind: DeviceKind, args: Record<string, unknown>): Pr
     return (await OrionNative.accessQuery({ kind, args })).result;
   } catch (e) {
     const message = (e as Error).message;
-    throw new Error(message === "not_allowed" ? "iOS ne permet pas à Orion de lire cette donnée." : message);
+    throw new Error(message === "not_allowed" ? "iOS doesn't let Orion read this data." : message);
   }
 }
 
@@ -52,7 +52,7 @@ export async function change(kind: DeviceKind, args: Record<string, unknown>): P
     return (await OrionNative.accessChange({ kind, args })).result;
   } catch (e) {
     const message = (e as Error).message;
-    throw new Error(message === "not_allowed" ? "iOS ne permet pas à Orion de changer cette donnée." : message);
+    throw new Error(message === "not_allowed" ? "iOS doesn't let Orion change this data." : message);
   }
 }
 

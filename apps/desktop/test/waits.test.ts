@@ -50,14 +50,14 @@ describe("La pastille au-dessus du champ (attentes ouvertes de la conversation)"
   });
 
   it("repliée : ce qu'il attend s'il n'y en a qu'une, sinon combien", () => {
-    assert.equal(waitsLabel([{ what: "la réponse d'Hexa" }]), "J'attends : la réponse d'Hexa");
-    assert.equal(waitsLabel([{ what: "a" }, { what: "b" }]), "2 attentes en cours");
-    assert.equal(waitsCount(1), "1 attente en cours");
+    assert.equal(waitsLabel([{ what: "la réponse d'Hexa" }]), "Waiting for: la réponse d'Hexa");
+    assert.equal(waitsLabel([{ what: "a" }, { what: "b" }]), "2 waits ongoing");
+    assert.equal(waitsCount(1), "1 wait ongoing");
   });
 
   it("dépliée : de qui, jusqu'à quand, depuis quand ; le nom de l'agent dans un groupe", () => {
-    assert.equal(waitDetail({ from: "@hexa.com", until: at(26, 9), since: at(5) }, at(7)), "un mail de hexa.com · jusqu'au 26 nov. · depuis 2 jours");
-    assert.equal(waitDetail({ until: at(10, 9), since: at(6, 23) }, at(7, 8), "Marc"), "Marc · le 10 nov. à 09:00 · depuis hier");
-    assert.equal(waitingSince(at(7, 1), at(7, 23)), "depuis aujourd'hui");
+    assert.equal(waitDetail({ from: "@hexa.com", until: at(26, 9), since: at(5) }, at(7)), "an email from hexa.com · until Nov 26 · for 2 days");
+    assert.equal(waitDetail({ until: at(10, 9), since: at(6, 23) }, at(7, 8), "Marc"), "Marc · on Nov 10 at 9:00 AM · since yesterday");
+    assert.equal(waitingSince(at(7, 1), at(7, 23)), "since today");
   });
 });

@@ -236,13 +236,13 @@ export function callService<T>(path: string, body?: unknown): Promise<T> {
 export type ServiceRequest = { url: string; headers: Record<string, string> };
 
 export function serviceRequest(path: string): ServiceRequest {
-  if (!target) throw new Error("Serveur non configuré.");
+  if (!target) throw new Error("Server not configured.");
   return { url: `${target.url}/orion/v1${path}`, headers: { Authorization: `Bearer ${target.token}` } };
 }
 
 /** Requête brute au service (un fichier à télécharger ou à envoyer), avec la clé du serveur. */
 export async function fetchService(path: string, init: RequestInit = {}): Promise<Response> {
-  if (!target) throw new Error("Serveur non configuré.");
+  if (!target) throw new Error("Server not configured.");
   const headers = { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${target.token}` };
   return fetch(`${target.url}/orion/v1${path}`, { ...init, headers, signal: init.signal ?? AbortSignal.timeout(180_000) });
 }
@@ -442,7 +442,7 @@ function listen(): void {
     // Une réponse qui ne vient pas : la connexion ne se fera pas.
     const opening = setTimeout(() => abort.abort(), OPEN_MS);
     const res = await fetch(`${url}/orion/v1/events`, { headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" }, signal: abort.signal }).finally(() => clearTimeout(opening));
-    if (!res.ok || !res.body) throw new Error(`Le serveur a répondu ${res.status}.`);
+    if (!res.ok || !res.body) throw new Error(`The server responded ${res.status}.`);
     for await (const event of readSse(res.body, heard)) {
       heard();
       const rev = (JSON.parse(event.data) as { rev?: unknown }).rev;
@@ -479,7 +479,7 @@ function run(task: () => Promise<void>): Promise<void> {
   queue = queue.then(task).then(
     () => setStatus({ state: "ok", at: Date.now() }),
     (e: unknown) => {
-      console.error(`Synchro : ${(e as Error)?.stack ?? String(e)}`);
+      console.error(`Sync: ${(e as Error)?.stack ?? String(e)}`);
       setStatus({ state: "error", error: describe(e) });
       clearTimeout(retryTimer);
       retryTimer = setTimeout(() => void connect(), 60_000);
@@ -494,7 +494,7 @@ async function exchange(): Promise<void> {
 }
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
-  if (!target) throw new Error("Serveur non configuré.");
+  if (!target) throw new Error("Server not configured.");
   const res = await fetch(`${target.url}/orion/v1${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { Authorization: `Bearer ${target.token}`, "Content-Type": "application/json" },
@@ -503,7 +503,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   });
   const text = await res.text();
   if (!res.ok) {
-    let message = `Le service de synchro a répondu ${res.status}.`;
+    let message = `The sync service responded ${res.status}.`;
     try {
       message = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? message;
     } catch {
@@ -600,7 +600,7 @@ function apply(received: Remote[], firstSync: boolean): void {
     if (r.kind === "view" || r.kind === "viewItem") {
       if (r.data === null) update.views = dropViewRecord(r.kind, r.id) || update.views;
       else if (wellFormed(r)) update.views = putViewRecord(r.kind, r.id, r.parent, r.data, r.at) || update.views;
-      else console.warn(`Synchro : ${key} ignoré (données illisibles).`);
+      else console.warn(`Sync: ${key} ignored (unreadable data).`);
       if (r.data === null) delete state.sent[key];
       else state.sent[key] = hash(r.data);
       continue;
@@ -618,14 +618,14 @@ function apply(received: Remote[], firstSync: boolean): void {
     // Les épingles de la bibliothèque (library.ts) : la plus récente gagne ; l'interface les suit par ses propres avis.
     if (r.kind === "libraryPin") {
       if (r.data === null || wellFormed(r)) putPinRecord(r.id, r.parent, r.data, r.at);
-      else console.warn(`Synchro : ${key} ignoré (données illisibles).`);
+      else console.warn(`Sync: ${key} ignored (unreadable data).`);
       state.sent[key] = hash(r.data);
       continue;
     }
     // Les règles des envois (sendRules.ts, ticket 42) : la plus récente gagne ; l'interface les suit par ses propres avis.
     if (r.kind === "sendRule") {
       if (r.data === null || wellFormed(r)) putRuleRecord(r.id, r.data, r.at);
-      else console.warn(`Synchro : ${key} ignoré (données illisibles).`);
+      else console.warn(`Sync: ${key} ignored (unreadable data).`);
       state.sent[key] = hash(r.data);
       continue;
     }
@@ -633,7 +633,7 @@ function apply(received: Remote[], firstSync: boolean): void {
     // et de modification, que seul le service écrit. L'interface les suit par ses propres avis.
     if (r.kind === "grant") {
       if (r.data === null || wellFormed(r)) putGrantRecord(r.id, r.data, r.at);
-      else console.warn(`Synchro : ${key} ignoré (données illisibles).`);
+      else console.warn(`Sync: ${key} ignored (unreadable data).`);
       state.sent[key] = hash(r.data);
       continue;
     }
@@ -665,7 +665,7 @@ function apply(received: Remote[], firstSync: boolean): void {
     }
     // Une donnée qui n'a pas la forme attendue ne s'applique jamais : mieux vaut la manquer que l'abîmer ici.
     if (!wellFormed(r)) {
-      console.warn(`Synchro : ${key} ignoré (données illisibles).`);
+      console.warn(`Sync: ${key} ignored (unreadable data).`);
       continue;
     }
     const remoteHash = hash(r.data);

@@ -77,6 +77,6 @@ describe("l'agent Dev", () => {
 
   it("un serveur sans la clé du profil : elle est demandée", async () => {
     sync.profiles.delete("dev");
-    await assert.rejects(createAgent(devAgentInput("dev", () => false)), /Donne la clé du profil « dev »/);
+    await assert.rejects(createAgent(devAgentInput("dev", () => false)), /Enter the key for profile “dev”\./);
   });
 });

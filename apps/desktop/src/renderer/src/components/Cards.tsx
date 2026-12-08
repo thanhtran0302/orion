@@ -56,7 +56,7 @@ export function Cards({ json }: { json: string }) {
   if (!data) {
     return (
       <p className="flex items-center gap-2 text-[13px] text-muted">
-        <Loader2 size={14} className="animate-spin" /> Préparation des fiches…
+        <Loader2 size={14} className="animate-spin" /> Preparing the cards…
       </p>
     );
   }
@@ -130,7 +130,7 @@ function CardView({ card }: { card: Card }) {
             onClick={() => open(url)}
             className="mt-2.5 inline-flex items-center gap-1 self-start rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-hover"
           >
-            Voir sur {host} <ArrowUpRight size={13} />
+            View on {host} <ArrowUpRight size={13} />
           </button>
         )}
       </div>

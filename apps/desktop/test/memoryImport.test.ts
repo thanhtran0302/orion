@@ -64,9 +64,9 @@ describe("le texte à copier", () => {
   it("est le même pour tous, et demande des lignes à catégorie, à la deuxième personne, sans secret", () => {
     const prompt = importPrompt("chatgpt");
     assert.equal(prompt, importPrompt("grok"));
-    assert.match(prompt, /\[identité\], \[famille\], \[lieu\], \[travail\], \[santé\], \[goûts\], \[habitudes\], \[projets\], \[réponses\]/);
-    assert.match(prompt, /ne mets jamais de mot de passe/);
-    assert.match(prompt, /un seul bloc de code/);
+    assert.match(prompt, /\[identity\], \[family\], \[place\], \[work\], \[health\], \[likes\], \[habits\], \[projects\], \[answers\]/);
+    assert.match(prompt, /never include a password/);
+    assert.match(prompt, /a single code block/);
   });
 });
 
@@ -126,38 +126,38 @@ describe("lire la réponse collée", () => {
 });
 
 describe("les secrets", () => {
-  it("un numéro de carte (13 à 19 chiffres, clé de Luhn) : jamais gardé, masqué", () => {
+  it("a card number (13 à 19 chiffres, clé de Luhn) : jamais gardé, masqué", () => {
     assert.ok(luhn("4970101234567893"));
     assert.ok(!luhn("4970101234567890"));
     const found = findSecret("Ta carte Visa se termine par… 4970 1012 3456 7893, expire en 2028");
-    assert.equal(found?.label, "un numéro de carte");
+    assert.equal(found?.label, "a card number");
     assert.ok(!found?.masked.includes("4970"));
-    // Annoncé comme un numéro de carte, même sans la bonne clé.
-    assert.equal(findSecret("Ton numéro de carte est 4970 1012 3456 7890")?.label, "un numéro de carte");
+    // Annoncé comme a card number, même sans la bonne clé.
+    assert.equal(findSecret("Ton numéro de carte est 4970 1012 3456 7890")?.label, "a card number");
     // Un téléphone, un budget, un code postal : rien de secret.
     for (const text of ["Ton téléphone : 06 12 34 56 78", "Ton budget est de 320 000 €", "Tu habites au 12 rue de la Paix, 44000 Nantes"]) assert.equal(findSecret(text), null, text);
   });
 
   it("un IBAN (clé modulo 97), un compte, un mot de passe, une clé d'accès, un numéro de sécurité sociale ou de passeport", () => {
-    assert.equal(findSecret("Ton IBAN : FR76 3000 6000 0112 3456 7890 189")?.label, "un IBAN");
+    assert.equal(findSecret("Ton IBAN : FR76 3000 6000 0112 3456 7890 189")?.label, "an IBAN");
     assert.equal(findSecret("Ton IBAN : FR76 3000 6000 0112 3456 7890 189")?.masked, "Ton IBAN : ••••");
     assert.equal(findSecret("Ton RIB est à la Banque Postale"), null);
     assert.equal(findSecret("Ton mot de passe Netflix est soleil123")?.masked, "Ton mot de passe Netflix est ••••");
     assert.equal(findSecret("Tu utilises le gestionnaire de mots de passe : Bitwarden"), null);
-    assert.equal(findSecret("Ton code PIN est 1234")?.label, "un mot de passe ou un code");
-    assert.equal(findSecret("Ta clé OpenAI : sk-proj-abcdefghijklmnopqrstuvwx")?.label, "une clé d'accès");
-    assert.equal(findSecret("Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.abcdefghijklmnop")?.label, "une clé d'accès");
-    assert.equal(findSecret("Ton numéro de sécu : 1 85 05 78 006 084 36")?.label, "un numéro de sécurité sociale");
-    assert.equal(findSecret("Ton passeport porte le numéro 12AB34567")?.label, "un numéro de pièce d'identité");
+    assert.equal(findSecret("Ton code PIN est 1234")?.label, "a password or a code");
+    assert.equal(findSecret("Ta clé OpenAI : sk-proj-abcdefghijklmnopqrstuvwx")?.label, "an access key");
+    assert.equal(findSecret("Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.abcdefghijklmnop")?.label, "an access key");
+    assert.equal(findSecret("Ton numéro de sécu : 1 85 05 78 006 084 36")?.label, "a social security number");
+    assert.equal(findSecret("Ton passeport porte le numéro 12AB34567")?.label, "an ID number");
     assert.equal(findSecret("Ton passeport expire en mars 2030"), null);
   });
 
   it("le tri les met dans « Jamais gardé », sans case, le texte masqué", () => {
     const facts = sortFacts(parseImport("- [identité] Tu t'appelles Inès\n- [autre] Ta carte : 4970 1012 3456 7893\n- [autre] Ton IBAN : FR76 3000 6000 0112 3456 7890 189"), EMPTY, LIMITS, TODAY);
     const [card, iban] = facts.slice(1);
-    assert.deepEqual([card.target, card.reason, card.checked, card.secret], ["skip", "secret", false, "un numéro de carte"]);
+    assert.deepEqual([card.target, card.reason, card.checked, card.secret], ["skip", "secret", false, "a card number"]);
     assert.equal(card.text, "Ta carte : ••••");
-    assert.deepEqual([iban.reason, iban.secret], ["secret", "un IBAN"]);
+    assert.deepEqual([iban.reason, iban.secret], ["secret", "an IBAN"]);
     assert.equal(facts[0].checked, true);
   });
 });
@@ -217,10 +217,10 @@ describe("le tri des règles", () => {
     assert.ok(rest.every((f) => f.reason !== "secret" && f.reason !== "doubtful" && f.reason !== "health"));
     assert.ok(rest.includes(byText(facts, "Tu aimes le jazz")), "ce qui est peut-être dépassé va dans le document");
     const doc = restDocument("chatgpt", rest, TODAY);
-    assert.equal(doc.name, "Ce que ChatGPT savait de toi.md");
-    assert.equal(doc.description, "Souvenirs importés de ChatGPT le 6 nov. 2026, à consulter au besoin.");
-    assert.match(doc.text, /^# Ce que ChatGPT savait de toi/);
-    assert.match(doc.text, /## Peut-être dépassé\n\n- Tu aimes le jazz \(appris en 2023\)/);
+    assert.equal(doc.name, "What ChatGPT knew about you.md");
+    assert.equal(doc.description, "Memories imported from ChatGPT on Nov 6, 2026, to look up when needed.");
+    assert.match(doc.text, /^# What ChatGPT knew about you/);
+    assert.match(doc.text, /## Maybe outdated\n\n- Tu aimes le jazz \(learned in 2023\)/);
     assert.ok(!doc.text.includes("4970"));
   });
 
@@ -262,7 +262,7 @@ describe("Orion trie, puis écrit (faux Hermes)", () => {
     assert.ok(sorted);
     const run = fake.hermes.runs.at(-1)!;
     assert.match(run.session, /^orion-import-[0-9a-f]{8}$/);
-    assert.match(run.instructions ?? "", /N'appelle aucun outil, en particulier pas memory/);
+    assert.match(run.instructions ?? "", /Don't call any tool, in particular not memory/);
     assert.ok(!run.input.includes("4970"), "le numéro de carte n'est jamais envoyé au modèle");
     assert.match(run.input, /^1\. \[travail\] You are a nurse$/m);
     assert.deepEqual(spent, { input_tokens: 1800, output_tokens: 400, cache_read_tokens: 0 });
@@ -298,7 +298,7 @@ describe("Orion trie, puis écrit (faux Hermes)", () => {
       f.category === "goûts" ? { ...f, reason: "room" as const, checked: true } : f.category === "santé" ? { ...f, checked: true } : f,
     );
     fake.hermes.answer = (input, instructions) =>
-      /raccourcis/.test(instructions) && /Place qui reste : user 1375 caractères/.test(input)
+      /shortening/.test(instructions) && /Room left: user 1375 characters/.test(input)
         ? answer([
             { i: 1, target: "user", text: "Inès, 34 ans" },
             { i: 4, target: "user", text: "Jade : allergie aux arachides" },
@@ -328,7 +328,7 @@ describe("Orion trie, puis écrit (faux Hermes)", () => {
       { id: "f3", target: "memory" as const, text: "Tu cherches une maison à Rezé, budget 320 000 €" },
     ];
     const written = await writeImport(client, adds, [], { read });
-    const quiet = fake.hermes.runs.filter((r) => r.input.startsWith("Tâche technique"));
+    const quiet = fake.hermes.runs.filter((r) => r.input.startsWith("Technical task"));
     assert.equal(quiet.length, 1);
     assert.match(quiet[0].input, /"operations":\[\{"action":"add","content":"Tu es infirmière de nuit"\}/);
     assert.deepEqual(fake.hermes.memory.user, ["Tu t'appelles Inès", "Tu es infirmière de nuit", "Tu veux des réponses courtes"]);
@@ -347,7 +347,7 @@ describe("Orion trie, puis écrit (faux Hermes)", () => {
     const written = await writeImport(client, adds, [], { read });
     assert.deepEqual(written.refused, ["f2"]);
     assert.deepEqual(fake.hermes.memory.user, ["Tu es infirmière", "Tu as deux enfants"]);
-    assert.equal(fake.hermes.runs.filter((r) => r.input.startsWith("Tâche technique")).length, 2);
+    assert.equal(fake.hermes.runs.filter((r) => r.input.startsWith("Technical task")).length, 2);
   });
 
   it("mémoire pleine, validation demandée par le serveur : un message clair, rien d'écrit", async () => {
@@ -396,7 +396,7 @@ describe("Orion trie, puis écrit (faux Hermes)", () => {
 
   it("sans le service : la même tâche écrit, puis relit la mémoire par le terminal de l'agent", async () => {
     reset();
-    const step = "Lance exactement cette commande avec ton terminal : ORION_MEMORY_BEGIN…ORION_MEMORY_END";
+    const step = "Run exactly this command with your terminal: ORION_MEMORY_BEGIN…ORION_MEMORY_END";
     const readFrom = (messages: { role: string; content?: unknown; tool_name?: string | null }[]) => {
       const output = String(JSON.parse(String(messages.findLast((m) => m.tool_name === "terminal")?.content)).output);
       const files = JSON.parse(output.slice(output.indexOf("BEGIN") + 5, output.indexOf("ORION_MEMORY_END"))) as { user: string; memory: string };
@@ -406,6 +406,6 @@ describe("Orion trie, puis écrit (faux Hermes)", () => {
     const written = await writeImport(client, [{ id: "f1", target: "user", text: "Tu es infirmière" }], [], { read: async () => (reads++, read()), readStep: step, readFrom });
     assert.deepEqual(written.added.map((a) => a.id), ["f1"]);
     assert.equal(reads, 0);
-    assert.match(batchTask([{ target: "user", ops: [{ action: "add", content: "x" }] }], step), /^1\. Appelle ton outil memory une seule fois.*\n\n2\. Ensuite, lance exactement/s);
+    assert.match(batchTask([{ target: "user", ops: [{ action: "add", content: "x" }] }], step), /^1\. Call your memory tool only once.*\n\n2\. Then, run exactly/s);
   });
 });

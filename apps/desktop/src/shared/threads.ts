@@ -13,7 +13,7 @@ import type { ChatMessage, Conversation } from "./types";
 /** Fils ouverts au plus par conversation. */
 export const MAX_THREADS = 3;
 
-export const THREADS_FULL = "Trois fils au plus par conversation : ferme-en un pour en ouvrir un autre.";
+export const THREADS_FULL = "Three threads at most per conversation: close one to open another.";
 
 /**
  * Peut-on ouvrir un fil depuis cette conversation : une conversation directe (avec un agent, ou libre), qui n'est ni
@@ -32,7 +32,7 @@ export function threadsOf(conversations: Iterable<Conversation>, conversationId:
 
 /** « Fil 2 », « Fil 3 »… : la conversation principale est le premier. Le titre change au premier message du fil. */
 export function threadTitle(taken: string[]): string {
-  for (let n = 2; ; n++) if (!taken.includes(`Fil ${n}`)) return `Fil ${n}`;
+  for (let n = 2; ; n++) if (!taken.includes(`Thread ${n}`)) return `Thread ${n}`;
 }
 
 /** Un message qui compte dans ce dont le fil part : ni un PASS, ni un message qui attend le réseau, ni une bulle vide. */
@@ -47,12 +47,12 @@ export function shown(m: ChatMessage): boolean {
 export function forkPoint(messages: ChatMessage[], messageId?: string): ChatMessage {
   if (messageId) {
     const message = messages.find((m) => m.id === messageId);
-    if (!message) throw new Error("Ce message n'est plus dans la conversation.");
-    if (message.outbox) throw new Error("Ce message n'est pas encore parti : attends qu'il parte pour ouvrir un fil.");
+    if (!message) throw new Error("This message is no longer in the conversation.");
+    if (message.outbox) throw new Error("This message hasn't gone out yet: wait until it has to open a thread.");
     return message;
   }
   const last = messages.findLast(shown);
-  if (!last) throw new Error("Écris d'abord dans la conversation : le fil part de ce qui s'y est dit.");
+  if (!last) throw new Error("Write in the conversation first: the thread starts from what was said there.");
   return last;
 }
 
@@ -80,5 +80,5 @@ export function newThread(parent: Conversation, existing: Conversation[], fork: 
 export function bringBack(thread: Conversation): string | null {
   const last = thread.messages.findLast((m) => m.role === "assistant" && m.status === "done" && !m.reminder && m.text.trim());
   const text = last?.text.replace(/```orion-[\s\S]*?(```|$)/g, "").trim();
-  return text ? `D'après notre fil à côté :\n\n${text}` : null;
+  return text ? `From our side thread:\n\n${text}` : null;
 }

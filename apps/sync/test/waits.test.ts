@@ -30,8 +30,8 @@ describe("ce que l'agent écrit", () => {
     assert.equal(untilOf("2026-11-26", "Europe/Paris", now), Date.parse("2026-11-26T09:00:00+01:00"));
     assert.equal(untilOf("2026-11-02T14:30", "America/New_York", now), Date.parse("2026-11-02T14:30:00-05:00"));
     assert.equal(untilOf(undefined, "Europe/Paris", now), now + 21 * 86_400_000);
-    assert.throws(() => untilOf("2026-10-01", "Europe/Paris", now), /déjà passée/);
-    assert.throws(() => untilOf("2027-06-01", "Europe/Paris", now), /90 jours/);
+    assert.throws(() => untilOf("2026-10-01", "Europe/Paris", now), /The deadline has already passed\./);
+    assert.throws(() => untilOf("2027-06-01", "Europe/Paris", now), /A wait lasts 90 days at most\./);
   });
 
   it("le mail vient de l'expéditeur attendu, après l'attente", () => {
@@ -77,10 +77,10 @@ describe("ce que l'agent écrit", () => {
       "Europe/Paris",
     );
     const lines = note.split("\n");
-    assert.match(lines[0], /^Ce qui est en cours chez l'utilisateur/);
-    assert.match(note, /Ne repose pas de bloc orion-wait/);
-    assert.equal(lines[2], "- Marceau reprend le 10 nov. : relancer Mistral");
-    assert.equal(lines[3], "- Samuel attend la réponse de Basikon · un mail de basikon.io · jusqu'au 30 nov. · conversation « Entretien Basikon »");
+    assert.match(lines[0], /^What's ongoing for the user/);
+    assert.match(note, /Don't write an orion-wait block again/);
+    assert.equal(lines[2], "- Marceau resumes on Nov 10: relancer Mistral");
+    assert.equal(lines[3], "- Samuel is waiting for la réponse de Basikon · an email from basikon.io · until Nov 30 · conversation “Entretien Basikon”");
     assert.equal(ongoingNote([], new Map(), "Europe/Paris"), "");
   });
 
@@ -110,11 +110,11 @@ describe("ce que l'agent écrit", () => {
   it("ce que l'agent reçoit pour reprendre", () => {
     const req = { wait: { what: "la réponse d'Hexa", from: "hexa.com", then: "Prépare l'entretien." } } as WaitRequest;
     const arrived = wakeText(req, "arrived", now, "Europe/Paris", { id: "x", from: "rh@hexa.com", subject: "Entretien", preview: "Bonjour, …", at: now, account: "moi@exemple.fr" });
-    assert.match(arrived, /^\[Orion\] Ce que tu attendais est arrivé : la réponse d'Hexa\./);
-    assert.match(arrived, /« Entretien »/);
-    assert.match(arrived, /Ce que tu avais prévu : Prépare l'entretien\./);
-    assert.match(wakeText(req, "expired", now, "Europe/Paris"), /^\[Orion\] Date limite atteinte : la réponse d'Hexa n'est pas arrivé/);
-    assert.match(wakeText({ wait: { what: "relancer le propriétaire", then: "Relance-le." } } as WaitRequest, "expired", now, "Europe/Paris"), /^\[Orion\] C'est le moment prévu/);
+    assert.match(arrived, /^\[Orion\] What you were waiting for arrived: la réponse d'Hexa\./);
+    assert.match(arrived, /“Entretien”/);
+    assert.match(arrived, /What you had planned: Prépare l'entretien\./);
+    assert.match(wakeText(req, "expired", now, "Europe/Paris"), /^\[Orion\] Deadline reached: la réponse d'Hexa didn't arrive/);
+    assert.match(wakeText({ wait: { what: "relancer le propriétaire", then: "Relance-le." } } as WaitRequest, "expired", now, "Europe/Paris"), /^\[Orion\] It's the planned time/);
   });
 });
 
@@ -204,8 +204,8 @@ describe("les attentes, par le service", () => {
     assert.equal(first.waits[0].state, "arrived");
     assert.equal(first.waits[0].mail.subject, "Entretien mardi ?");
     const run = b.hermes.runs.find((x) => x.session === "orion-c-hexa")!;
-    assert.match(run.input, /\[Orion\] Ce que tu attendais est arrivé : la réponse d'Hexa à ta candidature\./);
-    assert.match(run.input, /« Entretien mardi \? »/);
+    assert.match(run.input, /\[Orion\] What you were waiting for arrived: la réponse d'Hexa à ta candidature\./);
+    assert.match(run.input, /“Entretien mardi \?”/);
     assert.equal(run.instructions, "Tu es Marceau.");
   });
 
@@ -258,8 +258,8 @@ describe("les attentes, par le service", () => {
     const run = b.hermes.runs.filter((x) => x.session === "s-en-cours").at(-1)!;
     assert.ok(run.guarded);
     assert.equal(run.instructions, "Tu es Orion.");
-    assert.match(run.ongoing, /^Ce qui est en cours chez l'utilisateur/);
-    assert.match(run.ongoing, /- Marceau attend leur retour après l'entretien avec le CTO · un mail de basikon\.io · jusqu'au .* · conversation « Candidatures »/);
+    assert.match(run.ongoing, /^What's ongoing for the user/);
+    assert.match(run.ongoing, /- Marceau is waiting for leur retour après l'entretien avec le CTO · an email from basikon\.io · until .* · conversation “Candidatures”/);
     assert.ok(!run.ongoing.includes("la réponse de Basikon"), "l'attente remplacée n'y est plus");
     assert.ok(!run.ongoing.includes("syndic"), "ni celle qu'on a annulée");
   });
@@ -302,7 +302,7 @@ describe("les attentes, par le service", () => {
     await until(async () => (await messages("c-date")).some((m) => m.role === "assistant" && m.id !== "c-date-r" && m.status === "done"), 10_000);
     assert.equal((await messages("c-date")).find((m) => m.id === "c-date-r").waits[0].state, "expired");
     const run = b.hermes.runs.filter((x) => x.session === "orion-c-date").at(-1)!;
-    assert.match(run.input, /^\[Orion\] C'est le moment prévu : relancer le propriétaire\.\nCe que tu avais prévu : Relance-le poliment\./);
+    assert.match(run.input, /^\[Orion\] It's the planned time: relancer le propriétaire\.\nWhat you had planned: Relance-le poliment\./);
   });
 
   it("dans un groupe mené par le service : le service pose l'attente du membre, et la date venue le relance dans le groupe", async () => {
@@ -332,7 +332,7 @@ describe("les attentes, par le service", () => {
     assert.equal(woken.onServer, true);
     assert.equal(woken.waits[0].id, `${woken.id}:0`);
     const run = b.hermes.runs.filter((x) => x.session === `${c.sessionId}-marc`).at(-1)!;
-    assert.match(run.input, /^\[Groupe « Week-end »\][\s\S]*\[Orion\] C'est le moment prévu : relancer la mairie\./);
+    assert.match(run.input, /^\[Group “Week-end”\]\n\n\[Orion\] It's the planned time: relancer la mairie\.\nWhat you had planned: Relance-la et dis-le au groupe\./);
     assert.equal(run.instructions, "Tu es Marc.");
   });
 

@@ -79,6 +79,6 @@ describe("l'instantané", () => {
   });
 
   it("une page vide", () => {
-    assert.equal(renderSnapshot([{ nodeId: "1", role: { value: "RootWebArea" } }], false).text, "(page vide)");
+    assert.equal(renderSnapshot([{ nodeId: "1", role: { value: "RootWebArea" } }], false).text, "(empty page)");
   });
 });

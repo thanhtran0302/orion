@@ -66,13 +66,13 @@ async function json(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > MAX_BODY) throw new HttpError(413, "Envoi trop gros (10 Mo au plus).");
+    if (size > MAX_BODY) throw new HttpError(413, "Upload too large (10 MB at most).");
     chunks.push(chunk);
   }
   try {
     return JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch {
-    throw new HttpError(400, "Demande invalide pour l'agent.");
+    throw new HttpError(400, "Invalid request for the agent.");
   }
 }
 
@@ -87,8 +87,8 @@ async function health(res: ServerResponse, path: string): Promise<void> {
   const started = Date.now();
   const answer = await fetch(TARGET.origin + TARGET.pathname.replace(/\/+$/, "") + path, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) }).catch(() => null);
   if (!answer?.ok) {
-    console.warn(`${path} : Hermes ${answer ? `a répondu ${answer.status}` : "n'a pas répondu"} (${Date.now() - started} ms)`);
-    throw new HttpError(503, "Ton agent ne répond pas pour le moment.", "hermes_unavailable");
+    console.warn(`${path}: Hermes ${answer ? `answered ${answer.status}` : "didn't answer"} (${Date.now() - started} ms)`);
+    throw new HttpError(503, "Your agent isn't responding right now.", "hermes_unavailable");
   }
   res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ status: "ok" }));
 }
@@ -100,8 +100,8 @@ export async function proxy(req: IncomingMessage, res: ServerResponse, path: str
   if (isHealth) return health(res, path);
   // La clé d'abord : sans elle, aucune route ne se laisse deviner.
   const key = await upstreamKey(req, allowed ? profile : undefined);
-  if (!allowed) throw new HttpError(404, "Introuvable.");
-  if (Number(req.headers["content-length"] ?? 0) > MAX_BODY) throw new HttpError(413, "Envoi trop gros (10 Mo au plus).");
+  if (!allowed) throw new HttpError(404, "Not found.");
+  if (Number(req.headers["content-length"] ?? 0) > MAX_BODY) throw new HttpError(413, "Upload too large (10 MB at most).");
 
   const headers = headersOf(req.headers);
   headers.authorization = `Bearer ${key}`;
@@ -126,7 +126,7 @@ export async function proxy(req: IncomingMessage, res: ServerResponse, path: str
         if (size <= MAX_BODY || tooBig) return;
         tooBig = true;
         req.unpipe(upstream);
-        upstream.destroy(new Error("envoi trop gros"));
+        upstream.destroy(new Error("upload too large"));
       });
       req.pipe(upstream);
     }
@@ -142,8 +142,8 @@ export async function proxy(req: IncomingMessage, res: ServerResponse, path: str
       });
     });
     upstream.on("error", () => {
-      if (tooBig) reject(new HttpError(413, "Envoi trop gros (10 Mo au plus)."));
-      else if (!res.headersSent) reject(new HttpError(503, "Ton agent ne répond pas pour le moment.", "hermes_unavailable"));
+      if (tooBig) reject(new HttpError(413, "Upload too large (10 MB at most)."));
+      else if (!res.headersSent) reject(new HttpError(503, "Your agent isn't responding right now.", "hermes_unavailable"));
       else {
         res.destroy();
         resolve();

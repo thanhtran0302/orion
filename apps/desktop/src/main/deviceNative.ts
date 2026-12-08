@@ -71,13 +71,13 @@ export async function query(kind: DeviceKind, args: Record<string, unknown>): Pr
   if (kind === "messages") return messages(args);
   if (kind === "calls") return calls(args);
   if (kind === "codes") return loginCode(args);
-  if (!HELPER_KINDS.includes(kind) || !helperPath()) throw new Error("Cette donnée ne se lit pas sur ce Mac.");
+  if (!HELPER_KINDS.includes(kind) || !helperPath()) throw new Error("This data can't be read on this Mac.");
   return callHelper("query", kind, args);
 }
 
 /** Ajoute, modifie ou supprime (agenda, rappels, contacts ; `args.action`), après l'accord de l'utilisateur. */
 export async function change(kind: DeviceKind, args: Record<string, unknown>): Promise<Record<string, unknown>> {
-  if (!["calendar", "reminders", "contacts"].includes(kind) || !helperPath()) throw new Error("Cette donnée ne se change pas sur ce Mac.");
+  if (!["calendar", "reminders", "contacts"].includes(kind) || !helperPath()) throw new Error("This data can't be changed on this Mac.");
   return callHelper("change", kind, args);
 }
 
@@ -133,16 +133,16 @@ function startHelper(path: string): ChildProcessWithoutNullStreams {
       waiting.delete(message.id!);
       clearTimeout(waiter.timer);
       if (message.ok) waiter.resolve(message.result ?? {});
-      else waiter.reject(new Error(message.error === "not_allowed" ? `${systemName} ne permet pas à Orion de lire cette donnée.` : (message.error ?? "Lecture impossible.")));
+      else waiter.reject(new Error(message.error === "not_allowed" ? `${systemName} doesn't let Orion read this data.` : (message.error ?? "Reading failed.")));
     }
   });
-  child.stderr.on("data", (chunk: Buffer) => console.error(`OrionAccess : ${chunk.toString().trim()}`));
+  child.stderr.on("data", (chunk: Buffer) => console.error(`OrionAccess: ${chunk.toString().trim()}`));
   child.on("exit", () => {
     if (helper === child) helper = null;
     buffer = "";
     for (const [id, waiter] of waiting) {
       clearTimeout(waiter.timer);
-      waiter.reject(new Error("La lecture s'est arrêtée en route : réessaie."));
+      waiter.reject(new Error("Reading stopped midway: try again."));
       waiting.delete(id);
     }
   });
@@ -153,13 +153,13 @@ function startHelper(path: string): ChildProcessWithoutNullStreams {
 
 function callHelper(op: string, kind: DeviceKind, args?: Record<string, unknown>, ms = QUERY_MS): Promise<Record<string, unknown>> {
   const path = helperPath();
-  if (!path) return Promise.reject(new Error("OrionAccess manque à cette version d'Orion."));
+  if (!path) return Promise.reject(new Error("OrionAccess is missing from this version of Orion."));
   helper ??= startHelper(path);
   const id = String(++counter);
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       waiting.delete(id);
-      reject(new Error("Le Mac n'a pas fini de lire à temps."));
+      reject(new Error("The Mac didn't finish reading in time."));
     }, ms);
     waiting.set(id, { resolve, reject, timer });
     helper!.stdin.write(`${JSON.stringify({ id, op, kind, ...(args ? { args } : {}) })}\n`);
@@ -226,17 +226,17 @@ function runNotes(input: Record<string, unknown>): Promise<Record<string, unknow
         try {
           return done(JSON.parse(stdout) as Record<string, unknown>);
         } catch {
-          return fail(new Error("Notes a répondu quelque chose d'illisible."));
+          return fail(new Error("Notes returned something unreadable."));
         }
       }
       const text = `${stderr}`;
       if (/-1743/.test(text)) {
         rememberNotes("denied");
-        return fail(new Error("macOS ne permet pas à Orion de lire les notes (Réglages Système, Confidentialité, Automatisation)."));
+        return fail(new Error("macOS doesn't let Orion read notes (System Settings, Privacy, Automation)."));
       }
-      if (/-1728|-1719/.test(text)) return fail(new Error("Cette note n'existe plus (ou l'identifiant est faux) : redemande la liste."));
-      if (/-2700|-10814|can.t be found|introuvable/i.test(text)) return fail(new Error("L'app Notes est introuvable sur ce Mac."));
-      fail(new Error(error.killed ? "Notes n'a pas répondu à temps." : `Notes n'a pas pu être lue (${text.trim().slice(0, 200) || error.message}).`));
+      if (/-1728|-1719/.test(text)) return fail(new Error("This note no longer exists (or the id is wrong): ask for the list again."));
+      if (/-2700|-10814|can.t be found|introuvable/i.test(text)) return fail(new Error("The Notes app can't be found on this Mac."));
+      fail(new Error(error.killed ? "Notes didn't respond in time." : `Notes couldn't be read (${text.trim().slice(0, 200) || error.message}).`));
     });
   });
 }
@@ -267,16 +267,16 @@ export function defaultFolders(): Folder[] {
   const home = homedir();
   return [
     { id: "documents", name: "Documents", path: join(home, "Documents") },
-    { id: "desktop", name: "Bureau", path: join(home, "Desktop") },
-    { id: "downloads", name: "Téléchargements", path: join(home, "Downloads") },
+    { id: "desktop", name: "Desktop", path: join(home, "Desktop") },
+    { id: "downloads", name: "Downloads", path: join(home, "Downloads") },
   ];
 }
 
 export async function pickFolder(): Promise<Folder | null> {
   const { canceled, filePaths } = await dialog.showOpenDialog({
-    title: "Partager un dossier avec tes agents",
-    buttonLabel: "Partager",
-    message: "Tes agents pourront lire les fichiers de ce dossier, et seulement eux.",
+    title: "Share a folder with your agents",
+    buttonLabel: "Share",
+    message: "Your agents will be able to read the files in this folder, and only them.",
     properties: ["openDirectory"],
   });
   if (canceled || !filePaths[0]) return null;
@@ -325,7 +325,7 @@ export async function fileInfo(folder: Folder, rel: string): Promise<{ dir: bool
 export async function listFiles(folder: Folder, rel: string, limit: number): Promise<FileEntry[]> {
   const full = await inside(folder, rel);
   if (!full) return [];
-  const names = (await readdir(full, { withFileTypes: true })).filter((d) => !d.name.startsWith(".")).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const names = (await readdir(full, { withFileTypes: true })).filter((d) => !d.name.startsWith(".")).sort((a, b) => a.name.localeCompare(b.name, "en"));
   const entries: FileEntry[] = [];
   for (const d of names.slice(0, limit)) {
     const path = rel ? `${rel}/${d.name}` : d.name;
@@ -377,7 +377,7 @@ async function walk(root: string, text: string, limit: number): Promise<string[]
 
 export async function readFile(folder: Folder, rel: string): Promise<Uint8Array> {
   const full = await inside(folder, rel);
-  if (!full) throw new Error("Ce fichier n'est pas dans un dossier partagé.");
+  if (!full) throw new Error("This file isn't in a shared folder.");
   const file = await open(full, "r");
   try {
     const { size } = await file.stat();
@@ -439,9 +439,9 @@ function runScript(script: string, argv: string[]): Promise<string> {
     execFile("/usr/bin/osascript", ["-e", script, ...argv], { timeout: 120_000 }, (error, stdout, stderr) => {
       if (!error) return done(stdout.trim());
       const text = `${stderr}`;
-      if (/-1743/.test(text)) return fail(new Error("macOS ne permet pas à Orion de piloter Messages : Réglages Système, Confidentialité et sécurité, Automatisation, Orion, Messages."));
-      if (/-1728|-1719|-1700/.test(text)) return fail(new Error("Messages ne connaît pas ce destinataire (ni en iMessage, ni en SMS) : vérifie le numéro."));
-      fail(new Error(error.killed ? "Messages n'a pas répondu à temps." : `Messages n'a pas pu l'envoyer (${text.trim().slice(0, 200) || error.message}).`));
+      if (/-1743/.test(text)) return fail(new Error("macOS doesn't let Orion control Messages: System Settings, Privacy & Security, Automation, Orion, Messages."));
+      if (/-1728|-1719|-1700/.test(text)) return fail(new Error("Messages doesn't know this recipient (neither in iMessage nor SMS): check the number."));
+      fail(new Error(error.killed ? "Messages didn't respond in time." : `Messages couldn't send it (${text.trim().slice(0, 200) || error.message}).`));
     });
   });
 }
@@ -478,11 +478,11 @@ async function onePerson(who: string): Promise<Person | string> {
   const people = await peopleNamed(who);
   if (people.length === 0) {
     return ["granted", "limited"].includes(await permission("contacts"))
-      ? `Aucun contact ne correspond à « ${who} » : demande son numéro.`
-      : `Je ne peux pas chercher « ${who} » : ses contacts ne sont pas autorisés dans Orion. Demande son numéro.`;
+      ? `No contact matches “${who}”: ask for their number.`
+      : `I can't look up “${who}”: contacts aren't allowed in Orion. Ask for their number.`;
   }
   const exact = people.filter((p) => p.name.toLowerCase() === who.trim().toLowerCase());
-  if (people.length > 1 && exact.length !== 1) return `Plusieurs contacts correspondent à « ${who} » : ${people.map((p) => p.name).join(", ")}. Précise lequel.`;
+  if (people.length > 1 && exact.length !== 1) return `Several contacts match “${who}”: ${people.map((p) => p.name).join(", ")}. Specify which one.`;
   return exact[0] ?? people[0];
 }
 
@@ -514,7 +514,7 @@ async function messages(args: Record<string, unknown>): Promise<Record<string, u
     if (typeof args.with === "string") {
       const chats = await findChats(db, args.with);
       if (typeof chats === "string") throw new Error(chats);
-      if (!chats.length) throw new Error(`Aucune conversation avec « ${args.with} » dans Messages.`);
+      if (!chats.length) throw new Error(`No conversation with “${args.with}” in Messages.`);
       const list = mm.chatMessages(db, chats.map((c) => c.id), Math.min(limit ?? 40, 100));
       const names = await namesOf([...chats.flatMap((c) => c.members), ...list.map((m) => m.sender ?? "")]);
       return {
@@ -522,7 +522,7 @@ async function messages(args: Record<string, unknown>): Promise<Record<string, u
         title: chats.map((c) => chatTitle(c, names)).join(" ; "),
         ids: chats.map((c) => c.guid),
         services: [...new Set(chats.map((c) => c.service))],
-        messages: list.map((m) => ({ ...m, who: m.fromMe ? "Moi" : (m.sender && (names[m.sender] ?? m.sender)) || "?" })),
+        messages: list.map((m) => ({ ...m, who: m.fromMe ? "Me" : (m.sender && (names[m.sender] ?? m.sender)) || "?" })),
       };
     }
     if (typeof args.query === "string") {
@@ -534,7 +534,7 @@ async function messages(args: Record<string, unknown>): Promise<Record<string, u
         query: args.query,
         messages: list.map((m) => {
           const chat = chats.get(m.chat);
-          return { ...m, who: m.fromMe ? "Moi" : (m.sender && (names[m.sender] ?? m.sender)) || "?", title: chat ? chatTitle(chat, names) : "", id: chat?.guid ?? "" };
+          return { ...m, who: m.fromMe ? "Me" : (m.sender && (names[m.sender] ?? m.sender)) || "?", title: chat ? chatTitle(chat, names) : "", id: chat?.guid ?? "" };
         }),
       };
     }
@@ -548,7 +548,7 @@ async function messages(args: Record<string, unknown>): Promise<Record<string, u
         service: chat.service,
         group: chat.group,
         unread,
-        last: { ...last, who: last.fromMe ? "Moi" : (last.sender && (names[last.sender] ?? last.sender)) || "?" },
+        last: { ...last, who: last.fromMe ? "Me" : (last.sender && (names[last.sender] ?? last.sender)) || "?" },
       })),
     };
   } finally {
@@ -559,7 +559,7 @@ async function messages(args: Record<string, unknown>): Promise<Record<string, u
 /** Le destinataire d'un message : une conversation existante si possible (elle garde le bon service), sinon un numéro. */
 async function prepareMessage(to: string): Promise<{ display: string; target: string; via: "chat" | "handle"; service: string }> {
   const who = to.trim();
-  if (!who) throw new Error("Il faut un destinataire.");
+  if (!who) throw new Error("A recipient is required.");
   const db = mm.canRead(mm.messagesDb()) ? mm.open(mm.messagesDb()) : null;
   try {
     const fromChat = (chats: mm.Chat[], names: Record<string, string>) => {
@@ -590,7 +590,7 @@ async function prepareMessage(to: string): Promise<{ display: string; target: st
     const chats = db ? mm.chatsWith(db, handles) : [];
     if (chats.length) return { ...fromChat(chats, {}), display: `${person.name} (${chats[0].members[0] ?? ""})` };
     const handle = mainPhone(person) ?? person.emails[0];
-    if (!handle) throw new Error(`${person.name} n'a ni numéro ni e-mail dans ses contacts.`);
+    if (!handle) throw new Error(`${person.name} has neither a number nor an email in their contacts.`);
     return { display: `${person.name} (${handle})`, target: handle.replace(/[^\d+@.\w-]/g, ""), via: "handle", service: "iMessage" };
   } finally {
     db?.close();
@@ -605,19 +605,19 @@ async function sendMessage(args: Record<string, unknown>): Promise<string> {
   if (!target || !text.trim()) throw new Error("Message incomplet.");
   const since = Date.now();
   await runScript(SEND_MESSAGE, [target, text, args.via === "chat" ? "chat" : "handle"]);
-  if (!mm.canRead(mm.messagesDb())) return `Message remis à Messages pour ${display}.`;
+  if (!mm.canRead(mm.messagesDb())) return `Message handed to Messages for ${display}.`;
   for (let i = 0; i < 8; i++) {
     await new Promise((r) => setTimeout(r, 750));
     const db = mm.open(mm.messagesDb());
     try {
       const sent = mm.sentSince(db, target, text, since);
-      if (sent?.error) throw new Error(`Messages n'a pas pu l'envoyer à ${display} (ni iMessage ni SMS) : il est marqué « Non distribué » dans Messages.`);
-      if (sent) return `Message envoyé à ${display}.`;
+      if (sent?.error) throw new Error(`Messages couldn't send it to ${display} (neither iMessage nor SMS): it's marked “Not Delivered” in Messages.`);
+      if (sent) return `Message sent to ${display}.`;
     } finally {
       db.close();
     }
   }
-  return `Message remis à Messages pour ${display} ; il n'apparaît pas encore dans la conversation.`;
+  return `Message handed to Messages for ${display}; it doesn't show in the conversation yet.`;
 }
 
 async function calls(args: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -654,7 +654,7 @@ async function startCall(who: string): Promise<string> {
     const person = await onePerson(number);
     if (typeof person === "string") throw new Error(person);
     const phone = mainPhone(person);
-    if (!phone) throw new Error(`${person.name} n'a pas de numéro dans ses contacts.`);
+    if (!phone) throw new Error(`${person.name} has no number in their contacts.`);
     number = phone;
     display = `${person.name} (${phone})`;
   } else {
@@ -662,9 +662,9 @@ async function startCall(who: string): Promise<string> {
     if (names[number]) display = `${names[number]} (${number})`;
   }
   const dial = number.replace(/[^\d+]/g, "");
-  if (!/^\+?\d{3,15}$/.test(dial)) throw new Error(`« ${who} » n'est pas un numéro qu'on peut appeler.`);
+  if (!/^\+?\d{3,15}$/.test(dial)) throw new Error(`“${who}” isn't a number that can be called.`);
   await shell.openExternal(`tel:${dial}`);
-  return `L'appel vers ${display} est proposé sur le Mac : l'utilisateur doit le confirmer dans la fenêtre de macOS (il passe par son iPhone, avec « Appels depuis l'iPhone » dans FaceTime). C'est lui qui parle : tu n'entends rien.`;
+  return `The call to ${display} is offered on the Mac: the user must confirm it in the macOS window (it goes through their iPhone, with “Calls from iPhone” in FaceTime). They do the talking: you hear nothing.`;
 }
 
 // ---------------------------------------------------------------- Les codes de connexion (ticket #41)
@@ -692,7 +692,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 async function loginCode(args: Record<string, unknown>): Promise<Record<string, unknown>> {
   const site = mm.siteOf(String(args.site ?? ""));
-  if (!site) throw new Error("Il faut le site de la page qui demande le code (son adresse, par exemple lumen.fr).");
+  if (!site) throw new Error("The site of the page asking for the code is required (its address, for example example.com).");
   const never = Array.isArray(args.never) ? args.never.filter((s): s is string => typeof s === "string") : [];
   const before = mm.refusedCategory(site) ?? (mm.neverListed(never, site) ? "user" : null);
   if (before) return { site: site.domain, refused: before };
@@ -758,7 +758,7 @@ function mailWatch(request: string): { take: () => MailCode | null; stop: () => 
     await sleep(MAIL_FIRST_MS);
     while (!stopped) {
       const reply = await callService<MailCode>("/codes/mail", { request }).catch((e: Error) => {
-        if ((e as { status?: number }).status !== 409) console.error(`Codes de connexion : ${e.message}`);
+        if ((e as { status?: number }).status !== 409) console.error(`Sign-in codes: ${e.message}`);
         return null;
       });
       if (!reply || stopped) return;
@@ -803,7 +803,7 @@ async function fromMail(got: MailCode, site: mm.Site, never: string[]): Promise<
     try {
       elsewhere = new URL(got.link).hostname;
     } catch {
-      elsewhere = "une autre adresse";
+      elsewhere = "another address";
     }
   }
   return { ...from, found: false, elsewhere };

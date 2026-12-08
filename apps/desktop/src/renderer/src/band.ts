@@ -22,7 +22,7 @@ band.onView((page: BandPage) => {
   title.textContent = page.title;
   site.textContent = page.site ?? "";
   site.hidden = !page.site;
-  primary.textContent = page.held ? "Rendre la main" : "Prendre la main";
+  primary.textContent = page.held ? "Give back control" : "Take control";
   stop.hidden = !page.canStop;
   root.hidden = false;
 });

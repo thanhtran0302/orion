@@ -47,7 +47,7 @@ export function startProjects(): void {
 }
 
 async function call<T>(path: string, method = "GET", body?: unknown, timeoutMs = 60_000): Promise<T> {
-  if (!projectsAvailable()) throw new Error("Ton serveur ne gère pas encore de projets. Il faut mettre à jour son service Orion.");
+  if (!projectsAvailable()) throw new Error("Your server doesn't handle projects yet. Its Orion service needs to be updated.");
   let res: Response;
   try {
     res = await fetchService(`/projects${path}`, {
@@ -56,11 +56,11 @@ async function call<T>(path: string, method = "GET", body?: unknown, timeoutMs =
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
-    throw new Error("Ton serveur ne répond pas. Vérifie ta connexion à Internet.");
+    throw new Error("Your server isn't responding. Check your internet connection.");
   }
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => null)) as (T & { error?: { message?: string } }) | null;
-  if (!res.ok || !data) throw new Error(data?.error?.message ?? "Tes projets ne répondent pas pour le moment. Réessaie dans un instant.");
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? "Your projects aren't responding right now. Try again in a moment.");
   return data;
 }
 

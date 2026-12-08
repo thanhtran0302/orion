@@ -82,7 +82,7 @@ export async function deviceAccessState(): Promise<DeviceAccessState> {
 
 /** Allumer demande d'abord l'accès au système ; refusé, l'interrupteur reste coupé (et l'état dit pourquoi). */
 export async function setDeviceKind(kind: DeviceKind, enabled: boolean): Promise<DeviceAccessState> {
-  if (!native.deviceKinds().includes(kind)) throw new Error("Cet appareil ne permet pas de lire cette donnée.");
+  if (!native.deviceKinds().includes(kind)) throw new Error("This device can't read this data.");
   const s = load();
   if (enabled) {
     const answer = await native.request(kind);
@@ -153,7 +153,7 @@ export function setLoginCodes(patch: Partial<LoginCodePrefs>): DeviceAccessState
     const never: string[] = [];
     for (const entry of patch.never) {
       const host = typeof entry === "string" ? hostOf(entry) : null;
-      if (!host) throw new Error(`« ${String(entry).slice(0, 60)} » n'est pas l'adresse d'un site. Écris-la comme leboncoin.fr.`);
+      if (!host) throw new Error(`“${String(entry).slice(0, 60)}” isn't a website address. Write it like example.com.`);
       if (!never.includes(host)) never.push(host);
     }
     codes.never = never.slice(0, NEVER_MAX);
@@ -237,7 +237,7 @@ function listen(): void {
   const query = new URLSearchParams({ device: deviceId()!, name: thisDevice(getPreferences().name).name, model: native.deviceModel(), kinds: announced });
   void (async () => {
     const res = await fetch(`${url!.replace(/\/+$/, "")}/orion/v1/device/channel?${query}`, { headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" }, signal: abort.signal });
-    if (!res.ok || !res.body) throw new Error(`Le service a répondu ${res.status}.`);
+    if (!res.ok || !res.body) throw new Error(`The service responded ${res.status}.`);
     connected = true;
     publish();
     for await (const event of readSse(res.body)) {
@@ -246,7 +246,7 @@ function listen(): void {
     }
   })()
     .catch((e: unknown) => {
-      if (!abort.signal.aborted) console.error(`Données de l'appareil : ${(e as Error).message}`);
+      if (!abort.signal.aborted) console.error(`Device data: ${(e as Error).message}`);
     })
     .finally(() => {
       if (stream !== abort) return;
@@ -259,18 +259,18 @@ function listen(): void {
 
 // ---------------------------------------------------------------- Une demande d'agent
 
-const WHERE: Record<ReturnType<typeof native.deviceModel>, string> = { mac: "le Mac", iphone: "l'iPhone", ipad: "l'iPad", web: "le navigateur" };
+const WHERE: Record<ReturnType<typeof native.deviceModel>, string> = { mac: "the Mac", iphone: "the iPhone", ipad: "the iPad", web: "the browser" };
 const LABEL: Record<DeviceKind, string> = {
-  location: "sa position",
-  contacts: "ses contacts",
-  calendar: "son agenda",
-  reminders: "ses rappels",
-  photos: "ses photos",
-  files: "ses fichiers",
-  notes: "ses notes",
-  messages: "ses messages",
-  calls: "ses appels",
-  codes: "ses codes de connexion",
+  location: "their location",
+  contacts: "their contacts",
+  calendar: "their calendar",
+  reminders: "their reminders",
+  photos: "their photos",
+  files: "their files",
+  notes: "their notes",
+  messages: "their messages",
+  calls: "their calls",
+  codes: "their sign-in codes",
 };
 
 async function handle(ask: Ask): Promise<void> {
@@ -304,26 +304,26 @@ async function answer(ask: Ask): Promise<void> {
     await callService("/device/result", { id: ask.id, device: deviceId(), ...reply });
   } catch (e) {
     // L'agent n'attend plus (délai du service passé) : rien à faire de plus.
-    console.error(`Données de l'appareil : ${(e as Error).message}`);
+    console.error(`Device data: ${(e as Error).message}`);
   }
 }
 
-const CHANGE_VERB = { add: "ajouter", update: "modifier", delete: "supprimer" } as const;
-const CHANGE_WHAT: Partial<Record<DeviceKind, string>> = { calendar: "un événement", reminders: "un rappel", contacts: "un contact" };
+const CHANGE_VERB = { add: "add", update: "edit", delete: "delete" } as const;
+const CHANGE_WHAT: Partial<Record<DeviceKind, string>> = { calendar: "an event", reminders: "a reminder", contacts: "a contact" };
 
 /** Ce que l'agent demandait, pour le journal quand la lecture échoue. */
 function askedFor(kind: DeviceKind, args: Args): string {
   const text = (key: string) => (typeof args[key] === "string" ? (args[key] as string).slice(0, 80) : "");
-  if (kind === "files" && text("path")) return `fichier ${text("path")}`;
-  if ((kind === "files" || kind === "notes") && text("query")) return `recherche « ${text("query")} »`;
-  if (kind === "contacts" && text("query")) return `contacts « ${text("query")} »`;
-  if (kind === "messages" && args.action === "send") return `message à ${text("display") || text("target")}`;
+  if (kind === "files" && text("path")) return `file ${text("path")}`;
+  if ((kind === "files" || kind === "notes") && text("query")) return `search “${text("query")}”`;
+  if (kind === "contacts" && text("query")) return `contacts “${text("query")}”`;
+  if (kind === "messages" && args.action === "send") return `message to ${text("display") || text("target")}`;
   if (args.action === "add" || args.action === "update" || args.action === "delete") {
-    return `${CHANGE_VERB[args.action]} ${CHANGE_WHAT[kind] ?? ""}${text("title") ? ` « ${text("title")} »` : ""}`;
+    return `${CHANGE_VERB[args.action]} ${CHANGE_WHAT[kind] ?? ""}${text("title") ? ` “${text("title")}”` : ""}`;
   }
-  if (kind === "messages" && text("with")) return `messages avec ${text("with")}`;
-  if (kind === "calls" && text("call")) return `appel vers ${text("call")}`;
-  if (kind === "codes" && text("site")) return `code de connexion pour ${text("site")}`;
+  if (kind === "messages" && text("with")) return `messages with ${text("with")}`;
+  if (kind === "calls" && text("call")) return `call to ${text("call")}`;
+  if (kind === "codes" && text("site")) return `sign-in code for ${text("site")}`;
   return LABEL[kind] ?? kind;
 }
 
@@ -331,12 +331,12 @@ function askedFor(kind: DeviceKind, args: Args): string {
 async function read(kind: DeviceKind, raw: Args): Promise<Formatted> {
   const where = WHERE[native.deviceModel()];
   if (!native.deviceKinds().includes(kind) || !load().enabled[kind]) {
-    throw new Error(`L'utilisateur n'a pas autorisé ses agents à lire ${LABEL[kind] ?? kind} sur ${where}. Dis-lui qu'il peut l'autoriser dans Orion, Réglages, « Ce que tes agents peuvent lire ».`);
+    throw new Error(`The user hasn't allowed their agents to read ${LABEL[kind] ?? kind} on ${where}. Tell them they can allow it in Orion, Settings, “What your agents can read”.`);
   }
   const allowed = await native.permission(kind);
   permissions[kind] = allowed;
   if (allowed !== "granted" && allowed !== "limited") {
-    throw new Error(`${native.systemName} ne permet plus à Orion de lire ${LABEL[kind] ?? kind} sur ${where} : l'utilisateur doit l'autoriser dans les réglages du système.`);
+    throw new Error(`${native.systemName} no longer lets Orion read ${LABEL[kind] ?? kind} on ${where}: the user must allow it in the system settings.`);
   }
   const parsed = nativeArgs(kind, raw);
   if ("error" in parsed) throw new Error(parsed.error);
@@ -365,44 +365,44 @@ function isChange(kind: DeviceKind, args: Args): boolean {
 
 async function files(args: Args): Promise<Formatted> {
   const folders = load().folders;
-  if (folders.length === 0) throw new Error("L'utilisateur ne partage encore aucun dossier avec ses agents : il peut en choisir dans Orion, Réglages.");
+  if (folders.length === 0) throw new Error("The user doesn't share any folder with their agents yet: they can choose some in Orion, Settings.");
   const label = (folder: native.Folder, entry: FileEntry) => ({ ...entry, path: `${folder.name}/${entry.path}` });
 
   if (typeof args.path === "string") {
     const place = locate(args.path, folders);
-    if (!place) throw new Error(`« ${args.path} » n'est pas dans un dossier partagé. Les dossiers partagés : ${folders.map((f) => f.name).join(", ")}.`);
+    if (!place) throw new Error(`“${args.path}” isn't in a shared folder. The shared folders: ${folders.map((f) => f.name).join(", ")}.`);
     const { folder, rel } = place;
     const shown = rel ? `${folder.name}/${rel}` : folder.name;
     const info = await native.fileInfo(folder, rel);
-    if (!info) throw new Error(`« ${shown} » est introuvable.`);
+    if (!info) throw new Error(`“${shown}” can't be found.`);
     if (info.dir) {
       const entries = (await native.listFiles(folder, rel, ENTRIES_MAX)).filter((e) => !sensitivePath(e.path)).map((e) => label(folder, e));
-      return { text: entries.length ? `Le dossier « ${shown} » :\n${fileLines(entries)}` : `Le dossier « ${shown} » est vide.`, summary: `dossier ${shown}` };
+      return { text: entries.length ? `The folder “${shown}”:\n${fileLines(entries)}` : `The folder “${shown}” is empty.`, summary: `folder ${shown}` };
     }
-    if (sensitivePath(rel)) throw new Error(`« ${shown} » ressemble à un fichier secret (clé, mot de passe, jeton) : Orion ne le lit pas pour les agents.`);
+    if (sensitivePath(rel)) throw new Error(`“${shown}” looks like a secret file (key, password, token): Orion doesn't read it for agents.`);
     const data = await native.readFile(folder, rel);
     const content = await readableContent(rel.split("/").pop() ?? rel, data);
-    if (!content) throw new Error(`Orion ne sait pas lire « ${shown} » (son format). Il sait lire le texte, les PDF, Word, RTF, ODT, HTML et les images.`);
-    if ("image" in content) return { text: `L'image « ${shown} » (réduite) suit.`, summary: `fichier ${shown}`, image: content.image };
+    if (!content) throw new Error(`Orion can't read “${shown}” (its format). It can read text, PDF, Word, RTF, ODT, HTML and images.`);
+    if ("image" in content) return { text: `The image “${shown}” (reduced) follows.`, summary: `file ${shown}`, image: content.image };
     const text = content.text.trim();
-    const cut = text.length > TEXT_MAX ? `${text.slice(0, TEXT_MAX)}\n[… fichier tronqué]` : text;
-    return { text: text ? `Le fichier « ${shown} » :\n\n${cut}` : `« ${shown} » ne contient pas de texte lisible (un document scanné ?).`, summary: `fichier ${shown}` };
+    const cut = text.length > TEXT_MAX ? `${text.slice(0, TEXT_MAX)}\n[… file truncated]` : text;
+    return { text: text ? `The file “${shown}”:\n\n${cut}` : `“${shown}” contains no readable text (a scanned document?).`, summary: `file ${shown}` };
   }
 
   if (typeof args.query === "string") {
     const found = (await Promise.all(folders.map(async (f) => (await native.searchFiles(f, args.query as string, 30).catch(() => [])).filter((e) => !sensitivePath(e.path)).map((e) => label(f, e))))).flat().slice(0, 60);
-    const text = found.length ? `${found.length} résultat${found.length > 1 ? "s" : ""} pour « ${args.query} » :\n${fileLines(found)}\nPour lire un fichier : device_files avec son chemin.` : `Rien ne correspond à « ${args.query} » dans les dossiers partagés (${folders.map((f) => f.name).join(", ")}).`;
-    return { text, summary: `recherche « ${args.query} »` };
+    const text = found.length ? `${found.length} result${found.length > 1 ? "s" : ""} for “${args.query}”:\n${fileLines(found)}\nTo read a file: device_files with its path.` : `Nothing matches “${args.query}” in the shared folders (${folders.map((f) => f.name).join(", ")}).`;
+    return { text, summary: `search “${args.query}”` };
   }
 
   const parts = await Promise.all(
     folders.map(async (f) => {
       const entries = await native.listFiles(f, "", 40).catch(() => null);
-      if (!entries) return `${f.name}/ : inaccessible (${native.systemName} en refuse l'accès à Orion).`;
-      return `${f.name}/\n${fileLines(entries.filter((e) => !sensitivePath(e.path)).map((e) => label(f, e))) || "  (vide)"}`;
+      if (!entries) return `${f.name}/: inaccessible (${native.systemName} denies Orion access).`;
+      return `${f.name}/\n${fileLines(entries.filter((e) => !sensitivePath(e.path)).map((e) => label(f, e))) || "  (empty)"}`;
     }),
   );
-  return { text: `Les dossiers partagés :\n\n${parts.join("\n\n")}\n\nAvec « path », un dossier ou un fichier ; avec « query », une recherche.`, summary: "dossiers partagés" };
+  return { text: `The shared folders:\n\n${parts.join("\n\n")}\n\nWith “path”, a folder or a file; with “query”, a search.`, summary: "shared folders" };
 }
 
 /** « Documents/Factures/edf.pdf » (ou, sur le Mac, un chemin absolu dans un dossier partagé) : le dossier et le chemin dedans. */
@@ -440,7 +440,7 @@ function replyAtWork(): { at: number; name: string; conversationId: string } | u
 function noteCodeUsed(result: Args): void {
   if (result.filled !== true && result.opened !== true) return;
   const reply = replyAtWork();
-  const from = typeof result.sender !== "string" ? undefined : result.via === "mail" ? `mail de ${result.sender}` : `${result.service === "iMessage" ? "iMessage" : "SMS"} de ${result.sender}`;
+  const from = typeof result.sender !== "string" ? undefined : result.via === "mail" ? `email from ${result.sender}` : `${result.service === "iMessage" ? "iMessage" : "SMS"} from ${result.sender}`;
   deps.codeUsed?.({
     site: String(result.site ?? ""),
     link: result.opened === true,

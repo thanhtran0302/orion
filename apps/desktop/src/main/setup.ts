@@ -11,8 +11,8 @@ import { agentMessage } from "./runs";
 
 export function startSetup(conversation: Conversation, publish: (conversation: Conversation, message: ChatMessage) => void): void {
   const agent = conversation.kind === "direct" && conversation.agentIds.length === 1 ? getAgent(conversation.agentIds[0]) : undefined;
-  if (!agent || !blankAgent(agent)) throw new Error(agent ? `${agent.name} a déjà sa fiche : écris-lui directement.` : "Seul un agent tout neuf se configure ainsi.");
-  if (conversation.setup || conversation.messages.some((m) => m.role === "user")) throw new Error("Cette conversation a déjà commencé : écris-lui directement.");
+  if (!agent || !blankAgent(agent)) throw new Error(agent ? `${agent.name} already has a profile: write to it directly.` : "Only a brand-new agent can be set up this way.");
+  if (conversation.setup || conversation.messages.some((m) => m.role === "user")) throw new Error("This conversation has already started: write to it directly.");
   const reply: ChatMessage = { ...agentMessage(agent), text: setupGreeting(getPreferences().address), status: "done" };
   conversation.messages.push(reply);
   conversation.setup = { at: reply.createdAt };

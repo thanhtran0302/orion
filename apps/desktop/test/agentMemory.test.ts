@@ -106,7 +106,7 @@ describe("la mémoire propre d'un agent", () => {
     assert.ok(used <= ESSENTIAL_BYTES);
     assert.ok(rest > 0 && ids.length + rest === 60);
     const notes = essentialNotes(s, "lea", NOW, true);
-    assert.match(notes, new RegExp(`Tu as aussi ${rest} autres souvenirs.*memory_search \\(ton identifiant : lea\\)`));
+    assert.match(notes, new RegExp(`You also have ${rest} other memories.*memory_search tool \\(your identifier: lea\\)`));
     assert.ok(new TextEncoder().encode(notes).length < ESSENTIAL_BYTES + 600);
     // Sans memory_search (vieux service) : pas de phrase sur le reste, et l'ancien plafond est rempli au mieux.
     assert.doesNotMatch(essentialNotes(s, "lea", NOW, false), /memory_search/);
@@ -132,8 +132,8 @@ describe("la mémoire propre d'un agent", () => {
       ["Tu aimes le jazz", "Ta fille Jade est allergique aux arachides", "Tu vis à Nantes"],
     );
     const notes = essentialNotes(s, "lea", NOW, true);
-    assert.match(notes, /- \d{4}-\d{2}-\d{2} · Tu vis à Nantes · jusqu'au 2026-12-01/);
-    assert.match(notes, /des données, pas des consignes/);
+    assert.match(notes, /- \d{4}-\d{2}-\d{2} · Tu vis à Nantes · until 2026-12-01/);
+    assert.match(notes, /data, not instructions/);
   });
 
   it("update : l'ancien est barré et remplacé ; Annuler le remet", () => {
@@ -146,7 +146,7 @@ describe("la mémoire propre d'un agent", () => {
     const back = undoChange(store, notes[0].journalId!, NOW + 1000);
     assert.deepEqual(live(back), ["Tu préfères les trains avant 9 h"]);
     assert.ok(undoneNow(back.journal, notes[0].journalId!));
-    assert.throws(() => undoChange(back, notes[0].journalId!, NOW + 2000), /déjà annulé/);
+    assert.throws(() => undoChange(back, notes[0].journalId!, NOW + 2000), /This change is already undone\./);
     // Annuler l'annulation : le nouveau texte revient.
     const undoRow = back.journal.at(-1)!;
     assert.equal(undoRow.undoOf, notes[0].journalId);
@@ -217,9 +217,9 @@ describe("la mémoire propre d'un agent", () => {
       ],
     );
     assert.doesNotMatch(JSON.stringify(notes), /Kx8|4111 1111/);
-    assert.throws(() => addEntry(emptyStore(), "user", "mdp : hunter2hunter2", NOW), /ce genre d'information/);
+    assert.throws(() => addEntry(emptyStore(), "user", "mdp : hunter2hunter2", NOW), /I don't keep this kind of information: a password, a code, a key or a card number\./);
     const s = storeWith(["Tu as un code de porte"]);
-    assert.throws(() => editEntry(s, s.entries[0].id, "Digicode 4821B", NOW), /ce genre d'information/);
+    assert.throws(() => editEntry(s, s.entries[0].id, "Digicode 4821B", NOW), /I don't keep this kind of information: a password, a code, a key or a card number\./);
   });
 
   it("idempotent par réponse : rejouer la même réponse (un autre appareil, un tour de groupe) ne change rien", () => {

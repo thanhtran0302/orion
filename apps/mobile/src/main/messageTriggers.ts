@@ -15,5 +15,5 @@ export function startMessageTriggers(_routines: () => Routine[]): void {}
 export async function check(): Promise<void> {}
 
 export async function tryMessageRoutine(_routine: Routine): Promise<void> {
-  throw new Error("Essaie-la depuis ton Mac : c'est lui qui lit tes messages.");
+  throw new Error("Try it from your Mac: it's the one that reads your messages.");
 }

@@ -29,6 +29,6 @@ SHA=$(gh api repos/thanhtran0302/orion-releases/contents/ios.json -q .sha 2>/dev
 # `${SHA:+-f sha=…}` en deux mots : gh ne recevrait pas l'empreinte.
 REPLACE=()
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && REPLACE=(-f "sha=$SHA")
-gh api -X PUT repos/thanhtran0302/orion-releases/contents/ios.json -f message="iOS : build $BUILD" -f content="$LATEST" "${REPLACE[@]}" > /dev/null
-echo "Build $BUILD envoyé : il apparaît dans TestFlight après le traitement d'Apple (quelques minutes)."
-echo "Les apps installées proposeront la mise à jour d'ici une vingtaine de minutes (ios.json, dans orion-releases)."
+gh api -X PUT repos/thanhtran0302/orion-releases/contents/ios.json -f message="iOS: build $BUILD" -f content="$LATEST" "${REPLACE[@]}" > /dev/null
+echo "Build $BUILD uploaded: it shows up in TestFlight after Apple's processing (a few minutes)."
+echo "Installed apps will offer the update within about twenty minutes (ios.json, in orion-releases)."

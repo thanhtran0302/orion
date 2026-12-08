@@ -101,7 +101,7 @@ class ServiceError extends Error {
 }
 
 function ensureDocuments(): void {
-  if (!serviceHas("documents")) throw new Error("Ton serveur ne garde pas encore les documents : il faut mettre à jour son service Orion.");
+  if (!serviceHas("documents")) throw new Error("Your server doesn't keep documents yet: its Orion service needs to be updated.");
 }
 
 /** Une requête au service des documents : du JSON, ou les octets d'un morceau de fichier. */
@@ -112,11 +112,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     res = await fetchService(`/documents${path}`, init.body ? { ...init, headers: { "Content-Type": type } } : init);
   } catch {
-    throw new ServiceError(0, "Le serveur ne répond pas. Réessaie dans un instant.");
+    throw new ServiceError(0, "The server isn't responding. Try again in a moment.");
   }
   if (!res.ok) {
     const message = ((await res.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message;
-    throw new ServiceError(res.status, message ?? `Le serveur a répondu ${res.status}.`);
+    throw new ServiceError(res.status, message ?? `The server responded ${res.status}.`);
   }
   return (path.endsWith("/file") || path.endsWith("/text") ? res : await res.json()) as T;
 }
@@ -159,7 +159,7 @@ async function sendFile(upload: AttachmentUpload, attachment: Attachment, texts:
     ...(source ? { source } : {}),
   };
   if (!serviceHas("uploads")) {
-    if (size > MAX_BLOCK_BYTES) throw new Error(`« ${upload.name} » dépasse 25 Mo, le plus que ton serveur prend : il faut mettre à jour son service Orion.`);
+    if (size > MAX_BLOCK_BYTES) throw new Error(`“${upload.name}” is over 25 MB, the most your server accepts: its Orion service needs to be updated.`);
     const data = Buffer.from(await readUpload(upload, 0, size)).toString("base64");
     const body = JSON.stringify({ ...info, data });
     const { document } = await request<{ document: UserDocument }>(replace ? `/${replace}` : "", { method: replace ? "PUT" : "POST", body, signal: AbortSignal.timeout(10 * 60_000) });
@@ -215,13 +215,13 @@ export async function keepAttachments(uploads: AttachmentUpload[], attachments: 
     try {
       const doc = await sendFile(upload, attachment, texts, { source });
       attachment.documentId = doc.id;
-      kept.push(`- « ${doc.name} » (document ${doc.id}) : ${doc.path}`);
+      kept.push(`- “${doc.name}” (document ${doc.id}): ${doc.path}`);
     } catch (e) {
-      console.warn(`Documents : « ${upload.name} » n'a pas été gardé :`, (e as Error).message);
+      console.warn(`Documents: “${upload.name}” wasn't kept:`, (e as Error).message);
     }
   }
   if (!kept.length) return [];
-  return [`[Pièces jointes gardées dans les documents de l'utilisateur, sur ton ordinateur :\n${kept.join("\n")}\nDécris chacune avec un bloc orion-document, comme le disent tes consignes.]`];
+  return [`[Attachments kept in the user's documents, on your computer:\n${kept.join("\n")}\nDescribe each one with an orion-document block, as your instructions say.]`];
 }
 
 /** Page Documents : ajouter des fichiers, sans passer par un message (ni sa limite de pièces jointes), l'un après l'autre. */
@@ -243,7 +243,7 @@ export async function keepNote(name: string, text: string, details: { category: 
   const upload: AttachmentUpload = { name, mime: "text/markdown", size: data.byteLength, data };
   const { attachments, texts } = await prepareAttachments([upload]);
   const doc = await sendFile(upload, attachments[0], texts);
-  await update(doc.id, details).catch((e: Error) => console.warn("Documents : description non gardée :", e.message));
+  await update(doc.id, details).catch((e: Error) => console.warn("Documents: description not kept:", e.message));
   return getDocument(doc.id) ?? doc;
 }
 
@@ -324,13 +324,13 @@ export function describeFrom(text: string): void {
       const value = block[key];
       if (typeof value === "string" && value.trim() && value.trim() !== doc[key]) details[key] = value.trim();
     }
-    if (Object.keys(details).length) void update(doc.id, details).catch((e: Error) => console.warn("Documents : description non gardée :", e.message));
+    if (Object.keys(details).length) void update(doc.id, details).catch((e: Error) => console.warn("Documents: description not kept:", e.message));
   }
 }
 
 // ---------------------------------------------------------------- La consigne des agents
 
-const day = (ms: number) => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const day = (ms: number) => new Date(ms).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 
 /** Ce que les agents savent des documents : où ils sont, quand s'en servir, et la liste. */
 export function documentNotes(): string[] {
@@ -338,15 +338,15 @@ export function documentNotes(): string[] {
   const docs = listDocuments();
   const root = docs[0]?.path.split("/").slice(0, -2).join("/");
   const lines = docs.slice(0, LISTED).map((d) => {
-    const about = [d.category, d.description].filter(Boolean).join(" : ");
-    return `- ${d.id} · « ${d.name} »${about ? ` · ${about}` : " · pas encore décrit"}${d.date ? ` · daté de ${d.date}` : ""} · ajouté le ${day(d.addedAt)}`;
+    const about = [d.category, d.description].filter(Boolean).join(": ");
+    return `- ${d.id} · “${d.name}”${about ? ` · ${about}` : " · not described yet"}${d.date ? ` · dated ${d.date}` : ""} · added ${day(d.addedAt)}`;
   });
   return [
-    `Les documents de l'utilisateur : chaque fichier qu'il envoie à Orion est gardé pour toi${root ? `, dans ${root}` : ""}, dans un dossier à son identifiant, sous son vrai nom. Pour en lire le texte, utilise l'outil document_text avec son identifiant (s'il n'est pas dans ta liste, cherche « document_text » avec tool_search) ; sans texte (une image, un document scanné), regarde-le avec vision_analyze et son chemin. Tu peux les joindre à un formulaire, une candidature ou un e-mail avec l'outil browser_upload (la boîte de dialogue de fichiers du navigateur ne s'ouvre pas), mais pas les modifier.`,
-    "Avant de demander un document à l'utilisateur (CV, pièce d'identité, justificatif de domicile, RIB, avis d'imposition, fiche de paie, diplôme…), regarde s'il est dans ses documents. S'il y est, ouvre-le pour vérifier qu'il est à jour : sa date, son contenu (le dernier poste d'un CV, la validité d'une pièce d'identité, un justificatif de moins de 3 mois…). À jour : utilise-le, et dis en une phrase lequel (« J'utilise ton CV de mars 2026 »). Ancien ou douteux : demande-lui en une phrase s'il est toujours bon, ou s'il en a une version plus récente. Ne lui redemande jamais un document que tu as déjà et qui est à jour.",
-    'Quand tu lis un document qui n\'est pas encore décrit (ou dont la description est fausse), décris-le à la fin de ta réponse avec un bloc de code de langage « orion-document » contenant uniquement {"id": "son identifiant", "category": "CV, Pièce d\'identité, Justificatif de domicile, Facture, Contrat, Fiche de paie, Impôts, Banque, Diplôme, Santé, Photo ou Autre", "description": "une phrase : ce que c\'est, et ce qui compte pour s\'en resservir", "date": "la date du document lui-même, si tu la trouves (mars 2026)"}. Un bloc par document. L\'app le range avec cette description, sans l\'afficher en entier.',
+    `The user's documents: every file they send to Orion is kept for you${root ? `, in ${root}` : ""}, in a folder named after its id, under its real name. To read its text, use the document_text tool with its id (if it isn't in your list, search for “document_text” with tool_search); without text (an image, a scanned document), look at it with vision_analyze and its path. You can attach them to a form, an application or an email with the browser_upload tool (the browser's file dialog doesn't open), but not edit them.`,
+    "Before asking the user for a document (resume, ID, proof of address, bank details, tax notice, payslip, diploma…), check whether it's in their documents. If it is, open it to check it's up to date: its date, its content (the latest job on a resume, an ID's validity, proof of address less than 3 months old…). Up to date: use it, and say in one sentence which one (“I'm using your resume from March 2026”). Old or doubtful: ask them in one sentence whether it's still good, or whether they have a more recent version. Never ask them again for a document you already have that is up to date.",
+    'When you read a document that isn\'t described yet (or whose description is wrong), describe it at the end of your reply with a code block in the language “orion-document” containing only {"id": "its id", "category": "Resume, ID, Proof of address, Invoice, Contract, Payslip, Taxes, Bank, Diploma, Health, Photo or Other", "description": "one sentence: what it is, and what matters to use it again", "date": "the date of the document itself, if you find it (March 2026)"}. One block per document. The app files it with this description, without showing it in full.',
     lines.length
-      ? `Ses documents, du plus récent au plus ancien${docs.length > LISTED ? ` (les ${LISTED} plus récents sur ${docs.length})` : ""} :\n${lines.join("\n")}`
-      : "Il n'a encore aucun document.",
+      ? `Their documents, newest first${docs.length > LISTED ? ` (the ${LISTED} most recent of ${docs.length})` : ""}:\n${lines.join("\n")}`
+      : "They don't have any documents yet.",
   ];
 }

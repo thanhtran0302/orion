@@ -59,7 +59,7 @@ function formOf(slug: string): Form {
 
 const APP_NAMES: Record<string, string> = {
   SLACK: "Slack", GITHUB: "GitHub", LINEAR: "Linear", NOTION: "Notion", GOOGLEDRIVE: "Google Drive", GMAIL: "Gmail",
-  GOOGLECALENDAR: "Google Agenda", JIRA: "Jira", TRELLO: "Trello", ASANA: "Asana", TODOIST: "Todoist", DROPBOX: "Dropbox",
+  GOOGLECALENDAR: "Google Calendar", JIRA: "Jira", TRELLO: "Trello", ASANA: "Asana", TODOIST: "Todoist", DROPBOX: "Dropbox",
   ONEDRIVE: "OneDrive", HUBSPOT: "HubSpot", DISCORD: "Discord", GOOGLEDOCS: "Google Docs", GOOGLESHEETS: "Google Sheets",
   OUTLOOK: "Outlook", CONFLUENCE: "Confluence", CLICKUP: "ClickUp", GITLAB: "GitLab", CALENDLY: "Calendly",
 };
@@ -132,7 +132,7 @@ function itemOf(o: Record<string, unknown>, form: Form): AppItem | null {
   const url = https(o.url) ?? https(o.html_url) ?? https(o.permalink) ?? https(o.webViewLink) ?? https(o.web_url) ?? https(o.link) ?? https(o.htmlLink) ?? https(o.webUrl) ?? https(o.public_url);
   const meta: string[] = [];
   const replies = typeof o.reply_count === "number" ? o.reply_count : undefined;
-  if (replies) meta.push(`${replies} réponse${replies > 1 ? "s" : ""}`);
+  if (replies) meta.push(`${replies} repl${replies > 1 ? "ies" : "y"}`);
   const identifier = pick(o, ["identifier", "key", "number"], 30);
   if (identifier && form === "tickets") meta.push(identifier.startsWith("#") || /[A-Z]+-\d+/.test(identifier) ? identifier : `#${identifier}`);
   const date = dateOf(o);
@@ -141,8 +141,8 @@ function itemOf(o: Record<string, unknown>, form: Form): AppItem | null {
 
 /** Le titre d'une vue : « Slack · 12 messages ». */
 function titleOf(slug: string, form: Form, n: number, args: Record<string, unknown>): string {
-  const what = { messages: "message", tickets: "élément", pages: "page", files: "fichier", events: "rendez-vous", people: "personne", mails: "mail", generic: "résultat" }[form];
-  const plural = n > 1 && what !== "rendez-vous" ? "s" : "";
+  const what = { messages: "message", tickets: "item", pages: "page", files: "file", events: "event", people: "person", mails: "email", generic: "result" }[form];
+  const plural = n > 1 ? (what === "person" ? "" : "s") : "";
   const where = short(args.channel_name ?? args.channel ?? args.repo ?? args.repository ?? args.query ?? args.q, 60);
   return `${appName(slug)}${where ? ` · ${where.startsWith("#") || form !== "messages" ? where : `#${where}`}` : ""} · ${n} ${what}${plural}`;
 }
@@ -201,7 +201,7 @@ export async function withViews(tools: Tool[], responseText: string): Promise<st
       .join("\n");
     content.push({
       type: "text",
-      text: `[Orion] ${shown.length > 1 ? "Ces résultats sont aussi des vues prêtes" : "Ce résultat est aussi une vue prête"} pour l'utilisateur. Pour ${shown.length > 1 ? "les" : "la"} lui montrer, écris dans ta réponse, tel quel :\n${hint}\nPuis dis en deux phrases ce qui compte, sans recopier la liste.`,
+      text: `[Orion] ${shown.length > 1 ? "These results are also ready-made views" : "This result is also a ready-made view"} for the user. To show ${shown.length > 1 ? "them" : "it"} to them, write in your reply, as is:\n${hint}\nThen say in two sentences what matters, without copying the list.`,
     });
     const next = JSON.stringify(rpc);
     if (!sse) return next;

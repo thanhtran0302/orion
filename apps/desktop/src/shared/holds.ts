@@ -24,23 +24,23 @@ export function pausedMembers(state: GroupState | null | undefined, agentIds: st
 
 /** « Léa », « Léa et Marc », « Léa, Marc et Paul ». */
 export function namesList(names: string[]): string {
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names.at(-1)}` : (names[0] ?? "");
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
 }
 
 /** La ligne sous un message qui a agi sur les pauses (`hold`), ou null s'il n'y a rien à dire. */
 export function holdNote(hold: NonNullable<ChatMessage["hold"]>, names: string[]): string | null {
-  if (hold.action === "stopped") return "Le groupe s'est arrêté.";
+  if (hold.action === "stopped") return "The group has stopped.";
   if (names.length === 0) return null;
   const list = namesList(names);
   const many = names.length > 1;
   switch (hold.action) {
     case "released":
-      return `${list} ${many ? "sont de retour" : "est de retour"}.`;
+      return `${list} ${many ? "are back" : "is back"}.`;
     // Sans « arrêtée » ni « la » : un agent peut être Léa comme Marc.
     case "kept":
-      if (hold.first && !many) return `${list} est en pause, à ta demande : ce message l'attend. Mentionne @${list} ou dis « reprends » pour son retour.`;
-      return `Gardé pour ${list}, en pause, jusqu'à ${many ? "leur" : "son"} retour.`;
+      if (hold.first && !many) return `${list} is paused, at your request: this message is waiting for them. Mention @${list} or say “resume” to bring them back.`;
+      return `Kept for ${list}, paused, until ${many ? "they're" : "they're"} back.`;
     default:
-      return many ? `${list} sont en pause jusqu'à ta prochaine @mention, ou « reprenez ».` : `${list} est en pause jusqu'à ta prochaine @mention, ou « reprends @${list} ».`;
+      return many ? `${list} are paused until your next @mention, or “resume”.` : `${list} is paused until your next @mention, or “resume @${list}”.`;
   }
 }

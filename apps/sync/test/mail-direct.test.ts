@@ -219,13 +219,13 @@ describe("la vue Mail : le texte d'un mail (mailThread.ts)", () => {
 
   it("une requête : un identifiant de Gmail ; ceux d'Outlook n'en sont pas", () => {
     assert.deepEqual(refOf({ thread: "18c2f", account: "Perso" }), { account: "Perso", thread: "18c2f" });
-    assert.throws(() => refOf({}), /Quel mail/);
+    assert.throws(() => refOf({}), /Which email\?/);
     assert.throws(() => refOf({ message: "AAMkAGI2T=/x+" }), (e: { code?: string }) => e.code === "not_gmail");
     assert.equal(gmailError("Requested entity was not found.").code, "not_found");
     assert.equal(gmailError("401 Unauthorized: token expired").code, "reconnect");
     assert.equal(gmailError("500 Backend Error").code, "gmail");
-    assert.equal(mailWords({ from: '"Jean Dupont" <jean@hexa.fr>', subject: "Devis" }, "Perso"), "le mail de Jean Dupont « Devis » (Gmail « Perso »)");
-    assert.equal(mailWords({}, "Perso"), "un mail (Gmail « Perso »)");
+    assert.equal(mailWords({ from: '"Jean Dupont" <jean@hexa.fr>', subject: "Devis" }, "Perso"), "the email from Jean Dupont “Devis” (Gmail “Perso”)");
+    assert.equal(mailWords({}, "Perso"), "an email (Gmail “Perso”)");
   });
 });
 
@@ -296,8 +296,8 @@ describe("la vue Mail : le service, sans l'agent", () => {
     await until(async () => (await journal()).filter((e) => e.area === "apps").length >= 2, 3000);
     const lines = (await journal()).filter((e) => e.area === "apps").map((e) => [e.summary, e.decision, e.device, e.agentId ?? null, e.detail.app]);
     assert.deepEqual(lines, [
-      ["Tu as remis dans la boîte de réception le mail de Jean Dupont « Re: Devis cuisine » (Gmail « Travail »)", "changed", "Mac de test", null, "Gmail"],
-      ["Tu as archivé le mail de Jean Dupont « Re: Devis cuisine » (Gmail « Travail »)", "changed", "Mac de test", null, "Gmail"],
+      ["You moved back to the inbox the email from Jean Dupont “Re: Devis cuisine” (Gmail “Travail”)", "changed", "Mac de test", null, "Gmail"],
+      ["You archived the email from Jean Dupont “Re: Devis cuisine” (Gmail “Travail”)", "changed", "Mac de test", null, "Gmail"],
     ]);
   });
 
@@ -309,7 +309,7 @@ describe("la vue Mail : le service, sans l'agent", () => {
     assert.equal((await b.call(`/mail/actions/${data.action.id}/undo`, {}, macKey)).status, 200);
     assert.ok(labelsOf("Travail", "m7").includes("UNREAD"));
     assert.ok(!labelsOf("Travail", "m6").includes("UNREAD"));
-    await until(async () => (await journal()).some((e) => e.summary === "Tu as remis en non lu le mail de Club « Tournoi » (Gmail « Travail »)"), 3000);
+    await until(async () => (await journal()).some((e) => e.summary === "You marked as unread the email from Club “Tournoi” (Gmail “Travail”)"), 3000);
   });
 
   it("Annuler trop tard : refusé, rien ne change", async () => {
@@ -328,9 +328,9 @@ describe("la vue Mail : le service, sans l'agent", () => {
     const failed = await act({ kind: "archive", thread: "t2", account: "Travail", from: "Banque <info@banque.fr>", subject: "Votre relevé" });
     assert.equal(failed.status, 502);
     assert.equal(failed.data.error.code, "gmail");
-    assert.equal(failed.data.error.message, "Gmail ne répond pas pour le moment. Réessaie dans un instant.");
+    assert.equal(failed.data.error.message, "Gmail isn't responding right now. Try again in a moment.");
     assert.ok(labelsOf("Travail", "m4").includes("INBOX"));
-    await until(async () => (await journal()).some((e) => e.decision === "failed" && e.summary === "Tu as voulu archiver le mail de Banque « Votre relevé » (Gmail « Travail »)"), 3000);
+    await until(async () => (await journal()).some((e) => e.decision === "failed" && e.summary === "You tried to archive the email from Banque “Votre relevé” (Gmail “Travail”)"), 3000);
 
     const { data } = await act({ kind: "archive", thread: "t2", account: "Travail" });
     failNext = "500 Backend Error";
@@ -347,7 +347,7 @@ describe("la vue Mail : le service, sans l'agent", () => {
     fill();
     accounts = [{ id: "ca_1", toolkit: "gmail", alias: "Perso", status: "expired" }, ALL_ACCOUNTS[2]];
     assert.equal((await thread("thread=t1")).data.error.code, "reconnect");
-    assert.equal((await thread("thread=t1&account=Perso")).data.error.message, "Ta boîte Gmail « Perso » est à reconnecter, dans Applications.");
+    assert.equal((await thread("thread=t1&account=Perso")).data.error.message, "Your Gmail inbox “Perso” needs to be reconnected, in Apps.");
     accounts = [ALL_ACCOUNTS[2]];
     const none = await act({ kind: "read", thread: "t1" });
     assert.equal(none.status, 409);

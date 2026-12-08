@@ -1,6 +1,6 @@
 # Chaque nuit vers 4 h 20 (heure du serveur) ; rattrapée au démarrage si le serveur était éteint. À copier dans /etc/systemd/system/.
 [Unit]
-Description=Orion : sauvegarde quotidienne de la base de synchro
+Description=Orion: daily backup of the sync database
 
 [Timer]
 OnCalendar=*-*-* 04:20

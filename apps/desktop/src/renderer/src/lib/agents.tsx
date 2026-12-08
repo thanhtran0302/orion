@@ -14,9 +14,9 @@ export function useAgent(id: string | undefined): Agent | undefined {
 
 /** Demande confirmation avant de supprimer un agent, en disant ce qui part avec lui. */
 export function confirmRemoveAgent(agent: Agent): boolean {
-  const notes = ["Ses conversations seront effacées sur tous tes appareils, et l'agent quittera ses groupes."];
-  if (agent.engine) notes.push(`Son profil « ${agent.engine.profile} » reste sur le serveur.`);
-  return confirm(`Supprimer ${agent.name} ? ${notes.join(" ")}`);
+  const notes = ["Its conversations will be erased on all your devices, and the agent will leave its groups."];
+  if (agent.engine) notes.push(`Its profile “${agent.engine.profile}” stays on the server.`);
+  return confirm(`Delete ${agent.name}? ${notes.join(" ")}`);
 }
 
 /** Un groupe, tel que les @mentions s'en servent : son nom et ses membres. */
@@ -52,12 +52,12 @@ export const AGENT_HEX: Record<AgentColor, string> = {
 export const COLOR_GRADIENTS: Record<AgentColor, string> = AGENT_HEX;
 
 export const COLOR_NAMES: Record<AgentColor, string> = {
-  violet: "Nébuleuse",
+  violet: "Nebula",
   blue: "Rigel",
-  orange: "Comète",
-  green: "Aurore",
-  pink: "Corail",
-  amber: "Ambre",
+  orange: "Comet",
+  green: "Aurora",
+  pink: "Coral",
+  amber: "Amber",
 };
 
 /** Prénom court, pour les @mentions (« Léa » pour « Léa Martin »). */

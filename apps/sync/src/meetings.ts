@@ -46,17 +46,17 @@ export type BriefMeeting = Omit<Meeting, "account" | "guests" | "notes"> & {
 function names(guests: Guest[]): string {
   const shown = guests.slice(0, NAMES_SHOWN).map((g) => g.name);
   const rest = guests.length - shown.length;
-  if (rest > 0) return `${shown.join(", ")} et ${rest} autre${rest > 1 ? "s" : ""}`;
-  return shown.length > 1 ? `${shown.slice(0, -1).join(", ")} et ${shown.at(-1)}` : (shown[0] ?? "");
+  if (rest > 0) return `${shown.join(", ")} and ${rest} other${rest > 1 ? "s" : ""}`;
+  return shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : (shown[0] ?? "");
 }
 
 /** « aujourd'hui à 9 h », « hier », « le 3 nov. » : quand un mail est arrivé, à l'heure de l'utilisateur. */
 function arrived(at: number, now: number, zone: string): string {
   const day = wallClock(at, zone).day;
   const today = wallClock(now, zone).day;
-  if (day === today) return `aujourd'hui à\u00a0${hour(at, zone)}`;
-  if (day === shiftDay(today, -1)) return "hier";
-  return `le ${new Intl.DateTimeFormat("fr-FR", { timeZone: zone, day: "numeric", month: "short" }).format(at)}`;
+  if (day === today) return `today at ${hour(at, zone)}`;
+  if (day === shiftDay(today, -1)) return "yesterday";
+  return `on ${new Intl.DateTimeFormat("en-US", { timeZone: zone, day: "numeric", month: "short" }).format(at)}`;
 }
 
 /** Les lignes « Pour préparer » d'un rendez-vous, ou undefined quand il n'y a rien à dire. */
@@ -66,12 +66,12 @@ export function prepOf(m: Meeting, mail: BriefMail[], now: number, zone: string)
   const coming = guests.filter((g) => g.response !== "declined");
   const declined = guests.filter((g) => g.response === "declined");
   // La ligne du rendez-vous ne nomme que le premier (« Martin Dupont et 2 autres ») : ici, tout le monde.
-  if (coming.length > 1) lines.push(`Avec ${names(coming)}.`);
-  if (declined.length) lines.push(`${names(declined)} ${declined.length > 1 ? "ne viendront pas" : "ne viendra pas"}.`);
-  if (m.notes) lines.push(`Dans l'invitation : ${m.notes}`);
+  if (coming.length > 1) lines.push(`With ${names(coming)}.`);
+  if (declined.length) lines.push(`${names(declined)} won't come.`);
+  if (m.notes) lines.push(`In the invitation: ${m.notes}`);
   const emails = new Set(guests.flatMap((g) => (g.email ? [g.email] : [])));
   const theirs = mail.filter((x) => emails.has(x.address)).sort((a, b) => b.at - a.at);
-  for (const x of theirs.slice(0, MAILS_SHOWN)) lines.push(`${x.from} t'a écrit ${arrived(x.at, now, zone)} : « ${x.subject} ». ${x.why}`);
+  for (const x of theirs.slice(0, MAILS_SHOWN)) lines.push(`${x.from} wrote to you ${arrived(x.at, now, zone)}: “${x.subject}”. ${x.why}`);
   return lines.length ? lines : undefined;
 }
 
@@ -115,12 +115,12 @@ export function remindersDue(meetings: Meeting[], sent: { has(key: string): bool
 /** « Dans 10 min : Appel avec Martin Dupont », avec les minutes qui restent vraiment (une relecture a pu prendre du temps). */
 export function reminderTitle(m: Pick<Meeting, "start" | "title">, now: number): string {
   const minutes = Math.min(REMINDER_LEAD_MS / 60_000, Math.max(1, Math.round((m.start - now) / 60_000)));
-  return `Dans ${minutes}\u00a0min : ${m.title}`;
+  return `In ${minutes} min: ${m.title}`;
 }
 
 /** « 9 h 30 – 10 h · 12 rue des Lilas », ou « · en visio ». Jamais les invités : l'écran verrouillé les montrerait. */
 export function reminderBody(m: Pick<Meeting, "start" | "end" | "where" | "join">, zone: string): string {
-  return [`${hour(m.start, zone)} – ${hour(m.end, zone)}`, m.where ?? (m.join ? "en visio" : "")].filter(Boolean).join(" · ");
+  return [`${hour(m.start, zone)} – ${hour(m.end, zone)}`, m.where ?? (m.join ? "video call" : "")].filter(Boolean).join(" · ");
 }
 
 let lastReread = 0;
@@ -138,7 +138,7 @@ export async function remindMeetings(read: () => Promise<{ meetings: Meeting[]; 
   if (!remindersDue(meetings, sent, now).length) return false;
   if (now - (checkedAt ?? 0) > RECHECK_MS && now - lastReread > RECHECK_MS) {
     lastReread = now;
-    await reread().catch((e: unknown) => console.error("Brief : relecture de l'agenda ratée :", (e as Error).message));
+    await reread().catch((e: unknown) => console.error("Brief: rereading the calendar failed:", (e as Error).message));
     ({ meetings } = await read());
   }
   let reminded = false;

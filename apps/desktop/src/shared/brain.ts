@@ -7,9 +7,9 @@ import type { BrainEntry, BrainPage, BrainType } from "./types";
 export const BRAIN_TYPES: BrainType[] = ["person", "company", "project", "note"];
 
 export const TYPE_LABELS: Record<BrainType, { one: string; tab: string }> = {
-  person: { one: "Personne", tab: "Personnes" },
-  company: { one: "Entreprise", tab: "Entreprises" },
-  project: { one: "Projet", tab: "Projets" },
+  person: { one: "Person", tab: "People" },
+  company: { one: "Company", tab: "Companies" },
+  project: { one: "Project", tab: "Projects" },
   note: { one: "Note", tab: "Notes" },
 };
 
@@ -53,7 +53,7 @@ export const brainNotesUndone = (g: BrainNotesGroup): BrainEntry[] => g.entries.
 
 /** « 7 nov. », d'après une date AAAA-MM-JJ (sans décalage de fuseau). */
 export function shortDate(day: string): string {
-  return new Date(`${day}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { day: "numeric", month: "short" });
 }
 
 /** Le lien vers le fil d'un mail lu la nuit (apps/sync/src/brainMail.ts) : seulement vers Gmail. */
@@ -75,11 +75,11 @@ export function brainNightLine(night: { pages: { id: string; title: string }[] }
   const n = live.length;
   const more = n - 3;
   return {
-    text: `Cerveau : ${n === 1 ? "1 page mise à jour" : `${n} pages mises à jour`} cette nuit`,
+    text: `Brain: ${n === 1 ? "1 page updated" : `${n} pages updated`} overnight`,
     names: `${live
       .slice(0, 3)
       .map((p) => p.title)
-      .join(", ")}${more > 0 ? ` et ${more} autre${more > 1 ? "s" : ""}` : ""}`,
+      .join(", ")}${more > 0 ? ` and ${more} more` : ""}`,
     ids: live.map((p) => p.id),
   };
 }

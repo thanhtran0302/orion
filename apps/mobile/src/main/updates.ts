@@ -40,7 +40,7 @@ export async function checkForUpdates(): Promise<UpdateStatus> {
   if (status.state === "ready") return status;
   try {
     const res = await fetch(LATEST, { cache: "no-store" });
-    if (!res.ok) throw new Error(`orion-releases a répondu ${res.status}.`);
+    if (!res.ok) throw new Error(`orion-releases answered ${res.status}.`);
     const latest = (await res.json()) as Latest;
     const build = Number(latest.build);
     const uploadedAt = Number(latest.uploadedAt);

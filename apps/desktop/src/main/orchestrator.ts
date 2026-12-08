@@ -139,7 +139,7 @@ export async function sendMessage(
   if (voice) user.voice = voice;
   const first = !conversation.messages.some((m) => m.role === "user");
   conversation.messages.push(user);
-  if (first && conversation.kind !== "group") conversation.title = titleFrom(text || attachments[0]?.name || "Pièce jointe");
+  if (first && conversation.kind !== "group") conversation.title = titleFrom(text || attachments[0]?.name || "Attachment");
   conversation.updatedAt = Date.now();
   publish(conversation, user);
   // Un autre agent est-il clairement mieux placé ? Proposé sous le message, sans retarder la réponse (jev.ts).
@@ -175,7 +175,7 @@ export async function stopConversation(connect: Connect, conversation: Conversat
  * l'agent y réagit au lieu de répondre (reactions.ts) ; faux pour « Lui faire répondre ».
  */
 function start(connect: Connect, conversation: Conversation, user: ChatMessage, agents: Agent[], publish: Publish, resend?: Resend, mayReact = true): void {
-  void converse(connect, conversation, user, agents, publish, resend, mayReact).catch((e: Error) => console.error("Conversation :", e.message));
+  void converse(connect, conversation, user, agents, publish, resend, mayReact).catch((e: Error) => console.error("Conversation:", e.message));
 }
 
 async function converse(connect: Connect, conversation: Conversation, user: ChatMessage, agents: Agent[], publish: Publish, resend?: Resend, mayReact = true): Promise<void> {
@@ -330,7 +330,7 @@ async function onMac(connect: Connect, conversation: Conversation, reply: ChatMe
   await steerRun(
     connect,
     reply,
-    "Le navigateur du Mac de l'utilisateur n'est finalement pas joignable pour cette réponse : utilise ton navigateur. Pour un site qui demande sa connexion ou bloque les serveurs, dis-lui d'ouvrir Orion sur son Mac et de te relancer.",
+    "The user's Mac browser can't be reached for this reply after all: use your browser. For a site that requires their sign-in or blocks servers, tell them to open Orion on their Mac and ask you again.",
   );
 }
 
@@ -363,9 +363,9 @@ function dropQueued(conversation: Conversation, publish: Publish): void {
  * du serveur menait après des sous-tâches reprend ici, avec le rappel de leurs résultats. Rend la main tout de suite.
  */
 export function retryReply(connect: Connect, conversation: Conversation, reply: ChatMessage, agents: Agent[], publish: Publish): void {
-  if (busy.has(conversation.id)) throw new Error("Attends la fin de la réponse en cours.");
+  if (busy.has(conversation.id)) throw new Error("Wait for the current reply to finish.");
   const speaker = reply.agentId ? agents.find((a) => a.id === reply.agentId) : undefined;
-  if (reply.agentId && !speaker) throw new Error("Cet agent a été supprimé.");
+  if (reply.agentId && !speaker) throw new Error("This agent was deleted.");
   const tasksBack = reply.onServer === true && conversation.kind !== "group";
   const at = conversation.messages.indexOf(reply);
   const answered = conversation.messages.findLastIndex(
@@ -379,7 +379,7 @@ export function retryReply(connect: Connect, conversation: Conversation, reply: 
   const state: State = { cancelled: false, queue: [speaker], budget: maxTurns(conversation), steered: new Set() };
   busy.set(conversation.id, state);
   void speak(connect, conversation, state, agents, publish, { reply, tasksBack })
-    .catch((e: Error) => console.error("Réessayer :", e.message))
+    .catch((e: Error) => console.error("Retry:", e.message))
     .finally(() => {
       busy.delete(conversation.id);
       dropQueued(conversation, publish);
@@ -391,11 +391,11 @@ export function retryReply(connect: Connect, conversation: Conversation, reply: 
  * et il y répond, comme s'il venait d'arriver. Seulement tant qu'aucune réponse ne l'a suivi : sinon, il l'a déjà lu.
  */
 export function answerAnyway(connect: Connect, conversation: Conversation, messageId: string, agents: Agent[], publish: Publish): void {
-  if (busy.has(conversation.id)) throw new Error("Attends la fin de la réponse en cours.");
+  if (busy.has(conversation.id)) throw new Error("Wait for the current reply to finish.");
   const user = conversation.messages.find((m) => m.id === messageId && m.role === "user");
-  if (!user || !autoReaction(user)) throw new Error("Ce message a déjà sa réponse.");
+  if (!user || !autoReaction(user)) throw new Error("This message already has its reply.");
   const at = conversation.messages.indexOf(user);
-  if (conversation.messages.slice(at + 1).some((m) => m.role === "assistant" && m.status !== "passed")) throw new Error("Il l'a lu depuis, avec ton message suivant.");
+  if (conversation.messages.slice(at + 1).some((m) => m.role === "assistant" && m.status !== "passed")) throw new Error("It has read it since, with your next message.");
   dropAutoReaction(user);
   publish(conversation, user);
   start(connect, conversation, user, agents, publish, undefined, false);
@@ -710,7 +710,7 @@ async function firstSpeakers(connect: Connect, conversation: Conversation, user:
   if (tagged.length > 0) return tagged;
   if (conversation.kind !== "group") return [owner(conversation, agents)];
   const group = members(conversation, agents);
-  if (group.length === 0) throw new Error("Ce groupe n'a plus de membres.");
+  if (group.length === 0) throw new Error("This group has no members left.");
   const master = group.find((m) => m.id === MASTER_ID) ?? group[0];
   if ((conversation.mode ?? "round") !== "round" || group.length === 1) return [master];
   return chooseInGroup(connect, conversation, user, group, master, publish);
@@ -849,29 +849,29 @@ function inputFor(conversation: Conversation, speaker: Speaker, agents: Agent[],
       intro,
       retried ? RETRIED : "",
       reactions,
-      late ? "(Message envoyé pendant que tu travaillais : tiens-en compte, et corrige ou complète ta réponse précédente si besoin.)" : "",
+      late ? "(Message sent while you were working: take it into account, and correct or complete your previous reply if needed.)" : "",
       ...messages.map((m) => (m.reminder ? reminderNote(m.reminder, m.text) : withReply(m, speaker, agents) + attachmentNote(m) + reactedNote(m, speaker))),
       ...documents,
-      tasksBack ? `${TASKS_BACK}\n\nDonne maintenant la suite que tu avais annoncée.` : "",
+      tasksBack ? `${TASKS_BACK}\n\nNow give the follow-up you had announced.` : "",
     ];
-    return { text: text.filter(Boolean).join("\n\n") || "(pièce jointe)", images };
+    return { text: text.filter(Boolean).join("\n\n") || "(attachment)", images };
   }
 
   const lines = messages.map((m) => {
-    const author = m.role === "user" ? "L'utilisateur" : (agents.find((a) => a.id === m.agentId)?.name ?? (m.agentId ? "Un agent" : "L'assistant"));
-    const reminder = m.reminder ? ` (rappel programmé « ${m.reminder.name} »)` : "";
-    return `${author}${reminder} : ${withReply(m, speaker, agents)}${attachmentNote(m)}${reactedNote(m, speaker)}`;
+    const author = m.role === "user" ? "The user" : (agents.find((a) => a.id === m.agentId)?.name ?? (m.agentId ? "An agent" : "The assistant"));
+    const reminder = m.reminder ? ` (scheduled reminder “${m.reminder.name}”)` : "";
+    return `${author}${reminder}: ${withReply(m, speaker, agents)}${attachmentNote(m)}${reactedNote(m, speaker)}`;
   });
   const group = conversation.kind === "group";
   const closing = tasksBack
-    ? `${TASKS_BACK}\n\nÀ toi, ${speaker?.name ?? "assistant"} : donne la suite que tu avais annoncée.`
+    ? `${TASKS_BACK}\n\nYour turn, ${speaker?.name ?? "assistant"}: give the follow-up you had announced.`
     : group
-      ? `À toi, ${speaker?.name ?? "assistant"}. Réponds au groupe, ou PASS si tu n'as rien d'utile à ajouter.`
-      : `À toi${speaker ? `, ${speaker.name}` : ""}. Réponds.`;
+      ? `Your turn, ${speaker?.name ?? "assistant"}. Reply to the group, or PASS if you have nothing useful to add.`
+      : `Your turn${speaker ? `, ${speaker.name}` : ""}. Reply.`;
   const body = [
     intro ? `${intro}\n` : "",
-    group ? `[Groupe « ${conversation.title} »]` : `[Conversation « ${conversation.title} »]`,
-    omitted > 0 ? `(${omitted} messages plus anciens non repris)` : "",
+    group ? `[Group “${conversation.title}”]` : `[Conversation “${conversation.title}”]`,
+    omitted > 0 ? `(${omitted} older messages not included)` : "",
     reactions,
     ...lines,
     ...documents,
@@ -885,8 +885,8 @@ function inputFor(conversation: Conversation, speaker: Speaker, agents: Agent[],
  */
 function reminderNote(reminder: NonNullable<ChatMessage["reminder"]>, text: string): string {
   const { name, outcome } = reminder;
-  if (outcome === "failed") return `(Ta tâche planifiée « ${name} » n'a pas pu se faire à son dernier passage. L'utilisateur a été prévenu.)`;
-  if (outcome === "missed") return `(Ta tâche planifiée « ${name} » n'a pas eu lieu : le serveur était à l'arrêt. ${text})`;
+  if (outcome === "failed") return `(Your scheduled task “${name}” couldn't run on its last pass. The user was notified.)`;
+  if (outcome === "missed") return `(Your scheduled task “${name}” didn't run: the server was down. ${text})`;
   if (outcome === "recovered" || outcome === "quiet") return `(${text})`;
   const quote = text
     .split("\n")
@@ -894,11 +894,11 @@ function reminderNote(reminder: NonNullable<ChatMessage["reminder"]>, text: stri
     .join("\n");
   // « Fait » ou « Plus tard » touché depuis (tickets 31 et 8) : l'agent ne le redemande pas.
   const handled = reminder.done
-    ? "\n(L'utilisateur l'a marqué fait.)"
+    ? "\n(The user marked it done.)"
     : reminder.later
-      ? `\n(L'utilisateur a demandé à le revoir plus tard : il revient ${whenText(reminder.later.at, getPreferences().timeZone ?? null)}.)`
+      ? `\n(The user asked to see it again later: it comes back ${whenText(reminder.later.at, getPreferences().timeZone ?? null)}.)`
       : "";
-  return `(Ta tâche planifiée « ${name} » a envoyé ce rappel dans la conversation :)\n${quote}${handled}`;
+  return `(Your scheduled task “${name}” sent this reminder to the conversation:)\n${quote}${handled}`;
 }
 
 /** Un message auquel un agent a réagi au lieu de répondre (un « merci ») : l'agent qui le lit maintenant n'y revient pas. */
@@ -908,22 +908,22 @@ function reactedNote(m: ChatMessage, speaker: Speaker): string {
 }
 
 /** Ce qu'on dit à l'agent qui refait une réponse ratée : Hermes a pu garder dans sa session le début de l'essai. */
-const RETRIED = "(Ta réponse précédente n'a pas abouti : recommence-la.)";
+const RETRIED = "(Your previous reply didn't go through: start it again.)";
 
 /**
  * Le texte d'un message de l'utilisateur, précédé du passage auquel il répond (en citation). Un message vocal le dit :
  * la transcription peut avoir mal compris un mot.
  */
 function withReply(m: ChatMessage, speaker: Speaker, agents: Agent[]): string {
-  const text = m.voice ? `(Message vocal, transcrit automatiquement : un mot a pu être mal compris.)\n${m.text}` : m.text;
+  const text = m.voice ? `(Voice message, transcribed automatically: a word may have been misheard.)\n${m.text}` : m.text;
   if (!m.replyTo) return text;
   const author = m.replyTo.agentId;
-  const whose = author === speaker?.id ? "à ton message" : author ? `au message de ${agents.find((a) => a.id === author)?.name ?? "un agent"}` : "à ce message";
+  const whose = author === speaker?.id ? "to your message" : author ? `to ${agents.find((a) => a.id === author)?.name ?? "an agent"}'s message` : "to this message";
   const quote = m.replyTo.excerpt
     .split("\n")
     .map((line) => `> ${line}`)
     .join("\n");
-  return `(En réponse ${whose} :)\n${quote}\n\n${text}`;
+  return `(In reply ${whose}:)\n${quote}\n\n${text}`;
 }
 
 /** Images des messages, les plus récentes d'abord, dans la limite du serveur. */
@@ -943,7 +943,7 @@ function imagesOf(messages: ChatMessage[]): string[] {
 /** Mention des pièces jointes dont le contenu n'est plus disponible (après un redémarrage de l'app). */
 function attachmentNote(m: ChatMessage): string {
   if (!m.attachments?.length || payloads.has(m.id)) return "";
-  return ` [pièces jointes : ${m.attachments.map((a) => a.name).join(", ")}]`;
+  return ` [attachments: ${m.attachments.map((a) => a.name).join(", ")}]`;
 }
 
 function titleFrom(text: string): string {

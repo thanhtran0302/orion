@@ -22,15 +22,15 @@ describe("la fiche des pauses", () => {
 
 describe("la ligne sous un message", () => {
   it("une consigne : en pause, de retour, tout arrêté", () => {
-    assert.equal(holdNote({ action: "held", agentIds: ["lea"] }, ["Léa"]), "Léa est en pause jusqu'à ta prochaine @mention, ou « reprends @Léa ».");
-    assert.equal(holdNote({ action: "held", agentIds: ["lea", "marc"] }, ["Léa", "Marc"]), "Léa et Marc sont en pause jusqu'à ta prochaine @mention, ou « reprenez ».");
-    assert.equal(holdNote({ action: "released", agentIds: ["lea"] }, ["Léa"]), "Léa est de retour.");
-    assert.equal(holdNote({ action: "stopped", agentIds: [] }, []), "Le groupe s'est arrêté.");
+    assert.equal(holdNote({ action: "held", agentIds: ["lea"] }, ["Léa"]), "Léa is paused until your next @mention, or “resume @Léa”.");
+    assert.equal(holdNote({ action: "held", agentIds: ["lea", "marc"] }, ["Léa", "Marc"]), "Léa and Marc are paused until your next @mention, or “resume”.");
+    assert.equal(holdNote({ action: "released", agentIds: ["lea"] }, ["Léa"]), "Léa is back.");
+    assert.equal(holdNote({ action: "stopped", agentIds: [] }, []), "The group has stopped.");
   });
 
   it("une réponse gardée pour un membre en pause : la première fois, comment le faire revenir", () => {
-    assert.equal(holdNote({ action: "kept", agentIds: ["marc"], first: true }, ["Marc"]), "Marc est en pause, à ta demande : ce message l'attend. Mentionne @Marc ou dis « reprends » pour son retour.");
-    assert.equal(holdNote({ action: "kept", agentIds: ["marc"] }, ["Marc"]), "Gardé pour Marc, en pause, jusqu'à son retour.");
+    assert.equal(holdNote({ action: "kept", agentIds: ["marc"], first: true }, ["Marc"]), "Marc is paused, at your request: this message is waiting for them. Mention @Marc or say “resume” to bring them back.");
+    assert.equal(holdNote({ action: "kept", agentIds: ["marc"] }, ["Marc"]), "Kept for Marc, paused, until they're back.");
   });
 
   it("un agent supprimé depuis : rien à dire", () => {

@@ -251,7 +251,7 @@ export async function memoryAfter(runId: string, status: string | undefined, sou
         await writeMemory(photo.profile, plan.ops);
       } catch (e) {
         // Rien n'a pu être défait : l'historique dit ce qui est vraiment dans la mémoire.
-        console.error("Mémoire : impossible de défaire un run :", e instanceof Error ? e.message : e);
+        console.error("Memory: couldn't undo a run:", e instanceof Error ? e.message : e);
         kept = true;
       }
     }
@@ -277,7 +277,7 @@ export async function memoryAfter(runId: string, status: string | undefined, sou
       : plan.notes.map(({ row, ...n }) => (row === undefined ? n : { ...n, journalId: rows[row].id }));
     if (notes.length && source.messageId && source.conversationId) await writeNotes(source.messageId, source.conversationId, photo.profile, notes);
   } catch (e) {
-    console.error("Mémoire : historique du run", runId, ":", e instanceof Error ? e.message : e);
+    console.error("Memory: history of run", runId, ":", e instanceof Error ? e.message : e);
   }
 }
 
@@ -296,7 +296,7 @@ async function writeNotes(messageId: string, conversationId: string, profile: st
 // ---------------------------------------------------------------- Écrire par l'outil memory de l'agent
 
 const WRITE_RULES =
-  "Tu fais une petite tâche technique pour Orion : appelle ton outil memory exactement comme demandé, sans rien changer d'autre ni rien ajouter, puis réponds seulement « Fait. ».";
+  "You're doing a small technical task for Orion: call your memory tool exactly as asked, without changing or adding anything else, then reply only “Done.”.";
 const TERMINAL = new Set(["completed", "failed", "cancelled", "interrupted"]);
 const WRITE_MS = Number(process.env.MEMORY_WRITE_MS ?? 120_000);
 
@@ -316,12 +316,12 @@ export async function writeMemory(profile: string, ops: Op[]): Promise<Lists> {
   const client = new Hermes(HERMES_URL, await keyFor(profile || undefined), profile || undefined);
   const session = `orion-memory-${randomUUID().slice(0, 8)}`;
   const lines = ops.map((o) => JSON.stringify(o.action === "add" ? { target: o.target, action: "add", content: o.text } : { target: o.target, action: "remove", old_text: o.text }));
-  const how = lines.length > 1 ? `${lines.length} fois, une fois par ligne, dans cet ordre,` : "une seule fois,";
-  const text = `Appelle ton outil memory ${how} avec exactement ces paramètres, sans rien changer :\n\n${lines.join("\n")}`;
+  const how = lines.length > 1 ? `${lines.length} times, once per line, in this order,` : "only once,";
+  const text = `Call your memory tool ${how} with exactly these parameters, without changing anything:\n\n${lines.join("\n")}`;
   let full = false;
   try {
     const run = await client.createRun({ text }, session, randomUUID(), WRITE_RULES);
-    if (!run.run_id) throw new WriteError("L'agent n'a pas pu commencer.");
+    if (!run.run_id) throw new WriteError("The agent couldn't start.");
     const deadline = Date.now() + WRITE_MS;
     for (;;) {
       await new Promise((r) => setTimeout(r, 1000));
@@ -338,13 +338,13 @@ export async function writeMemory(profile: string, ops: Op[]): Promise<Lists> {
     setTimeout(() => void client.deleteSession(session).catch(() => {}), 3000);
   }
   const now = await read(profile);
-  if (!now) throw new WriteError("La mémoire n'a pas pu être relue.");
+  if (!now) throw new WriteError("The memory couldn't be read again.");
   for (const p of photos.values()) {
     if (p.profile !== profile) continue;
     p.lists = p.lists.then((lists) => (lists ? applyOps(lists, ops) : lists));
   }
   const missing = ops.filter((op) => has(now, op) !== (op.action === "add"));
-  if (missing.length) throw new WriteError(full ? "Sa mémoire est pleine : retire d'abord un souvenir." : "L'agent n'a pas fait ce changement. Réessaie dans un instant.", full);
+  if (missing.length) throw new WriteError(full ? "Its memory is full: remove a memory first." : "The agent didn't make this change. Try again in a moment.", full);
   return now;
 }
 
@@ -427,13 +427,13 @@ function userRow(profile: string, action: string, c: Change, extra: Partial<Memo
 /** « Annuler » une ligne : l'inverse, par l'outil memory, puis sa propre ligne (et l'originale marquée annulée). */
 export async function undoRow(profile: string, id: string): Promise<void> {
   const row = await memoryJournalRow(id);
-  if (!row || row.profile !== profile) throw new MemoryError(404, "Ce changement n'est plus dans l'historique.");
-  if (row.undoneAt) throw new MemoryError(409, "Ce changement est déjà annulé.");
+  if (!row || row.profile !== profile) throw new MemoryError(404, "This change is no longer in the history.");
+  if (row.undoneAt) throw new MemoryError(409, "This change is already undone.");
   const target = row.target as Target;
   const now = await read(profile);
-  if (!now) throw new MemoryError(503, "La mémoire est momentanément indisponible.");
+  if (!now) throw new MemoryError(503, "Memory is temporarily unavailable.");
   const text = { target, text: row.text };
-  const changed = () => new MemoryError(409, "Ce souvenir a changé depuis : regarde sa mémoire pour le corriger.");
+  const changed = () => new MemoryError(409, "This memory has changed since: look at its memory to correct it.");
   let ops: Op[];
   let inverse: MemoryJournalRow;
   switch (row.action) {
@@ -455,7 +455,7 @@ export async function undoRow(profile: string, id: string): Promise<void> {
       inverse = userRow(profile, "updated", { target, text: row.before }, { before: row.text, undoOf: id });
       break;
     default:
-      throw new MemoryError(400, "Ce changement ne s'annule pas.");
+      throw new MemoryError(400, "This change can't be undone.");
   }
   await write(profile, ops);
   await addMemoryJournalRows([inverse]);
@@ -465,7 +465,7 @@ export async function undoRow(profile: string, id: string): Promise<void> {
 /** « Retirer » (ou « Oublier ») depuis la fiche ; `deny` : aucun agent ne le remet. */
 export async function removeEntry(profile: string, change: Change, deny: boolean): Promise<void> {
   const now = await read(profile);
-  if (!now) throw new MemoryError(503, "La mémoire est momentanément indisponible.");
+  if (!now) throw new MemoryError(503, "Memory is temporarily unavailable.");
   const exact = now[change.target].find((t) => identity(t) === identity(change.text));
   if (exact) {
     await write(profile, [{ action: "remove", target: change.target, text: exact }]);
@@ -476,7 +476,7 @@ export async function removeEntry(profile: string, change: Change, deny: boolean
 
 /** « Ajouter » depuis la fiche : il redevient permis s'il avait été retiré. */
 export async function addEntry(profile: string, change: Change): Promise<void> {
-  if (looksSecret(change.text)) throw new MemoryError(422, "Je ne retiens pas ce genre d'information : un mot de passe, un code, une clé ou un numéro de carte.");
+  if (looksSecret(change.text)) throw new MemoryError(422, "I don't remember this kind of information: a password, a code, a key or a card number.");
   await allowMemory(profile, change.target, identity(change.text));
   const now = await read(profile);
   if (now && has(now, change)) return;
@@ -489,6 +489,6 @@ async function write(profile: string, ops: Op[]): Promise<void> {
     await writeMemory(profile, ops);
   } catch (e) {
     if (e instanceof WriteError) throw new MemoryError(e.full ? 422 : 502, e.message);
-    throw new MemoryError(502, "L'agent n'a pas pu changer sa mémoire. Réessaie dans un instant.");
+    throw new MemoryError(502, "The agent couldn't change its memory. Try again in a moment.");
   }
 }

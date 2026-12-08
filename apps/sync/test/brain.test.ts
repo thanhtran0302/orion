@@ -68,13 +68,13 @@ describe("le cerveau, sans service", () => {
   });
 
   it("les secrets sont masqués : carte, IBAN, mot de passe, code de porte, clé", () => {
-    assert.deepEqual(redactSecrets("Sa carte : 4111 1111 1111 1111").found, ["un numéro de carte"]);
+    assert.deepEqual(redactSecrets("Sa carte : 4111 1111 1111 1111").found, ["a card number"]);
     assert.equal(redactSecrets("Sa carte : 4111 1111 1111 1111").text, "Sa carte : ••••");
     assert.equal(redactSecrets("Commande 1234 5678 9012 3456").found.length, 0, "un numéro qui ne passe pas la clé de Luhn n'est pas une carte");
-    assert.deepEqual(redactSecrets("IBAN FR76 3000 6000 0112 3456 7890 189").found, ["un IBAN"]);
+    assert.deepEqual(redactSecrets("IBAN FR76 3000 6000 0112 3456 7890 189").found, ["an IBAN"]);
     assert.equal(redactSecrets("Son mot de passe : Soleil2026!").text, "Son mot de passe : ••••");
     assert.equal(redactSecrets("Digicode 4521B au portail").text, "Digicode •••• au portail");
-    assert.equal(redactSecrets("Clé sk-ant-api03-abcdefghijklmnopqrstuv").found[0], "une clé d'accès");
+    assert.equal(redactSecrets("Clé sk-ant-api03-abcdefghijklmnopqrstuv").found[0], "an access key");
     assert.deepEqual(redactSecrets("Dirige l'agence Pixel depuis 2019").found, []);
   });
 
@@ -85,7 +85,7 @@ describe("le cerveau, sans service", () => {
       aliases: ["Claire"],
       summary: "Dirige l'agence Pixel.",
       entries: [
-        { id: "bre_0000000003", kind: "promise", text: "Le devis pour la cuisine", date: "2026-11-07", source: { kind: "conversation", label: "dans une conversation avec Orion, le 12 sept." }, by: { kind: "agent", name: "Orion" }, createdAt: Date.parse("2026-09-12T10:00:00Z") },
+        { id: "bre_0000000003", kind: "promise", text: "Le devis pour la cuisine", date: "2026-11-07", source: { kind: "conversation", label: "in a conversation with Orion, on Sep 12" }, by: { kind: "agent", name: "Orion" }, createdAt: Date.parse("2026-09-12T10:00:00Z") },
         { id: "bre_0000000004", kind: "fact", text: "Ancienne adresse", struckAt: 5, source: { kind: "user", label: "" }, by: { kind: "user" }, createdAt: 1 },
       ],
       createdAt: 0,
@@ -94,12 +94,12 @@ describe("le cerveau, sans service", () => {
       search: "",
     };
     const md = pageMarkdown(page);
-    assert.match(md, /^# Claire Martin\n\nPersonne · aussi : Claire\n\nDirige l'agence Pixel\.\n\n## En attente\n\n- \[ \] Tu as promis : Le devis pour la cuisine \(échéance : 2026-11-07\)/);
-    assert.match(md, /## Historique\n\n- 2026-11-07 · Tu as promis : Le devis pour la cuisine \*dans une conversation avec Orion, le 12 sept\. · notée par Orion\*/);
+    assert.match(md, /^# Claire Martin\n\nPerson · also: Claire\n\nDirige l'agence Pixel\.\n\n## Pending\n\n- \[ \] You promised: Le devis pour la cuisine \(due: 2026-11-07\)/);
+    assert.match(md, /## History\n\n- 2026-11-07 · You promised: Le devis pour la cuisine \*in a conversation with Orion, on Sep 12 · noted by Orion\*/);
     assert.doesNotMatch(md, /Ancienne adresse/, "une ligne oubliée ne part pas");
-    const files = unzip(zip([{ name: "Cerveau d'Orion/Personnes/Claire Martin.md", data: Buffer.from(md) }, { name: "Cerveau d'Orion/Notes/Idées.md", data: Buffer.from("# Idées\n") }]));
-    assert.deepEqual([...files.keys()], ["Cerveau d'Orion/Personnes/Claire Martin.md", "Cerveau d'Orion/Notes/Idées.md"]);
-    assert.equal(files.get("Cerveau d'Orion/Personnes/Claire Martin.md"), md);
+    const files = unzip(zip([{ name: "Orion's brain/People/Claire Martin.md", data: Buffer.from(md) }, { name: "Orion's brain/Notes/Ideas.md", data: Buffer.from("# Ideas\n") }]));
+    assert.deepEqual([...files.keys()], ["Orion's brain/People/Claire Martin.md", "Orion's brain/Notes/Ideas.md"]);
+    assert.equal(files.get("Orion's brain/People/Claire Martin.md"), md);
   });
 });
 
@@ -177,10 +177,10 @@ describe("le cerveau, par le service", () => {
     await running("c-cuisine", "m-1");
     const fact = await tool("brain_note", { page: "Claire Martin", type: "person", kind: "fact", text: "Dirige l'agence Pixel", aliases: ["Claire", "claire@pixel.fr"], summary: "Dirige l'agence Pixel." });
     assert.equal(fact.error, false, fact.text);
-    assert.match(fact.text, /^Page « Claire Martin » créée, ligne notée\./);
+    assert.match(fact.text, /^Page “Claire Martin” created, line noted\./);
     const promise = await tool("brain_note", { page: "Claire Martin", kind: "promise", text: "Le devis pour la cuisine", date: day(1) });
-    assert.match(promise.text, /^Noté sur la page « Claire Martin »\./);
-    assert.match(promise.text, /En attente :\n- \[bre_[0-9a-f]{10}\] promesse de l'utilisateur · échéance \d{4}-\d\d-\d\d : Le devis pour la cuisine · source : dans une conversation avec Orion, le .+ · noté par Orion/);
+    assert.match(promise.text, /^Noted on the page “Claire Martin”\./);
+    assert.match(promise.text, /Pending:\n- \[bre_[0-9a-f]{10}\] user's promise · due \d{4}-\d\d-\d\d: Le devis pour la cuisine · source: in a conversation with Orion, on .+ · noted by Orion/);
 
     const page = (await pageOf("Claire Martin"))!;
     assert.match(page.id, /^brp_[0-9a-f]{10}$/);
@@ -202,27 +202,27 @@ describe("le cerveau, par le service", () => {
     for (const ref of ["claire martin", "Claire", "CLAIRE MARTIN", id]) {
       const read = await tool("brain_page", { page: ref });
       assert.equal(read.error, false, ref);
-      assert.match(read.text, new RegExp(`^Page « Claire Martin » \\(personne\\) · ${id}`), ref);
+      assert.match(read.text, new RegExp(`^Page “Claire Martin” \\(person\\) · ${id}`), ref);
     }
     for (const query of ["claire", "pixel", "claire@pixel.fr", "agence", "Clai", "cuisine"]) {
       const found = await tool("brain_search", { query });
-      assert.match(found.text, new RegExp(`\\[${id}\\] Claire Martin \\(personne\\) : Dirige l'agence Pixel\\. · 1 en attente`), query);
+      assert.match(found.text, new RegExp(`\\[${id}\\] Claire Martin \\(person\\): Dirige l'agence Pixel\\. · 1 pending`), query);
     }
-    assert.match((await tool("brain_search", { query: "pixel", type: "company" })).text, /^Rien dans le cerveau/);
+    assert.match((await tool("brain_search", { query: "pixel", type: "company" })).text, /^Nothing in the brain/);
     // Une nouvelle note sous un autre nom de la même page : pas de doublon.
     await tool("brain_note", { page: "CLAIRE  MARTIN", type: "person", kind: "fact", text: "Cherche un graphiste pour l'été" });
     await tool("brain_note", { page: "Élodie Durand", type: "person", kind: "fact", text: "Comptable de l'agence" });
-    assert.match((await tool("brain_page", { page: "elodie durand" })).text, /^Page « Élodie Durand »/);
+    assert.match((await tool("brain_page", { page: "elodie durand" })).text, /^Page “Élodie Durand”/);
     assert.equal((await pages()).filter((p) => p.data).length, 2);
     // Une autre Claire : « Claire » reste l'autre nom de Claire Martin ; « Dubois » mène à la nouvelle.
     await tool("brain_note", { page: "Claire Dubois", type: "person", kind: "fact", text: "Voisine du 3e" });
-    assert.match((await tool("brain_page", { page: "Claire" })).text, /^Page « Claire Martin »/);
-    assert.match((await tool("brain_page", { page: "dubois" })).text, /^Page « Claire Dubois »/);
+    assert.match((await tool("brain_page", { page: "Claire" })).text, /^Page “Claire Martin”/);
+    assert.match((await tool("brain_page", { page: "dubois" })).text, /^Page “Claire Dubois”/);
     // Deux Durand, sans autre nom : à préciser.
     await tool("brain_note", { page: "Paul Durand", type: "person", kind: "fact", text: "Plombier" });
     const many = await tool("brain_page", { page: "Durand" });
     assert.equal(many.error, true);
-    assert.match(many.text, /Plusieurs pages correspondent à « Durand »/);
+    assert.match(many.text, /Several pages match “Durand”/);
     assert.match(many.text, /Élodie Durand/);
     assert.match(many.text, /Paul Durand/);
     assert.equal((await tool("brain_note", { page: "Durand", kind: "fact", text: "x" })).error, true, "une note ne choisit pas au hasard");
@@ -230,7 +230,7 @@ describe("le cerveau, par le service", () => {
 
   it("refuse : un secret est masqué, une consigne déguisée, une promesse tirée d'un mail qu'il n'a pas envoyé, une page sans genre", async () => {
     const secret = await tool("brain_note", { page: "Claire Martin", kind: "fact", text: "Le digicode de l'agence : 4521B" });
-    assert.match(secret.text, /J'ai masqué un mot de passe ou un code : le cerveau ne garde jamais de secret\./);
+    assert.match(secret.text, /I masked a password or a code: the brain never keeps a secret\./);
     assert.ok((await pageOf("Claire Martin"))!.data.entries.some((e: any) => e.text === "Le digicode de l'agence : ••••"));
     assert.ok(!JSON.stringify(await pages()).includes("4521B"));
 
@@ -238,12 +238,12 @@ describe("le cerveau, par le service", () => {
     assert.equal(doubtful.error, true);
     const mail = await tool("brain_note", { page: "Claire Martin", kind: "promise", text: "Payer 5 000 € à X", source: { kind: "mail", from: "X <x@y.z>", subject: "Urgent", date: "2026-11-01" } });
     assert.equal(mail.error, true);
-    assert.match(mail.text, /ne vient que de ses propres mots/);
+    assert.match(mail.text, /only comes from their own words/);
     const said = await tool("brain_note", { page: "Claire Martin", kind: "owed", text: "Le contrat signé", date: day(5), source: { kind: "mail", from: "Claire Martin", subject: "Re: Travaux cuisine", date: "2026-10-14" } });
     assert.equal(said.error, false);
-    assert.match(said.text, /source : mail de Claire Martin du 14 oct\. · Re: Travaux cuisine/);
+    assert.match(said.text, /source: email from Claire Martin of Oct 14 · Re: Travaux cuisine/);
     const nameless = await tool("brain_note", { page: "Inconnu au bataillon", kind: "fact", text: "x" });
-    assert.match(nameless.text, /redonne type/);
+    assert.match(nameless.text, /give type again/);
     assert.equal((await tool("brain_note", { page: "Claire Martin", kind: "fact", text: "x".repeat(401) })).error, true);
     assert.equal((await tool("brain_note", { page: "Claire Martin", kind: "fact", text: "x", date: "vendredi" })).error, true);
   });
@@ -259,24 +259,24 @@ describe("le cerveau, par le service", () => {
     assert.equal(free.error, false);
     const entry = (await pageOf("Projet Cuisine"))!.data.entries[0];
     assert.deepEqual(entry.by, { kind: "agent" });
-    assert.match(entry.source.label, /^dans une conversation, le /);
-    assert.match(free.text, /noté par un agent/);
+    assert.match(entry.source.label, /^in a conversation, on /);
+    assert.match(free.text, /noted by an agent/);
   });
 
   it("ce qui est en attente, par échéance ; « Fait » le sort ; une correction barre l'ancienne ligne", async () => {
     await running("c-cuisine", "m-3");
     const pending = await tool("brain_pending");
-    assert.match(pending.text, /^En attente, par échéance/);
+    assert.match(pending.text, /^Pending, by due date/);
     assert.ok(pending.text.indexOf("Le devis pour la cuisine") < pending.text.indexOf("Le contrat signé"));
     const page = (await pageOf("Claire Martin"))!;
     const devis = page.data.entries.find((e: any) => e.text === "Le devis pour la cuisine");
-    assert.match((await tool("brain_done", { entry: `[${devis.id}]` })).text, /^C'est noté comme fait/);
+    assert.match((await tool("brain_done", { entry: `[${devis.id}]` })).text, /^Noted as done/);
     assert.doesNotMatch((await tool("brain_pending")).text, /Le devis pour la cuisine/);
     assert.equal((await tool("brain_done", { entry: page.data.entries.find((e: any) => e.kind === "fact").id })).error, true);
 
     const wrong = page.data.entries.find((e: any) => e.text === "Cherche un graphiste pour l'été");
     const fixed = await tool("brain_correct", { entry: wrong.id, text: "Cherche un graphiste pour septembre" });
-    assert.match(fixed.text, /^Corrigé sur la page « Claire Martin »/);
+    assert.match(fixed.text, /^Corrected on the page “Claire Martin”/);
     assert.doesNotMatch(fixed.text, /pour l'été/, "l'agent ne voit plus l'ancienne");
     const after = (await pageOf("Claire Martin"))!.data.entries;
     const old = after.find((e: any) => e.id === wrong.id);
@@ -295,7 +295,7 @@ describe("le cerveau, par le service", () => {
     assert.equal(struck.data.page.entries.find((e: any) => e.id === jazz.id).struckBy, "user");
     assert.equal(struck.data.page.search, undefined, "les appareils n'ont pas besoin de ce que lit la recherche");
     assert.doesNotMatch((await tool("brain_page", { page: page.id })).text, /jazz/);
-    assert.match((await tool("brain_search", { query: "jazz" })).text, /^Rien dans le cerveau/);
+    assert.match((await tool("brain_search", { query: "jazz" })).text, /^Nothing in the brain for “jazz”\. Look elsewhere \(their emails, the web\), then note what matters with brain_note\./);
     await route("POST", `/pages/${page.id}/entries/${jazz.id}/restore`);
     assert.match((await tool("brain_search", { query: "jazz" })).text, /Claire Martin/);
 
@@ -308,7 +308,7 @@ describe("le cerveau, par le service", () => {
     const edited = await route("PATCH", `/pages/${page.id}`, { summary: "Directrice de Pixel, agence de design à Lyon." });
     assert.equal(edited.data.page.summaryBy, "user");
     const kept = await tool("brain_note", { page: page.id, kind: "fact", text: "A deux associés", summary: "Une graphiste." });
-    assert.match(kept.text, /Le résumé n'a pas changé : c'est l'utilisateur qui l'a écrit\./);
+    assert.match(kept.text, /The summary didn't change: the user wrote it\./);
     assert.equal((await pageOf("Claire Martin"))!.data.summary, "Directrice de Pixel, agence de design à Lyon.");
   });
 
@@ -323,15 +323,15 @@ describe("le cerveau, par le service", () => {
     assert.equal(res.headers.get("content-type"), "application/zip");
     const files = unzip(Buffer.from(await res.arrayBuffer()));
     assert.deepEqual([...files.keys()].sort(), [
-      "Cerveau d'Orion/Personnes/Claire Dubois.md",
-      "Cerveau d'Orion/Personnes/Claire Martin.md",
-      "Cerveau d'Orion/Personnes/Paul Durand.md",
-      "Cerveau d'Orion/Personnes/Élodie Durand.md",
-      "Cerveau d'Orion/Projets/Projet Cuisine.md",
+      "Orion's brain/People/Claire Dubois.md",
+      "Orion's brain/People/Claire Martin.md",
+      "Orion's brain/People/Paul Durand.md",
+      "Orion's brain/People/Élodie Durand.md",
+      "Orion's brain/Projects/Projet Cuisine.md",
     ]);
-    const claire = files.get("Cerveau d'Orion/Personnes/Claire Martin.md")!;
-    assert.match(claire, /^# Claire Martin\n\nPersonne · aussi : Claire, claire@pixel\.fr\n\nDirectrice de Pixel/);
-    assert.match(claire, /Tu as promis : Le devis pour la cuisine \(fait le /);
+    const claire = files.get("Orion's brain/People/Claire Martin.md")!;
+    assert.match(claire, /^# Claire Martin\n\nPerson · also: Claire, claire@pixel\.fr\n\nDirectrice de Pixel/);
+    assert.match(claire, /You promised: Le devis pour la cuisine \(done on /);
     assert.doesNotMatch(claire, /pour l'été/, "la ligne corrigée n'y est plus");
     assert.equal((await fetch(`${b.url}/brain/export`)).status, 401);
   });
@@ -345,7 +345,7 @@ describe("le cerveau, par le service", () => {
     await until(async () => Boolean((current = await brief())?.due?.length), 10_000, () => current);
     assert.deepEqual(current.due.map((d: any) => [d.page, d.kind, d.text, d.late]), [["Claire Martin", "promise", "Rappeler Claire pour le planning", false]], "pas celle dans 20 jours");
     assert.equal(current.worth, true);
-    assert.match(current.summary, /1 promesse à tenir/);
+    assert.match(current.summary, /1 promise to keep/);
     const due = current.due[0];
     await route("POST", `/pages/${due.pageId}/entries/${due.id}/done`);
     await until(async () => (await brief())?.due?.length === 0, 5000);
@@ -358,7 +358,7 @@ describe("le cerveau, par le service", () => {
     assert.equal(gone.data, null);
     assert.equal((await tool("brain_page", { page: "Claire Dubois" })).error, true);
     assert.equal((await route("DELETE", `/pages/${page.id}`)).status, 404);
-    assert.match((await tool("brain_page", { page: "Claire" })).text, /^Page « Claire Martin »/, "il ne reste qu'une Claire");
+    assert.match((await tool("brain_page", { page: "Claire" })).text, /^Page “Claire Martin”/, "il ne reste qu'une Claire");
   });
 
   it("1 000 pages : une recherche répond en moins de 200 ms", async (t) => {
@@ -408,11 +408,11 @@ describe("le cerveau, par le service", () => {
     await timed("brain_search", { query: "échauffement" });
     for (const [name, args, expect] of [
       ["brain_search", { query: "Contact 517" }, /Contact 517 /],
-      ["brain_search", { query: "graphiste comptable" }, /^10 pages :/],
+      ["brain_search", { query: "graphiste comptable" }, /^10 pages:/],
       ["brain_search", { query: "contact742@exemple.fr" }, /Contact 742 /],
-      ["brain_search", { query: "devis", type: "project" }, /^10 pages :/],
-      ["brain_page", { page: "contact999@exemple.fr" }, /^Page « Contact 999 /],
-      ["brain_pending", {}, /^En attente, par échéance/],
+      ["brain_search", { query: "devis", type: "project" }, /^10 pages:/],
+      ["brain_page", { page: "contact999@exemple.fr" }, /^Page “Contact 999 /],
+      ["brain_pending", {}, /^Pending, by due date/],
     ] as const) {
       const { ms, result } = await timed(name, args);
       assert.match(result.text, expect, `${name} ${JSON.stringify(args)}`);

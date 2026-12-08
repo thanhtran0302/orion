@@ -64,7 +64,7 @@ export async function noticeLaunches(client: HermesClient, conversation: Convers
     // L'horloge du Mac et celle du serveur peuvent différer : une minute de marge, les doublons sont écartés.
     found = launchedIn(await client.sessionMessages(sessionId, 60), since - 60_000);
   } catch (e) {
-    console.error(`Sous-tâches de la réponse ${reply.id} :`, (e as Error).message);
+    console.error(`Subtasks of reply ${reply.id}:`, (e as Error).message);
     return;
   }
   const known = new Set((reply.delegations ?? []).map((d) => d.id));
@@ -88,13 +88,13 @@ export function trackDelegations(): void {
       reminded.set(delegation.id, Date.now());
       void callService("/delegations/watch", request).catch((e: Error) => {
         reminded.delete(delegation.id);
-        console.error(`Suivi des sous-tâches par le serveur : ${e.message}`);
+        console.error(`Server tracking of subtasks: ${e.message}`);
       });
     } else if (!local.has(delegation.id)) {
       const abort = new AbortController();
       local.set(delegation.id, abort);
       void followHere(conversation.id, message.id, delegation.id, abort.signal)
-        .catch((e: Error) => console.error(`Sous-tâches ${delegation.id} :`, e.message))
+        .catch((e: Error) => console.error(`Subtasks ${delegation.id}:`, e.message))
         .finally(() => {
           if (local.get(delegation.id) === abort) local.delete(delegation.id);
         });

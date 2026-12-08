@@ -19,9 +19,9 @@ type Props = {
 type Tab = "mine" | "find";
 
 const GROUPS: { origin: Skill["origin"]; label: string }[] = [
-  { origin: "learned", label: "Écrits pour toi" },
-  { origin: "added", label: "Ajoutés" },
-  { origin: "base", label: "De base" },
+  { origin: "learned", label: "Written for you" },
+  { origin: "added", label: "Added" },
+  { origin: "base", label: "Built-in" },
 ];
 
 /**
@@ -52,15 +52,15 @@ export function SkillsPage({ onClose, onBack }: Props) {
     <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
       <header className="drag safe-top flex h-[64px] shrink-0 items-center gap-2 px-6 phone:h-[52px] phone:gap-1 phone:px-2">
         {onBack && <BackButton onClick={onBack} />}
-        <h1 className="display text-[17px] font-semibold">Savoir-faire</h1>
+        <h1 className="display text-[17px] font-semibold">Skills</h1>
         {available && (
           <button onClick={() => setWriting(true)} className="send-button no-drag ml-auto flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium">
             <Plus size={15} />
-            Nouveau
+            New
           </button>
         )}
         {!onBack && (
-          <button onClick={onClose} className={`touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text ${available ? "" : "ml-auto"}`} aria-label="Fermer" title="Fermer (Échap)">
+          <button onClick={onClose} className={`touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text ${available ? "" : "ml-auto"}`} aria-label="Close" title="Close (Esc)">
             <X size={18} />
           </button>
         )}
@@ -69,20 +69,20 @@ export function SkillsPage({ onClose, onBack }: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[680px] px-6 pb-12 phone:px-4">
           <p className="mt-1 px-1 text-[13px] leading-relaxed text-muted">
-            Les méthodes que tes agents suivent pour une tâche qui revient : réserver un train, résilier un abonnement, prendre un rendez-vous. Ajoute-en, écris les tiennes, et choisis qui s'en sert.
+            The methods your agents follow for a recurring task: booking a train, canceling a subscription, making an appointment. Add some, write your own, and choose who uses them.
           </p>
 
           {!ready ? null : !available ? (
             <p className="mt-6 rounded-2xl border border-border bg-surface px-4 py-6 text-center text-[13px] text-muted">
-              Ton serveur n'a pas encore de bibliothèque de savoir-faire. Il faut mettre à jour son service Orion.
+              Your server doesn't have a skills library yet. Its Orion service needs to be updated.
             </p>
           ) : (
             <>
               <div className="mt-4 flex gap-1 border-b border-border" role="tablist">
                 {(
                   [
-                    ["mine", `Installés${list.length ? ` (${list.length})` : ""}`],
-                    ["find", "Trouver"],
+                    ["mine", `Installed${list.length ? ` (${list.length})` : ""}`],
+                    ["find", "Find"],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -145,9 +145,9 @@ export function SkillsPage({ onClose, onBack }: Props) {
 
 /** « Léa sait maintenant : Réserver un train. » */
 function learnedNotice(skill: Skill, who: Agent[]): string {
-  if (who.length === 0) return `« ${skill.title} » est dans ta bibliothèque.`;
-  const names = who.length === 1 ? who[0].name : `${who.slice(0, -1).map((a) => a.name).join(", ")} et ${who.at(-1)!.name}`;
-  return `${names} ${who.length === 1 ? "sait" : "savent"} maintenant : ${skill.title}.`;
+  if (who.length === 0) return `“${skill.title}” is in your library.`;
+  const names = who.length === 1 ? who[0].name : `${who.slice(0, -1).map((a) => a.name).join(", ")} and ${who.at(-1)!.name}`;
+  return `${names} now ${who.length === 1 ? "knows" : "know"}: ${skill.title}.`;
 }
 
 /** En tête des savoir-faire installés : ceux dont le catalogue a une nouvelle version, et « Mettre à jour ». */
@@ -160,14 +160,14 @@ function UpdatesBanner({ outdated, onOpen }: { outdated: Skill[]; onOpen: () => 
       <p className="min-w-0 flex-1 text-[13px]">
         {outdated.length === 1 ? (
           <>
-            Mise à jour disponible pour <span className="font-medium">{outdated[0].title}</span>.
+            Update available for <span className="font-medium">{outdated[0].title}</span>.
           </>
         ) : (
-          <>Mises à jour disponibles pour {outdated.length} savoir-faire.</>
+          <>Updates available for {outdated.length} skills.</>
         )}
       </p>
       <button onClick={onOpen} className="send-button shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium">
-        Mettre à jour
+        Update
       </button>
     </div>
   );
@@ -181,7 +181,7 @@ function Installed({ list, onOpen }: { list: Skill[]; onOpen: (skill: Skill) => 
   const needle = query.trim().toLowerCase();
   const shown = useMemo(() => list.filter((s) => !needle || `${s.title} ${s.summary}`.toLowerCase().includes(needle)), [list, needle]);
 
-  if (list.length === 0) return <p className="mt-6 px-1 text-center text-[13px] text-muted">Aucun savoir-faire pour l'instant. Cherche-en dans « Trouver », ou écris le tien.</p>;
+  if (list.length === 0) return <p className="mt-6 px-1 text-center text-[13px] text-muted">No skills yet. Look for some in “Find”, or write your own.</p>;
 
   return (
     <>
@@ -191,12 +191,12 @@ function Installed({ list, onOpen }: { list: Skill[]; onOpen: (skill: Skill) => 
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher un savoir-faire"
+            placeholder="Search skills"
             className="selectable w-full rounded-xl border border-border bg-surface py-2 pr-3 pl-8 text-[13px] outline-none placeholder:text-faint focus:border-accent"
           />
         </div>
       )}
-      {shown.length === 0 && <p className="mt-6 px-1 text-center text-[13px] text-muted">Aucun savoir-faire ne correspond.</p>}
+      {shown.length === 0 && <p className="mt-6 px-1 text-center text-[13px] text-muted">No matching skills.</p>}
       {GROUPS.map(({ origin, label }) => {
         const items = shown.filter((s) => s.origin === origin);
         if (!items.length) return null;
@@ -226,7 +226,7 @@ function Installed({ list, onOpen }: { list: Skill[]; onOpen: (skill: Skill) => 
 
 function Row({ skill, holders, onOpen }: { skill: Skill; holders: Agent[]; onOpen: () => void }) {
   return (
-    <button onClick={onOpen} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-hover" aria-label={`Ouvrir ${skill.title}`}>
+    <button onClick={onOpen} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-hover" aria-label={`Open ${skill.title}`}>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
         <BookOpen size={18} />
       </span>
@@ -234,11 +234,11 @@ function Row({ skill, holders, onOpen }: { skill: Skill; holders: Agent[]; onOpe
         <span className="flex items-center gap-2">
           <span className="truncate text-[14px] font-medium">{skill.title}</span>
           {skill.update ? (
-            <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent" title="Mise à jour disponible">
-              Mise à jour
+            <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent" title="Update available">
+              Update
             </span>
           ) : (
-            isFresh(skill) && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">Nouveau</span>
+            isFresh(skill) && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">New</span>
           )}
         </span>
         <span className="block truncate text-[12px] text-muted">{skill.summary}</span>
@@ -259,9 +259,9 @@ function Row({ skill, holders, onOpen }: { skill: Skill; holders: Agent[]; onOpe
 type Shelf = "everyday" | "technical" | "base";
 
 const SHELVES: { id: Shelf; label: string; hint: string }[] = [
-  { id: "everyday", label: "Tous les jours", hint: "Le catalogue officiel : ce qui sert au quotidien." },
-  { id: "technical", label: "Technique", hint: "Le reste du catalogue officiel : code, serveurs, intelligence artificielle." },
-  { id: "base", label: "Fournis avec ton serveur", hint: "Déjà installés avec ton serveur : choisis qui s'en sert." },
+  { id: "everyday", label: "Everyday", hint: "The official catalog: what's useful day to day." },
+  { id: "technical", label: "Technical", hint: "The rest of the official catalog: code, servers, artificial intelligence." },
+  { id: "base", label: "Built into your server", hint: "Already installed with your server: choose who uses them." },
 ];
 
 /** Une liste de savoir-faire d'un catalogue, sous un titre. `sources` : d'où vient chacun (dans une recherche). */
@@ -280,7 +280,7 @@ function HubList({ title, items, onOpen, sources = false }: { title?: string; it
               <span className="flex items-center gap-2">
                 <span className="truncate text-[14px] font-medium">{readableName(r.name)}</span>
                 {sources && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${r.official ? "bg-accent-soft text-accent" : "bg-field text-muted"}`}>{sourceLabel(r.source, r.official)}</span>}
-                {r.installed && <span className="shrink-0 text-[11px] font-medium text-ok">Déjà là</span>}
+                {r.installed && <span className="shrink-0 text-[11px] font-medium text-ok">Already there</span>}
               </span>
               {r.summary && <span className="block truncate text-[12px] text-muted">{r.summary}</span>}
             </span>
@@ -323,7 +323,7 @@ function Find({ base, onOpenSkill, onInstalled }: { base: Skill[]; onOpenSkill: 
     const items = (results ?? []).filter((r) => (shelf === "everyday") === EVERYDAY.has(r.category ?? ""));
     const groups = new Map<string, HubSkill[]>();
     for (const r of items) groups.set(categoryLabel(r.category), [...(groups.get(categoryLabel(r.category)) ?? []), r]);
-    return [...groups].sort(([a], [b]) => a.localeCompare(b, "fr"));
+    return [...groups].sort(([a], [b]) => a.localeCompare(b, "en"));
   }, [results, shelf]);
 
   return (
@@ -342,14 +342,14 @@ function Find({ base, onOpenSkill, onInstalled }: { base: Skill[]; onOpenSkill: 
             setQuery(e.target.value);
             if (!e.target.value.trim()) setAsked("");
           }}
-          placeholder="Que veux-tu qu'il sache faire ? (en anglais : invoice, travel, recipe…)"
+          placeholder="What do you want it to know how to do? (invoice, travel, recipe…)"
           className="selectable w-full rounded-xl border border-border bg-surface py-2 pr-3 pl-8 text-[13px] outline-none placeholder:text-faint focus:border-accent"
           autoFocus
         />
       </form>
 
       {asked ? (
-        <p className="mt-3 px-1 text-[12px] text-faint">Résultats pour « {asked} », dans le catalogue officiel et ceux de la communauté.</p>
+        <p className="mt-3 px-1 text-[12px] text-faint">Results for “{asked}”, in the official catalog and the community ones.</p>
       ) : (
         <>
           <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto">
@@ -365,14 +365,14 @@ function Find({ base, onOpenSkill, onInstalled }: { base: Skill[]; onOpenSkill: 
           </div>
           <p className="mt-2 px-1 text-[12px] text-faint">
             {SHELVES.find((s) => s.id === shelf)!.hint}
-            {shelf !== "base" && " Pour les catalogues de la communauté, cherche un mot."}
+            {shelf !== "base" && " For the community catalogs, search for a word."}
           </p>
         </>
       )}
 
       {!asked && shelf === "base" ? (
         base.length === 0 ? (
-          <p className="mt-4 px-1 text-center text-[13px] text-muted">Ton serveur n'en fournit aucun.</p>
+          <p className="mt-4 px-1 text-center text-[13px] text-muted">Your server doesn't provide any.</p>
         ) : (
           <div className="mt-3 divide-y divide-border rounded-2xl border border-border bg-surface">
             {base.map((s) => (
@@ -384,16 +384,16 @@ function Find({ base, onOpenSkill, onInstalled }: { base: Skill[]; onOpenSkill: 
         <p className="mt-3 px-1 text-[13px] text-danger">{error}</p>
       ) : !results ? (
         <p className="mt-4 flex items-center justify-center gap-2 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> {asked ? "Recherche dans les catalogues…" : "Chargement…"}
+          <Loader2 size={14} className="animate-spin" /> {asked ? "Searching the catalogs…" : "Loading…"}
         </p>
       ) : asked ? (
         results.length === 0 ? (
-          <p className="mt-4 px-1 text-center text-[13px] text-muted">Rien trouvé. Essaie un autre mot, en anglais, ou écris ton propre savoir-faire.</p>
+          <p className="mt-4 px-1 text-center text-[13px] text-muted">Nothing found. Try another word, or write your own skill.</p>
         ) : (
           <HubList items={results} onOpen={setOpen} sources />
         )
       ) : shelved.length === 0 ? (
-        <p className="mt-4 px-1 text-center text-[13px] text-muted">Rien dans ce rayon pour l'instant.</p>
+        <p className="mt-4 px-1 text-center text-[13px] text-muted">Nothing on this shelf for now.</p>
       ) : (
         shelved.map(([label, items]) => <HubList key={label} title={label} items={items} onOpen={setOpen} />)
       )}

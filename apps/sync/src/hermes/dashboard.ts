@@ -16,7 +16,7 @@ export class DashboardError extends Error {
   /** La réponse du tableau de bord, pour le journal du service (jamais montrée à l'utilisateur). */
   readonly detail: string;
   constructor(status: number, path: string, detail = "") {
-    super(`Le tableau de bord de Hermes a répondu ${status} (${path.split("?")[0]})`);
+    super(`The Hermes dashboard answered ${status} (${path.split("?")[0]})`);
     this.status = status;
     this.detail = detail.slice(0, 500);
   }
@@ -58,7 +58,7 @@ async function homeOf(profile: string): Promise<string> {
   const { profiles = [] } = (await serve("/api/profiles").then((r) => r.json())) as { profiles?: { name?: string; path?: string; is_default?: boolean }[] };
   for (const p of profiles) if (p.path) homes.set(p.is_default ? "" : (p.name ?? ""), p.path.replace(/\/+$/, ""));
   const home = homes.get(profile);
-  if (!home) throw new Error(`Profil « ${profile || "default"} » inconnu du tableau de bord de Hermes.`);
+  if (!home) throw new Error(`Profile “${profile || "default"}” unknown to the Hermes dashboard.`);
   return home;
 }
 
@@ -96,7 +96,7 @@ export async function listDir(path: string, profile?: string): Promise<{ name?: 
 export async function download(path: string, profile?: string, signal?: AbortSignal): Promise<Response> {
   const query = new URLSearchParams({ path, ...(profile ? { profile } : {}) });
   const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(new Error("Le tableau de bord ne répond pas.")), 120_000);
+  const timer = setTimeout(() => abort.abort(new Error("The dashboard isn't responding.")), 120_000);
   signal?.addEventListener("abort", () => abort.abort(signal.reason), { once: true });
   try {
     return await fetch(`${SERVE}/api/fs/download?${query}`, { headers: { Authorization: `Bearer ${TOKEN}` }, signal: abort.signal });

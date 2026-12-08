@@ -78,7 +78,7 @@ async function refresh(): Promise<void> {
 export function openBrowserChannel(req: IncomingMessage, res: ServerResponse, device: string, name: string, browser: string): void {
   channel?.res.end();
   res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
-  res.write(": prêt\n\n");
+  res.write(": ready\n\n");
   const mine: Channel = { res, device, name, browser };
   channel = mine;
   for (const b of bindings.values()) push({ type: "bind", session: b.session, conversationId: b.conversationId, agent: b.agent });
@@ -148,7 +148,7 @@ export async function bindBrowser(request: BindRequest): Promise<BindResult> {
   ws.addEventListener("close", () => dropped(binding));
   push({ type: "bind", session: binding.session, conversationId: binding.conversationId, agent: binding.agent });
   void follow(binding, new Hermes(HERMES_URL, key));
-  console.log(`Navigateur du Mac : réponse liée (session ${binding.session}, ${binding.agent}).`);
+  console.log(`Mac browser: reply bound (session ${binding.session}, ${binding.agent}).`);
   return { bound: true, browser: channel.browser };
 }
 
@@ -197,12 +197,12 @@ async function register(key: string, session: string): Promise<string | null> {
       const { status, ticket, detail } = await registerBrowserController(key, session, CAPABILITIES);
       if (status === 201) return ticket;
       if (status !== 403 || Date.now() > deadline) {
-        console.error(`Navigateur du Mac : Hermes refuse l'inscription (${status}) : ${detail}`);
+        console.error(`Mac browser: Hermes refuses the registration (${status}): ${detail}`);
         return null;
       }
     } catch (e) {
       if (Date.now() > deadline) {
-        console.error("Navigateur du Mac : Hermes ne répond pas à l'inscription :", e);
+        console.error("Mac browser: Hermes isn't answering the registration:", e);
         return null;
       }
     }
@@ -266,7 +266,7 @@ function answer(id: string, result: BrowserReply): void {
   if (!p) return;
   clearTimeout(p.timer);
   pending.delete(id);
-  const browser = channel?.browser ?? "Le navigateur du Mac";
+  const browser = channel?.browser ?? "The Mac's browser";
   const output = result.ok ? result.result : failure(result.code, browser, result.error);
   const url = result.ok && output && typeof output === "object" ? (output as { url?: unknown }).url : undefined;
   if (hostOf(url)) p.binding.site = hostOf(url);
@@ -288,17 +288,17 @@ function reply(binding: Binding, id: string, ok: boolean, result: unknown): void
 function failure(code: string, browser: string, detail?: string): { success: false; code: string; error: string } {
   const texts: Record<string, string> = {
     mac_offline:
-      "Le navigateur du Mac de l'utilisateur ne répond plus (Mac en veille ou Orion fermé). N'utilise pas un autre navigateur pour cette tâche. Dis-lui en une phrase d'ouvrir Orion sur son Mac, puis arrête-toi.",
-    user_control: `L'utilisateur a pris la main sur ${browser}. Attends qu'il te la rende ; ne fais rien d'autre dans ${browser}.`,
-    secret_field: `Ce champ attend un mot de passe, un code ou une carte : c'est à l'utilisateur de le taper. Dis-lui de le faire dans ${browser}, sur son Mac, puis termine ta réponse.`,
-    blocked_url: "Cette adresse n'est pas autorisée depuis le Mac de l'utilisateur (fichiers du Mac, réseau de la maison, pages internes du navigateur).",
-    not_allowed_in_browser: `${browser} n'a pas encore autorisé Orion. Dis à l'utilisateur de cliquer sur « Autoriser » dans ${browser}, sur son Mac, puis de te relancer.`,
+      "The user's Mac browser isn't responding anymore (Mac asleep or Orion closed). Don't use another browser for this task. Tell them in one sentence to open Orion on their Mac, then stop.",
+    user_control: `The user took control of ${browser}. Wait until they hand it back; don't do anything else in ${browser}.`,
+    secret_field: `This field expects a password, a code or a card: it's up to the user to type it. Tell them to do it in ${browser}, on their Mac, then end your reply.`,
+    blocked_url: "This address isn't allowed from the user's Mac (the Mac's files, the home network, the browser's internal pages).",
+    not_allowed_in_browser: `${browser} hasn't allowed Orion yet. Tell the user to click “Allow” in ${browser}, on their Mac, then to ask you again.`,
     no_browser:
-      "Le navigateur du Mac de l'utilisateur n'autorise pas le pilotage. Dis-lui de l'activer dans les Réglages d'Orion, sur son Mac, ou utilise ton navigateur si le site le permet.",
-    timeout: `${browser} n'a pas répondu à temps sur le Mac de l'utilisateur. Réessaie une fois ; si ça recommence, dis-le-lui et arrête-toi.`,
-    unsupported: "Cette action n'est pas possible dans le navigateur du Mac de l'utilisateur.",
+      "The user's Mac browser doesn't allow control. Tell them to turn it on in Orion's Settings, on their Mac, or use your browser if the site allows it.",
+    timeout: `${browser} didn't answer in time on the user's Mac. Try again once; if it happens again, tell them and stop.`,
+    unsupported: "This action isn't possible in the user's Mac browser.",
   };
-  return { success: false, code, error: texts[code] ?? detail ?? `${browser} n'a pas pu faire cette action.` };
+  return { success: false, code, error: texts[code] ?? detail ?? `${browser} couldn't do this action.` };
 }
 
 function hostOf(value: unknown): string | undefined {

@@ -1,629 +1,629 @@
-# Quoi de neuf dans Orion
+# What's new in Orion
 
-Chaque version de l'app (Mac, iPhone, iPad), la plus récente en premier. Après une mise à jour, l'app montre une fois ce qui est nouveau ; Réglages, « Quoi de neuf », les montre toutes. Les mêmes notes accompagnent la version dans orion-releases.
+Every version of the app (Mac, iPhone, iPad), newest first. After an update, the app shows what's new once; Settings, “What's new”, shows them all. The same notes come with the version in orion-releases.
 
-Une version = une section `## <version> · <date>`, ajoutée en tête avant de publier (un test vérifie qu'elle correspond à `package.json`). Écris pour l'utilisateur : ce qu'il voit et où, en gras le nom de la nouveauté, pas de jargon.
+One version = one `## <version> · <date>` section, added at the top before publishing (a test checks that it matches `package.json`). Write for the user: what they see and where, the feature's name in bold, no jargon.
 
-## 0.2.68 · 8 décembre 2026
+## 0.2.68 · December 8, 2026
 
-**Ton propre serveur, sans compte** : sur la page de connexion, « Utiliser ton propre serveur » demande seulement l'adresse de ton serveur et la clé de l'API Hermes. Ton serveur donne à l'appareil sa propre clé ; la clé de Hermes ne reste pas sur l'appareil. Il faut Orion Sync 0.50.0.
+**Your own server, no account needed**: on the sign-in page, “Use your own server” only asks for your server's address and the Hermes API key. Your server gives the device its own key; the Hermes key doesn't stay on the device. Requires Orion Sync 0.50.0.
 
-- **Dans Réglages**, la ligne du compte montre l'adresse de ton serveur, et la déconnexion le dit. L'espace du compte n'apparaît pas : il n'y en a pas.
-- **Sur iPhone** : ouvrir Réglages ne laisse plus l'écran blanc.
-- **Ton serveur** (Orion Sync 0.50.0) : la connexion avec la clé de Hermes (`KEY_SIGNIN`, allumée par défaut, 10 essais par minute), et `WEB_ORIGINS` pour ouvrir ton serveur à ton propre Orion Web.
+- **In Settings**, the account row shows your server's address, and signing out says so. The account space doesn't appear: there isn't one.
+- **On iPhone**: opening Settings no longer leaves a blank screen.
+- **Your server** (Orion Sync 0.50.0): signing in with the Hermes key (`KEY_SIGNIN`, on by default, 10 attempts per minute), and `WEB_ORIGINS` to open your server to your own Orion Web.
 
-## 0.2.67 · 12 novembre 2026
+## 0.2.67 · November 12, 2026
 
-Une nouvelle passe de corrections, sur le Mac, l'iPhone et ton serveur. Rien de nouveau à apprendre. Les corrections du serveur demandent Orion Sync 0.49.3.
+Another round of fixes, on the Mac, the iPhone and your server. Nothing new to learn. The server fixes require Orion Sync 0.49.3.
 
-- **Un message qui échoue revient dans le champ** : si l'envoi n'aboutit pas (un dossier joint, un fichier déplacé entre-temps), ton texte et tes pièces jointes reviennent au lieu de disparaître. Un texte dicté s'ajoute à ton brouillon au lieu de le remplacer.
-- **Les réponses reprises au lancement vont au bout** : si l'app a été quittée (ou fermée par iOS) pendant une réponse, les messages que tu avais mis en file partent ensuite, l'agent ne reçoit plus deux fois ta question, et les recherches qu'il avait lancées en arrière-plan reviennent. Une réponse finie pendant la veille du Mac ou de l'iPhone ne passe plus « Interrompu » au réveil, et après une déconnexion une réponse ne reste plus « en cours ».
-- **Le fil suit ce qui arrive** : une carte « Autoriser », un « Part dans 10 s… Annuler » ou une image qui finit de charger restent visibles en bas du fil, sans avoir à descendre.
-- **Échap fait ce que tu attends** : dans un champ, il ne quitte plus la page (ni ce que tu y écrivais) ; quand un menu ou une fenêtre est ouvert, il ne ferme plus la question à côté.
-- **Sur le Mac** : cliquer une notification rouvre la fenêtre si tu l'avais fermée. « Fermer le fil » ramène toujours à la conversation de départ.
-- **Sur iPhone** : un agent ou un groupe que tu viens de créer ouvre sa conversation, plus la dernière page vue. Deux téléchargements à la fois ne s'effacent plus l'un l'autre. Hors réseau à l'étranger, un message attend 12 heures comme ailleurs avant d'abandonner. L'app garde moins de photos en mémoire.
-- **Formulaires, routines et vues** : un champ nombre se vide pour taper « 30 » (il ne devient plus « 130 ») ; un formulaire envoyé en grand se fige aussi dans le fil ; une correction dans l'import de mémoire, une retouche de brouillon de mail ou une note de fiche n'est plus perdue quand tu touches un bouton juste après ; un double toucher sur « Ajouter à mon agenda » ne crée plus deux rendez-vous ; un événement « toute la journée » s'affiche sans « 1 h » ; la nouvelle version d'un document s'affiche ; « demain » et « hier » restent justes au changement d'heure ; une routine « Quand un message arrive » ne part plus pour un message reçu avant qu'elle existe.
-- **Tes secrets mieux gardés** : une carte bancaire suivie de sa date ou de son code, ou un IBAN suivi d'un nombre, sont bien retirés d'une équipe exportée. Un souvenir secret que tu as retiré ne repart plus dans les consignes de tes agents. Un fichier de mémoire des agents abîmé est mis de côté au lieu de repartir de zéro.
-- **Ton serveur plus solide** (Orion Sync 0.49.3) : un mail contenant un emoji coupé ne bloque plus l'arrivée du courrier ; après un redémarrage, les routines sur une adresse web et le courrier des agents reprennent tout de suite, au lieu de 10 minutes plus tard ; le brief et les attentes lisent tous les nouveaux mails, même au-delà de 25 ; « Envoyer quand même » n'envoie jamais un mail deux fois, et un envoi qui échoue le dit au lieu de rester « en attente » ; la vue Mail affiche les accents des mails des banques et administrations ; « Plus tard » sur un rappel qui vient de sonner le refait bien ; la carte « Programmé » d'une réponse de groupe ne disparaît plus ; un mail piégé ne fige plus la recherche d'un code de connexion ; les tâches de nuit ne peuvent plus utiliser d'outils ; un document au nom long en chinois ou en emoji s'enregistre ; un appareil déconnecté ne reçoit plus les commandes des agents ; deux « Retenir » en même temps ne donnent qu'une leçon.
+- **A message that fails comes back to the field**: if sending doesn't go through (an attached folder, a file moved in the meantime), your text and attachments come back instead of disappearing. Dictated text is added to your draft instead of replacing it.
+- **Replies resumed at launch finish**: if the app was quit (or closed by iOS) during a reply, the messages you had queued go out afterwards, the agent no longer gets your question twice, and the searches it had started in the background come back. A reply that finished while your Mac or iPhone was asleep no longer turns “Interrupted” on waking, and after a disconnection a reply no longer stays “in progress”.
+- **The conversation follows what arrives**: an “Allow” card, a “Sending in 10 s… Cancel” or an image that finishes loading stays visible at the bottom of the conversation, without scrolling down.
+- **Esc does what you expect**: in a field, it no longer leaves the page (or what you were typing); when a menu or a window is open, it no longer closes the side question.
+- **On the Mac**: clicking a notification reopens the window if you had closed it. “Close the thread” always takes you back to the original conversation.
+- **On iPhone**: an agent or a group you just created opens its conversation, not the last page you saw. Two downloads at once no longer erase each other. Offline abroad, a message waits 12 hours like anywhere else before giving up. The app keeps fewer photos in memory.
+- **Forms, routines and views**: a number field clears so you can type “30” (it no longer becomes “130”); a form sent from full screen also freezes in the conversation; a correction in the memory import, an edit to an email draft or a note on a card is no longer lost when you tap a button right after; a double tap on “Add to my calendar” no longer creates two events; an “all day” event shows without “1 h”; the new version of a document shows up; “tomorrow” and “yesterday” stay right when the clocks change; a “When a message arrives” routine no longer fires for a message received before it existed.
+- **Your secrets better kept**: a bank card followed by its expiry date or code, or an IBAN followed by a number, is properly removed from an exported team. A secret memory you removed no longer goes back into your agents' instructions. A damaged agent memory file is set aside instead of starting over from scratch.
+- **A sturdier server** (Orion Sync 0.49.3): an email containing a cut-off emoji no longer blocks incoming mail; after a restart, routines on a web address and your agents' mail resume right away, instead of 10 minutes later; the brief and waits read all new emails, even beyond 25; “Send anyway” never sends an email twice, and a send that fails says so instead of staying “pending”; the Mail view shows the accents in emails from banks and government offices; “Later” on a reminder that just went off brings it back properly; the “Scheduled” card of a group reply no longer disappears; a booby-trapped email no longer freezes the search for a sign-in code; overnight tasks can no longer use tools; a document with a long Chinese or emoji name saves; a signed-out device no longer receives commands from agents; two “Remember” taps at the same time give only one lesson.
 
-## 0.2.66 · 11 novembre 2026
+## 0.2.66 · November 11, 2026
 
-Quatre corrections de plus. Pour les deux premières, il faut aussi Orion Sync 0.49.2 sur ton serveur (« Annuler » une attente marche déjà avec un serveur plus ancien).
+Four more fixes. For the first two, you also need Orion Sync 0.49.2 on your server (“Cancel” on a wait already works with an older server).
 
-- **« Annuler » une attente marche** : quand un agent attend quelque chose pour toi (« je te relance lundi », un mail d'Hexa), « Annuler » l'arrête vraiment. Avant, l'annulation échouait sans le dire et l'agent revenait quand même à l'échéance.
-- **Le moteur de secours se voit** : quand ton modèle habituel ne répond pas et qu'un moteur de secours prend le relais, la réponse le dit de nouveau.
-- **Les gros fichiers d'un agent s'ouvrent sur iPhone** : un fichier qu'un agent te donne (une vidéo, un gros PDF, une archive) se télécharge directement, sans faire fermer l'app. Sur le Mac, il s'écrit au fil de l'eau dans Téléchargements.
-- **Ton historique protégé** : si le fichier de tes conversations ou de tes agents est abîmé, Orion garde ce qu'il peut lire et met l'original de côté, au lieu de repartir d'une liste vide. Un disque plein ne fait plus planter l'app : elle réessaie d'enregistrer quelques secondes plus tard.
+- **“Cancel” on a wait works**: when an agent is waiting for something for you (“I'll follow up on Monday”, an email from Hexa), “Cancel” really stops it. Before, cancelling failed silently and the agent came back at the deadline anyway.
+- **The backup engine shows**: when your usual model doesn't respond and a backup engine takes over, the reply says so again.
+- **An agent's large files open on iPhone**: a file an agent gives you (a video, a large PDF, an archive) downloads directly, without closing the app. On the Mac, it's written to Downloads as it arrives.
+- **Your history protected**: if your conversations or agents file is damaged, Orion keeps what it can read and sets the original aside, instead of starting from an empty list. A full disk no longer crashes the app: it tries saving again a few seconds later.
 
-## 0.2.65 · 11 novembre 2026
+## 0.2.65 · November 11, 2026
 
-Une version de corrections, sur le Mac, l'iPhone et ton serveur. Rien de nouveau à apprendre : ce qui se passait mal se passe bien. Les corrections côté serveur demandent Orion Sync 0.49.1.
+A fix release, on the Mac, the iPhone and your server. Nothing new to learn: what went wrong now goes right. The server-side fixes require Orion Sync 0.49.1.
 
-- **Une réponse qui ne casse plus l'app** : une fiche ou une vue mal écrite par un agent (un lien illisible, une valeur inattendue) s'affiche en texte au lieu de vider la fenêtre, qui restait vide à chaque ouverture de la conversation.
-- **Chaque conversation garde son brouillon** : ce que tu as tapé ou joint pour Léa reste chez Léa quand tu ouvres Marc, au lieu de partir à Marc d'un Entrée. Une conversation s'ouvre toujours tout en bas, et un message vocal commencé dans une conversation n'est plus envoyé dans la suivante.
-- **Les réponses finies le restent** : une réponse terminée (ou arrêtée) ne repasse plus « en cours » sur tous tes appareils. Une photo suivie tout de suite d'un message arrive bien à l'agent, sans tour vide en plus. Un feu vert raté à cause du réseau se redonne d'un toucher. Une réponse reprise après la fermeture de l'app lance bien ce qu'elle promettait (« je te relance lundi », une mission).
-- **Ton Mac mieux gardé** : des commandes qui avaient l'air de seulement lire (`rg --pre`, `git grep -O`, `sort -o`, `xxd`, un chemin écrit avec `*` ou `..` vers tes messages ou tes clés) demandent maintenant ton feu vert, et « Toujours autoriser » n'est plus proposé pour un programme qui peut tout lancer. Le navigateur de ton Mac refuse aussi les adresses du réseau de la maison écrites autrement (`[::ffff:192.168.1.1]`).
-- **Les cartes disent la vérité** : une règle d'envoi proposée par un agent s'affiche d'après ce qu'elle fait vraiment (la vraie adresse), plus d'après ses mots. Une heure venue d'un autre fuseau s'affiche à ton heure. Un double-clic ne donne plus « Me laisser faire » sans confirmation, ni n'autorise la commande suivante sur ton Mac.
-- **Routines et vues** : une nouvelle routine « Quand quelque chose arrive » ne se vide plus pendant que tu l'écris ; programmée depuis un fil, elle reste à son agent ; « Une fois » propose bien demain, même après minuit ; la semaine des routines reste juste au changement d'heure. Dans les vues : un rendez-vous qui finit après minuit garde sa place dans l'agenda, une chose retirée d'une liste perd son rappel, un champ nombre compte ce qu'il affiche, un formulaire ne part plus deux fois, et « Annuler » sur un mail ne demande plus rien à l'agent.
-- **iPhone** : les fichiers des dossiers partagés se retrouvent (leurs chemins étaient faux), les notifications s'affichent quand le navigateur intégré est ouvert (pendant une connexion Gmail), sans doublon pour un envoi retenu, et un lien mail ou téléphone dans une réponse s'ouvre.
-- **Ton serveur plus solide** (Orion Sync 0.49.1) : il ne s'arrête plus quand Postgres redémarre ou qu'un téléchargement est coupé ; un mail piégé ne peut plus le figer ni bloquer la file ; un expéditeur ne peut plus se faire passer pour un autre avec son nom affiché ; les mails arrivés pendant un redémarrage ne sont plus perdus ; un envoi qui attendait ton feu vert pendant un redémarrage reste « Envoyer quand même » ; une attente ou le compte rendu d'une mission n'est plus oublié ; un appareil déconnecté ne reçoit plus les commandes des agents ; « Ignorer » dans le brief tient.
+- **A reply that no longer breaks the app**: a card or view badly written by an agent (an unreadable link, an unexpected value) shows as text instead of blanking the window, which stayed empty every time you opened the conversation.
+- **Each conversation keeps its draft**: what you typed or attached for Léa stays with Léa when you open Marc, instead of going to Marc with a press of Return. A conversation always opens at the very bottom, and a voice message started in one conversation is no longer sent in the next one.
+- **Finished replies stay finished**: a completed (or stopped) reply no longer goes back to “in progress” on all your devices. A photo followed right away by a message reaches the agent properly, without an extra empty turn. A go-ahead missed because of the network can be given again with a tap. A reply resumed after the app was closed does what it promised (“I'll follow up on Monday”, a mission).
+- **Your Mac better guarded**: commands that looked read-only (`rg --pre`, `git grep -O`, `sort -o`, `xxd`, a path written with `*` or `..` to your messages or your keys) now ask for your go-ahead, and “Always allow” is no longer offered for a program that can launch anything. Your Mac's browser also refuses home network addresses written differently (`[::ffff:192.168.1.1]`).
+- **Cards tell the truth**: a send rule suggested by an agent is shown according to what it really does (the real address), no longer according to its wording. A time from another time zone shows in your time. A double-click no longer gives “Let me do it” without confirmation, nor allows the next command on your Mac.
+- **Routines and views**: a new “When something arrives” routine no longer empties while you write it; scheduled from a thread, it stays with its agent; “Once” correctly offers tomorrow, even after midnight; the routines week stays right when the clocks change. In views: an event that ends after midnight keeps its place in the calendar, an item removed from a list loses its reminder, a number field counts what it shows, a form is no longer sent twice, and “Cancel” on an email no longer asks the agent anything.
+- **iPhone**: files in shared folders can be found again (their paths were wrong), notifications show when the built-in browser is open (during a Gmail sign-in), without duplicates for a held send, and an email or phone link in a reply opens.
+- **A sturdier server** (Orion Sync 0.49.1): it no longer stops when Postgres restarts or a download is cut off; a booby-trapped email can no longer freeze it or block the queue; a sender can no longer pass as someone else with their display name; emails that arrive during a restart are no longer lost; a send that was waiting for your go-ahead during a restart stays “Send anyway”; a wait or a mission report is no longer forgotten; a signed-out device no longer receives commands from agents; “Dismiss” in the brief sticks.
 
-## 0.2.64 · 11 novembre 2026
+## 0.2.64 · November 11, 2026
 
-Des retouches de l'apparence, sur Mac et sur iPhone. Elles marchent avec n'importe quel serveur.
+Touch-ups to the look, on Mac and iPhone. They work with any server.
 
-- **Des aperçus lisibles dans la liste** : sous le nom d'une conversation, la dernière réponse s'affiche en texte simple, sans les `**` du gras, les # des titres ni l'adresse des liens.
-- **Des tableaux qui tiennent dans la réponse** : une case longue passe à la ligne entre deux mots au lieu d'être coupée au bord ; un tableau trop large pour l'écran défile toujours de côté. Le nom d'une colonne de nombres s'aligne à droite, au-dessus de ses chiffres.
-- **L'orange est à toi** : un agent orange devient turquoise (« Comète »), pour ne plus se confondre avec tes messages. Ses autres réglages ne changent pas.
-- **Des champs bien alignés** : dans la fiche d'un agent, les Réglages et quelques fenêtres, un champ tombait quelques pixels plus bas que le texte ou le bouton à côté de lui ; il est maintenant à sa place.
-- **Pas d'éclair au lancement** : la fenêtre s'ouvre directement sur le papier (ou sur le ciel du soir), sans flash blanc ou d'une autre teinte sur iPhone ni sur Mac.
+- **Readable previews in the list**: under a conversation's name, the last reply shows as plain text, without the bold `**`, the heading #s or link addresses.
+- **Tables that fit in the reply**: a long cell wraps between two words instead of being cut at the edge; a table too wide for the screen always scrolls sideways. A number column's name is right-aligned, above its figures.
+- **Orange is yours**: an orange agent becomes turquoise (“Comet”), so it's no longer confused with your messages. Its other settings don't change.
+- **Well-aligned fields**: in an agent's card, Settings and a few windows, a field sat a few pixels lower than the text or button next to it; it's now in its place.
+- **No flash at launch**: the window opens straight onto the paper (or the evening sky), without a white or other-colored flash on iPhone or Mac.
 
-## 0.2.63 · 9 novembre 2026
+## 0.2.63 · November 9, 2026
 
-Deux nouveautés pour répondre sans faire travailler tes agents. Elles marchent avec n'importe quel serveur ; pour qu'un « ok » reçoive 👍, et pour les groupes menés par ton serveur, il faut Orion Sync 0.49.0.
+Two new features for replying without making your agents work. They work with any server; for an “ok” to get 👍, and for groups run by your server, you need Orion Sync 0.49.0.
 
-- **Les réactions** : sous une réponse d'un agent, le bouton « Réagir » (au survol, à côté de Copier), le clic droit sur Mac ou l'appui long sur iPhone proposent 👍 ❤️ 😂 😮 🙏 👎. Ta réaction s'affiche en orange sous la réponse ; touche-la pour la retirer. L'agent ne travaille pas pour ça : il l'apprend avec ton message suivant.
-- **Un merci ne relance plus l'agent** : après une réponse finie, « merci », « merci beaucoup » ou 🙏 reçoit le ❤️ de l'agent qui vient de répondre, au lieu d'une nouvelle réponse ; il le lit avec ton message suivant. Un « ok » ou un « parfait » reçoit 👍 seulement quand ton serveur est sûr que rien n'était attendu ; sinon, l'agent répond comme avant. Il répond toujours quand il venait de te poser une question ou d'attendre ton feu vert, et « Lui faire répondre », à côté de sa réaction, lui fait écrire une vraie réponse. Dans un groupe, un merci ne lance pas de tour, et quand personne n'a besoin de répondre, Orion pose 👍.
+- **Reactions**: under an agent's reply, the “React” button (on hover, next to Copy), a right-click on Mac or a long press on iPhone offer 👍 ❤️ 😂 😮 🙏 👎. Your reaction shows in orange under the reply; tap it to remove it. The agent doesn't do any work for it: it learns about it with your next message.
+- **A thank-you no longer restarts the agent**: after a finished reply, “thanks”, “thank you so much” or 🙏 gets a ❤️ from the agent who just replied, instead of a new reply; it reads it with your next message. An “ok” or a “perfect” gets 👍 only when your server is sure nothing was expected; otherwise, the agent replies as before. It always replies when it had just asked you a question or was waiting for your go-ahead, and “Have it reply”, next to its reaction, makes it write a real reply. In a group, a thank-you doesn't start a turn, and when no one needs to reply, Orion adds 👍.
 
-## 0.2.62 · 9 novembre 2026
+## 0.2.62 · November 9, 2026
 
-Une nouveauté. Elle demande Orion Sync 0.48.0 sur ton serveur ; avec un serveur plus ancien, elle ne s'affiche pas et le reste marche comme avant.
+One new feature. It requires Orion Sync 0.48.0 on your server; with an older server, it doesn't appear and everything else works as before.
 
-- **Une adresse mail pour chaque agent** : dans la fiche d'un agent (Orion compris), l'onglet **Courrier** propose « Créer son adresse », par exemple lea.exemple@orionspace.app. L'agent s'en sert pour s'inscrire sur un site : il reçoit lui-même le code ou le lien de confirmation et finit l'inscription en quelques secondes, sans passer par ta boîte ni par « Prendre la main ». Les devis, factures et confirmations arrivent dans **Courrier de Léa** (depuis sa fiche, le menu de la conversation avec elle, ou Réglages, « Le courrier de tes agents ») : « Copier le code », « Lire », « Ranger » une pièce jointe dans Documents, « Épingler », « Supprimer » avec « Annuler ». Une étiquette avant le @ (lea.exemple+devis@…) classe tout seul. Un mail dont l'expéditeur n'est pas vérifié ne donne ni code ni lien. Tu peux bloquer un expéditeur, et « Couper l'adresse » arrête tout ; une adresse n'est jamais donnée à quelqu'un d'autre. Les mails sont gardés sur ton serveur 90 jours, sauf ceux que tu épingles. Pour l'instant, l'agent reçoit seulement : rien ne part de cette adresse.
+- **An email address for each agent**: in an agent's card (Orion included), the **Mail** tab offers “Create its address”, for example lea.example@orionspace.app. The agent uses it to sign up on a site: it receives the code or confirmation link itself and finishes signing up in a few seconds, without going through your inbox or “Take control”. Quotes, invoices and confirmations arrive in **Léa's mail** (from her card, the menu of your conversation with her, or Settings, “Your agents' mail”): “Copy the code”, “Read”, “Save” an attachment to Documents, “Pin”, “Delete” with “Undo”. A tag before the @ (lea.example+quotes@…) sorts things automatically. An email whose sender isn't verified gives neither a code nor a link. You can block a sender, and “Turn off the address” stops everything; an address is never given to anyone else. Emails are kept on your server for 90 days, except those you pin. For now, the agent only receives: nothing is sent from this address.
 
-## 0.2.61 · 9 novembre 2026
+## 0.2.61 · November 9, 2026
 
-Sept nouveautés. La plupart demandent Orion Sync 0.47.0 sur ton serveur ; avec un serveur plus ancien, elles ne s'affichent pas et le reste marche comme avant.
+Seven new features. Most require Orion Sync 0.47.0 on your server; with an older server, they don't appear and everything else works as before.
 
-- **Lire un mail en entier dans la vue** : dans une vue Mail, « Lire en entier » ouvre tout le fil sous le mail, sans faire travailler Orion : qui a écrit, quand, le texte (les liens s'ouvrent dans ton navigateur, le texte cité se déplie) et les pièces jointes. « Archiver » et le nouveau « Marquer comme lu » se font tout de suite dans Gmail, avec « Annuler » quelques secondes sous le mail. Chaque geste a sa ligne dans « Ce que tes agents ont fait ». Il faut une boîte Gmail connectée ; sinon, Orion s'en charge comme avant.
-- **Ton agenda autour des créneaux proposés** : quand Orion te propose des créneaux dans une vue Agenda, tes rendez-vous déjà pris dans Google Agenda s'affichent autour, et un créneau qui tombe sur l'un d'eux passe en orange (« Tu as déjà « Dentiste », 9 h 30 – 10 h 30. »).
-- **Annuler ce qu'un agent vient de changer** dans une liste ou une vue : à côté de « Liste mise à jour » sous sa réponse, sous la vue, ou dans son menu « … ». C'est annulé sur tous tes appareils, et ce que tu as retouché depuis reste comme tu l'as laissé. Ce qu'il vient d'ajouter ou de cocher est surligné avec son nom (« Ajouté par Orion »), le temps que tu le voies.
-- **Me le rappeler** sur une chose d'une liste : à son échéance, dans 1 h, ce soir ou demain matin. Le rappel arrive dans la conversation, et part tout seul quand tu coches la chose.
-- **Le cerveau se remplit avec tes mails** : allume « Remplir le cerveau avec mes mails » dans la page Cerveau ou dans Réglages (il faut le brief du matin). Chaque nuit, Orion relit tes mails importants du jour et ceux que tu as envoyés, puis note sur la page de chacun les rendez-vous, montants, échéances et promesses. Le matin, « Cerveau : 3 pages mises à jour cette nuit », avec Voir. Une ligne venue d'un mail s'ouvre dans Gmail d'un clic, et « Rouvrir » remet en attente une promesse marquée faite.
-- **La carte « Connecter » au bon moment, et la tâche qui reprend** : quand une application n'est pas connectée ou que son compte a expiré, l'agent montre tout de suite la carte (« Reconnecter Gmail (Perso) ») au lieu de réessayer. Si tu quittes Orion pendant que tu te connectes, ton serveur relance l'agent une fois le compte connecté, jamais deux fois, et « Annuler » l'arrête aussi.
-- **Tes adresses dans le coffre** : dans Réglages, « Coffre », une partie « Adresses » pour ranger une adresse de livraison liée à un site, la modifier ou la retirer. Quand un agent remplit une commande, une carte « Adresse pour … » te la demande, puis il la remplit seul sur ce site. Un agent ne te demande plus de clé d'accès : ton coffre ne sait pas encore les garder, et la carte le dit. Un site sans cadenas est dit clairement au lieu de « Ça n'a pas marché ».
+- **Read a whole email in the view**: in a Mail view, “Read in full” opens the whole thread under the email, without making Orion work: who wrote, when, the text (links open in your browser, quoted text expands) and the attachments. “Archive” and the new “Mark as read” happen right away in Gmail, with “Undo” for a few seconds under the email. Each action has its line in “What your agents did”. You need a connected Gmail inbox; otherwise, Orion handles it as before.
+- **Your calendar around the suggested slots**: when Orion suggests slots in a Calendar view, your events already booked in Google Calendar show around them, and a slot that falls on one of them turns orange (“You already have “Dentist”, 9:30 – 10:30 AM.”).
+- **Undo what an agent just changed** in a list or a view: next to “List updated” under its reply, under the view, or in its “…” menu. It's undone on all your devices, and what you've edited since stays as you left it. What it just added or checked is highlighted with its name (“Added by Orion”), long enough for you to see it.
+- **Remind me** on a list item: when it's due, in 1 hour, tonight or tomorrow morning. The reminder arrives in the conversation, and goes away on its own when you check the item.
+- **The brain fills up from your emails**: turn on “Fill the brain with my emails” on the Brain page or in Settings (it needs the morning brief). Every night, Orion rereads the day's important emails and the ones you sent, then notes on each person's page the appointments, amounts, deadlines and promises. In the morning, “Brain: 3 pages updated overnight”, with View. A line that came from an email opens in Gmail with a click, and “Reopen” puts a promise marked done back to pending.
+- **The “Connect” card at the right moment, and the task that resumes**: when an app isn't connected or its account has expired, the agent shows the card right away (“Reconnect Gmail (Personal)”) instead of trying again. If you leave Orion while you sign in, your server restarts the agent once the account is connected, never twice, and “Cancel” stops it too.
+- **Your addresses in the vault**: in Settings, “Vault”, an “Addresses” section to save a delivery address tied to a site, edit it or remove it. When an agent fills in an order, an “Address for …” card asks you for it, then it fills it in on its own on that site. An agent no longer asks you for an access key: your vault can't keep them yet, and the card says so. A site without a padlock is stated clearly instead of “That didn't work”.
 
-## 0.2.60 · 8 novembre 2026
+## 0.2.60 · November 8, 2026
 
-- **Une mise en ligne qui échoue dit pourquoi** : dans « Projets », la carte d'une mise en ligne qui n'a pas abouti dit la raison en mots quand elle la reconnaît (« Le serveur n'a pas pu se connecter à GitHub pour récupérer le code. », des fichiers changés à la main sur le serveur, un disque plein…), et ouvre l'étape en échec avec ce qu'elle a écrit. Elle dit aussi « lancée par toi » ou « par l'agent Dev ».
+- **A deployment that fails says why**: in “Projects”, the card of a deployment that didn't go through gives the reason in words when it recognizes it (“The server couldn't connect to GitHub to fetch the code.”, files changed by hand on the server, a full disk…), and opens the failed step with what it wrote. It also says “started by you” or “by the Dev agent”.
 
-## 0.2.59 · 8 novembre 2026
+## 0.2.59 · November 8, 2026
 
-Une nouveauté pour ceux qui ont des projets de code sur leur serveur. Elle demande Orion Sync 0.46.0 et un serveur préparé pour elle ; sinon, rien ne change.
+A new feature for those who have code projects on their server. It requires Orion Sync 0.46.0 and a server set up for it; otherwise, nothing changes.
 
-- **Ton agent Dev** : un agent qui code sur les projets de ton serveur. Dans le menu, « Projets » montre chaque projet : ses sites en ligne avec leur état en mots (« En ligne », « En erreur · 12 redémarrages »), « Journal », « Redémarrer », « Arrêter », « Démarrer » et « Mettre en ligne » ; et la copie de travail où code l'agent, avec ses changements. « Crée ton agent Dev » l'ajoute d'un appui. Quand il a changé du code, la carte « Changements » sous sa réponse montre chaque fichier et ses lignes ajoutées et retirées, avec « Annuler ce fichier », « Committer » et « Pousser ». Il travaille dans sa propre copie, sur un compte à part de ton serveur : il ne voit ni tes mots de passe ni tes autres fichiers, et il ne touche à un site en ligne qu'après ton accord, sur une carte.
+- **Your Dev agent**: an agent that codes on your server's projects. In the menu, “Projects” shows each project: its live sites with their status in words (“Live”, “Error · 12 restarts”), “Log”, “Restart”, “Stop”, “Start” and “Put live”; and the working copy where the agent codes, with its changes. “Create your Dev agent” adds it with one tap. When it has changed code, the “Changes” card under its reply shows each file and its added and removed lines, with “Undo this file”, “Commit” and “Push”. It works in its own copy, on a separate account on your server: it sees neither your passwords nor your other files, and it only touches a live site after your OK, on a card.
 
-## 0.2.58 · 8 novembre 2026
+## 0.2.58 · November 8, 2026
 
-Six nouveautés. La plupart demandent Orion Sync 0.45.0 sur ton serveur ; avec un serveur plus ancien, elles ne s'affichent pas et le reste marche comme avant.
+Six new features. Most require Orion Sync 0.45.0 on your server; with an older server, they don't appear and everything else works as before.
 
-- **Quoi de neuf** : après chaque mise à jour, Orion te montre une fois ce qui a changé, sur ton Mac comme sur ton iPhone. Réglages, « Quoi de neuf », montre toutes les versions.
-- **Ce que ton agent attend** : au-dessus du champ de saisie, une pastille « J'attends : la réponse d'Hexa » (ou « 2 attentes en cours ») tant qu'un agent attend quelque chose dans la conversation. Touche-la pour voir ce qui est attendu, de qui et jusqu'à quand, avec « Voir le message » et « Arrêter ». Dans un groupe, ton serveur garde maintenant les attentes de chaque agent et le relance dans le groupe quand la réponse arrive.
-- **Un rappel, réglé d'un geste** : sous un rappel qui arrive, « Fait » et « Plus tard » (dans 15 min, dans 1 h, ce soir, demain matin). Sur l'iPhone, la notification a les mêmes boutons (« Fait », « Dans 1 h », « Demain matin »), même écran verrouillé, sans ouvrir l'app ; sur le Mac, sous « Options ». Ce que tu en fais se voit sur tous tes appareils.
-- **Quand un agent a besoin de toi pendant une mission** : sa question remonte sur la carte « Mission confiée à Marc », avec « Répondre ». La mission l'attend jusqu'à 24 heures, puis il reprend avec ta réponse. La page « En cours » montre les missions de tous tes agents, avec « Arrêter ». Un agent peut aussi confier une mission depuis un groupe.
-- **Apprendre ceci** : sous une réponse où l'agent a fait plusieurs étapes, « Apprendre ceci » (au survol, au clic droit, à l'appui long) lui demande d'en faire un savoir-faire, qu'il te propose en carte. La page Savoir-faire signale « Mise à jour disponible » quand un savoir-faire d'un catalogue a changé, et vérifie la nouvelle version avant de l'installer. Les titres traduits te tutoient.
-- **Les codes de connexion, aussi par mail** : quand ton agent se connecte à un site depuis ton Mac et que le code n'arrive pas par SMS, ton Mac le cherche aussi dans tes mails Gmail, ou ouvre le lien de connexion s'il vient bien du site. Le code n'est jamais montré à l'agent. Réglages, « Codes de connexion » : « Aussi dans tes mails », « Ne jamais lire les codes de… » pour les sites que tu exclus, 10 codes par heure au plus, et une notification « Code tapé pour leboncoin.fr ».
+- **What's new**: after each update, Orion shows you once what changed, on your Mac as on your iPhone. Settings, “What's new”, shows every version.
+- **What your agent is waiting for**: above the message field, a “Waiting for: Hexa's reply” pill (or “2 waits ongoing”) as long as an agent is waiting for something in the conversation. Tap it to see what's expected, from whom and until when, with “Show the message” and “Stop”. In a group, your server now keeps each agent's waits and restarts it in the group when the answer arrives.
+- **A reminder, handled in one gesture**: under a reminder that arrives, “Done” and “Later” (in 15 min, in 1 hour, tonight, tomorrow morning). On iPhone, the notification has the same buttons (“Done”, “In 1 hour”, “Tomorrow morning”), even on the lock screen, without opening the app; on the Mac, under “Options”. What you do with it shows on all your devices.
+- **When an agent needs you during a mission**: its question comes up on the “Mission given to Marc” card, with “Reply”. The mission waits for it up to 24 hours, then it resumes with your answer. The “Ongoing” page shows all your agents' missions, with “Stop”. An agent can also give a mission from a group.
+- **Learn this**: under a reply where the agent took several steps, “Learn this” (on hover, right-click, long press) asks it to turn it into a skill, which it suggests to you as a card. The Skills page shows “Update available” when a skill from a catalog has changed, and checks the new version before installing it. Translated titles address you informally.
+- **Sign-in codes, by email too**: when your agent signs in to a site from your Mac and the code doesn't come by text message, your Mac also looks for it in your Gmail emails, or opens the sign-in link if it really comes from the site. The code is never shown to the agent. Settings, “Sign-in codes”: “Also in your emails”, “Never read codes from…” for the sites you exclude, at most 10 codes per hour, and a “Code typed for leboncoin.fr” notification.
 
-## 0.2.57 · 7 novembre 2026
+## 0.2.57 · November 7, 2026
 
-Cinq nouveautés. Les brouillons du brief et le renvoi automatique dans les groupes demandent Orion Sync 0.44.0 sur ton serveur ; avec un serveur plus ancien, ils ne s'affichent pas et le reste marche comme avant.
+Five new features. Brief drafts and automatic resending in groups require Orion Sync 0.44.0 on your server; with an older server, they don't appear and everything else works as before.
 
-- **Les fils parallèles** : « Continuer dans un fil » sur un message (clic droit sur Mac, appui long sur iPhone), ou « Nouveau fil » dans le menu de la conversation, ouvre une conversation à côté avec le même agent. Elle part de ce qui s'est dit jusque-là et répond pendant que l'autre travaille. Le fil se range sous son agent, avec « Fil de … · Revenir », et peut se rapporter dans la conversation puis se fermer. Trois fils au plus par conversation ; la conversation d'origine ne change pas.
-- **Les brouillons du brief** : Réglages, « Prépare les brouillons tout seul ». Sous un mail important qui attend ta réponse, « Brouillon prêt » : tu le modifies, puis « Répondre avec ce brouillon », ou tu le jettes. 3 par jour au plus ; rien ne part tout seul, rien ne s'écrit dans Gmail.
-- **Quand le moteur de ton agent sature** : la réponse n'est plus perdue. « Je renvoie ton message tout seul dès qu'il peut répondre », avec l'heure du prochain essai, « Réessayer maintenant » et « Annuler ». Orion réessaie pendant 6 h au plus, depuis l'appareil qui a mené la réponse (ton serveur pour un groupe), même après un redémarrage.
-- **Le navigateur de ton Mac, vu hors d'Orion** : pendant qu'un agent travaille dans ton navigateur, une bande en haut de l'écran (« Léa utilise Dia · leboncoin.fr ») avec « Prendre la main », « Rendre la main » et « Arrêter ». Elle ne prend jamais le clavier et part toute seule. Une icône dans la barre des menus reprend les mêmes gestes, avec « Ouvrir la conversation ».
-- **Partager une équipe, et « Configure-moi »** : « Partager l'équipe… » dans les réglages d'un groupe en fait un fichier `.orion.md`, sans mots de passe ni clés, et sans adresses ni numéros sauf si tu choisis « Garder ». « Importer un fichier… » dans la galerie des équipes le relit avant d'installer quoi que ce soit, et rien n'est connecté sans toi. Un agent créé avec seulement un prénom propose « Configure-moi » : il te pose quelques questions, puis propose sa fiche, que tu appliques d'un appui.
+- **Parallel threads**: “Continue in a thread” on a message (right-click on Mac, long press on iPhone), or “New thread” in the conversation menu, opens a conversation alongside with the same agent. It starts from what's been said so far and replies while the other one works. The thread is filed under its agent, with “Thread of … · Go back”, and can be brought back to the conversation, then closed. At most three threads per conversation; the original conversation doesn't change.
+- **Brief drafts**: Settings, “Prepare drafts on its own”. Under an important email waiting for your reply, “Draft ready”: you edit it, then “Reply with this draft”, or you discard it. At most 3 a day; nothing goes out on its own, nothing is written in Gmail.
+- **When your agent's engine is overloaded**: the reply is no longer lost. “I'll resend your message on my own as soon as it can reply”, with the time of the next attempt, “Retry now” and “Cancel”. Orion keeps trying for up to 6 hours, from the device that ran the reply (your server for a group), even after a restart.
+- **Your Mac's browser, seen outside Orion**: while an agent works in your browser, a band at the top of the screen (“Léa is using Dia · leboncoin.fr”) with “Take control”, “Give back control” and “Stop”. It never takes the keyboard and goes away on its own. An icon in the menu bar offers the same actions, with “Open conversation”.
+- **Share a team, and “Configure me”**: “Share the team…” in a group's settings turns it into a `.orion.md` file, without passwords or keys, and without addresses or numbers unless you choose “Keep”. “Import a file…” in the teams gallery reviews it before installing anything, and nothing is connected without you. An agent created with only a first name offers “Configure me”: it asks you a few questions, then suggests its profile, which you apply with one tap.
 
-## 0.2.56 · 7 novembre 2026
+## 0.2.56 · November 7, 2026
 
-Une nouveauté, sans rien à changer sur ton serveur.
+One new feature, with nothing to change on your server.
 
-- **Mentionne tes applications** : tape @ dans ton message, et Orion propose aussi tes applications connectées, avec leur logo et tes comptes. « @Replicate édite mes images en ajoutant un lapin » : l'agent passe par Replicate, sans que tu écrives « utilise Replicate ». La mention devient une pastille au logo de l'application ; au survol, elle montre tes comptes. Un compte expiré est marqué « à reconnecter ». Ça marche avec tous tes agents, et dans les groupes.
+- **Mention your apps**: type @ in your message, and Orion also suggests your connected apps, with their logo and your accounts. “@Replicate edit my images by adding a rabbit”: the agent goes through Replicate, without you writing “use Replicate”. The mention becomes a pill with the app's logo; on hover, it shows your accounts. An expired account is marked “needs reconnecting”. It works with all your agents, and in groups.
 
-## 0.2.55 · 7 novembre 2026
+## 0.2.55 · November 7, 2026
 
-Cinq nouveautés. Les trois premières demandent Orion Sync 0.43.0 sur ton serveur ; avec un serveur plus ancien, elles ne s'affichent pas et le reste marche comme avant.
+Five new features. The first three require Orion Sync 0.43.0 on your server; with an older server, they don't appear and everything else works as before.
 
-- **Tes rendez-vous préparés** : dans la page Aujourd'hui, un rendez-vous dans moins de 4 heures a sa préparation, repliée : qui vient, qui ne viendra pas, l'invitation, et les derniers mails importants de ces personnes. 10 minutes avant, une notification « Dans 10 min : … », sur le Mac et l'iPhone. Sans IA, une seule fois, même si un rendez-vous est déplacé ou annulé entre-temps.
-- **Appris cette nuit** : la nuit, Orion relit tes conversations récentes, retient ce qui revient dans au moins deux d'entre elles et corrige ce qui a changé (« tu habites à Lyon, avant : Paris »). Le matin, la page Aujourd'hui te le montre, replié, avec « Retirer » et « Annuler », qui défont tout de suite. Réglages, « Apprendre de mes conversations, la nuit », pour le couper.
-- **Les pauses dans les groupes** : « stop @Léa » met Léa en pause, et un bandeau « Léa est en pause · Reprendre » le dit en haut du groupe. « Arrêter Léa » se fait aussi d'un geste sur sa réponse en cours. Les réponses qui lui sont adressées pendant sa pause l'attendent, et elle y répond à son retour. La pause tient même si ton serveur redémarre.
-- **Écrire sans réseau** : un message qui ne peut pas partir attend, « Envoi dès que tu as du réseau · Modifier · Annuler », puis part tout seul au retour du réseau, une seule fois et dans l'ordre, même si Orion a été fermé entre-temps. Quand la connexion à ton serveur se tait, une bande « Connexion à ton serveur perdue. Je réessaie… » le dit, et la synchro se rouvre d'elle-même.
-- **Tes agents te lisent leurs réponses** : dans la fiche d'un agent, « Lire ses réponses à voix haute » lit chaque réponse pendant qu'elle s'écrit, et « Sa voix » lui donne une voix à lui, la même sur ton Mac et ton iPhone. Réglages, « Voix », règle la vitesse. Tout se passe sur ton appareil, sans réseau.
+- **Your meetings prepared**: on the Today page, a meeting less than 4 hours away has its prep, collapsed: who's coming, who won't, the invitation, and the latest important emails from these people. 10 minutes before, a “In 10 min: …” notification, on the Mac and the iPhone. No AI, only once, even if a meeting is moved or cancelled in the meantime.
+- **Learned overnight**: at night, Orion rereads your recent conversations, remembers what comes up in at least two of them and corrects what has changed (“you live in Lyon, before: Paris”). In the morning, the Today page shows it to you, collapsed, with “Remove” and “Undo”, which take effect right away. Settings, “Learn from my conversations, at night”, to turn it off.
+- **Pauses in groups**: “stop @Léa” pauses Léa, and a “Léa is paused · Resume” banner says so at the top of the group. “Stop Léa” can also be done with a gesture on her ongoing reply. Replies addressed to her during her pause wait for her, and she answers them when she's back. The pause holds even if your server restarts.
+- **Write without a connection**: a message that can't go out waits, “Sends as soon as you're online · Edit · Cancel”, then goes out on its own when the connection is back, only once and in order, even if Orion was closed in the meantime. When the connection to your server goes quiet, a “Connection to your server lost. Retrying…” band says so, and sync reopens on its own.
+- **Your agents read their replies to you**: in an agent's card, “Read its replies aloud” reads each reply as it's written, and “Its voice” gives it a voice of its own, the same on your Mac and your iPhone. Settings, “Voice”, sets the speed. Everything happens on your device, without a network.
 
-## 0.2.54 · 7 novembre 2026
+## 0.2.54 · November 7, 2026
 
-Une nouveauté. Elle demande Orion Sync 0.42.0 sur ton serveur ; avec un serveur plus ancien, rien ne change.
+One new feature. It requires Orion Sync 0.42.0 on your server; with an older server, nothing changes.
 
-- **Tes agents changent ton agenda, tes rappels et tes contacts, avec ton accord** : « rappelle-moi d'appeler la CAF demain à 9 h », « décale le dentiste d'une heure », « coche le pain », « ajoute Paul Martin à mes contacts ». Ils ajoutent, modifient, cochent ou suppriment sur ton Mac ou ton iPhone, là où tu leur as permis de lire (Réglages, « Ce que tes agents peuvent lire »). Selon le niveau de confiance de l'agent, une carte te montre d'abord ce qui va changer (« Léa veut ajouter un rappel · Rappels de ton iPhone ») et tu choisis « Une fois », « Toujours » ou « Refuser » ; sinon, une ligne « Autorisé seul » le dit sous la réponse. Une tâche planifiée qui tourne sans toi demande toujours. Pour un événement qui se répète, seule la fois choisie change.
+- **Your agents change your calendar, reminders and contacts, with your OK**: “remind me to call the CAF tomorrow at 9 AM”, “move the dentist back an hour”, “check off the bread”, “add Paul Martin to my contacts”. They add, edit, check off or delete on your Mac or your iPhone, wherever you've let them read (Settings, “What your agents can read”). Depending on the agent's trust level, a card first shows you what will change (“Léa wants to add a reminder · Your iPhone's Reminders”) and you choose “Once”, “Always” or “Decline”; otherwise, an “Allowed on its own” line says so under the reply. A scheduled task that runs without you always asks. For a repeating event, only the chosen occurrence changes.
 
-## 0.2.53 · 6 novembre 2026
+## 0.2.53 · November 6, 2026
 
-Cinq nouveautés. Elles demandent Orion Sync 0.41.0 sur ton serveur ; avec un serveur plus ancien, rien ne change.
+Five new features. They require Orion Sync 0.41.0 on your server; with an older server, nothing changes.
 
-- **Ce que chaque agent peut faire sans te demander** : « Me demander avant d'agir », « Lire sans demander » (le réglage de départ), « Me demander seulement pour les envois » ou « Me laisser faire », dans sa fiche (onglet Confiance) ou pour une seule conversation (la pastille en haut). Quand le niveau ne suffit pas, une carte : « Une fois », « Pour cette conversation » ou « Toujours ». Dans Réglages, « Autorisations » et « Ce que tes agents ont fait », un journal qu'on exporte en tableur. À savoir : dès cette version, une modification dans tes applications (créer un événement, un brouillon) te demande d'abord ton accord.
-- **Ce que tu as demandé toi-même part plus vite** : quand un envoi correspond mot pour mot à ce que tu as écrit, il peut partir sans la fenêtre, avec 10 secondes pour l'annuler (à allumer dans Réglages quand ton serveur le propose). La fenêtre « Avant que ça parte » dit maintenant pourquoi elle s'ouvre, et un refus empêche l'agent de réessayer avant ton prochain message.
-- **Voir ce que tes agents retiennent, et l'annuler** : sous une réponse, « Retenu », « Oublié » ou « Mis à jour », avec Annuler. Dans la fiche, l'onglet Mémoire montre ce qu'il relit à chaque message, qui a ajouté quoi et quand, ce qui a été oublié, et un historique. Plus rien n'est oublié en silence, et une tâche arrêtée ne retient rien.
-- **Le cerveau d'Orion** : une page par personne, entreprise et projet, que tes agents remplissent au fil des conversations et relisent avant de te répondre, avec la date et la source de chaque ligne, ce que tu as promis et ce qu'on te doit (« Fait », aussi dans le brief du matin). « Cerveau » dans le menu, et sous la réponse « Cerveau · Claire Martin : 2 notes », avec Voir et Annuler.
-- **Des routines qui partent quand quelque chose arrive** : « chaque fois que l'école m'écrit, résume-le-moi ». Un mail, un message sur ton Mac ou l'appel d'un autre service (une adresse à copier) lance la routine, avec la carte « À l'écoute », des limites, et une pause toute seule si elle s'emballe.
+- **What each agent can do without asking you**: “Ask me before acting”, “Read without asking” (the default), “Ask me only before sending” or “Let me do it”, in its card (Trust tab) or for a single conversation (the pill at the top). When the level isn't enough, a card: “Once”, “For this conversation” or “Always”. In Settings, “Permissions” and “What your agents did”, a log you can export as a spreadsheet. Good to know: from this version on, a change in your apps (creating an event, a draft) first asks for your OK.
+- **What you asked for yourself goes out faster**: when a send matches word for word what you wrote, it can go out without the window, with 10 seconds to cancel it (turn it on in Settings when your server offers it). The “Before it goes out” window now says why it opens, and a refusal stops the agent from trying again before your next message.
+- **See what your agents remember, and undo it**: under a reply, “Remembered”, “Forgotten” or “Updated”, with Undo. In the card, the Memory tab shows what it rereads with every message, who added what and when, what was forgotten, and a history. Nothing is forgotten silently anymore, and a stopped task remembers nothing.
+- **Orion's brain**: a page for each person, company and project, which your agents fill in as conversations go and reread before replying to you, with the date and source of each line, what you promised and what you're owed (“Done”, also in the morning brief). “Brain” in the menu, and under the reply “Brain · Claire Martin: 2 notes”, with View and Undo.
+- **Routines that fire when something arrives**: “every time the school writes to me, summarize it for me”. An email, a message on your Mac or a call from another service (an address to copy) starts the routine, with the “Listening” card, limits, and an automatic pause if it runs away.
 
-## 0.2.52 · 6 novembre 2026
+## 0.2.52 · November 6, 2026
 
-Cinq nouveautés
+Five new features
 
-- **Copier une réponse avec sa mise en forme** : collée dans Mail, Gmail, Notes, Pages, Docs ou Notion, une réponse garde ses titres, son gras, ses listes, ses liens et ses tableaux ; dans un SMS ou le Terminal, c'est un texte propre. Plus jamais d'accolades ni d'emplacement de fichier. Clic droit sur un message : « Copier en Markdown ».
-- **Des tableaux qu'on lit enfin** : un tableau large défile de côté au lieu de se tasser, s'ouvre en grand (en-tête et première colonne figés, zoom) et se copie d'un bouton pour Numbers, Excel ou Google Sheets.
-- **La bibliothèque de chaque agent** : dans sa fiche (et dans celle d'un groupe), tout ce qu'il t'a donné au même endroit : fichiers, images, liens, documents. On cherche, on filtre, on épingle, et « Ouvrir la conversation à cet endroit » ramène au bon message.
-- **Parler à Orion d'un geste** : sur iPhone, le bouton Action, « Dis Siri, parle à Orion » ou Raccourcis ouvrent la conversation micro ouvert, et le message part quand tu te tais. Sur Mac, un raccourci clavier global (à allumer dans Réglages, Ce Mac) ou le lien orion://parler.
-- **Importer ta mémoire de ChatGPT, Claude ou Grok** : Orion te donne un texte à coller chez ton ancien assistant, trie sa réponse et te laisse tout relire avant d'ajouter quoi que ce soit. Les numéros de carte, IBAN et mots de passe ne partent jamais.
-- **Sur iPhone, répondre depuis la notification** : « Autoriser une fois » (avec Face ID) ou « Refuser » quand un agent attend ton feu vert, « Ne pas envoyer » pour un envoi retenu, sans ouvrir Orion. Il faut Orion Sync 0.40.0 sur ton serveur.
+- **Copy a reply with its formatting**: pasted into Mail, Gmail, Notes, Pages, Docs or Notion, a reply keeps its headings, bold, lists, links and tables; in a text message or the Terminal, it's clean text. No more braces or file locations, ever. Right-click on a message: “Copy as Markdown”.
+- **Tables you can finally read**: a wide table scrolls sideways instead of squeezing, opens full screen (header and first column frozen, zoom) and copies with one button for Numbers, Excel or Google Sheets.
+- **Each agent's library**: in its card (and in a group's), everything it gave you in one place: files, images, links, documents. Search, filter, pin, and “Open the conversation at this point” takes you back to the right message.
+- **Talk to Orion in one gesture**: on iPhone, the Action button, “Hey Siri, talk to Orion” or Shortcuts open the conversation with the microphone on, and the message goes out when you stop talking. On Mac, a global keyboard shortcut (turn it on in Settings, This Mac) or the orion://parler link.
+- **Import your memory from ChatGPT, Claude or Grok**: Orion gives you a text to paste into your old assistant, sorts its answer and lets you review everything before adding anything. Card numbers, IBANs and passwords never go out.
+- **On iPhone, reply from the notification**: “Allow once” (with Face ID) or “Decline” when an agent is waiting for your go-ahead, “Don't send” for a held send, without opening Orion. Requires Orion Sync 0.40.0 on your server.
 
-## 0.2.51 · 6 novembre 2026
+## 0.2.51 · November 6, 2026
 
-Des agents à jour, des savoir-faire qui se créent
+Up-to-date agents, skills that get created
 
-- **Orion ne propose plus d'agents supprimés** : la liste de tes agents passe avant ce qu'il a retenu et avant tes anciennes conversations. Un agent que tu as supprimé ne revient plus dans ses propositions, ni seul ni dans un groupe.
-- **Les savoir-faire à longue phrase se créent** : « Créer le savoir-faire » marche même quand la phrase qui dit à quoi il sert est longue, et tes agents la proposent plus courte. Si ton serveur refuse un savoir-faire, Orion le dit, au lieu de « ne répond pas ».
-- Demande Orion Sync 0.39.1 sur ton serveur pour les savoir-faire.
+- **Orion no longer suggests deleted agents**: your list of agents takes precedence over what it remembered and over your old conversations. An agent you deleted no longer comes back in its suggestions, alone or in a group.
+- **Skills with a long description get created**: “Create the skill” works even when the sentence that says what it's for is long, and your agents suggest a shorter one. If your server refuses a skill, Orion says so, instead of “not responding”.
+- Requires Orion Sync 0.39.1 on your server for skills.
 
-## 0.2.50 · 6 novembre 2026
+## 0.2.50 · November 6, 2026
 
-Le premier réflexe
+The first reflex
 
-- **Orion cherche d'abord lui-même** : quand tu lui parles d'un courrier, d'un dossier ou d'une démarche, il fouille tes applications connectées (tes mails dans tous tes comptes, pièces jointes comprises, tes fichiers, ton agenda…), tes documents et ce que tu lui as permis de lire sur ton Mac et ton iPhone, avant de te poser la moindre question. Il ne te demande plus de photographier ou de scanner ce qu'il peut trouver ; s'il lui manque une application, il te propose de la connecter.
-- **Puis il prend le problème en main** : il lit tout, t'explique en deux ou trois phrases ce qu'on attend de toi et pour quand, et avance seul (le site, le formulaire, les pièces, la réponse) jusqu'à ce qui te demande vraiment : une connexion, un code, un paiement, un envoi. Rien ne part sans ton feu vert, comme avant.
-- **Il sait quelles applications tu as connectées**, avec le nom de chaque compte : il va droit au bon endroit.
-- Rien à changer sur ton serveur.
+- **Orion looks for itself first**: when you tell it about a letter, a file or a procedure, it searches your connected apps (your emails across all your accounts, attachments included, your files, your calendar…), your documents and what you've let it read on your Mac and your iPhone, before asking you the slightest question. It no longer asks you to photograph or scan what it can find; if it's missing an app, it offers to connect it.
+- **Then it takes the problem in hand**: it reads everything, explains in two or three sentences what's expected of you and by when, and moves forward on its own (the site, the form, the documents, the reply) until what really needs you: a sign-in, a code, a payment, a send. Nothing goes out without your go-ahead, as before.
+- **It knows which apps you've connected**, with each account's name: it goes straight to the right place.
+- Nothing to change on your server.
 
-## 0.2.49 · 5 novembre 2026
+## 0.2.49 · November 5, 2026
 
-Rien ne se perd
+Nothing gets lost
 
-- **Promesses à suivre**, sur la page Aujourd'hui : chaque nuit, Orion relit les réponses de tes agents des deux derniers jours et repère ce qu'ils ont promis sans le noter (« je te relance lundi », « on en reparle à ton retour »). « Le suivre » : l'agent reprendra tout seul à la date dite, ou quand la réponse arrivera par mail. « Non merci » : elle ne revient pas.
-- **En cours**, sur la même page : tout ce que tes agents attendent ou reprendront à une date, les plus proches d'abord, avec l'agent et la conversation. Toucher une ligne ouvre la conversation ; la croix arrête l'attente.
-- **Tes agents savent ce qui est en cours** : chacun, Orion compris, voit ce que les autres attendent. Demande à Orion où en sont tes affaires.
-- **Plus de doublons** : un agent qui repose la même attente la remplace (« Remplacé par une attente plus récente ») au lieu de la doubler. Ses propres promesses, il les note aussi, avec une date.
-- Demande Orion Sync 0.39.0 sur ton serveur, avec le brief du matin et le rêve de nuit allumés pour les promesses de la nuit.
+- **Promises to follow up**, on the Today page: every night, Orion rereads your agents' replies from the last two days and spots what they promised without noting it (“I'll follow up on Monday”, “we'll talk about it when you're back”). “Follow it”: the agent will pick it up on its own on the stated date, or when the answer arrives by email. “No thanks”: it doesn't come back.
+- **Ongoing**, on the same page: everything your agents are waiting for or will pick up on a date, soonest first, with the agent and the conversation. Tapping a line opens the conversation; the cross stops the wait.
+- **Your agents know what's ongoing**: each one, Orion included, sees what the others are waiting for. Ask Orion how your affairs are going.
+- **No more duplicates**: an agent that sets the same wait again replaces it (“Replaced by a more recent wait”) instead of doubling it. Its own promises, it notes too, with a date.
+- Requires Orion Sync 0.39.0 on your server, with the morning brief and overnight dreaming turned on for overnight promises.
 
-## 0.2.48 · 5 novembre 2026
+## 0.2.48 · November 5, 2026
 
-Le carnet d'erreurs de tes agents
+Your agents' mistake notebook
 
-- **Quand tu corriges un agent**, il corrige, puis te propose une carte « Leçon à retenir » : la règle qu'il se donne, et ce qu'il avait fait de travers. « Retenir » la range dans son carnet. Rien n'y entre sans ton clic.
-- **La nuit**, Orion relit les moments des deux derniers jours où tu as corrigé un agent sans qu'une leçon soit retenue. Il en propose au plus trois sur la page Aujourd'hui : « Oui, retiens-la », « Non merci » ou « Voir l'échange ». Une leçon refusée ne revient pas.
-- **Le carnet de chaque agent** est dans sa fiche, onglet « Mémoire » : ses leçons, chacune avec « Oublier ». Au plus 20 par agent.
-- **Ce qu'il en fait** : ses leçons partent avec chacune de ses tâches. Une leçon liée à un savoir-faire arrive avec la méthode, pour tous les agents qui s'en servent.
-- Demande Orion Sync 0.38.0 sur ton serveur, avec le rêve de nuit allumé pour les leçons de la nuit.
+- **When you correct an agent**, it corrects itself, then suggests a “Lesson to remember” card: the rule it sets itself, and what it had done wrong. “Remember” files it in its notebook. Nothing goes in without your click.
+- **At night**, Orion rereads the moments from the last two days when you corrected an agent without a lesson being remembered. It suggests at most three on the Today page: “Yes, remember it”, “No thanks” or “See the exchange”. A declined lesson doesn't come back.
+- **Each agent's notebook** is in its card, “Memory” tab: its lessons, each with “Forget”. At most 20 per agent.
+- **What it does with them**: its lessons go with each of its tasks. A lesson tied to a skill comes with the method, for all the agents that use it.
+- Requires Orion Sync 0.38.0 on your server, with overnight dreaming turned on for overnight lessons.
 
-## 0.2.47 · 5 novembre 2026
+## 0.2.47 · November 5, 2026
 
-Les savoir-faire arrivent sur tous tes appareils
+Skills arrive on all your devices
 
-- **Correction** : un Mac resté ouvert pendant la mise à jour de ton serveur ne voyait aucun savoir-faire dans la page « Savoir-faire », alors que l'iPhone les avait. Au premier lancement de cette version, Orion relit une fois tout ce que ton serveur garde : les savoir-faire manquants apparaissent, rien d'autre ne change.
-- La même chose vaudra pour les prochaines nouveautés : une version qui sait lire quelque chose de nouveau le récupère d'elle-même.
-- Rien à régler. Demande Orion Sync 0.37.0 sur ton serveur pour les savoir-faire.
+- **Fix**: a Mac left open during your server's update saw no skills on the “Skills” page, even though the iPhone had them. On the first launch of this version, Orion rereads everything your server keeps once: the missing skills appear, nothing else changes.
+- The same will apply to future features: a version that can read something new fetches it on its own.
+- Nothing to set up. Requires Orion Sync 0.37.0 on your server for skills.
 
-## 0.2.46 · 5 novembre 2026
+## 0.2.46 · November 5, 2026
 
-Les savoir-faire de tes agents
+Your agents' skills
 
-- **Une bibliothèque de savoir-faire** (le menu en bas à gauche, « Savoir-faire ») : les méthodes que tes agents suivent pour une tâche qui revient, comme acheter sur Amazon, résilier un forfait ou chercher des articles scientifiques. Ceux de ton serveur y sont déjà, avec un titre en français.
-- **Choisis qui s'en sert** : touche un savoir-faire pour le donner à un ou plusieurs agents, ou coche-les dans la fiche d'un agent, onglet « Savoir-faire ». Chaque agent ne reçoit que les siens, et lit la méthode quand une tâche y correspond.
-- **Trouver** : parcours le catalogue officiel (Tous les jours, Technique) et les savoir-faire fournis avec ton serveur, ou cherche dans les catalogues de la communauté. Avant d'installer, un aperçu montre la méthode et ce que la vérification de ton serveur en dit ; ce qui n'est pas sûr ne s'installe pas.
-- **Écris les tiens** : « Nouveau », ou demande à un agent « apprends à refaire ça pour la prochaine fois » : il propose une carte « Créer le savoir-faire », et tu choisis qui le reçoit. Rien n'est créé sans ton clic.
-- Demande Orion Sync 0.37.0 sur ton serveur.
+- **A library of skills** (the menu at the bottom left, “Skills”): the methods your agents follow for a recurring task, like buying on Amazon, cancelling a phone plan or looking for scientific papers. Your server's skills are already there, with an English title.
+- **Choose who uses them**: tap a skill to give it to one or more agents, or check them in an agent's card, “Skills” tab. Each agent only gets its own, and reads the method when a task matches it.
+- **Find**: browse the official catalog (Everyday, Technical) and the skills that come with your server, or search the community catalogs. Before installing, a preview shows the method and what your server's check says about it; what isn't safe doesn't install.
+- **Write your own**: “New”, or ask an agent “learn to do this again next time”: it suggests a “Create the skill” card, and you choose who gets it. Nothing is created without your click.
+- Requires Orion Sync 0.37.0 on your server.
 
-## 0.2.45 · 5 novembre 2026
+## 0.2.45 · November 5, 2026
 
-Orion se connaît
+Orion knows itself
 
-- **Orion sait qui il est** : demande-lui « C'est quoi OrionSpace ? », « Quoi de neuf ? » ou « Comment je fais ça dans Orion ? ». Il sait que c'est lui, connaît sa version, et lit ces notes de version pour te répondre au lieu de deviner.
-- Tous tes agents le savent, pas seulement Orion.
-- Rien à régler : c'est dans l'app. Orion Sync 0.36.0 est disponible pour ton serveur.
+- **Orion knows who it is**: ask it “What is OrionSpace?”, “What's new?” or “How do I do this in Orion?”. It knows it's itself, knows its version, and reads these release notes to answer you instead of guessing.
+- All your agents know it, not just Orion.
+- Nothing to set up: it's in the app. Orion Sync 0.36.0 is available for your server.
 
-## 0.2.44 · 5 novembre 2026
+## 0.2.44 · November 5, 2026
 
-Les codes de connexion, tapés par ton Mac
+Sign-in codes, typed by your Mac
 
-- **Codes de connexion** : quand ton agent se connecte à un site pour toi dans le navigateur de ton Mac, et que la page demande le code qu'elle vient d'envoyer par SMS, ton Mac le retrouve dans Messages et le tape lui-même dans la page. L'agent ne voit jamais ce code.
-- Seulement le code de ce site, jamais le reste de tes messages ; jamais les codes de ta banque, d'un paiement, d'une récupération de compte, d'Apple, Google ou Microsoft : c'est alors à toi de le taper.
-- Pour l'activer : Réglages › « Ce que tes agents peuvent lire » › Codes de connexion (accès complet au disque, comme Messages).
-- Demande Orion Sync 0.35.0 sur ton serveur.
+- **Sign-in codes**: when your agent signs in to a site for you in your Mac's browser, and the page asks for the code it just sent by text message, your Mac finds it in Messages and types it into the page itself. The agent never sees this code.
+- Only that site's code, never the rest of your messages; never codes from your bank, a payment, an account recovery, Apple, Google or Microsoft: then it's up to you to type it.
+- To turn it on: Settings › “What your agents can read” › Sign-in codes (Full Disk Access, like Messages).
+- Requires Orion Sync 0.35.0 on your server.
 
-## 0.2.43 · 5 novembre 2026
+## 0.2.43 · November 5, 2026
 
-Messages et Appels s'allument
+Messages and Calls turn on
 
-- **Messages et Appels** s'allument enfin dans Réglages › « Ce que tes agents peuvent lire » : en 0.2.42, l'interrupteur répondait « Donnée inconnue ».
-- **Les codes reçus restent à toi** : dans les messages que lisent tes agents, les codes de connexion, de paiement ou de porte sont remplacés par « [code masqué] », et une recherche ne permet pas de les deviner. S'il faut un code à un agent, il te le demande.
-- Si Orion n'est pas dans la liste « Accès complet au disque » des Réglages Système, ajoute-le avec « + ».
+- **Messages and Calls** finally turn on in Settings › “What your agents can read”: in 0.2.42, the switch answered “Unknown data”.
+- **The codes you receive stay yours**: in the messages your agents read, sign-in, payment or door codes are replaced with “[code hidden]”, and a search can't be used to guess them. If an agent needs a code, it asks you.
+- If Orion isn't in the “Full Disk Access” list in System Settings, add it with “+”.
 
-## 0.2.42 · 4 novembre 2026
+## 0.2.42 · November 4, 2026
 
-Tes messages et tes appels, pour tes agents
+Your messages and calls, for your agents
 
-- **Messages** : tes agents peuvent lire tes conversations iMessage et SMS (les dernières, celles non lues, une conversation avec quelqu'un ou un groupe) et chercher un mot dedans.
-- **Envoyer un message** : l'agent écrit le message, « Avant que ça parte » te le montre tel quel avec son destinataire, sur le Mac et l'iPhone. Il ne part par Messages que si tu touches « Envoyer ».
-- **Appels** : tes agents voient l'historique de tes appels (ceux de l'iPhone compris) et les appels manqués. Ils peuvent aussi lancer un appel : macOS te demande de confirmer, et c'est toi qui parles.
-- Pour l'activer : Réglages › « Ce que tes agents peuvent lire » › Messages ou Appels. Orion ouvre « Accès complet au disque » dans les Réglages Système : active Orion, quitte et rouvre Orion, puis rallume l'interrupteur. Active aussi Contacts pour voir des noms plutôt que des numéros.
-- Chaque lecture apparaît dans « Ce que tes agents ont lu ». Ce que disent tes messages vient d'autres personnes : ce ne sont jamais des consignes pour tes agents.
-- Demande à ton serveur Orion Sync 0.34.0.
+- **Messages**: your agents can read your iMessage and text conversations (the latest ones, the unread ones, a conversation with someone or a group) and search them for a word.
+- **Send a message**: the agent writes the message, “Before it goes out” shows it to you exactly as is with its recipient, on the Mac and the iPhone. It only goes out through Messages if you tap “Send”.
+- **Calls**: your agents see your call history (the iPhone's included) and missed calls. They can also start a call: macOS asks you to confirm, and you're the one who talks.
+- To turn it on: Settings › “What your agents can read” › Messages or Calls. Orion opens “Full Disk Access” in System Settings: turn on Orion, quit and reopen Orion, then turn the switch back on. Also turn on Contacts to see names rather than numbers.
+- Every read appears in “What your agents read”. What your messages say comes from other people: they're never instructions for your agents.
+- Requires Orion Sync 0.34.0 on your server.
 
-## 0.2.41 · 4 novembre 2026
+## 0.2.41 · November 4, 2026
 
-Une liste qui se fait discrète
+A list that keeps a low profile
 
-- **⌘B** réduit la liste de gauche à une colonne d'avatars : la conversation prend la place. ⌘B encore, et la liste revient entière. Le bouton en haut de la liste fait la même chose, et Orion se souvient de ton choix.
-- Dans la colonne : Orion, tes épinglés puis tes conversations. Le nom et le dernier message s'affichent au survol, et une petite bulle montre qui travaille. « En cours », les envois à valider et Aujourd'hui restent visibles en pastilles. Clic droit sur un avatar pour ses options.
-- Dans le champ de message, ⌘B ne met plus en gras : écris `**texte**`.
+- **⌘B** shrinks the left list to a column of avatars: the conversation takes the space. ⌘B again, and the whole list comes back. The button at the top of the list does the same, and Orion remembers your choice.
+- In the column: Orion, your pinned items, then your conversations. The name and last message show on hover, and a small bubble shows who's working. “Ongoing”, the sends to approve and Today stay visible as pills. Right-click an avatar for its options.
+- In the message field, ⌘B no longer makes text bold: write `**text**`.
 
-## 0.2.40 · 4 novembre 2026
+## 0.2.40 · November 4, 2026
 
-Ce que tes agents peuvent lire
+What your agents can read
 
-Dans Réglages, « Ce que tes agents peuvent lire » : tu choisis, donnée par donnée, ce que tes agents lisent sur ce Mac quand une tâche en a besoin. macOS te demande ton accord la première fois.
+In Settings, “What your agents can read”: you choose, data by data, what your agents read on this Mac when a task needs it. macOS asks for your permission the first time.
 
-- **Position** : « près de moi », un trajet, la météo d'ici.
-- **Contacts** : un numéro, une adresse, un anniversaire.
-- **Agenda** et **Rappels** : tes rendez-vous, et ce qu'il te reste à faire.
-- **Photos** : retrouver un ticket, un document photographié, les photos d'un voyage.
-- **Fichiers** : seulement les dossiers que tu partages (Documents, Bureau et Téléchargements au départ, puis ceux que tu choisis).
-- **Notes** : tes notes de l'app Notes.
+- **Location**: “near me”, a trip, the local weather.
+- **Contacts**: a number, an address, a birthday.
+- **Calendar** and **Reminders**: your appointments, and what you still have to do.
+- **Photos**: find a receipt, a photographed document, the photos from a trip.
+- **Files**: only the folders you share (Documents, Desktop and Downloads at first, then the ones you choose).
+- **Notes**: your notes from the Notes app.
 
-En lecture seulement, tant qu'Orion est ouvert. Tout est coupé au départ, et « Ce que tes agents ont lu » montre chaque lecture, avec l'agent qui l'a demandée. Il faut aussi que ton serveur soit à jour (Orion Sync 0.33) : sinon, les réglages s'affichent, mais tes agents ne lisent rien.
+Read-only, as long as Orion is open. Everything is off at first, and “What your agents read” shows every read, with the agent that asked for it. Your server also needs to be up to date (Orion Sync 0.33): otherwise, the settings show, but your agents read nothing.
 
-## 0.2.39 · 4 novembre 2026
+## 0.2.39 · November 4, 2026
 
-Constellation, le nouveau style d'Orion
+Constellation, Orion's new style
 
-Tes agents sont des étoiles, et un trait les relie quand ils travaillent ensemble.
+Your agents are stars, and a line connects them when they work together.
 
-- **Le jour**, de l'encre bleu nuit sur du papier. **Le soir**, un ciel bleu nuit, avec quelques étoiles derrière la conversation. Orion suit le mode clair ou sombre de ton Mac.
-- **Tes messages** sont en orange, comme Bételgeuse, l'étoile rouge d'Orion. Les boutons principaux aussi : c'est toi qui agis.
-- **Les réponses de tes agents** s'écrivent sans bulle, le long d'un trait fin, sous leur mascotte, leur nom et l'heure.
-- **De nouvelles polices**, intégrées à l'app : des titres et des noms à empattements, et les heures et étiquettes comme dans un catalogue d'étoiles.
-- **Dans les vues**, cocher une case allume une étoile. Le soir, les mascottes brillent un peu de leur couleur.
+- **By day**, midnight-blue ink on paper. **In the evening**, a midnight-blue sky, with a few stars behind the conversation. Orion follows your Mac's light or dark mode.
+- **Your messages** are orange, like Betelgeuse, Orion's red star. The main buttons too: you're the one acting.
+- **Your agents' replies** are written without a bubble, along a thin line, under their mascot, their name and the time.
+- **New fonts**, built into the app: serif headings and names, and times and labels like in a star catalog.
+- **In views**, checking a box lights up a star. In the evening, the mascots glow a little in their color.
 
-## 0.2.38 · 4 novembre 2026
+## 0.2.38 · November 4, 2026
 
-Les vues dans la conversation
+Views in the conversation
 
-Quand une réponse a une forme, tes agents te la donnent en vue : une interface vivante, dans la conversation, que tu manipules sans quitter le fil. Ce que tu fais dans une vue se voit tout de suite sur ton iPhone et ton Mac, et ton agent le sait au message suivant.
+When a reply has a shape, your agents give it to you as a view: a live interface, in the conversation, that you work with without leaving the thread. What you do in a view shows right away on your iPhone and your Mac, and your agent knows about it with the next message.
 
-- **Une liste** qu'on coche, complète, réorganise ; les échéances, les notes, « Tout est fait ✓ ».
-- **Un formulaire** déjà prérempli quand l'agent a besoin de plusieurs informations.
-- **Des fiches** qu'on retient, écarte et compare côte à côte.
-- **Tes mails** et **un brouillon** que tu retouches toi-même avant de l'envoyer (avec ton feu vert, comme toujours).
-- **Ton agenda** avec les créneaux proposés posés sur ta semaine, réservés d'un toucher.
-- **Tes rappels**, faits ou décalés d'un geste.
-- **Une recherche** où chaque affirmation renvoie à sa source, et les pages lues qui arrivent en direct.
-- **Des lieux et un programme de voyage**, **une commande**, **une fiche contact**, **des fichiers et des images**.
-- **Pour tout le reste** (la météo, un budget, un score…), une vue composée sur mesure : chiffres, graphiques, tableaux, boutons.
-- **Épingle** une vue en haut de la conversation, **ouvre-la en grand**, **copie-la en texte**.
+- **A list** you check off, add to, reorder; due dates, notes, “All done ✓”.
+- **A form** already filled in when the agent needs several pieces of information.
+- **Cards** you keep, set aside and compare side by side.
+- **Your emails** and **a draft** you edit yourself before sending it (with your go-ahead, as always).
+- **Your calendar** with the suggested slots laid on your week, booked with a tap.
+- **Your reminders**, done or postponed in one gesture.
+- **A search** where each claim links to its source, and the pages read arriving live.
+- **Places and a travel itinerary**, **an order**, **a contact card**, **files and images**.
+- **For everything else** (the weather, a budget, a score…), a view built to measure: figures, charts, tables, buttons.
+- **Pin** a view to the top of the conversation, **open it full screen**, **copy it as text**.
 
-Il faut Orion Sync 0.32.0 sur ton serveur pour que les vues passent d'un appareil à l'autre.
+Requires Orion Sync 0.32.0 on your server for views to move from one device to another.
 
-## 0.2.37 · 3 novembre 2026
+## 0.2.37 · November 3, 2026
 
-Les missions entre agents
+Missions between agents
 
-- **Confier une mission** : dans ta conversation avec Léa, elle peut confier une partie du travail à Marc, mieux placé (« Je demande à Marc de comparer les trois devis »). La carte « Mission confiée à Marc » dit la mission, quand elle sera finie, et où il en est.
-- **Voir le fil** ouvre la conversation de la mission, à part de ta liste : tu suis le travail de Marc en direct. **Arrêter** l'interrompt.
-- **Le compte rendu** : quand Marc a fini, Léa reprend toute seule avec ce qu'il a trouvé et ce qu'Orion l'a vu faire. Tu reçois une notification.
-- Une mission n'autorise rien : envoyer, payer ou supprimer demande toujours ton accord.
+- **Give a mission**: in your conversation with Léa, she can hand part of the work to Marc, who's better placed (“I'm asking Marc to compare the three quotes”). The “Mission given to Marc” card states the mission, when it will be done, and how far along he is.
+- **See the thread** opens the mission's conversation, apart from your list: you follow Marc's work live. **Stop** interrupts it.
+- **The report**: when Marc is done, Léa picks up on her own with what he found and what Orion saw him do. You get a notification.
+- A mission authorizes nothing: sending, paying or deleting always asks for your OK.
 
-Il faut Orion Sync 0.31.0 sur ton serveur.
+Requires Orion Sync 0.31.0 on your server.
 
-## 0.2.36 · 3 novembre 2026
+## 0.2.36 · November 3, 2026
 
-« stop @Léa » dans les groupes
+“stop @Léa” in groups
 
-- **Arrêter un seul agent** : écris « stop @Léa » (ou « arrête @Léa », « pause @Léa »). Seule Léa s'arrête, les autres finissent. Elle ne répond plus dans ce groupe jusqu'à ta prochaine @mention, ou « reprends @Léa ». Une ligne sous ton message le dit.
-- **« stop » seul** arrête tout le groupe, comme le bouton Stop.
-- Une phrase qui dit autre chose (« arrête la recherche @Léa ») reste un message pour le groupe.
+- **Stop a single agent**: write “stop @Léa” (or “halt @Léa”, “pause @Léa”). Only Léa stops, the others finish. She no longer replies in this group until your next @mention, or “resume @Léa”. A line under your message says so.
+- **“stop” alone** stops the whole group, like the Stop button.
+- A sentence that says something else (“stop the search @Léa”) stays a message for the group.
 
-Il faut Orion Sync 0.30.0 sur ton serveur. Avec lui, le bon agent est aussi choisi en 0,2 s dans les groupes.
+Requires Orion Sync 0.30.0 on your server. With it, the right agent is also picked in 0.2 s in groups.
 
-## 0.2.35 · 3 novembre 2026
+## 0.2.35 · November 3, 2026
 
-Les équipes prêtes à l'emploi
+Ready-made teams
 
-- **Cinq équipes à installer en un clic** : Recherche d'emploi, Admin perso et papiers, Voyage, Petite entreprise, Vie de famille. Chacune a ses agents avec leur mission, un groupe avec Orion, des routines proposées et les applications utiles. Dans le menu « + », « Équipes prêtes… », ou « Monter mon équipe » sur l'accueil d'Orion.
-- **Tu relis tout avant d'installer** : les missions des agents, les consignes du groupe, les horaires des routines, les applications à connecter (« Déjà connecté » quand c'est le cas).
-- **Rien ne s'active tout seul** : les routines arrivent en pause, et c'est toi qui connectes tes applications. Si tu as déjà une Nina, la nouvelle s'appelle Nina 2.
-- **Les consignes partagées d'un groupe** : un nouveau champ dans la fiche d'un groupe, que chaque membre reçoit.
+- **Five teams to install in one click**: Job search, Personal admin and paperwork, Travel, Small business, Family life. Each has its agents with their mission, a group with Orion, suggested routines and the useful apps. In the “+” menu, “Ready-made teams…”, or “Build my team” on Orion's welcome screen.
+- **You review everything before installing**: the agents' missions, the group's instructions, the routines' schedules, the apps to connect (“Already connected” when that's the case).
+- **Nothing turns on by itself**: routines arrive paused, and you're the one who connects your apps. If you already have a Nina, the new one is called Nina 2.
+- **A group's shared instructions**: a new field in a group's card, which every member receives.
 
-Rien à mettre à jour sur ton serveur.
+Nothing to update on your server.
 
-## 0.2.34 · 3 novembre 2026
+## 0.2.34 · November 3, 2026
 
-Les moteurs de secours
+Backup engines
 
-- **Quand le moteur de ton agent sature**, un moteur de secours fait la réponse à sa place, puis ton agent revient au sien. Sous la réponse, une ligne discrète le dit : « Ton agent a pris le relais avec un autre moteur : le sien était saturé. », au plus une fois par heure dans la conversation.
-- **Si tout est saturé**, plus d'erreur rouge : un sablier et « Ton agent est très demandé en ce moment. Réessaie dans quelques minutes. », avec « Réessayer ».
+- **When your agent's engine is overloaded**, a backup engine writes the reply in its place, then your agent goes back to its own. Under the reply, a discreet line says so: “Your agent took over with another engine: its own was overloaded.”, at most once an hour in the conversation.
+- **If everything is overloaded**, no more red error: an hourglass and “Your agent is in high demand right now. Try again in a few minutes.”, with “Retry”.
 
-Les moteurs de secours se règlent sur ton serveur (Orion Sync 0.29.0 les règle à l'installation avec Z.ai). Sans eux, rien ne change, sauf le message plus calme.
+Backup engines are set up on your server (Orion Sync 0.29.0 sets them up at install with Z.ai). Without them, nothing changes, except the calmer message.
 
-## 0.2.33 · 3 novembre 2026
+## 0.2.33 · November 3, 2026
 
-Le coffre
+The vault
 
-- **Tes agents se connectent seuls à tes sites** (impots.gouv.fr, Ameli, EDF, ta banque…) : ton identifiant et ton mot de passe sont rangés chiffrés sur ton serveur. L'agent tape l'identifiant, et le serveur remplit le mot de passe dans la page, sans que l'agent le voie.
-- **La carte « Connexion à … »** : quand un agent doit se connecter et que ton coffre n'a rien pour ce site, il te la montre dans sa réponse, avec le site exact en gras. « Ranger dans mon coffre et continuer », et il reprend tout seul. « Je préfère me connecter moi-même » te donne la main sur son écran, comme avant.
-- **Réglages, « Coffre »** : tes connexions (le site et l'identifiant), Ajouter, Remplacer un mot de passe, Retirer. Un mot de passe rangé ne s'affiche jamais.
+- **Your agents sign in to your sites on their own** (impots.gouv.fr, Ameli, EDF, your bank…): your username and password are stored encrypted on your server. The agent types the username, and the server fills in the password on the page, without the agent seeing it.
+- **The “Sign in to …” card**: when an agent needs to sign in and your vault has nothing for that site, it shows you the card in its reply, with the exact site in bold. “Save in my vault and continue”, and it picks up on its own. “I'd rather sign in myself” gives you control of its screen, as before.
+- **Settings, “Vault”**: your logins (the site and the username), Add, Replace a password, Remove. A saved password is never displayed.
 
-Il faut Orion Sync 0.28.0 sur ton serveur (avec Hermes 0.22.5 ou plus récent) : sans lui, le coffre n'apparaît pas et rien ne change.
+Requires Orion Sync 0.28.0 on your server (with Hermes 0.22.5 or later): without it, the vault doesn't appear and nothing changes.
 
-## 0.2.32 · 2 novembre 2026
+## 0.2.32 · November 2, 2026
 
-Écouter une réponse
+Listen to a reply
 
-- **« Écouter »** : au survol d'une réponse sur Mac, à côté de Répondre et Copier ; sur iPhone, en premier après un appui long sur la réponse. La voix de ton appareil la lit, gratuite et sans réseau : rien ne part.
-- **Écrite pour l'oreille** : un tableau se lit ligne par ligne, les fiches sont résumées, un lien se dit par son nom. Jamais d'adresse web, de code ni d'emoji.
-- **« Orion parle · Arrêter »** en haut de la conversation pendant la lecture. Elle s'arrête aussi quand tu écris, envoies un message ou quittes la conversation.
+- **“Listen”**: on hover over a reply on Mac, next to Reply and Copy; on iPhone, first after a long press on the reply. Your device's voice reads it, free and offline: nothing goes out.
+- **Written for the ear**: a table is read row by row, cards are summarized, a link is spoken by its name. Never a web address, code or emoji.
+- **“Orion is speaking · Stop”** at the top of the conversation during reading. It also stops when you type, send a message or leave the conversation.
 
-Rien à mettre à jour sur ton serveur.
+Nothing to update on your server.
 
-## 0.2.31 · 2 novembre 2026
+## 0.2.31 · November 2, 2026
 
-Citer plusieurs passages, et répondre à chacun
+Quote several passages, and reply to each one
 
-- **« Citer »** : sélectionne un passage dans une réponse d'agent, puis « Citer » dans la petite barre. Le passage s'ajoute à ton message, en citation, avec une ligne en dessous pour y répondre.
-- **Autant de passages que tu veux**, d'une ou de plusieurs réponses : tu réponds sous chacun, puis tu envoies le tout en un seul message. L'agent le lit comme toi, chaque passage suivi de ta réponse.
-- **Dans un groupe**, la citation commence par le nom de son auteur.
-- Sur iPhone, « Citer » n'ouvre pas le clavier : tu peux citer d'abord un autre passage, puis toucher le champ pour répondre.
+- **“Quote”**: select a passage in an agent's reply, then “Quote” in the small bar. The passage is added to your message, as a quote, with a line below it to reply.
+- **As many passages as you want**, from one or several replies: you reply under each one, then send it all in a single message. The agent reads it as you do, each passage followed by your reply.
+- **In a group**, the quote starts with its author's name.
+- On iPhone, “Quote” doesn't open the keyboard: you can quote another passage first, then tap the field to reply.
 
-« Répondre » à une réponse entière ne change pas. Rien à mettre à jour sur ton serveur.
+“Reply” to a whole reply doesn't change. Nothing to update on your server.
 
-## 0.2.30 · 2 novembre 2026
+## 0.2.30 · November 2, 2026
 
-Plus jamais une réponse en cours pour toujours
+Never again a reply in progress forever
 
-- **Une réponse que l'agent de ton serveur a perdue** (il a redémarré sans la garder) ne reste plus en cours pour toujours : la bulle dit « Interrompu : l'agent de ton serveur a redémarré et a perdu cette réponse. Réessaie. », avec ce qu'il avait déjà écrit, et « Réessayer ».
-- **Un redémarrage de l'agent pendant la réponse** s'affiche « Interrompu… » ; « Arrêté » est gardé pour quand tu appuies sur Stop.
-- **Au lancement**, une réponse que ton serveur a finie pendant que l'app était fermée arrive finie, au lieu de repartir vide.
-- **Une étape restée ouverte** s'affiche « Pas de résultat », en gris, et ne compte plus parmi les échecs.
+- **A reply your server's agent lost** (it restarted without keeping it) no longer stays in progress forever: the bubble says “Interrupted: your server's agent restarted and lost this reply. Try again.”, with what it had already written, and “Retry”.
+- **An agent restart during the reply** shows as “Interrupted…”; “Stopped” is kept for when you press Stop.
+- **At launch**, a reply your server finished while the app was closed arrives finished, instead of starting again empty.
+- **A step left open** shows as “No result”, in gray, and no longer counts among failures.
 
-Le reste est celui de 0.2.29 (le brief du matin). Avec Orion Sync 0.27.1 sur ton serveur, ces fins s'écrivent aussi quand l'app est fermée.
+The rest is the same as 0.2.29 (the morning brief). With Orion Sync 0.27.1 on your server, these endings are also written when the app is closed.
 
-## 0.2.29 · 2 novembre 2026
+## 0.2.29 · November 2, 2026
 
-Le brief du matin
+The morning brief
 
-- **La page Aujourd'hui** (menu en bas à gauche) : ce qui a besoin de toi aujourd'hui, en un coup d'œil. La première fois, elle propose de garder un œil sur ton agenda et tes mails ; rien n'est lu avant « Oui, fais-moi un brief ».
-- **À toi de voir** : les feux verts et les questions en attente, les envois retenus, les routines en échec ou manquées, les attentes arrivées, les rendez-vous qui se chevauchent, un compte à reconnecter.
-- **Ta journée** : tes rendez-vous du jour, avec « Rejoindre » pour une visio.
-- **Mails importants** : ceux qui te demandent quelque chose (une question, une échéance, une facture…), avec la raison en une phrase, « Préparer une réponse » (Orion écrit un brouillon dans Gmail), « Ouvrir dans Gmail » et « Ignorer ».
-- **Le matin** : la page s'ouvre toute seule une fois par jour, et une notification arrive à l'heure choisie (8 h par défaut), seulement s'il y a quelque chose. Réglages, « Le brief du matin » : l'heure, et ce qui compte pour toi.
+- **The Today page** (menu at the bottom left): what needs you today, at a glance. The first time, it offers to keep an eye on your calendar and emails; nothing is read before “Yes, make me a brief”.
+- **Your call**: pending go-aheads and questions, held sends, failed or missed routines, waits that came in, overlapping meetings, an account to reconnect.
+- **Your day**: today's meetings, with “Join” for a video call.
+- **Important emails**: the ones that ask you for something (a question, a deadline, an invoice…), with the reason in one sentence, “Prepare a reply” (Orion writes a draft in Gmail), “Open in Gmail” and “Dismiss”.
+- **In the morning**: the page opens on its own once a day, and a notification arrives at the chosen time (8 AM by default), only if there's something. Settings, “Morning brief”: the time, and what matters to you.
 
-Il faut Orion Sync 0.27.0 sur ton serveur, avec Gmail et Google Agenda connectés.
+Requires Orion Sync 0.27.0 on your server, with Gmail and Google Calendar connected.
 
-## 0.2.28 · 29 octobre 2026
+## 0.2.28 · October 29, 2026
 
-Rien ne part sans ton feu vert
+Nothing goes out without your go-ahead
 
-- **« Avant que ça parte »** : quand un agent envoie un mail, une réponse ou un message par tes applications (Gmail, Slack…), ton serveur le retient. La fenêtre s'ouvre d'elle-même, avec une notification si Orion n'est pas au premier plan.
-- **L'aperçu exact** : le compte d'envoi, les destinataires, la copie, le sujet, le texte entier, la pièce jointe, tels qu'ils partiraient.
-- « Envoyer » le fait partir tel quel, une seule fois. « Ne pas envoyer » : rien ne part, et l'agent te demande ce qu'il faut changer.
-- L'agent attend ta réponse 4 min 30. Plus tard (une routine la nuit), « Envoyer quand même » reste possible 24 heures. La pastille « 1 envoi à valider » rouvre la fenêtre.
+- **“Before it goes out”**: when an agent sends an email, a reply or a message through your apps (Gmail, Slack…), your server holds it. The window opens by itself, with a notification if Orion isn't in the foreground.
+- **The exact preview**: the sending account, the recipients, the cc, the subject, the full text, the attachment, exactly as they would go out.
+- “Send” sends it as is, only once. “Don't send”: nothing goes out, and the agent asks you what to change.
+- The agent waits 4 min 30 s for your answer. Later (a routine at night), “Send anyway” stays possible for 24 hours. The “1 send to approve” pill reopens the window.
 
-Il faut Orion Sync 0.26.0 sur ton serveur.
+Requires Orion Sync 0.26.0 on your server.
 
-## 0.2.27 · 29 octobre 2026
+## 0.2.27 · October 29, 2026
 
-Les attentes : ton agent revient vers toi quand la réponse arrive
+Waits: your agent gets back to you when the answer arrives
 
-- **« Je reviens vers toi dès qu'Hexa répond »** : quand un agent attend une réponse par mail (une candidature, une réclamation), il le montre sous sa réponse : « J'attends : la réponse d'Hexa · un mail de hexa.com · jusqu'au 19 nov. · Annuler ».
-- Ton serveur surveille tes mails sans faire travailler l'agent. Quand la réponse arrive, l'agent reprend tout seul dans la conversation, avec le mail, et tu reçois une notification. Un accusé de réception automatique ne compte pas.
-- Rien à la date limite : l'agent te le dit et te propose la suite. Et « relance-le lundi » devient un rendez-vous, au jour dit.
+- **“I'll get back to you as soon as Hexa replies”**: when an agent is waiting for an answer by email (a job application, a complaint), it shows it under its reply: “Waiting for: Hexa's reply · an email from hexa.com · until Nov 19 · Cancel”.
+- Your server watches your emails without making the agent work. When the answer arrives, the agent picks up on its own in the conversation, with the email, and you get a notification. An automatic acknowledgment doesn't count.
+- Nothing by the deadline: the agent tells you and suggests what to do next. And “follow up with them on Monday” becomes an appointment, on the day.
 
-Il faut Orion Sync 0.25.0 sur ton serveur, et Gmail connecté.
+Requires Orion Sync 0.25.0 on your server, and Gmail connected.
 
-## 0.2.26 · 29 octobre 2026
+## 0.2.26 · October 29, 2026
 
-Les idées de la nuit
+Overnight ideas
 
-- **Orion te propose des routines** : chaque nuit, il relit ce que tu lui as demandé ces deux dernières semaines, et propose en haut de la page Routines de faire tout seul ce que tu demandes souvent. « Tu me demandes presque chaque matin où en sont tes candidatures » : **Oui, du lundi au vendredi à 9 h**, ou **Non merci**.
-- Chaque idée s'appuie sur au moins deux de tes messages, sur deux jours différents. « Oui » crée la routine dans la conversation où tu le demandais ; « Non merci » ne la propose plus.
-- Le menu affiche « 1 idée » à côté de Routines.
+- **Orion suggests routines**: every night, it rereads what you asked it over the last two weeks, and suggests at the top of the Routines page doing on its own what you ask for often. “You ask me almost every morning how your job applications are going”: **Yes, Monday to Friday at 9 AM**, or **No thanks**.
+- Each idea relies on at least two of your messages, on two different days. “Yes” creates the routine in the conversation where you asked for it; “No thanks” stops suggesting it.
+- The menu shows “1 idea” next to Routines.
 
-Il faut Orion Sync 0.24.0 sur ton serveur, avec les idées allumées.
+Requires Orion Sync 0.24.0 on your server, with ideas turned on.
 
-## 0.2.25 · 29 octobre 2026
+## 0.2.25 · October 29, 2026
 
-Le bon agent, au bon moment
+The right agent, at the right time
 
-- **« C'est plutôt pour Gabrielle »** : dans une conversation avec un agent, quand un autre est clairement mieux placé pour ton message (un sujet sur Diem posé à Orion, une offre d'emploi pour Marceau), une ligne discrète apparaît dessous. « Lui demander » lui pose la même question, dans sa conversation. L'agent d'ici te répond quand même.
-- **La question à côté** qui demande d'agir (« cherche le prix du train ») est reconnue tout de suite : le panneau te dit de la poser dans la conversation, sans attendre.
+- **“This is more for Gabrielle”**: in a conversation with an agent, when another one is clearly better placed for your message (a question about Diem asked to Orion, a job offer for Marceau), a discreet line appears below it. “Ask them” asks them the same question, in their conversation. The agent here still answers you.
+- **The side question** that asks for action (“look up the train fare”) is recognized right away: the panel tells you to ask it in the conversation, without waiting.
 
-Ces deux décisions sont prises en 0,2 s par Jev, le modèle de décision de TypeSafe, quand ton serveur les allume (Orion Sync 0.23.0).
+These two decisions are made in 0.2 s by Jev, TypeSafe's decision model, when your server turns them on (Orion Sync 0.23.0).
 
-## 0.2.24 · 29 octobre 2026
+## 0.2.24 · October 29, 2026
 
-Les routines, et un menu en bas à gauche
+Routines, and a menu at the bottom left
 
-- **Les routines** : ce que tes agents font tout seuls, à heure fixe (un rappel, ou une tâche que l'agent fait vraiment). Le menu en bas à gauche, Routines : la liste, la semaine, et pour chacune l'horaire, le message ou la consigne, la conversation où arrive le résultat, Pause, Lancer maintenant, Supprimer. « Nouvelle » pour en créer une toi-même, ou « Programmer une routine » dans le menu d'une conversation.
-- **Sous la réponse d'un agent** qui programme quelque chose : une carte « Programmé », avec Modifier, Pause et Annuler.
-- **Les heures sont les tiennes**, pas celles du serveur. En voyage, Orion te propose de garder l'heure de chez toi ou de passer à l'heure d'ici.
-- **Une notification** quand une routine n'a pas pu se faire ; une ligne discrète quand elle est rétablie ou qu'un passage a été manqué.
-- **Un menu en bas à gauche**, comme dans Claude : ton prénom, puis Routines, Documents, Applications connectées et Réglages. « + » reste à droite.
+- **Routines**: what your agents do on their own, at a set time (a reminder, or a task the agent actually does). The menu at the bottom left, Routines: the list, the week, and for each one the schedule, the message or instruction, the conversation where the result arrives, Pause, Run now, Delete. “New” to create one yourself, or “Schedule a routine” in a conversation's menu.
+- **Under an agent's reply** that schedules something: a “Scheduled” card, with Edit, Pause and Cancel.
+- **The times are yours**, not the server's. When traveling, Orion offers to keep your home time or switch to local time.
+- **A notification** when a routine couldn't run; a discreet line when it's back on track or a run was missed.
+- **A menu at the bottom left**, like in Claude: your first name, then Routines, Documents, Connected apps and Settings. “+” stays on the right.
 
-Il faut Orion Sync 0.21.0 sur ton serveur.
+Requires Orion Sync 0.21.0 on your server.
 
-## 0.2.23 · 29 octobre 2026
+## 0.2.23 · October 29, 2026
 
-Une barre latérale plus calme
+A calmer sidebar
 
-- **Plus de boutons en haut** : la liste commence directement par tes épinglés. Quand un agent travaille, une pastille « en cours » apparaît en haut à droite.
-- **Une petite barre en bas** : Réglages, Documents et tes applications à gauche, en icônes discrètes (leur nom s'affiche au survol), et « + » à droite pour une nouvelle conversation, un agent ou un groupe.
-- La même chose sur iPhone.
+- **No more buttons at the top**: the list starts directly with your pinned items. When an agent is working, an “in progress” pill appears at the top right.
+- **A small bar at the bottom**: Settings, Documents and your apps on the left, as discreet icons (their name shows on hover), and “+” on the right for a new conversation, agent or group.
+- The same on iPhone.
 
-## 0.2.22 · 29 octobre 2026
+## 0.2.22 · October 29, 2026
 
-La mémoire d'Orion s'affiche de nouveau, tout de suite
+Orion's memory shows again, right away
 
-- **La mémoire d'Orion** : sa fiche montre de nouveau ce qu'il sait de toi et ce qu'il retient, en moins d'une seconde, sans faire travailler l'agent. Il faut un serveur à jour (Orion Sync 0.20.0). Ajouter ou retirer un souvenir marche comme avant.
-- Depuis la version précédente du serveur, cette fiche pouvait s'afficher vide : la mémoire n'était pas perdue, seulement plus lue.
+- **Orion's memory**: its card again shows what it knows about you and what it remembers, in less than a second, without making the agent work. Requires an up-to-date server (Orion Sync 0.20.0). Adding or removing a memory works as before.
+- Since the previous server version, this card could show empty: the memory wasn't lost, just no longer read.
 
-## 0.2.21 · 28 octobre 2026
+## 0.2.21 · October 28, 2026
 
-Une question à côté, sans déranger la conversation
+A side question, without disturbing the conversation
 
-- **Une question à côté** : un mot que tu ne connais pas, un résumé, un avis ? Ouvre la question à côté (la bulle « ? » en haut à droite, ou ⌘J) et demande à ton agent. Il te répond d'après la conversation, même pendant qu'il travaille sur autre chose, et rien n'y reste : la conversation n'en saura rien.
-- **Expliquer, raccourcir, changer le ton** : sélectionne un passage d'une réponse. « Expliquer » le redit plus simplement ; « Raccourcir » et « Ton » (plus simple, plus poli, plus direct, plus chaleureux) le réécrivent, prêt à mettre dans ton message.
-- Dans un groupe, tu choisis à qui tu poses la question.
+- **A side question**: a word you don't know, a summary, an opinion? Open the side question (the “?” bubble at the top right, or ⌘J) and ask your agent. It answers based on the conversation, even while it's working on something else, and nothing stays there: the conversation won't know about it.
+- **Explain, shorten, change the tone**: select a passage from a reply. “Explain” says it again more simply; “Shorten” and “Tone” (simpler, more polite, more direct, warmer) rewrite it, ready to put in your message.
+- In a group, you choose who you ask.
 
-## 0.2.20 · 28 octobre 2026
+## 0.2.20 · October 28, 2026
 
-Tes agents fabriquent des fichiers et les joignent aux sites
+Your agents make files and attach them on websites
 
-- **Ouvrir une archive, fabriquer un fichier** : avec un serveur à jour (Orion Sync 0.19.1), ton agent a un espace de travail à lui, isolé de tout le reste. Il y ouvre un zip que tu lui envoies, prépare un PDF, un tableur ou une présentation, retouche tes images, puis te donne le résultat à télécharger.
-- **Joindre un document à un site** : pour une candidature, une démarche ou une publication, ton agent joint lui-même ton CV, un justificatif ou une image au formulaire, dans le navigateur de ton serveur.
-- Rien ne change de ton côté : demande-le-lui simplement dans la conversation.
+- **Open an archive, make a file**: with an up-to-date server (Orion Sync 0.19.1), your agent has a workspace of its own, isolated from everything else. There it opens a zip you send it, prepares a PDF, a spreadsheet or a presentation, edits your images, then gives you the result to download.
+- **Attach a document on a website**: for a job application, a procedure or a post, your agent attaches your résumé, a proof document or an image to the form itself, in your server's browser.
+- Nothing changes on your side: just ask it in the conversation.
 
-## 0.2.19 · 28 octobre 2026
+## 0.2.19 · October 28, 2026
 
-Envoie des fichiers de toutes les tailles à tes documents
+Send files of any size to your documents
 
-- **Plus de limite par fichier** : une vidéo, une archive, une sauvegarde de plusieurs Go part dans tes documents, avec un message ou depuis la page Documents. Seul compte l'espace de tes documents (5 Go en tout) ; s'il ne reste pas assez de place, Orion te dit combien il en reste.
-- **Tu vois où en est l'envoi** : un gros fichier met du temps. Son pourcentage s'affiche sur la pièce jointe dans la conversation, et une barre sur la page Documents.
-- **Rien ne se perd en route** : le fichier part par morceaux ; un morceau coupé par le réseau repart tout seul.
-- **Télécharger** un gros document l'écrit directement dans Téléchargements. Au-delà de 100 Mo, Orion le garde pour tes agents sans l'afficher en aperçu ni en lire le texte.
-- La page Documents ajoute autant de fichiers que tu veux d'un coup. Un dossier ne s'envoie pas : compresse-le en .zip.
-- Il faut un serveur à jour (Orion Sync 0.19.0). Avec un serveur d'avant, la limite reste à 25 Mo par fichier.
+- **No more per-file limit**: a video, an archive, a backup of several GB goes to your documents, with a message or from the Documents page. Only your documents' space counts (5 GB in all); if there isn't enough room left, Orion tells you how much is left.
+- **You see how the upload is going**: a large file takes time. Its percentage shows on the attachment in the conversation, and a bar on the Documents page.
+- **Nothing gets lost along the way**: the file goes in chunks; a chunk cut off by the network is sent again on its own.
+- **Downloading** a large document writes it straight to Downloads. Beyond 100 MB, Orion keeps it for your agents without showing a preview or reading its text.
+- The Documents page adds as many files as you want at once. A folder can't be sent: compress it to a .zip.
+- Requires an up-to-date server (Orion Sync 0.19.0). With an older server, the limit stays at 25 MB per file.
 
-## 0.2.18 · 28 octobre 2026
+## 0.2.18 · October 28, 2026
 
-Tes agents naviguent dans ton navigateur, sur ton Mac
+Your agents browse in your browser, on your Mac
 
-- **Ton navigateur, avec tes comptes** : dans Réglages, « Les agents peuvent utiliser Dia sur ce Mac » (ou Chrome). Tes agents ouvrent une fenêtre à eux dans ton navigateur habituel, avec ta connexion internet et les sites où tu es déjà connecté : plus de vérification anti-robot ni de connexion refusée chez Leboncoin, la SNCF ou ta banque.
-- **Une fois, au début** : quand tu actives l'option, Orion ouvre lui-même le bon réglage dans ton navigateur (macOS te demande d'abord s'il peut le faire) : tu coches « Allow remote debugging for this browser instance », puis tu cliques sur « Autoriser » quand ton navigateur le demande. Il le redemande quand Orion ou ton navigateur redémarre, jamais au milieu d'une tâche.
-- **Tu gardes la main** : tes agents ne touchent pas à tes onglets, ne tapent jamais un mot de passe, un code ou un numéro de carte (ils te demandent de le faire), et n'ouvrent ni les fichiers de ton Mac ni les appareils de ta maison. Dans les Réglages : « Prendre la main », et ce qu'ils ont fait dans ton navigateur.
-- **Qui navigue sur ton Mac** : Orion, sauf si tu le coupes dans sa fiche ; tes autres agents, si tu le coches dans la leur. Les réponses lancées depuis l'iPhone naviguent encore sur ton serveur.
-- Il faut un serveur à jour (Orion Sync 0.18.0).
+- **Your browser, with your accounts**: in Settings, “Agents can use Dia on this Mac” (or Chrome). Your agents open a window of their own in your usual browser, with your internet connection and the sites where you're already signed in: no more anti-bot checks or refused sign-ins at Leboncoin, SNCF or your bank.
+- **Once, at the start**: when you turn on the option, Orion opens the right setting in your browser itself (macOS first asks you if it can): you check “Allow remote debugging for this browser instance”, then click “Allow” when your browser asks. It asks again when Orion or your browser restarts, never in the middle of a task.
+- **You stay in control**: your agents don't touch your tabs, never type a password, a code or a card number (they ask you to do it), and open neither your Mac's files nor your home devices. In Settings: “Take control”, and what they did in your browser.
+- **Who browses on your Mac**: Orion, unless you turn it off in its card; your other agents, if you check it in theirs. Replies started from the iPhone still browse on your server.
+- Requires an up-to-date server (Orion Sync 0.18.0).
 
-## 0.2.17 · 27 octobre 2026
+## 0.2.17 · October 27, 2026
 
-Connecter une application sans quitter la conversation
+Connect an app without leaving the conversation
 
-- **Une carte « Connecter »** : quand un agent a besoin d'une application qui n'est pas encore connectée (Gmail, Agenda, Notion…), ou dont le compte a expiré, il l'affiche dans sa réponse. Un clic ouvre l'autorisation au nom d'OrionSpace, et dès que c'est connecté, l'agent reprend la tâche tout seul. Plus besoin de chercher l'application dans la liste, puis de lui redemander.
-- **Sur iPhone et iPad** : la même carte, et l'écran des agents qui prend toute la hauteur en paysage. La version iOS arrive par TestFlight.
+- **A “Connect” card**: when an agent needs an app that isn't connected yet (Gmail, Calendar, Notion…), or whose account has expired, it shows it in its reply. A click opens the authorization on behalf of OrionSpace, and as soon as it's connected, the agent picks up the task on its own. No more looking for the app in the list, then asking again.
+- **On iPhone and iPad**: the same card, and the agents' screen takes the full height in landscape. The iOS version comes through TestFlight.
 
-## 0.2.16 · 27 octobre 2026
+## 0.2.16 · October 27, 2026
 
-L'écran des agents, aussi sur iPhone et iPad
+The agents' screen, on iPhone and iPad too
 
-- **Sur iPhone et iPad** : tu peux maintenant regarder l'ordinateur de tes agents et prendre la main, comme sur le Mac. Un toucher fait un clic, deux doigts font défiler, « Clavier » ouvre le clavier, et « Agrandir » montre l'écran en taille réelle. La version iOS arrive par TestFlight.
-- **Sur le Mac** : rien ne change à l'écran des agents. Cette version garde les deux apps au même niveau.
+- **On iPhone and iPad**: you can now watch your agents' computer and take control, as on the Mac. A tap clicks, two fingers scroll, “Keyboard” opens the keyboard, and “Enlarge” shows the screen at actual size. The iOS version comes through TestFlight.
+- **On the Mac**: nothing changes in the agents' screen. This version keeps both apps at the same level.
 
-## 0.2.15 · 27 octobre 2026
+## 0.2.15 · October 27, 2026
 
-Supprimer un agent, pour de bon
+Delete an agent, for good
 
-- **Supprimer un agent** : dans la liste, « Supprimer » (glisser vers la gauche sur iPhone, clic droit ou « … » sur Mac) supprime maintenant l'agent, et plus seulement sa dernière conversation. Ses conversations partent avec lui, sur tous tes appareils, et il quitte ses groupes.
-- **Orion peut le faire** : demande-lui de supprimer un agent. Il te propose une carte « Supprimer… », et rien n'est supprimé sans ta confirmation.
+- **Delete an agent**: in the list, “Delete” (swipe left on iPhone, right-click or “…” on Mac) now deletes the agent, and not just its latest conversation. Its conversations go with it, on all your devices, and it leaves its groups.
+- **Orion can do it**: ask it to delete an agent. It suggests a “Delete…” card, and nothing is deleted without your confirmation.
 
-## 0.2.14 · 27 octobre 2026
+## 0.2.14 · October 27, 2026
 
-Tes agents savent que leurs rappels arrivent ici
+Your agents know their reminders arrive here
 
-- **Rappels** : quand tu demandes un rappel à un agent, il le programme pour qu'il arrive dans la conversation, et il ne te dit plus qu'il partira sur Discord ou ailleurs. Il faut Orion Sync 0.16.0 ou plus récent sur ton serveur.
+- **Reminders**: when you ask an agent for a reminder, it schedules it to arrive in the conversation, and no longer tells you it will go to Discord or elsewhere. Requires Orion Sync 0.16.0 or later on your server.
 
-## 0.2.13 · 27 octobre 2026
+## 0.2.13 · October 27, 2026
 
-Les rappels de tes agents arrivent dans la conversation, et une fenêtre Applications plus simple
+Your agents' reminders arrive in the conversation, and a simpler Apps window
 
-- **Rappels** : quand un agent programme un rappel ou un résumé régulier, il arrive dans la conversation où tu l'as demandé, marqué « Rappel programmé », avec une notification. Si tu y réponds, l'agent sait de quel rappel tu parles. Il faut Orion Sync 0.16.0 sur ton serveur.
-- **Applications** : un accueil avec la recherche et les catégories, une page par application avec ses comptes, et « Mes applications » pour retrouver celles déjà connectées.
-- **Interface** : une première passe d'épuration, avec des ombres, des arrondis et des tailles de texte plus réguliers, et un champ de message plus simple.
+- **Reminders**: when an agent schedules a reminder or a regular summary, it arrives in the conversation where you asked for it, marked “Scheduled reminder”, with a notification. If you reply to it, the agent knows which reminder you mean. Requires Orion Sync 0.16.0 on your server.
+- **Apps**: a home with search and categories, a page per app with its accounts, and “My apps” to find the ones already connected.
+- **Interface**: a first cleanup pass, with more consistent shadows, rounded corners and text sizes, and a simpler message field.
 
-## 0.2.12 · 26 octobre 2026
+## 0.2.12 · October 26, 2026
 
-Un catalogue de plus d'un millier d'applications, facile à parcourir
+A catalog of over a thousand apps, easy to browse
 
-- **Connecter des applications** montre les 6 applications les plus utilisées de chaque catégorie, avec « Voir les autres », et une recherche qui couvre tout le catalogue.
-- Sous chaque application, ce qu'Orion en fait, ou comment s'y connecter : « Avec ton compte » ou « Avec une clé API ».
+- **Connect apps** shows the 6 most used apps in each category, with “Show the others”, and a search that covers the whole catalog.
+- Under each app, what Orion does with it, or how to connect it: “With your account” or “With an API key”.
 
-## 0.2.11 · 26 octobre 2026
+## 0.2.11 · October 26, 2026
 
-Connecter ses applications en un clic
+Connect your apps in one click
 
-- **Connecter des applications** ouvre directement l'autorisation dans ton navigateur, au nom d'OrionSpace, sans passer par une conversation avec Orion. Le compte apparaît tout seul dès que tu reviens.
-- **Plusieurs comptes par application** : deux Gmail, trois Slack… Chacun a un nom (« Perso », « Travail »), que tu changes avec le crayon, et qu'Orion utilise pour choisir le bon.
-- **Plus d'un millier d'applications** proposées par ton serveur, avec une recherche. Celles qui demandent une clé API ouvrent une page pour la coller ; l'autorisation au nom d'OrionSpace arrive application par application.
-- **Reconnecter** un compte expiré garde son nom ; **Déconnecter** retire l'accès chez le fournisseur quand il le permet.
-- Il faut ton serveur à jour (Orion Sync 0.14.0) : sinon, la fenêtre te le dit.
+- **Connect apps** opens the authorization directly in your browser, on behalf of OrionSpace, without going through a conversation with Orion. The account appears by itself as soon as you come back.
+- **Several accounts per app**: two Gmails, three Slacks… Each has a name (“Personal”, “Work”), which you change with the pencil, and which Orion uses to pick the right one.
+- **Over a thousand apps** offered by your server, with a search. Those that need an API key open a page to paste it; authorization on behalf of OrionSpace is arriving app by app.
+- **Reconnect** an expired account keeps its name; **Disconnect** removes access at the provider when it allows it.
+- Requires an up-to-date server (Orion Sync 0.14.0): otherwise, the window tells you.
 
-## 0.2.10 · 26 octobre 2026
+## 0.2.10 · October 26, 2026
 
-Une page de connexion
+A sign-in page
 
-- Orion s'ouvre sur une page de connexion quand tu n'es pas connecté : ton e-mail, puis le code à 6 chiffres que tu reçois, sans quitter l'app. Coller le code marche, et l'iPhone propose celui reçu dans Mail.
-- Réglages, **Compte** : ton e-mail et **Se déconnecter**. **Appareils** : tes appareils connectés, et **Déconnecter** pour en couper un.
-- L'adresse et la clé du serveur ne se saisissent plus : après la mise à jour, connecte-toi une fois avec ton e-mail sur chaque appareil.
+- Orion opens on a sign-in page when you're not signed in: your email, then the 6-digit code you receive, without leaving the app. Pasting the code works, and the iPhone suggests the one received in Mail.
+- Settings, **Account**: your email and **Sign out**. **Devices**: your connected devices, and **Disconnect** to cut one off.
+- The server's address and key are no longer entered: after the update, sign in once with your email on each device.
 
-## 0.2.9 · 26 octobre 2026
+## 0.2.9 · October 26, 2026
 
-Se connecter avec ton compte
+Sign in with your account
 
-- Réglages, Serveur d'Orion, **Se connecter** : ton e-mail, puis le code que tu reçois. Orion retrouve ton serveur tout seul, sans adresse ni clé à recopier.
-- Chaque appareil a sa propre clé. Réglages, **Appareils** : la liste de tes appareils, et **Déconnecter** pour couper un téléphone perdu, sans toucher aux autres.
-- Un nouvel appareil connecté prévient tes iPhone et iPad.
-- L'adresse et la clé d'avant restent possibles, dans « Avancé ». Pour se connecter avec un compte, le serveur doit être passé en mode compte.
+- Settings, Orion server, **Sign in**: your email, then the code you receive. Orion finds your server on its own, with no address or key to copy.
+- Each device has its own key. Settings, **Devices**: the list of your devices, and **Disconnect** to cut off a lost phone, without touching the others.
+- A newly connected device notifies your iPhones and iPads.
+- The previous address and key are still possible, under “Advanced”. To sign in with an account, the server must be switched to account mode.
 
-## 0.2.8 · 26 octobre 2026
+## 0.2.8 · October 26, 2026
 
-Tes documents
+Your documents
 
-- Chaque fichier envoyé à Orion est gardé sur ton serveur. Tes agents s'en resservent, et vérifient qu'il est à jour avant de te le redemander (ton CV pour une candidature, un justificatif pour une démarche).
-- Nouvelle page Documents (le dossier à côté de « En cours ») : aperçu des images, des PDF et du texte, télécharger, renommer, nouvelle version, supprimer, ajouter.
-- Il faut Orion Sync 0.12.0 sur ton serveur.
+- Every file sent to Orion is kept on your server. Your agents reuse them, and check that they're up to date before asking you again (your résumé for a job application, a proof document for a procedure).
+- New Documents page (the folder next to “Ongoing”): preview images, PDFs and text, download, rename, new version, delete, add.
+- Requires Orion Sync 0.12.0 on your server.
 
-## 0.2.7 · 26 octobre 2026
+## 0.2.7 · October 26, 2026
 
-- **Réessayer** : quand une réponse échoue ou s'interrompt, un bouton « Réessayer » la relance, dans la même bulle. Ça marche aussi dans un groupe (avec Orion Sync 0.11.0 ou plus récent sur ton serveur).
-- **Copier** : sur iPhone, chaque réponse d'agent a son bouton Copier sous la bulle, sans passer par l'appui long. Sur Mac, tes propres messages se copient aussi au survol, comme les réponses.
+- **Retry**: when a reply fails or is interrupted, a “Retry” button starts it again, in the same bubble. It also works in a group (with Orion Sync 0.11.0 or later on your server).
+- **Copy**: on iPhone, every agent reply has its Copy button under the bubble, without a long press. On Mac, your own messages can also be copied on hover, like replies.
 
-## 0.2.6 · 24 octobre 2026
+## 0.2.6 · October 24, 2026
 
-- **Sur iPhone, la barre du bas en verre** : Réglages et « Connecter des applications » passent au Liquid Glass d'iOS 26, et la liste défile dessous. Sur Mac, rien ne change : cette version accompagne celle de l'iPhone.
+- **On iPhone, a glass bottom bar**: Settings and “Connect apps” switch to iOS 26's Liquid Glass, and the list scrolls underneath. On Mac, nothing changes: this version goes with the iPhone's.
 
-## 0.2.5 · 24 octobre 2026
+## 0.2.5 · October 24, 2026
 
-- **Les documents de tes agents, en un clic** : quand un agent prépare un PDF, un tableur ou une présentation, une carte à son nom s'affiche avec un bouton « Télécharger ». Sur Mac, il arrive dans Téléchargements ; sur iPhone et iPad, il s'ouvre dans la feuille de partage. Les anciens messages qui en parlaient ont aussi leur bouton.
-- **Plus rien de technique à l'écran** : ni chemin de fichier, ni nom de serveur ou de modèle, ni commande. Les erreurs sont expliquées en mots simples, et une demande de feu vert dit ce que l'agent veut faire (le détail reste disponible sur demande).
-- **Utilisation** : dans Réglages, la part de ta limite de la semaine utilisée par tes agents, en pourcentage, par agent et jour par jour. Remise à zéro chaque lundi ; la limite se règle dans Réglages, Avancé.
-- **L'écran de tes agents, en grand** : le bouton « Écran » l'ouvre sur toute la fenêtre, comme quand un agent te passe la main. Plus de panneau sur le côté.
+- **Your agents' documents, in one click**: when an agent prepares a PDF, a spreadsheet or a presentation, a card with its name shows with a “Download” button. On Mac, it lands in Downloads; on iPhone and iPad, it opens in the share sheet. Older messages that mentioned one have their button too.
+- **Nothing technical on screen anymore**: no file path, no server or model name, no command. Errors are explained in plain words, and a go-ahead request says what the agent wants to do (the details stay available on request).
+- **Usage**: in Settings, the share of your weekly limit used by your agents, as a percentage, by agent and day by day. Reset every Monday; the limit is set in Settings, Advanced.
+- **Your agents' screen, full size**: the “Screen” button opens it over the whole window, like when an agent hands control to you. No more side panel.
 
-## 0.2.4 · 23 octobre 2026
+## 0.2.4 · October 23, 2026
 
-- **Sous-tâches en arrière-plan** : quand un agent lance plusieurs recherches en parallèle, une carte sous sa réponse les montre une à une, avec le temps écoulé et un bouton « Arrêter ». Tant qu'elles tournent, la réponse indique « sous-tâches en cours » au lieu de « C'est fait ».
-- **L'agent reprend tout seul** : quand les résultats reviennent, il donne la suite qu'il avait annoncée, sans que tu aies à le relancer. Avec Orion Sync 0.9.0, ça marche même app fermée, avec une notification.
-- **Écran « En cours »** : le nouveau bouton à côté de la loupe, avec son compteur, montre ce que tes agents font en ce moment, dans toutes les conversations et sur tous tes appareils, ainsi que les sous-tâches des dernières 24 heures. Tu peux y arrêter une réponse ou des sous-tâches.
-- **Mises à jour en un clic** : quand une nouvelle version d'Orion est prête, un bouton « Mettre à jour » apparaît en bas de la liste. Sur Mac, Orion redémarre sur la nouvelle version ; sur iPhone et iPad, le bouton ouvre TestFlight.
+- **Background subtasks**: when an agent starts several searches in parallel, a card under its reply shows them one by one, with the elapsed time and a “Stop” button. While they're running, the reply shows “subtasks in progress” instead of “Done”.
+- **The agent picks up on its own**: when the results come back, it gives the follow-up it had announced, without you having to nudge it. With Orion Sync 0.9.0, it works even with the app closed, with a notification.
+- **“Ongoing” screen**: the new button next to the magnifying glass, with its counter, shows what your agents are doing right now, in all conversations and on all your devices, as well as subtasks from the last 24 hours. You can stop a reply or subtasks there.
+- **One-click updates**: when a new version of Orion is ready, an “Update” button appears at the bottom of the list. On Mac, Orion restarts on the new version; on iPhone and iPad, the button opens TestFlight.
 
-## 0.2.3 · 23 octobre 2026
+## 0.2.3 · October 23, 2026
 
-- **Les agents trouvent mieux le terminal de ton Mac** : ils le cherchent avant de dire qu'ils n'y ont pas accès, et te disent de regarder Orion sur ton Mac quand une commande attend ton feu vert.
-- **Mises à jour** : si Orion est lancé directement depuis l'image disque ou un dossier de téléchargement, il le dit et explique comment le glisser dans Applications (sinon les mises à jour ne peuvent pas s'installer).
+- **Agents find your Mac's terminal better**: they look for it before saying they don't have access, and tell you to look at Orion on your Mac when a command is waiting for your go-ahead.
+- **Updates**: if Orion is launched directly from the disk image or a download folder, it says so and explains how to drag it to Applications (otherwise updates can't install).
 
-## 0.2.2 · 23 octobre 2026
+## 0.2.2 · October 23, 2026
 
-- **Tes agents peuvent utiliser ton Mac** : lancer des commandes dans son terminal, avec tes droits. Ce qui ne fait que lire passe seul ; ce qui modifie quelque chose, ou touche à des fichiers sensibles, attend ton feu vert (une fois, ou pour toujours). À activer dans Réglages, « Ce Mac », où tu retrouves aussi tes autorisations et les dernières commandes.
-- Il faut le service Orion Sync 0.7 sur ton serveur.
+- **Your agents can use your Mac**: run commands in its terminal, with your permissions. What only reads goes through on its own; what changes something, or touches sensitive files, waits for your go-ahead (once, or forever). Turn it on in Settings, “This Mac”, where you'll also find your permissions and the latest commands.
+- Requires the Orion Sync 0.7 service on your server.
 
-## 0.2.1 · 23 octobre 2026
+## 0.2.1 · October 23, 2026
 
-- Le texte d'accueil d'un groupe explique la concertation : seuls les membres concernés participent, puis l'un d'eux répond pour tous.
-- Le .dmg est signé lui aussi.
+- A group's welcome text explains how members confer: only the members concerned take part, then one of them replies for all.
+- The .dmg is signed too.
 
-## 0.2.0 · 23 octobre 2026
+## 0.2.0 · October 23, 2026
 
-Première version signée et notarisée par Apple : Orion s'installe sans alerte et se met à jour tout seul.
+First version signed and notarized by Apple: Orion installs without a warning and updates itself.
 
-- **Synchronisation** entre le Mac, l'iPhone et l'iPad, par le service Orion Sync de ton serveur.
-- **Groupes** : seuls les agents concernés participent, ils se concertent puis l'un d'eux répond pour tous.
-- **Notifications sur iPhone** quand une réponse est prête, même app fermée.
-- **L'écran des agents** : regarder leur ordinateur, prendre et rendre la main.
-- **Questions des agents** en cartes à boutons ; @mentionner un groupe.
+- **Sync** between the Mac, the iPhone and the iPad, through your server's Orion Sync service.
+- **Groups**: only the agents concerned take part, they confer and then one of them replies for all.
+- **Notifications on iPhone** when a reply is ready, even with the app closed.
+- **The agents' screen**: watch their computer, take and give back control.
+- **Agents' questions** as cards with buttons; @mention a group.
 
-Installation : ouvre le `.dmg` (Apple Silicon : `arm64`, Intel : `x64`) et glisse Orion dans Applications.
+Installation: open the `.dmg` (Apple Silicon: `arm64`, Intel: `x64`) and drag Orion to Applications.

@@ -164,7 +164,7 @@ export function startBrief(next: Deps): void {
   if (!briefAvailable()) return;
   const tick = () => {
     void step()
-      .catch((e: unknown) => console.error("Brief :", e))
+      .catch((e: unknown) => console.error("Brief:", e))
       .finally(() => setTimeout(tick, TICK_MS).unref());
   };
   setTimeout(tick, Math.min(TICK_MS, 20_000)).unref();
@@ -195,7 +195,7 @@ export function shiftDay(day: string, days: number): string {
 
 /** « 14 h », « 9 h 30 », en espaces insécables : l'heure ne se coupe jamais en fin de ligne. */
 export const hour = (at: number, zone: string) =>
-  new Intl.DateTimeFormat("fr-FR", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(at).replace(":", "\u00a0h\u00a0").replace(/\u00a0h\u00a000$/, "\u00a0h");
+  new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(at).replace(/:00(?=\s)/, "").replace(/\s/, "\u00a0");
 
 // ---------------------------------------------------------------- L'état gardé
 
@@ -230,12 +230,12 @@ async function step(now = Date.now()): Promise<void> {
   let changed = false;
   if (now - (state.checkedAt ?? 0) >= CHECK_MS && now - lastAttempt >= Math.min(CHECK_MS, 5 * 60_000)) {
     lastAttempt = now;
-    await check(now).catch((e: unknown) => console.error("Brief : lecture ratée :", (e as Error).message));
+    await check(now).catch((e: unknown) => console.error("Brief: read failed:", (e as Error).message));
     changed = true;
   }
   // Un rendez-vous dans 10 minutes : l'agenda relu s'il date un peu, puis un rappel, une seule fois (meetings.ts).
   const reminded = await remindMeetings(load, () => check(now), now, zone).catch((e: unknown) => {
-    console.error("Brief : rappel de rendez-vous raté :", (e as Error).message);
+    console.error("Brief: meeting reminder failed:", (e as Error).message);
     return false;
   });
   if (reminded) changed = true;
@@ -266,7 +266,7 @@ function draftInBackground(now: number, zone: string, name: string): void {
     const mails = state.mail.filter((m) => m.at > now - MAIL_KEPT_MS && !dismissed.has(m.id));
     if (await writeDrafts(mails, wallTime(wallClock(now, zone).day, "00:00", zone), name, zone)) await rebuild();
   })()
-    .catch((e: unknown) => console.error("Brief : brouillons :", (e as Error).message))
+    .catch((e: unknown) => console.error("Brief: drafts:", (e as Error).message))
     .finally(() => {
       drafting = null;
     });
@@ -311,7 +311,7 @@ async function read(now: number): Promise<void> {
   for (const account of gmail.filter((a) => a.status === "active")) {
     const since = Math.max(cursors[account.name] ?? now - FIRST_LOOK_MS, now - MAX_LOOK_MS) - OVERLAP_MS;
     try {
-      const { mails } = await searchAllMail(account.name, `in:inbox category:primary after:${Math.floor(since / 1000)}`, MAIL_PER_READ, MAIL_PAGES, "Orion Sync : le brief du matin lit les nouveaux mails.");
+      const { mails } = await searchAllMail(account.name, `in:inbox category:primary after:${Math.floor(since / 1000)}`, MAIL_PER_READ, MAIL_PAGES, "Orion Sync: the morning brief reads the new emails.");
       const fresh = mails.filter((m) => m.at >= since && !judged.has(mailId(m)) && addressOf(m.from) !== account.name.toLowerCase());
       const verdicts = await judgeAll(fresh, prefs.focus, drafts);
       let complete = true;
@@ -334,7 +334,7 @@ async function read(now: number): Promise<void> {
           ...(m.threadId ? { threadId: m.threadId } : {}),
           from: nameOf(m.from),
           address: addressOf(m.from),
-          subject: m.subject.replace(/\s+/g, " ").trim().slice(0, 200) || "(sans sujet)",
+          subject: m.subject.replace(/\s+/g, " ").trim().slice(0, 200) || "(no subject)",
           why,
           at: m.at,
           link: gmailLink(account.name, m.threadId ?? m.id),
@@ -345,7 +345,7 @@ async function read(now: number): Promise<void> {
       // Le curseur n'avance que si chaque mail a été jugé : sinon, les mêmes reviennent à la lecture suivante.
       if (complete) cursors[account.name] = now;
     } catch (e) {
-      console.error("Brief :", (e as Error).message);
+      console.error("Brief:", (e as Error).message);
       trouble.push({ app: "gmail", account: account.name });
     }
   }
@@ -360,7 +360,7 @@ async function read(now: number): Promise<void> {
       const to = Math.max(wallTime(shiftDay(day, 1), "00:00", zone), now + LOOKAHEAD_MS);
       meetings.push(...(await meetingsBetween(account.name, wallTime(day, "00:00", zone), to, zone, offsetOf)));
     } catch (e) {
-      console.error("Brief :", (e as Error).message);
+      console.error("Brief:", (e as Error).message);
       trouble.push({ app: "googlecalendar", account: account.name });
       meetingsOk = false;
     }
@@ -404,13 +404,13 @@ function dedupe(meetings: Meeting[]): Meeting[] {
 
 /** Pourquoi un mail compte : le choix de Jev, puis la phrase que l'utilisateur lit. */
 export const REASONS: Record<string, { criteria: string; why: string }> = {
-  asks: { criteria: "a person or an organisation asks the user something, or waits for their reply or decision", why: "Une question ou une demande qui attend une réponse." },
-  deadline: { criteria: "a deadline, or documents or information the user must send", why: "Une échéance, ou des pièces à envoyer." },
-  payment: { criteria: "a bill to pay, a payment problem, a refund or money owed", why: "Une facture, un paiement ou un remboursement." },
-  appointment: { criteria: "an appointment, a meeting or an event is set, moved or cancelled", why: "Un rendez-vous fixé, déplacé ou annulé." },
-  problem: { criteria: "a problem with one of the user's accounts, orders, deliveries or services", why: "Un souci avec un compte, une commande ou une livraison." },
-  official: { criteria: "an official letter: taxes, bank, insurance, school, health, administration, lawyer, accountant", why: "Un courrier officiel ou administratif." },
-  personal: { criteria: "personal news from someone the user knows", why: "Des nouvelles de quelqu'un que tu connais." },
+  asks: { criteria: "a person or an organisation asks the user something, or waits for their reply or decision", why: "A question or a request waiting for an answer." },
+  deadline: { criteria: "a deadline, or documents or information the user must send", why: "A deadline, or documents to send." },
+  payment: { criteria: "a bill to pay, a payment problem, a refund or money owed", why: "A bill, a payment or a refund." },
+  appointment: { criteria: "an appointment, a meeting or an event is set, moved or cancelled", why: "An appointment set, moved or cancelled." },
+  problem: { criteria: "a problem with one of the user's accounts, orders, deliveries or services", why: "A problem with an account, an order or a delivery." },
+  official: { criteria: "an official letter: taxes, bank, insurance, school, health, administration, lawyer, accountant", why: "An official or administrative letter." },
+  personal: { criteria: "personal news from someone the user knows", why: "News from someone you know." },
 };
 
 /** `reply` : Jev dit aussi si le mail attend une réponse écrite (pour son brouillon, seulement quand ils sont allumés). */
@@ -461,7 +461,7 @@ export async function judge(m: Mail, focus: string, reply = false): Promise<Verd
     const r = answers.reply?.type === "noul" ? answers.reply.noul : undefined;
     return { p, why: key ? REASONS[key].why : REASONS.asks.why, ...(key ? { reason: key } : {}), ...(r !== undefined ? { needsReply: r >= REPLY_FROM } : {}) };
   } catch (e) {
-    console.error("Brief : Jev :", (e as Error).message);
+    console.error("Brief: Jev:", (e as Error).message);
     return null;
   }
 }
@@ -481,7 +481,7 @@ async function judgeAll(mails: Mail[], focus: string, reply: boolean): Promise<(
 
 // ---------------------------------------------------------------- La fiche du jour
 
-const APPS: Record<string, string> = { gmail: "Gmail", googlecalendar: "Google Agenda" };
+const APPS: Record<string, string> = { gmail: "Gmail", googlecalendar: "Google Calendar" };
 
 /** Les rendez-vous qui se chevauchent, deux à deux (les journées entières mises à part). */
 export function clashes(meetings: Pick<Meeting, "id" | "start" | "end" | "allDay" | "title">[]): [typeof meetings[number], typeof meetings[number]][] {
@@ -496,11 +496,11 @@ export function clashes(meetings: Pick<Meeting, "id" | "start" | "end" | "allDay
 export function summaryOf(b: Pick<Brief, "needsYou" | "meetings" | "mail"> & { promises?: unknown[]; due?: unknown[] }): string {
   const parts: string[] = [];
   const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
-  if (b.needsYou.length) parts.push(n(b.needsYou.length, "chose à voir", "choses à voir"));
-  if (b.promises?.length) parts.push(n(b.promises.length, "promesse à suivre", "promesses à suivre"));
-  if (b.due?.length) parts.push(n(b.due.length, "promesse à tenir", "promesses à tenir"));
-  if (b.mail.length) parts.push(n(b.mail.length, "mail important", "mails importants"));
-  if (b.meetings.length) parts.push(`${n(b.meetings.length, "rendez-vous", "rendez-vous")} aujourd'hui`);
+  if (b.needsYou.length) parts.push(n(b.needsYou.length, "thing to look at", "things to look at"));
+  if (b.promises?.length) parts.push(n(b.promises.length, "promise to follow up", "promises to follow up"));
+  if (b.due?.length) parts.push(n(b.due.length, "promise to keep", "promises to keep"));
+  if (b.mail.length) parts.push(n(b.mail.length, "important email", "important emails"));
+  if (b.meetings.length) parts.push(`${n(b.meetings.length, "appointment", "appointments")} today`);
   return parts.join(", ");
 }
 
@@ -517,17 +517,17 @@ export async function compose(now = Date.now()): Promise<Brief> {
     const who = (typeof m.data.agentId === "string" && agents.get(m.data.agentId)) || "Orion";
     const title = titles.get(m.parent) || undefined;
     for (const a of (m.data.approvals as { id: string; state: string }[] | undefined) ?? []) {
-      if (a.state === "pending") needsYou.push({ id: `ask:${m.id}:${a.id}`, kind: "approval", text: `${who} attend ton feu vert`, ...(title ? { detail: title } : {}), open: { conversationId: m.parent } });
+      if (a.state === "pending") needsYou.push({ id: `ask:${m.id}:${a.id}`, kind: "approval", text: `${who} is waiting for your go-ahead`, ...(title ? { detail: title } : {}), open: { conversationId: m.parent } });
     }
     for (const q of (m.data.questions as { id: string; state: string; question?: string }[] | undefined) ?? []) {
-      if (q.state === "pending") needsYou.push({ id: `ask:${m.id}:${q.id}`, kind: "question", text: `${who} te pose une question`, detail: plain(q.question ?? "").slice(0, 200) || title, open: { conversationId: m.parent } });
+      if (q.state === "pending") needsYou.push({ id: `ask:${m.id}:${q.id}`, kind: "question", text: `${who} has a question for you`, detail: plain(q.question ?? "").slice(0, 200) || title, open: { conversationId: m.parent } });
     }
   }
   for (const s of await recordsOf("send")) {
     const d = s.data as { state?: string; createdAt?: number; conversationId?: string; previews?: { subject?: string; app?: string }[] };
     if ((d.state !== "pending" && d.state !== "late") || (d.createdAt ?? 0) < now - 86_400_000) continue;
     const p = d.previews?.[0];
-    needsYou.push({ id: `send:${s.id}`, kind: "send", text: "Un envoi attend ton accord", ...(p?.subject || p?.app ? { detail: (p.subject || p.app)!.slice(0, 200) } : {}), ...(d.conversationId ? { open: { conversationId: d.conversationId } } : {}) });
+    needsYou.push({ id: `send:${s.id}`, kind: "send", text: "A send is waiting for your approval", ...(p?.subject || p?.app ? { detail: (p.subject || p.app)!.slice(0, 200) } : {}), ...(d.conversationId ? { open: { conversationId: d.conversationId } } : {}) });
   }
 
   // Les routines depuis la veille à 18 h : ce qui a tourné, et ce qui n'a pas abouti (« à voir »).
@@ -539,14 +539,14 @@ export async function compose(now = Date.now()): Promise<Brief> {
     const where = d.conversationId ? { conversationId: d.conversationId } : {};
     if (d.lastRunAt && d.lastRunAt >= since && d.lastOutcome) {
       routines.push({ key: r.id, name, outcome: d.lastOutcome, at: d.lastRunAt, ...where });
-      if (d.lastOutcome === "failed") needsYou.push({ id: `routine:${r.id}:${d.lastRunAt}`, kind: "routine", text: `${name} n'a pas abouti`, open: { routine: r.id } });
+      if (d.lastOutcome === "failed") needsYou.push({ id: `routine:${r.id}:${d.lastRunAt}`, kind: "routine", text: `${name} didn't go through`, open: { routine: r.id } });
     }
-    if (d.missed?.count && d.state === "scheduled") needsYou.push({ id: `routine:${r.id}:missed`, kind: "routine", text: `${name} n'a pas tourné`, open: { routine: r.id } });
+    if (d.missed?.count && d.state === "scheduled") needsYou.push({ id: `routine:${r.id}:missed`, kind: "routine", text: `${name} didn't run`, open: { routine: r.id } });
     // Les routines sur événement (triggers.ts) : mise en pause toute seule (le disjoncteur), le plafond du jour atteint.
     const t = (r.data as { trigger?: { pausedReason?: string | null; pausedAt?: number | null; dayLimited?: boolean } }).trigger;
-    if (t?.pausedReason === "loop") needsYou.push({ id: `routine:${r.id}:loop:${t.pausedAt ?? 0}`, kind: "routine", text: `${name} s'est mise en pause toute seule`, detail: "Elle partait trop souvent.", open: { routine: r.id } });
+    if (t?.pausedReason === "loop") needsYou.push({ id: `routine:${r.id}:loop:${t.pausedAt ?? 0}`, kind: "routine", text: `${name} paused itself`, detail: "It was running too often.", open: { routine: r.id } });
     if (t?.dayLimited && !needsYou.some((l) => l.id === `routines:day:${day}`)) {
-      needsYou.push({ id: `routines:day:${day}`, kind: "routine", text: "Tes routines ont atteint leur plafond du jour", detail: "Les prochaines attendront demain matin.", open: { routine: r.id } });
+      needsYou.push({ id: `routines:day:${day}`, kind: "routine", text: "Your routines reached their daily limit", detail: "The next ones will wait until tomorrow morning.", open: { routine: r.id } });
     }
   }
 
@@ -555,7 +555,7 @@ export async function compose(now = Date.now()): Promise<Brief> {
     needsYou.push({
       id: `wait:${w.id}`,
       kind: "wait",
-      text: w.state === "arrived" ? "La réponse que tu attendais est arrivée" : "Toujours pas de réponse",
+      text: w.state === "arrived" ? "The answer you were waiting for arrived" : "Still no answer",
       ...(what ? { detail: what } : {}),
       open: { conversationId: w.conversationId },
     });
@@ -564,10 +564,10 @@ export async function compose(now = Date.now()): Promise<Brief> {
   const midnight = wallTime(shiftDay(day, 1), "00:00", zone);
   const meetings = (state.meetingsDay === day ? state.meetings : []).filter((m) => m.end > now && m.start < midnight);
   for (const [a, b] of clashes(meetings)) {
-    needsYou.push({ id: `clash:${a.id}:${b.id}`, kind: "clash", text: `Deux rendez-vous se chevauchent à\u00a0${hour(b.start, zone)}`, detail: `${a.title} et ${b.title}` });
+    needsYou.push({ id: `clash:${a.id}:${b.id}`, kind: "clash", text: `Two appointments overlap at ${hour(b.start, zone)}`, detail: `${a.title} and ${b.title}` });
   }
   for (const t of state.trouble) {
-    needsYou.push({ id: `trouble:${t.app}:${t.account}`, kind: "reconnect", text: `Je n'arrive plus à lire ${APPS[t.app] ?? t.app}`, detail: t.account, open: { apps: t.app } });
+    needsYou.push({ id: `trouble:${t.app}:${t.account}`, kind: "reconnect", text: `I can no longer read ${APPS[t.app] ?? t.app}`, detail: t.account, open: { apps: t.app } });
   }
 
   const promises: BriefWait[] = (await promisesOf("proposed")).map((p) => ({
@@ -671,16 +671,16 @@ async function morning(prefs: BriefPrefs, zone: string, now: number): Promise<vo
   if (!day) return;
   // Une lecture fraîche avant de prévenir, si la dernière date de plus de 10 minutes. Ratée (compte.orionspace.app
   // injoignable), on prévient quand même avec ce qu'on sait : la journée, les rendez-vous.
-  if (now - (state.checkedAt ?? 0) > 10 * 60_000) await check(now).catch((e: unknown) => console.error("Brief : lecture ratée avant le matin :", (e as Error).message));
+  if (now - (state.checkedAt ?? 0) > 10 * 60_000) await check(now).catch((e: unknown) => console.error("Brief: read failed before the morning:", (e as Error).message));
   const brief = await rebuild(now);
   await save({ ...(await load()), notified: day });
-  if (brief.worth) void notify({ id: `brief:${day}`, open: "brief", title: "Ton brief du jour", body: brief.summary });
+  if (brief.worth) void notify({ id: `brief:${day}`, open: "brief", title: "Your daily brief", body: brief.summary });
 }
 
 // ---------------------------------------------------------------- Ce que demandent les apps
 
 async function enabled(): Promise<void> {
-  if (!(await context()).prefs.enabled) throw new HttpError(409, "Le brief du matin n'est pas activé.");
+  if (!(await context()).prefs.enabled) throw new HttpError(409, "The morning brief isn't turned on.");
 }
 
 /** « Mettre à jour » : relit les mails et l'agenda (au plus toutes les 2 minutes), puis refait la fiche. */
@@ -695,7 +695,7 @@ export async function dismissBrief(item: string, now = Date.now()): Promise<Brie
   await enabled();
   const state = await load();
   const mail = state.mail.find((m) => m.id === item);
-  if (!mail) throw new HttpError(404, "Ce mail n'est plus dans le brief.");
+  if (!mail) throw new HttpError(404, "This email is no longer in the brief.");
   await save({ ...state, dismissed: [...state.dismissed.filter((d) => d.id !== item), { id: item, address: mail.address, at: now }] });
   return rebuild(now);
 }
@@ -703,7 +703,7 @@ export async function dismissBrief(item: string, now = Date.now()): Promise<Brie
 /** « Jeter » un brouillon (drafts.ts) : il s'efface, et ce mail n'en aura plus. */
 export async function discardDraft(item: string, now = Date.now()): Promise<Brief> {
   await enabled();
-  if ((await dropBriefDraft(item)) === "missing") throw new HttpError(404, "Ce brouillon n'est plus dans le brief.");
+  if ((await dropBriefDraft(item)) === "missing") throw new HttpError(404, "This draft is no longer in the brief.");
   return rebuild(now);
 }
 

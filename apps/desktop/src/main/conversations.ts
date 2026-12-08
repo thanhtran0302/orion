@@ -38,7 +38,7 @@ export function loadConversations(): void {
   let skipped = 0;
   for (const c of list as Partial<Conversation>[]) {
     try {
-      if (!c || typeof c !== "object" || typeof c.id !== "string") throw new Error("sans identifiant");
+      if (!c || typeof c !== "object" || typeof c.id !== "string") throw new Error("no id");
       // Conversations d'avant les agents : ce sont des conversations directes avec Orion.
       const conversation = { kind: "direct", agentIds: [MASTER_ID], ...c } as Conversation;
       if (!Array.isArray(conversation.messages)) conversation.messages = [];
@@ -48,16 +48,16 @@ export function loadConversations(): void {
       skipped++;
     }
   }
-  if (skipped) keepUnreadable(text, `${skipped} conversation(s) abîmée(s)`);
+  if (skipped) keepUnreadable(text, `${skipped} damaged conversation(s)`);
 }
 
 function keepUnreadable(text: string, why: string): void {
   const copy = `${file()}.illisible-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   try {
     writeFileSync(copy, text, { mode: 0o600 });
-    console.error(`Conversations : ${why}, le fichier d'origine est gardé dans ${copy}.`);
+    console.error(`Conversations: ${why}, the original file is kept in ${copy}.`);
   } catch (e) {
-    console.error(`Conversations : ${why}, et la copie du fichier a échoué :`, e);
+    console.error(`Conversations: ${why}, and copying the file failed:`, e);
   }
 }
 
@@ -72,7 +72,7 @@ function saveLater(): void {
   try {
     flush();
   } catch (e) {
-    console.error("Conversations : enregistrement impossible, nouvel essai dans 5 s :", e);
+    console.error("Conversations: saving failed, trying again in 5 s:", e);
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveLater, 5000);
   }
@@ -101,7 +101,7 @@ export function createConversation(agentId: string | null = MASTER_ID): Conversa
   const conversation: Conversation = {
     id: randomUUID(),
     kind: "direct",
-    title: "Nouvelle conversation",
+    title: "New conversation",
     agentIds: agentId === null ? [] : [agentId],
     sessionId: `orion-${randomUUID()}`,
     createdAt: now,
@@ -115,9 +115,9 @@ export function createConversation(agentId: string | null = MASTER_ID): Conversa
 
 function cleanGroup(input: GroupInput): GroupInput {
   const name = input.name.trim().replace(/\s+/g, " ").slice(0, 40);
-  if (!name) throw new Error("Donne un nom au groupe.");
+  if (!name) throw new Error("Give the group a name.");
   const agentIds = [...new Set(input.agentIds)].filter((id) => getAgent(id));
-  if (agentIds.length < 2) throw new Error("Un groupe réunit au moins deux agents.");
+  if (agentIds.length < 2) throw new Error("A group brings together at least two agents.");
   const maxTurns = Math.min(12, Math.max(1, Math.round(input.maxTurns || 6)));
   const brief = typeof input.brief === "string" ? input.brief.trim().slice(0, 4000) : "";
   return { name, agentIds, mode: input.mode === "mentions" ? "mentions" : "round", maxTurns, ...(brief ? { brief } : {}) };
@@ -150,7 +150,7 @@ export function createGroup(input: GroupInput, extra: Pick<Conversation, "templa
 
 export function updateGroup(id: string, input: GroupInput): Conversation {
   const conversation = conversations.get(id);
-  if (!conversation || conversation.kind !== "group") throw new Error("Groupe introuvable.");
+  if (!conversation || conversation.kind !== "group") throw new Error("Group not found.");
   const group = cleanGroup(input);
   Object.assign(conversation, { title: group.name, agentIds: group.agentIds, mode: group.mode, maxTurns: group.maxTurns, updatedAt: Date.now() });
   if (input.brief !== undefined) {
@@ -180,8 +180,8 @@ export function pinConversation(id: string, pinned: boolean): void {
 export function createThread(conversationId: string, messageId?: string): Conversation {
   const parent = conversations.get(conversationId);
   if (!parent) throw new Error("Conversation introuvable.");
-  if (!canThread(parent, (id) => conversations.has(id))) throw new Error("Un fil s'ouvre depuis une conversation directe, pas depuis un groupe ni depuis un autre fil.");
-  if (parent.agentIds.length > 0 && !getAgent(parent.agentIds[0])) throw new Error("Cet agent a été supprimé.");
+  if (!canThread(parent, (id) => conversations.has(id))) throw new Error("A thread opens from a direct conversation, not from a group or another thread.");
+  if (parent.agentIds.length > 0 && !getAgent(parent.agentIds[0])) throw new Error("This agent was deleted.");
   const thread = newThread(parent, threadsOf(conversations.values(), parent.id), forkPoint(parent.messages, messageId), { id: randomUUID(), session: `orion-${randomUUID()}` }, Date.now());
   conversations.set(thread.id, thread);
   flush();
@@ -200,7 +200,7 @@ export function removeConversation(id: string): string[] {
 /** Efface tout l'historique gardé sur ce Mac. Refusé pendant qu'un agent travaille. */
 export function clearConversations(): void {
   if ([...conversations.values()].some((c) => c.messages.some((m) => m.status === "running"))) {
-    throw new Error("Un agent est encore au travail : attends qu'il ait fini, ou arrête-le.");
+    throw new Error("An agent is still at work: wait until it's done, or stop it.");
   }
   const ids = [...conversations.keys()];
   conversations.clear();

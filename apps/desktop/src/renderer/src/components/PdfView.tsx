@@ -52,14 +52,14 @@ export function PdfView({ data }: { data: Uint8Array }) {
     <div>
       {state.status === "loading" && (
         <p className="flex items-center justify-center gap-2 py-10 text-[13px] text-muted">
-          <Loader2 size={15} className="animate-spin" /> Ouverture du document…
+          <Loader2 size={15} className="animate-spin" /> Opening the document…
         </p>
       )}
-      {state.status === "error" && <p className="py-10 text-center text-[13px] text-muted">Ce PDF ne s'ouvre pas ici. Télécharge-le pour le voir.</p>}
+      {state.status === "error" && <p className="py-10 text-center text-[13px] text-muted">This PDF doesn't open here. Download it to view it.</p>}
       <div ref={box} className="space-y-3" />
       {state.pages !== undefined && state.pages > MAX_PAGES && (
         <p className="pt-3 text-center text-[12px] text-muted">
-          Les {MAX_PAGES} premières pages sur {state.pages}. Télécharge le document pour tout voir.
+          The first {MAX_PAGES} pages of {state.pages}. Download the document to see everything.
         </p>
       )}
     </div>

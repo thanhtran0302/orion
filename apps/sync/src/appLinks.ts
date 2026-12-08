@@ -56,7 +56,7 @@ export type CatalogEntry = { toolkit: string; name: string };
 
 async function connectGet(path: string, timeout: number): Promise<unknown> {
   const res = await fetch(`${ISSUER}/api/connect${path}`, { headers: { Authorization: `Bearer ${SERVER_KEY}` }, signal: AbortSignal.timeout(timeout) });
-  if (!res.ok) throw new Error(`Applications : ${res.status}`);
+  if (!res.ok) throw new Error(`Apps: ${res.status}`);
   return res.json();
 }
 
@@ -92,12 +92,12 @@ export function catalogEntries(timeout = TIMEOUT_MS): Promise<CatalogEntry[]> {
 
 /** Pour comparer deux noms de compte : sans casse ni espaces autour. */
 export const sameName = (a: string | null | undefined, b: string | null | undefined): boolean =>
-  !!a && !!b && a.trim().toLocaleLowerCase("fr") === b.trim().toLocaleLowerCase("fr");
+  !!a && !!b && a.trim().toLocaleLowerCase("en") === b.trim().toLocaleLowerCase("en");
 
 /** Ce que l'app dit à l'agent une fois connecté (apps/desktop/src/renderer/src/lib/connect.ts, `continueText`) : le même texte. */
 export function continueText(app: string, account?: { alias?: string | null; identity?: string | null } | null): string {
   const label = [account?.alias, account?.identity].filter(Boolean).join(", ");
-  return `C'est connecté : ${app}${label ? ` (${label})` : ""}. Tu peux continuer.`;
+  return `It's connected: ${app}${label ? ` (${label})` : ""}. You can continue.`;
 }
 
 // ---------------------------------------------------------------- Ce que l'app donne avec le lien
@@ -123,11 +123,11 @@ const isText = (v: unknown, max = 200): v is string => typeof v === "string" && 
 export function validResume(input: unknown, alias?: unknown): ResumeRequest {
   const raw = (input ?? {}) as Record<string, unknown>;
   const agent = (raw.agent ?? {}) as Record<string, unknown>;
-  if (!isText(raw.conversationId) || !isText(raw.messageId) || !isText(raw.sessionId, 200)) throw new HttpError(400, "Conversation invalide.");
-  if (raw.kind !== "direct" && raw.kind !== "group") throw new HttpError(400, "Conversation invalide.");
-  if (!isText(raw.app, 120)) throw new HttpError(400, "Application invalide.");
-  if (!isText(agent.name, 80) || typeof agent.instructions !== "string" || agent.instructions.length > 60_000) throw new HttpError(400, "Agent invalide.");
-  if (agent.profile !== undefined && !(typeof agent.profile === "string" && PROFILE.test(agent.profile))) throw new HttpError(400, "Profil invalide.");
+  if (!isText(raw.conversationId) || !isText(raw.messageId) || !isText(raw.sessionId, 200)) throw new HttpError(400, "Invalid conversation.");
+  if (raw.kind !== "direct" && raw.kind !== "group") throw new HttpError(400, "Invalid conversation.");
+  if (!isText(raw.app, 120)) throw new HttpError(400, "Invalid app.");
+  if (!isText(agent.name, 80) || typeof agent.instructions !== "string" || agent.instructions.length > 60_000) throw new HttpError(400, "Invalid agent.");
+  if (agent.profile !== undefined && !(typeof agent.profile === "string" && PROFILE.test(agent.profile))) throw new HttpError(400, "Invalid profile.");
   const names = Array.isArray(raw.names) ? raw.names.filter((n): n is { id: string; name: string } => isText((n as { id?: unknown })?.id) && isText((n as { name?: unknown })?.name, 80)).slice(0, 50) : [];
   return {
     conversationId: raw.conversationId,
@@ -192,7 +192,7 @@ async function loop(): Promise<void> {
     try {
       busy = await checkLinks();
     } catch (e) {
-      console.error("Reprises :", e);
+      console.error("Resumes:", e);
     }
     await new Promise<void>((resolve) => {
       const timer = setTimeout(resolve, busy ? POLL_MS : IDLE_MS);
@@ -214,13 +214,13 @@ export async function checkLinks(now = Date.now()): Promise<boolean> {
   try {
     accounts = await linkedAccounts();
   } catch (e) {
-    console.error(`Reprises : les comptes n'ont pas pu être lus (${(e as Error).message}).`);
+    console.error(`Resumes: the accounts couldn't be read (${(e as Error).message}).`);
   }
   for (const link of open) {
     try {
       await step(link, accounts, now);
     } catch (e) {
-      console.error(`Reprise du lien ${link.id} :`, e);
+      console.error(`Resuming link ${link.id}:`, e);
     }
   }
   return true;
@@ -243,7 +243,7 @@ async function step(link: AppLinkRow, accounts: LinkedAccount[] | null, now: num
       await appLinkActive(link.id, { id: found.id, ...account }, now);
       activeAt = now;
     } else if (found?.status === "failed" || found?.status === "expired") {
-      if (await endAppLink(link.id, "failed")) console.log(`Reprise : la connexion de ${(link.request as ResumeRequest).app} n'a pas abouti (lien ${link.id}).`);
+      if (await endAppLink(link.id, "failed")) console.log(`Resume: connecting ${(link.request as ResumeRequest).app} didn't go through (link ${link.id}).`);
       return;
     } else {
       if (now > link.untilAt) await endAppLink(link.id, "expired");
@@ -272,10 +272,10 @@ async function resume(link: AppLinkRow, account: { alias?: string | null; identi
   // Pris dans la base d'abord : si l'app l'a pris entre-temps, elle a déjà relancé l'agent.
   if (!(await endAppLink(link.id, go ? "service" : "skipped"))) return;
   if (!go) {
-    console.log(`Reprise : ${req.app} est connecté, mais la conversation ${link.conversationId} a continué depuis la carte ; rien à relancer.`);
+    console.log(`Resume: ${req.app} is connected, but conversation ${link.conversationId} went on since the card; nothing to restart.`);
     return;
   }
-  console.log(`Reprise : ${req.app} est connecté, l'agent reprend dans la conversation ${link.conversationId}.`);
+  console.log(`Resume: ${req.app} is connected, the agent resumes in conversation ${link.conversationId}.`);
   const member: Member = { id: req.agent.id ?? "", name: req.agent.name, role: "", instructions: req.agent.instructions, ...(req.agent.profile ? { profile: req.agent.profile } : {}) };
   followUp(undefined, {
     conversationId: link.conversationId,

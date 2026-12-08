@@ -88,7 +88,7 @@ function midnight(day: string, offset: string): number {
 export function meetingsFrom(data: unknown, account: string, offsetOf: (day: string) => string): Meeting[] {
   const d = data as { items?: unknown; events?: unknown } | null;
   const items = Array.isArray(d?.items) ? d.items : Array.isArray(d?.events) ? d.events : Array.isArray(data) ? data : null;
-  if (!items) throw new Error(`Agenda (${account}) : réponse inattendue.`);
+  if (!items) throw new Error(`Calendar (${account}): unexpected answer.`);
   const out: Meeting[] = [];
   for (const e of items as Event[]) {
     if (!e?.id || e.status === "cancelled" || e.eventType === "workingLocation") continue;
@@ -100,7 +100,7 @@ export function meetingsFrom(data: unknown, account: string, offsetOf: (day: str
     if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
     const others = (e.attendees ?? []).filter((a) => !a.self && !a.resource);
     const first = others[0] ? (others[0].displayName ?? others[0].email ?? "").trim() : "";
-    const people = first ? (others.length > 1 ? `${first} et ${others.length - 1} autre${others.length > 2 ? "s" : ""}` : first) : undefined;
+    const people = first ? (others.length > 1 ? `${first} and ${others.length - 1} other${others.length > 2 ? "s" : ""}` : first) : undefined;
     const video = e.conferenceData?.entryPoints?.find((p) => p.entryPointType === "video")?.uri;
     const join = httpsLink(e.hangoutLink) ?? httpsLink(video) ?? httpsLink(e.location);
     const where = e.location && !httpsLink(e.location) ? e.location.replace(/\s+/g, " ").trim().slice(0, 120) : undefined;
@@ -118,7 +118,7 @@ export function meetingsFrom(data: unknown, account: string, offsetOf: (day: str
       start,
       end: Math.max(end, start),
       allDay,
-      title: (e.summary ?? "").replace(/\s+/g, " ").trim().slice(0, 160) || "Sans titre",
+      title: (e.summary ?? "").replace(/\s+/g, " ").trim().slice(0, 160) || "Untitled",
       ...(people ? { people: people.slice(0, 120) } : {}),
       ...(join ? { join } : {}),
       ...(where ? { where } : {}),
@@ -141,7 +141,7 @@ export async function meetingsBetween(
   zone: string,
   offsetOf: (day: string) => string,
   max = 50,
-  thought = "Orion Sync : le brief du matin lit les rendez-vous du jour.",
+  thought = "Orion Sync: the morning brief reads today's meetings.",
 ): Promise<Meeting[]> {
   const out = (await callApps("COMPOSIO_MULTI_EXECUTE_TOOL", {
     tools: [
@@ -162,7 +162,7 @@ export async function meetingsBetween(
     thought,
   })) as { data?: { results?: { error?: string; response?: { data?: unknown } }[] } } | null;
   const result = out?.data?.results?.[0];
-  if (!result) throw new Error(`Agenda (${account}) : pas de réponse.`);
-  if (result.error) throw new Error(`Agenda (${account}) : ${String(result.error).slice(0, 200)}`);
+  if (!result) throw new Error(`Calendar (${account}): no answer.`);
+  if (result.error) throw new Error(`Calendar (${account}): ${String(result.error).slice(0, 200)}`);
   return meetingsFrom(result.response?.data, account, offsetOf).filter((m) => m.start < to && m.end > from);
 }

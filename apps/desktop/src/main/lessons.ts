@@ -91,7 +91,7 @@ export function clearLessons(): void {
 // ---------------------------------------------------------------- Le service
 
 async function call<T>(path: string, method: string, body?: unknown): Promise<T> {
-  if (!lessonsAvailable()) throw new Error("Ton serveur n'a pas encore de carnet d'erreurs. Il faut mettre à jour son service Orion.");
+  if (!lessonsAvailable()) throw new Error("Your server doesn't have a mistakes notebook yet. Its Orion service needs to be updated.");
   let res: Response;
   try {
     res = await fetchService(path, {
@@ -100,11 +100,11 @@ async function call<T>(path: string, method: string, body?: unknown): Promise<T>
       signal: AbortSignal.timeout(30_000),
     });
   } catch {
-    throw new Error("Ton serveur ne répond pas. Vérifie ta connexion à Internet.");
+    throw new Error("Your server isn't responding. Check your internet connection.");
   }
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => null)) as (T & { error?: { message?: string } }) | null;
-  if (!res.ok || !data) throw new Error(data?.error?.message ?? "Le carnet d'erreurs ne répond pas pour le moment. Réessaie dans un instant.");
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? "The mistakes notebook isn't responding right now. Try again in a moment.");
   return data;
 }
 
@@ -128,7 +128,7 @@ export async function forgetLesson(id: string): Promise<void> {
     await call(`/lessons/${encodeURIComponent(id)}`, "DELETE");
   } catch (e) {
     // Déjà partie (un autre appareil, la nuit suivante) : c'est ce qu'on voulait.
-    if (!/n'est plus dans le carnet/.test((e as Error).message)) throw e;
+    if (!/n'est plus dans le carnet|no longer in the notebook/.test((e as Error).message)) throw e;
   }
   dropLesson(id);
 }

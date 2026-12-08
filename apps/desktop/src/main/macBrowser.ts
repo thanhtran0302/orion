@@ -157,14 +157,14 @@ export async function refusedUrl(raw: string, resolve: (host: string) => Promise
   try {
     url = new URL(raw);
   } catch {
-    return "Adresse illisible.";
+    return "Unreadable address.";
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") return `Seules les adresses http et https sont permises (pas ${url.protocol}).`;
+  if (url.protocol !== "http:" && url.protocol !== "https:") return `Only http and https addresses are allowed (not ${url.protocol}).`;
   const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host.endsWith(".home.arpa")) return "Adresse du réseau de la maison.";
-  if (isIP(host)) return privateAddress(host) ? "Adresse du réseau de la maison." : null;
+  if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host.endsWith(".home.arpa")) return "Home network address.";
+  if (isIP(host)) return privateAddress(host) ? "Home network address." : null;
   const cached = verdicts.get(host);
-  if (cached && Date.now() - cached.at < 60_000) return cached.blocked ? "Adresse du réseau de la maison." : null;
+  if (cached && Date.now() - cached.at < 60_000) return cached.blocked ? "Home network address." : null;
   let addresses: string[];
   try {
     addresses = await resolve(host);
@@ -174,7 +174,7 @@ export async function refusedUrl(raw: string, resolve: (host: string) => Promise
   }
   const blocked = addresses.some(privateAddress);
   verdicts.set(host, { blocked, at: Date.now() });
-  return blocked ? "Adresse du réseau de la maison." : null;
+  return blocked ? "Home network address." : null;
 }
 
 async function resolveHost(host: string): Promise<string[]> {
@@ -208,7 +208,7 @@ export class Cdp {
       this.closed = true;
       for (const p of this.pending.values()) {
         clearTimeout(p.timer);
-        p.reject(new Error("Le navigateur a fermé la connexion."));
+        p.reject(new Error("The browser closed the connection."));
       }
       this.pending.clear();
       this.emit("closed", {});
@@ -235,12 +235,12 @@ export class Cdp {
   }
 
   send<T = any>(method: string, params: Record<string, unknown> = {}, sessionId?: string, timeoutMs = CALL_MS): Promise<T> {
-    if (this.closed) return Promise.reject(new Error("Le navigateur a fermé la connexion."));
+    if (this.closed) return Promise.reject(new Error("The browser closed the connection."));
     const id = this.next++;
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`Le navigateur n'a pas répondu (${method}).`));
+        reject(new Error(`The browser didn't respond (${method}).`));
       }, timeoutMs);
       this.pending.set(id, { resolve, reject, timer });
       this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
@@ -286,7 +286,7 @@ export class Cdp {
       if (!p) return;
       this.pending.delete(message.id);
       clearTimeout(p.timer);
-      if (message.error) p.reject(new Error(message.error.message ?? "Erreur du navigateur."));
+      if (message.error) p.reject(new Error(message.error.message ?? "Browser error."));
       else p.resolve(message.result ?? {});
       return;
     }
@@ -358,8 +358,8 @@ export function renderSnapshot(nodes: AxNode[], full: boolean, hidden: ReadonlyS
   };
   walk(root, 0);
   let text = lines.join("\n");
-  if (text.length > SNAPSHOT_MAX) text = `${text.slice(0, text.lastIndexOf("\n", SNAPSHOT_MAX))}\n[… instantané coupé : utilise browser_scroll, ou browser_snapshot avec full=false]`;
-  return { text: text || "(page vide)", refs };
+  if (text.length > SNAPSHOT_MAX) text = `${text.slice(0, text.lastIndexOf("\n", SNAPSHOT_MAX))}\n[… snapshot cut: use browser_scroll, or browser_snapshot with full=false]`;
+  return { text: text || "(empty page)", refs };
 }
 
 function clean(value: unknown): string {
@@ -557,12 +557,12 @@ export class BrowserDriver {
     const cdp = this.cdp!;
     const loaded = cdp.once("Page.loadEventFired", tab.sessionId, LOAD_MS);
     const result = await cdp.send<{ errorText?: string }>("Page.navigate", { url }, tab.sessionId);
-    if (result.errorText) return { ok: true, result: { success: false, error: `La page ne s'est pas ouverte (${result.errorText}).` } };
+    if (result.errorText) return { ok: true, result: { success: false, error: `The page didn't open (${result.errorText}).` } };
     await loaded;
     const info = await this.info(tab);
     if (await refusedUrl(info.url)) {
       await cdp.send("Page.navigate", { url: "about:blank" }, tab.sessionId).catch(() => {});
-      return { ok: false, code: "blocked_url", error: "La page a renvoyé vers une adresse du réseau de la maison." };
+      return { ok: false, code: "blocked_url", error: "The page redirected to a home network address." };
     }
     const snap = await this.render(tab, false);
     return { ok: true, result: { success: true, url: info.url, title: info.title, snapshot: snap.text, element_count: snap.refs.size } };
@@ -607,7 +607,7 @@ export class BrowserDriver {
 
   private async press(key: string): Promise<Reply> {
     const tab = await this.tab(false);
-    if (!KEYS[key] && key.length !== 1) return { ok: true, result: { success: false, error: `Touche inconnue : ${key}.` } };
+    if (!KEYS[key] && key.length !== 1) return { ok: true, result: { success: false, error: `Unknown key: ${key}.` } };
     await this.key(tab, key);
     await sleep(300);
     return { ok: true, result: { success: true, pressed: key } };
@@ -630,7 +630,7 @@ export class BrowserDriver {
     const tab = await this.tab(false);
     const cdp = this.cdp!;
     const history = await cdp.send<{ currentIndex: number; entries: { id: number }[] }>("Page.getNavigationHistory", {}, tab.sessionId);
-    if (history.currentIndex <= 0) return { ok: true, result: { success: false, error: "Pas de page précédente." } };
+    if (history.currentIndex <= 0) return { ok: true, result: { success: false, error: "No previous page." } };
     const loaded = cdp.once("Page.loadEventFired", tab.sessionId, LOAD_MS);
     await cdp.send("Page.navigateToHistoryEntry", { entryId: history.entries[history.currentIndex - 1].id }, tab.sessionId);
     await loaded;
@@ -645,7 +645,7 @@ export class BrowserDriver {
     this.connecting ??= (async () => {
       const target = activePort(this.browser);
       if (!target) throw new Refusal("no_browser");
-      if (!(await listening(target.port))) throw new Refusal("browser_closed", `${this.browser.name} est fermé sur le Mac.`);
+      if (!(await listening(target.port))) throw new Refusal("browser_closed", `${this.browser.name} is closed on the Mac.`);
       return Cdp.connect(target.port, target.path, timeoutMs);
     })().finally(() => (this.connecting = null));
     const cdp = await this.connecting;
@@ -680,7 +680,7 @@ export class BrowserDriver {
     if (this.active && this.tabs.has(this.active.targetId)) return this.active;
     const other = [...this.tabs.values()].at(-1);
     if (other) return (this.active = other);
-    if (!create) throw new Error("Aucune page ouverte : commence par browser_navigate.");
+    if (!create) throw new Error("No page open: start with browser_navigate.");
     const { targetId } = await cdp.send<{ targetId: string }>("Target.createTarget", { url: "about:blank", newWindow: true });
     return this.adopt(targetId);
   }
@@ -727,7 +727,7 @@ export class BrowserDriver {
 
   private node(tab: Tab, ref: string): number {
     const node = tab.refs.get(normalRef(ref).slice(1));
-    if (node === undefined) throw new Error(`Référence inconnue : ${ref}. Reprends un browser_snapshot.`);
+    if (node === undefined) throw new Error(`Unknown reference: ${ref}. Take a new browser_snapshot.`);
     return node;
   }
 

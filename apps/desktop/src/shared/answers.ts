@@ -46,5 +46,5 @@ export function applyAnswer(message: ChatMessage, answer: ServiceAnswer): boolea
 /** Ce que dit la carte d'une demande réglée depuis l'écran verrouillé : « depuis l'iPhone », « depuis l'iPad ». */
 export function answeredFrom(item: { via?: "lockscreen"; deviceName?: string }): string {
   if (item.via !== "lockscreen") return "";
-  return /ipad/i.test(item.deviceName ?? "") ? " depuis l'iPad" : " depuis l'iPhone";
+  return /ipad/i.test(item.deviceName ?? "") ? " from the iPad" : " from the iPhone";
 }

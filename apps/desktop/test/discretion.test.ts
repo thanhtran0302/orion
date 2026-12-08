@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { engineBusy, friendlyError } from "../src/shared/errors.ts";
 
-const BUSY = "Ton agent est très demandé en ce moment. Réessaie dans quelques minutes.";
+const BUSY = "Your agent is in high demand right now. Try again in a few minutes.";
 import { hideEngine, hidePaths, isShareable, splitPaths } from "../src/shared/paths.ts";
 import { weekly, weekStart } from "../src/shared/week.ts";
 
@@ -16,7 +16,7 @@ describe("le nom du moteur", () => {
     assert.equal(hideEngine("Je suis Hermes Agent, créé par Nous Research."), "Je suis OrionSpace, créé par OrionSpace.");
     assert.equal(hideEngine("hermes-agent et NousResearch, via le Nous Portal"), "OrionSpace et OrionSpace, via le OrionSpace");
     assert.equal(hideEngine("Un sac Hermes Birkin, et Hermès à Paris"), "Un sac Hermes Birkin, et Hermès à Paris");
-    assert.equal(hidePaths("Hermes Agent lit /home/ubuntu/.hermes/config.yaml"), "OrionSpace lit un fichier interne");
+    assert.equal(hidePaths("Hermes Agent lit /home/ubuntu/.hermes/config.yaml"), "OrionSpace lit an internal file");
   });
 });
 
@@ -46,17 +46,17 @@ describe("les chemins de fichiers", () => {
   });
 
   it("dans un texte simple, un document garde son nom, le reste disparaît", () => {
-    assert.equal(hidePaths("J'écris /home/ubuntu/notes/plan.md puis je lis /home/ubuntu/.hermes/config.yaml."), "J'écris plan.md puis je lis un fichier interne.");
+    assert.equal(hidePaths("J'écris /home/ubuntu/notes/plan.md puis je lis /home/ubuntu/.hermes/config.yaml."), "J'écris plan.md puis je lis an internal file.");
   });
 });
 
 describe("les erreurs", () => {
   it("une erreur brute du serveur devient une phrase simple", () => {
     assert.equal(friendlyError("Error code: 429 - {'error': {'message': 'glm-5.3 rate limit exceeded'}}"), BUSY);
-    assert.equal(friendlyError("Provider zai returned 500: upstream failure"), "La tâche n'a pas abouti. Réessaie dans un instant.");
-    assert.equal(friendlyError("Hermes n'a pas renvoyé d'identifiant de tâche."), "La tâche n'a pas abouti. Réessaie dans un instant.");
-    assert.equal(friendlyError("This model's maximum context length is 200000 tokens"), "La conversation est devenue trop longue pour continuer. Commence une nouvelle conversation.");
-    assert.equal(friendlyError(undefined), "La tâche n'a pas abouti. Réessaie dans un instant.");
+    assert.equal(friendlyError("Provider zai returned 500: upstream failure"), "The task didn't go through. Try again in a moment.");
+    assert.equal(friendlyError("Hermes n'a pas renvoyé d'identifiant de tâche."), "The task didn't go through. Try again in a moment.");
+    assert.equal(friendlyError("This model's maximum context length is 200000 tokens"), "The conversation has become too long to continue. Start a new conversation.");
+    assert.equal(friendlyError(undefined), "The task didn't go through. Try again in a moment.");
   });
 
   it("un moteur saturé, ses secours compris : une attente en mots calmes, pas une panne", () => {
@@ -67,7 +67,7 @@ describe("les erreurs", () => {
     assert.ok(engineBusy("Provider temporarily unavailable"));
     // La limite de tâches simultanées de Hermes n'est pas une saturation du moteur.
     assert.ok(!engineBusy("Orion a déjà trop de tâches en cours. Réessaie dans un instant."));
-    assert.equal(friendlyError("Orion a déjà trop de tâches en cours. Réessaie dans un instant."), "Orion a trop de demandes en ce moment. Réessaie dans une minute.");
+    assert.equal(friendlyError("Orion a déjà trop de tâches en cours. Réessaie dans un instant."), "Orion has too many requests right now. Try again in a minute.");
     assert.ok(!engineBusy("Provider zai returned 500: upstream failure"));
     assert.ok(!engineBusy(undefined));
   });

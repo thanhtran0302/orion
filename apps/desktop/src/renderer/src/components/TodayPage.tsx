@@ -69,7 +69,7 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
     }
   };
 
-  const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(Date.now());
+  const today = new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", month: "long" }).format(Date.now());
   const noSources = brief && brief.sources.gmail === 0 && brief.sources.calendar === 0;
   const promises = brief?.promises ?? [];
   // Les promesses du cerveau qui arrivent à échéance (ticket #25) : « Fait » les sort tout de suite d'ici.
@@ -97,21 +97,21 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
     <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
       <header className="drag safe-top flex h-[64px] shrink-0 items-center gap-2 px-6 phone:h-[52px] phone:gap-1 phone:px-2">
         {onBack && <BackButton onClick={onBack} />}
-        <h1 className="display text-[17px] font-semibold">Aujourd'hui</h1>
+        <h1 className="display text-[17px] font-semibold">Today</h1>
         <div className="no-drag ml-auto flex items-center gap-1">
           {prefs.enabled && (
             <button
               onClick={() => void refresh()}
               disabled={refreshing}
               className="touch-target rounded-full p-2 text-muted hover:bg-hover hover:text-text disabled:opacity-50"
-              aria-label="Mettre à jour"
-              title="Relire mes mails et mon agenda maintenant"
+              aria-label="Refresh"
+              title="Reread my emails and calendar now"
             >
               <RotateCw size={16} className={refreshing ? "animate-spin" : ""} />
             </button>
           )}
           {!onBack && (
-            <button onClick={onClose} className="touch-target rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Fermer" title="Fermer (Échap)">
+            <button onClick={onClose} className="touch-target rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Close" title="Close (Esc)">
               <X size={18} />
             </button>
           )}
@@ -122,7 +122,7 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
         <div className="mx-auto w-full max-w-[680px] px-6 pb-12 phone:px-4">
           <p className="mt-1 px-1 text-[13px] text-muted">
             <span className="font-medium text-text">{today.charAt(0).toUpperCase() + today.slice(1)}</span>
-            {prefs.enabled && brief?.checkedAt ? ` · mis à jour à ${hourOf(brief.checkedAt)}` : ""}
+            {prefs.enabled && brief?.checkedAt ? ` · updated at ${hourOf(brief.checkedAt)}` : ""}
           </p>
           {error && <p className="mt-3 px-1 text-[13px] text-danger">{error}</p>}
 
@@ -133,21 +133,21 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
             </>
           ) : !brief ? (
             <p className="mt-10 flex items-center justify-center gap-2 text-[13px] text-muted">
-              <Loader2 size={15} className="animate-spin" /> Je prépare ton brief…
+              <Loader2 size={15} className="animate-spin" /> Preparing your brief…
             </p>
           ) : (
             <>
               {noSources && (
                 <div className="mt-5 rounded-2xl border border-border bg-surface p-4 text-[13px]">
-                  <p>Connecte Gmail et Google Agenda : je mettrai ici tes mails importants et tes rendez-vous du jour.</p>
+                  <p>Connect Gmail and Google Calendar: I'll put your important emails and today's appointments here.</p>
                   <button onClick={() => onOpenApps("gmail")} className="mt-3 flex items-center gap-1.5 rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text">
-                    <Plug size={13} /> Connecter
+                    <Plug size={13} /> Connect
                   </button>
                 </div>
               )}
 
               {brief.needsYou.length > 0 && (
-                <Section title="À toi de voir">
+                <Section title="Your call">
                   {brief.needsYou.map((line) => (
                     <Line key={line.id} line={line} onOpen={() => openLine(line, { onOpenConversation, onOpenApps, edit, openPage })} />
                   ))}
@@ -155,7 +155,7 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
               )}
 
               {promises.length > 0 && (
-                <Section title="Promesses à suivre">
+                <Section title="Promises to follow up">
                   {promises.map((p) => (
                     <PromiseRow key={p.id} promise={p} onOpen={() => onOpenConversation(p.conversationId)} onError={setError} />
                   ))}
@@ -163,7 +163,7 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
               )}
 
               {due.length > 0 && (
-                <Section title="Promesses à tenir">
+                <Section title="Promises to keep">
                   {due.map((d) => (
                     <DueRow key={d.id} due={d} onDone={() => setKept((s) => new Set(s).add(d.id))} onError={setError} />
                   ))}
@@ -171,7 +171,7 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
               )}
 
               {brief.meetings.length > 0 && (
-                <Section title="Ta journée">
+                <Section title="Your day">
                   {brief.meetings.map((m) => (
                     <Meeting key={m.id} meeting={m} />
                   ))}
@@ -179,7 +179,7 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
               )}
 
               {brief.mail.length > 0 && (
-                <Section title="Mails importants">
+                <Section title="Important emails">
                   {brief.mail.map((m) => (
                     <MailRow key={m.id} mail={m} onReplied={onOpenConversation} onError={setError} />
                   ))}
@@ -187,7 +187,7 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
               )}
 
               {ongoing.length > 0 && (
-                <Section title="En cours">
+                <Section title="Ongoing">
                   {ongoing.map((w) => (
                     <OngoingRow key={w.id} wait={w} onOpen={() => onOpenConversation(w.conversationId)} onStopped={() => setStopped((s) => new Set(s).add(w.id))} onError={setError} />
                   ))}
@@ -195,13 +195,13 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
               )}
 
               {brief.routines.length > 0 && (
-                <Section title="Routines depuis hier soir">
+                <Section title="Routines since last night">
                   {brief.routines.map((r) => (
                     <button key={`${r.key}:${r.at}`} onClick={() => (r.conversationId ? onOpenConversation(r.conversationId) : edit(r.key))} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-hover">
                       <AlarmClock size={16} className="shrink-0 text-faint" />
                       <span className="min-w-0 flex-1 truncate text-[14px]">{r.name}</span>
                       <span className={`flex shrink-0 items-center gap-1 text-[12px] ${r.outcome === "failed" || r.outcome === "missed" ? "text-danger" : "text-muted"}`}>
-                        {r.outcome === "failed" ? "n'a pas abouti" : r.outcome === "missed" ? "manquée" : r.outcome === "quiet" ? "rien à signaler" : <><Check size={13} /> {hourOf(r.at)}</>}
+                        {r.outcome === "failed" ? "didn't go through" : r.outcome === "missed" ? "missed" : r.outcome === "quiet" ? "nothing to report" : <><Check size={13} /> {hourOf(r.at)}</>}
                       </span>
                     </button>
                   ))}
@@ -216,16 +216,16 @@ export function TodayPage({ brief, prefs, onPrefs, onOpenConversation, onOpenApp
               {empty && (
                 <div className="mt-12 flex flex-col items-center px-6 text-center">
                   <Sun size={28} className="text-faint" />
-                  <p className="mt-3 text-[14px] font-medium">Rien qui ait besoin de toi pour l'instant</p>
-                  {brief.checkedAt && <p className="mt-1 text-[13px] text-muted">Dernière vérification à {hourOf(brief.checkedAt)}.</p>}
+                  <p className="mt-3 text-[14px] font-medium">Nothing needs you for now</p>
+                  {brief.checkedAt && <p className="mt-1 text-[13px] text-muted">Last checked at {hourOf(brief.checkedAt)}.</p>}
                 </div>
               )}
 
               <p className="mt-8 px-1 text-center text-[12px] text-faint">
-                Je lis tes nouveaux mails et ton agenda toutes les 30 minutes, sans faire travailler tes agents
-                {brief.mail.some((m) => m.draft) ? " (sauf pour les brouillons)." : "."}{" "}
+                I read your new emails and your calendar every 30 minutes, without making your agents work
+                {brief.mail.some((m) => m.draft) ? " (except for drafts)." : "."}{" "}
                 <button onClick={onOpenSettings} className="font-medium text-muted underline-offset-2 hover:text-text hover:underline">
-                  Régler le brief
+                  Brief settings
                 </button>
               </p>
             </>
@@ -254,25 +254,25 @@ function Offer({ onEnable, onConnect }: { onEnable: () => void; onConnect: () =>
     <div className="mt-6 rounded-2xl border border-border bg-surface p-5">
       <p className="flex items-start gap-2.5 text-[15px] leading-snug font-medium">
         <Sun size={18} className="mt-0.5 shrink-0 text-accent" />
-        Je peux garder un œil sur ton agenda et tes mails, et te préparer chaque matin ce qui a besoin de toi.
+        I can keep an eye on your calendar and emails, and prepare what needs you every morning.
       </p>
       <ul className="mt-3 space-y-1.5 pl-[28px] text-[13px] text-muted">
-        <li>Tes rendez-vous du jour, et ceux qui se chevauchent.</li>
-        <li>Les mails qui te demandent quelque chose, triés sans faire travailler tes agents.</li>
-        <li>Les feux verts et les questions qui t'attendent, ce que tes routines ont fait cette nuit.</li>
-        <li>Ce que tes agents attendent ou ont promis de reprendre, pour que rien ne se perde.</li>
-        {learns && <li>Ce qui revient dans tes conversations, que je retiens la nuit : tu le vois ici, et tu le retires d'un clic.</li>}
-        <li>Une notification à 8 h, seulement s'il y a quelque chose.</li>
+        <li>Today's appointments, and the ones that overlap.</li>
+        <li>Emails that ask you for something, sorted without making your agents work.</li>
+        <li>Go-aheads and questions waiting for you, what your routines did overnight.</li>
+        <li>What your agents are waiting for or promised to pick up, so nothing gets lost.</li>
+        {learns && <li>What keeps coming up in your conversations, which I remember overnight: you see it here, and remove it in one click.</li>}
+        <li>A notification at 8 a.m., only if there's something.</li>
       </ul>
       <div className="mt-4 flex flex-wrap items-center gap-2 pl-[28px]">
         <button onClick={onEnable} className="rounded-full bg-button px-4 py-2 text-[13px] font-medium text-button-text hover:opacity-90">
-          Oui, fais-moi un brief
+          Yes, make me a brief
         </button>
         <button onClick={onConnect} className="rounded-full px-3 py-2 text-[13px] font-medium text-muted hover:bg-hover hover:text-text">
-          Connecter Gmail et Agenda
+          Connect Gmail and Calendar
         </button>
       </div>
-      <p className="mt-3 pl-[28px] text-[12px] text-faint">L'expéditeur, le sujet et le début de tes nouveaux mails passent par le modèle qui les trie. Rien ne part en ton nom.</p>
+      <p className="mt-3 pl-[28px] text-[12px] text-faint">The sender, subject and beginning of your new emails go through the model that sorts them. Nothing goes out on your behalf.</p>
     </div>
   );
 }
@@ -307,7 +307,7 @@ function Line({ line, onOpen }: { line: BriefLine; onOpen: () => void }) {
       </span>
       {line.open && (
         <span className="flex shrink-0 items-center gap-0.5 self-center text-[12px] font-medium text-muted">
-          <span className="phone:hidden">{line.kind === "reconnect" ? "Reconnecter" : line.kind === "question" ? "Répondre" : "Ouvrir"}</span>
+          <span className="phone:hidden">{line.kind === "reconnect" ? "Reconnect" : line.kind === "question" ? "Reply" : "Open"}</span>
           <ChevronRight size={14} />
         </span>
       )}
@@ -322,12 +322,12 @@ function Line({ line, onOpen }: { line: BriefLine; onOpen: () => void }) {
   );
 }
 
-const shortDay = (at: number) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(at);
+const shortDay = (at: number) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(at);
 
 /** « un mail de basikon.io · jusqu'au 30 nov. », ou « le 10 nov. » pour une date dite. */
 function whenOf(w: BriefWait): string {
-  if (w.from) return `un mail de ${w.from}${w.until ? ` · jusqu'au ${shortDay(w.until)}` : ""}`;
-  return w.until ? `le ${shortDay(w.until)}` : "";
+  if (w.from) return `an email from ${w.from}${w.until ? ` · until ${shortDay(w.until)}` : ""}`;
+  return w.until ? `on ${shortDay(w.until)}` : "";
 }
 
 /** Une promesse d'agent restée sans attente, trouvée la nuit : « Le suivre » en fait une attente, dans sa conversation. */
@@ -352,17 +352,17 @@ function PromiseRow({ promise: p, onOpen, onError }: { promise: BriefWait; onOpe
         <span className="text-[14px] font-medium">{p.what}</span>
       </p>
       <p className="mt-0.5 pl-[22px] text-[13px] text-muted">
-        {p.agent} l'a promis{p.title ? ` dans « ${p.title} »` : ""} sans le noter{when ? ` · ${when}` : ""}
+        {p.agent} promised it{p.title ? ` in “${p.title}”` : ""} without noting it{when ? ` · ${when}` : ""}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-[22px]">
         <button onClick={() => void act("follow")} disabled={busy !== null} className="rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50">
-          {busy === "follow" ? "Un instant…" : "Le suivre"}
+          {busy === "follow" ? "One moment…" : "Follow it"}
         </button>
         <button onClick={onOpen} className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text">
-          Voir la conversation
+          Show the conversation
         </button>
         <button onClick={() => void act("decline")} disabled={busy !== null} className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50">
-          Non merci
+          No thanks
         </button>
       </div>
     </div>
@@ -392,7 +392,7 @@ function NightFacts({ learned, onError, onOpenSettings }: { learned: BriefLearne
       <h2 className="mb-2 px-1 section-label">
         <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-1 hover:text-text">
           <ChevronDown size={13} className={`shrink-0 transition-transform ${open ? "" : "-rotate-90"}`} />
-          Appris cette nuit ({learned.length})
+          Learned overnight ({learned.length})
         </button>
       </h2>
       {open && (
@@ -402,27 +402,27 @@ function NightFacts({ learned, onError, onOpenSettings }: { learned: BriefLearne
               <div key={l.id} className="flex items-start gap-3 px-4 py-3">
                 <Moon size={15} className="mt-0.5 shrink-0 text-faint" />
                 <span className={`min-w-0 flex-1 text-[14px] ${l.undone ? "text-faint line-through" : ""}`}>
-                  {l.kind === "corrected" ? `Corrigé : ${l.text}` : l.text}
-                  {l.kind === "corrected" && l.before && <span className={`block text-[12px] ${l.undone ? "" : "text-muted"}`}>avant : {l.before}</span>}
+                  {l.kind === "corrected" ? `Corrected: ${l.text}` : l.text}
+                  {l.kind === "corrected" && l.before && <span className={`block text-[12px] ${l.undone ? "" : "text-muted"}`}>before: {l.before}</span>}
                 </span>
                 {l.undone ? (
-                  <span className="shrink-0 self-center px-2.5 text-[12px] text-faint">{l.kind === "corrected" ? "Annulé" : "Retiré"}</span>
+                  <span className="shrink-0 self-center px-2.5 text-[12px] text-faint">{l.kind === "corrected" ? "Undone" : "Removed"}</span>
                 ) : (
                   <button
                     onClick={() => void undo(l.id)}
                     disabled={busy !== null}
                     className="shrink-0 self-center rounded-full px-2.5 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50"
                   >
-                    {busy === l.id ? "Un instant…" : l.kind === "corrected" ? "Annuler" : "Retirer"}
+                    {busy === l.id ? "One moment…" : l.kind === "corrected" ? "Undo" : "Remove"}
                   </button>
                 )}
               </div>
             ))}
           </div>
           <p className="mt-2 px-1 text-[12px] text-faint">
-            Chaque nuit, je relis tes conversations récentes et je retiens ce qui revient, dans ma mémoire.{" "}
+            Every night, I reread your recent conversations and remember what keeps coming up, in my memory.{" "}
             <button onClick={onOpenSettings} className="font-medium text-muted underline-offset-2 hover:text-text hover:underline">
-              Régler
+              Settings
             </button>
           </p>
         </>
@@ -442,10 +442,10 @@ function BrainNight({ line }: { line: BrainNightLine }) {
         <Brain size={16} className="mt-0.5 shrink-0 text-accent" />
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-medium">{line.text}</span>
-          <span className="mt-0.5 block truncate text-[12px] text-muted">{line.names} · d'après tes mails</span>
+          <span className="mt-0.5 block truncate text-[12px] text-muted">{line.names} · based on your emails</span>
         </span>
         <button onClick={() => openBrainPage(line.ids)} className="flex shrink-0 items-center gap-0.5 self-center text-[12px] font-medium text-muted hover:text-text">
-          Voir <ChevronRight size={14} />
+          Show <ChevronRight size={14} />
         </button>
       </div>
     </section>
@@ -471,18 +471,18 @@ function DueRow({ due: d, onDone, onError }: { due: BriefDue; onDone: () => void
   // surlendemain.
   const at = new Date();
   const tomorrow = new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1).toLocaleDateString("en-CA");
-  const when = d.late ? `en retard, c'était le ${shortDate(d.date)}` : d.date === now ? "aujourd'hui" : d.date === tomorrow ? "demain" : `avant le ${shortDate(d.date)}`;
+  const when = d.late ? `late, was due ${shortDate(d.date)}` : d.date === now ? "today" : d.date === tomorrow ? "tomorrow" : `before ${shortDate(d.date)}`;
   return (
     <div className="flex items-start gap-3 px-4 py-3">
       <Hourglass size={16} className={`mt-0.5 shrink-0 ${d.late ? "text-danger" : "text-accent"}`} />
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-medium">{d.text}</span>
         <span className="mt-0.5 block text-[12px] text-muted">
-          {d.page} · {d.kind === "promise" ? "tu l'as promis" : "on te le doit"} · <span className={d.late ? "text-danger" : ""}>{when}</span>
+          {d.page} · {d.kind === "promise" ? "you promised it" : "owed to you"} · <span className={d.late ? "text-danger" : ""}>{when}</span>
         </span>
       </span>
       <button onClick={() => void done()} disabled={busy} className="flex shrink-0 items-center gap-1 rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50">
-        <Check size={13} /> {busy ? "Un instant…" : "Fait"}
+        <Check size={13} /> {busy ? "One moment…" : "Done"}
       </button>
     </div>
   );
@@ -509,15 +509,15 @@ function OngoingRow({ wait: w, onOpen, onStopped, onError }: { wait: BriefWait; 
         <Hourglass size={16} className="mt-0.5 shrink-0 text-faint" />
         <span className="min-w-0 flex-1">
           <span className="block text-[14px]">{w.what}</span>
-          <span className="mt-0.5 block truncate text-[12px] text-muted">{[w.agent, when, w.title && `« ${w.title} »`].filter(Boolean).join(" · ")}</span>
+          <span className="mt-0.5 block truncate text-[12px] text-muted">{[w.agent, when, w.title && `“${w.title}”`].filter(Boolean).join(" · ")}</span>
         </span>
       </button>
       <button
         onClick={() => void stop()}
         disabled={busy}
         className="touch-target mt-2 shrink-0 rounded-full p-1.5 text-faint hover:bg-surface hover:text-text disabled:opacity-40"
-        aria-label="Ne plus attendre"
-        title="Ne plus attendre"
+        aria-label="Stop waiting"
+        title="Stop waiting"
       >
         <X size={14} />
       </button>
@@ -537,11 +537,11 @@ function Meeting({ meeting: m }: { meeting: BriefMeeting }) {
   return (
     <div className="flex items-start gap-3 px-4 py-3 phone:flex-wrap phone:gap-y-0.5">
       <span className={`w-[112px] shrink-0 text-[13px] whitespace-nowrap tabular-nums phone:w-full ${current ? "font-semibold text-accent" : "text-muted"}`}>
-        {m.allDay ? "Toute la journée" : `${hourOf(m.start)} – ${hourOf(m.end)}`}
+        {m.allDay ? "All day" : `${hourOf(m.start)} – ${hourOf(m.end)}`}
       </span>
       <div className="min-w-0 flex-1">
         <span className="block text-[14px] font-medium">{m.title}</span>
-        {(m.people || m.where) && <span className="mt-0.5 block truncate text-[12px] text-muted">{[m.people && `avec ${m.people}`, m.where].filter(Boolean).join(" · ")}</span>}
+        {(m.people || m.where) && <span className="mt-0.5 block truncate text-[12px] text-muted">{[m.people && `with ${m.people}`, m.where].filter(Boolean).join(" · ")}</span>}
         {prep.length > 0 && (
           <>
             <button
@@ -549,7 +549,7 @@ function Meeting({ meeting: m }: { meeting: BriefMeeting }) {
               aria-expanded={open}
               className="-ml-1 mt-1 flex items-center gap-0.5 rounded-full px-1 py-0.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text"
             >
-              <ChevronRight size={13} className={`transition-transform ${open ? "rotate-90" : ""}`} /> Pour préparer
+              <ChevronRight size={13} className={`transition-transform ${open ? "rotate-90" : ""}`} /> To prepare
             </button>
             {open && (
               <ul className="mt-1 space-y-1 border-l-2 border-border pl-3 text-[13px] leading-snug text-muted">
@@ -563,7 +563,7 @@ function Meeting({ meeting: m }: { meeting: BriefMeeting }) {
       </div>
       {m.join && (
         <a href={m.join} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[12px] font-medium hover:bg-hover">
-          <Video size={13} /> Rejoindre
+          <Video size={13} /> Join
         </a>
       )}
     </div>
@@ -617,7 +617,7 @@ function MailRow({ mail: m, onReplied, onError }: { mail: BriefMail; onReplied: 
             className="-ml-1 mt-1 flex items-center gap-1 rounded-full px-1 py-0.5 text-[12px] font-medium text-accent hover:bg-hover"
           >
             <ChevronRight size={13} className={`transition-transform ${open ? "rotate-90" : ""}`} />
-            <Pencil size={12} /> Brouillon prêt
+            <Pencil size={12} /> Draft ready
           </button>
           {open && (
             <div className="mt-1 border-l-2 border-border pl-3">
@@ -629,20 +629,20 @@ function MailRow({ mail: m, onReplied, onError }: { mail: BriefMail; onReplied: 
                 }}
                 rows={Math.min(12, Math.max(4, text.split("\n").length + 1))}
                 maxLength={5000}
-                aria-label="Brouillon de réponse"
+                aria-label="Reply draft"
                 className={fieldClass("mt-1 resize-y text-[13px] leading-relaxed")}
               />
-              <p className="mt-1 text-[12px] text-faint">Préparé par Orion, rien n'est parti. Change ce que tu veux : l'envoi passera par ton feu vert.</p>
+              <p className="mt-1 text-[12px] text-faint">Prepared by Orion, nothing went out. Change what you want: sending will need your go-ahead.</p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <button
                   onClick={() => void act("draft")}
                   disabled={busy !== null || !text.trim()}
                   className="rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50"
                 >
-                  {busy === "draft" ? "Un instant…" : "Répondre avec ce brouillon"}
+                  {busy === "draft" ? "One moment…" : "Reply with this draft"}
                 </button>
                 <button onClick={() => void act("discard")} disabled={busy !== null} className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50">
-                  {busy === "discard" ? "Un instant…" : "Jeter"}
+                  {busy === "discard" ? "One moment…" : "Discard"}
                 </button>
               </div>
             </div>
@@ -652,16 +652,16 @@ function MailRow({ mail: m, onReplied, onError }: { mail: BriefMail; onReplied: 
       <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-[20px]">
         {!draft && (
           <button onClick={() => void act("reply")} disabled={busy !== null} className="rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50">
-            {busy === "reply" ? "Un instant…" : "Préparer une réponse"}
+            {busy === "reply" ? "One moment…" : "Prepare a reply"}
           </button>
         )}
         {m.link && (
           <a href={m.link} target="_blank" rel="noreferrer" className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text">
-            Ouvrir dans Gmail
+            Open in Gmail
           </a>
         )}
         <button onClick={() => void act("dismiss")} disabled={busy !== null} className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50">
-          Ignorer
+          Ignore
         </button>
       </div>
     </div>

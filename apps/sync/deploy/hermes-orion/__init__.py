@@ -25,19 +25,19 @@ COPY_MAX_AGE_S = 24 * 3600
 SCHEMA = {
     "name": "browser_upload",
     "description": (
-        "Joint un ou plusieurs fichiers à un champ « Choisir un fichier » de la page ouverte dans ton navigateur, par sa "
-        "référence (prise dans browser_snapshot, par exemple @e12). La boîte de dialogue de fichiers du navigateur ne "
-        "s'ouvre pas : c'est le seul moyen d'envoyer un fichier sur un site. Seulement les documents de l'utilisateur "
-        "(leur chemin est dans ta liste de documents) et les fichiers de ton dossier de travail."
+        "Attaches one or more files to a “Choose a file” field of the page open in your browser, by its "
+        "reference (taken from browser_snapshot, for example @e12). The browser's file dialog doesn't "
+        "open: it's the only way to send a file to a site. Only the user's documents "
+        "(their path is in your list of documents) and the files of your working folder."
     ),
     "parameters": {
         "type": "object",
         "properties": {
-            "ref": {"type": "string", "description": "La référence du champ de fichier, par exemple @e12."},
+            "ref": {"type": "string", "description": "The reference of the file field, for example @e12."},
             "paths": {
                 "type": "array",
                 "items": {"type": "string"},
-                "description": "Les chemins absolus des fichiers à joindre.",
+                "description": "The absolute paths of the files to attach.",
             },
         },
         "required": ["ref", "paths"],
@@ -70,13 +70,13 @@ def _copies() -> Path:
 def _prepare(raw: object) -> str:
     """Le chemin que le navigateur lira. ValueError : ce fichier ne peut pas partir."""
     if not isinstance(raw, str) or not raw.startswith("/") or "\0" in raw:
-        raise ValueError(f"« {raw} » : il faut le chemin absolu du fichier.")
+        raise ValueError(f"“{raw}”: the file's absolute path is needed.")
     allowed = _roots("ORION_DOSSIERS_ENVOYABLES")
-    refused = ValueError(f"« {raw} » n'est ni un document de l'utilisateur, ni un fichier de ton dossier de travail.")
+    refused = ValueError(f"“{raw}” is neither a document of the user nor a file of your working folder.")
     try:
         real = Path(raw).resolve(strict=True)
     except (OSError, RuntimeError):
-        raise ValueError(f"« {raw} » n'existe pas.") from None
+        raise ValueError(f"“{raw}” doesn't exist.") from None
     if not _under(real, allowed):
         raise refused
     if not _under(real, _roots("ORION_DOSSIER_TRAVAIL")):
@@ -131,12 +131,12 @@ def _upload(params: dict, task_id: str | None = None, **kwargs) -> str:
     if isinstance(paths, str):
         paths = [paths]
     if not ref or not isinstance(paths, list) or not paths:
-        return json.dumps({"success": False, "error": "Il faut la référence du champ (ref) et au moins un chemin (paths)."})
+        return json.dumps({"success": False, "error": "The field's reference (ref) and at least one path (paths) are needed."})
     if _on_the_mac(task_id):
         return json.dumps({
             "success": False,
-            "error": "Tu navigues dans le navigateur du Mac de l'utilisateur : joindre un fichier ne marche que dans "
-            "le navigateur du serveur. Demande-lui de joindre le fichier lui-même.",
+            "error": "You're browsing in the browser of the user's Mac: attaching a file only works in "
+            "the server's browser. Ask them to attach the file themselves.",
         })
     try:
         files = [_prepare(p) for p in paths]
@@ -148,7 +148,7 @@ def _upload(params: dict, task_id: str | None = None, **kwargs) -> str:
     return browser_tool._guarded_action(
         task_id, "upload", "upload", [element, *files],
         {"uploaded": [Path(p).name for p in paths], "element": element},
-        f"Impossible de joindre le fichier à {element}.",
+        f"Couldn't attach the file to {element}.",
     )
 
 

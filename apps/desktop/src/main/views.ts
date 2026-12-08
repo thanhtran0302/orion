@@ -178,8 +178,8 @@ export function noticeViews(conversationId: string, message: ChatMessage): void 
 /** Un élément changé par l'utilisateur (cocher, retenir, remplir, ajouter). `data: null` : le retirer. */
 export function putItem(viewId: string, id: string, data: Record<string, unknown> | null): void {
   const view = load().views[viewId];
-  if (!view) throw new Error("Cette vue n'existe plus.");
-  if (!/^[\w-]{1,120}$/.test(id)) throw new Error("Élément invalide.");
+  if (!view) throw new Error("This view no longer exists.");
+  if (!/^[\w-]{1,120}$/.test(id)) throw new Error("Invalid item.");
   const at = Date.now();
   if (data === null) {
     const mine = load().items[id];
@@ -189,7 +189,7 @@ export function putItem(viewId: string, id: string, data: Record<string, unknown
     return;
   }
   const clean = JSON.parse(JSON.stringify(data)) as Record<string, unknown>;
-  if (JSON.stringify(clean).length > 40_000) throw new Error("C'est trop long pour cette vue.");
+  if (JSON.stringify(clean).length > 40_000) throw new Error("That's too long for this view.");
   applyChanges([{ kind: "viewItem", id, parent: viewId, data: { ...clean, viewId, by: "user", at }, at }]);
 }
 
@@ -197,7 +197,7 @@ export function putItem(viewId: string, id: string, data: Record<string, unknown
 export function pinView(viewId: string, pinned: boolean): void {
   const s = load();
   const view = s.views[viewId];
-  if (!view) throw new Error("Cette vue n'existe plus.");
+  if (!view) throw new Error("This view no longer exists.");
   const at = Date.now();
   const changes: ViewChange[] = [];
   if (pinned) {
@@ -215,10 +215,10 @@ export function pinView(viewId: string, pinned: boolean): void {
  */
 export function undoView(viewId: string): void {
   const view = load().views[viewId];
-  if (!view) throw new Error("Cette vue n'existe plus.");
+  if (!view) throw new Error("This view no longer exists.");
   // Après la fiche d'ici, même si l'horloge de cet appareil retarde sur celle du serveur.
   const changes = undoChange(viewId, view.parent ?? "", view.data, lookup.items(viewId), Math.max(Date.now(), view.at + 1));
-  if (!changes.length) throw new Error("Il n'y a plus rien à annuler : tu as déjà retouché ce qui avait changé.");
+  if (!changes.length) throw new Error("There's nothing left to undo: you already touched up what had changed.");
   applyChanges(changes);
 }
 
@@ -242,9 +242,9 @@ export function viewNotes(conversation: Conversation): string[] {
     // Il a annulé le dernier changement d'un agent (ticket 27) : l'agent l'apprend, pour ne pas le refaire.
     const undone = (v.data.agentChange?.undoneAt ?? 0) > last;
     if (!changedByUser && !undone) continue;
-    const line = `${undone ? "Il a annulé le dernier changement fait par un agent sur cette vue. " : ""}${describe(v.data, lookup.items(id), true)}`;
+    const line = `${undone ? "They undid the last change an agent made to this view. " : ""}${describe(v.data, lookup.items(id), true)}`;
     if (size + line.length > 4000) break;
-    notes.push(`[Orion] État à jour d'une vue de la conversation, modifiée par l'utilisateur depuis ta dernière réponse. ${line}`);
+    notes.push(`[Orion] Up-to-date state of a view in the conversation, changed by the user since your last reply. ${line}`);
     size += line.length;
   }
   return notes;

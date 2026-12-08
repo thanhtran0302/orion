@@ -92,28 +92,28 @@ export function SkillDetail({ skill, onClose, onUpdate }: { skill: Skill; onClos
 
   return (
     <Modal title={skill.title} subtitle={skill.summary} onClose={onClose} width="max-w-lg">
-      <p className={labelClass}>Qui s'en sert</p>
-      <p className="mt-0.5 text-[12px] text-muted">Il part avec chaque tâche de ces agents, qui le suivent quand la tâche y correspond.</p>
+      <p className={labelClass}>Who uses it</p>
+      <p className="mt-0.5 text-[12px] text-muted">It goes with every task of these agents, who follow it when the task matches.</p>
       <AgentPicker value={holders} onChange={(ids) => void assign(ids)} />
 
-      <p className={labelClass}>Comment il fait</p>
+      <p className={labelClass}>How it works</p>
       {method === null ? (
         !error && (
           <p className="mt-2 flex items-center gap-2 text-[13px] text-muted">
-            <Loader2 size={14} className="animate-spin" /> Lecture de la méthode…
+            <Loader2 size={14} className="animate-spin" /> Reading the method…
           </p>
         )
       ) : (
-        <Method text={method || "_Pas de méthode écrite._"} />
+        <Method text={method || "_No written method._"} />
       )}
-      {skill.origin === "base" && <p className="mt-2 text-[12px] text-faint">Fourni avec ton serveur : il ne se supprime pas, mais tu choisis qui s'en sert.</p>}
-      {skill.origin === "added" && <p className="mt-2 text-[12px] text-faint">Ajouté depuis un catalogue : sa méthode est celle de son auteur.</p>}
+      {skill.origin === "base" && <p className="mt-2 text-[12px] text-faint">Comes with your server: it can't be deleted, but you choose who uses it.</p>}
+      {skill.origin === "added" && <p className="mt-2 text-[12px] text-faint">Added from a catalog: its method is its author's.</p>}
       {skill.update && onUpdate && (
         <div className="mt-3 flex items-center gap-3 rounded-xl bg-accent-soft px-3 py-2.5 text-[13px]">
           <RefreshCw size={15} className="shrink-0 text-accent" />
-          <span className="min-w-0 flex-1">Son auteur en a écrit une nouvelle version.</span>
+          <span className="min-w-0 flex-1">Its author has written a new version.</span>
           <button onClick={onUpdate} className="shrink-0 font-medium text-accent hover:underline">
-            Mettre à jour
+            Update
           </button>
         </div>
       )}
@@ -125,7 +125,7 @@ export function SkillDetail({ skill, onClose, onUpdate }: { skill: Skill; onClos
           <button
             disabled={busy}
             onClick={async () => {
-              if (!window.confirm(`Supprimer « ${skill.title} » ? Plus aucun agent ne s'en servira.`)) return;
+              if (!window.confirm(`Delete “${skill.title}”? No agent will use it anymore.`)) return;
               setBusy(true);
               setError(null);
               try {
@@ -138,28 +138,28 @@ export function SkillDetail({ skill, onClose, onUpdate }: { skill: Skill; onClos
             }}
             className="rounded-full px-3 py-2 text-[13px] font-medium text-danger hover:bg-hover disabled:opacity-50"
           >
-            {busy ? "Suppression…" : "Supprimer"}
+            {busy ? "Deleting…" : "Delete"}
           </button>
         )}
         <button disabled={method === null} onClick={() => setEditing(true)} className="ml-auto rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40">
-          Modifier
+          Edit
         </button>
         <button onClick={onClose} className="send-button rounded-full px-4 py-2 text-[13px] font-medium">
-          Fermer
+          Close
         </button>
       </div>
     </Modal>
   );
 }
 
-const EXAMPLE = `Quand s'en servir : pour prendre un rendez-vous en préfecture.
+const EXAMPLE = `When to use it: to book an appointment at the passport office.
 
-1. Ouvrir le site de la préfecture, rubrique « Prendre rendez-vous ».
-2. Les créneaux s'ouvrent à 8 h : y aller à 8 h pile.
-3. Choisir le motif, puis le premier créneau libre.
+1. Open the passport office's website, “Book an appointment” section.
+2. Slots open at 8 a.m.: be there at 8 sharp.
+3. Pick the reason, then the first free slot.
 
-Pièges : la page se recharge seule, ne pas valider deux fois.
-Vérifier : un mail de confirmation arrive.`;
+Pitfalls: the page reloads by itself, don't confirm twice.
+Check: a confirmation email arrives.`;
 
 /** Écrire un savoir-faire (ou le modifier) : son titre, à quoi il sert, la méthode ; et, s'il est nouveau, qui le reçoit. */
 export function SkillEditor({
@@ -182,30 +182,30 @@ export function SkillEditor({
 
   return (
     <Modal
-      title={initial ? `Modifier « ${initial.title} »` : "Nouveau savoir-faire"}
-      subtitle={initial ? undefined : "Une méthode que tes agents suivront, en étapes simples, pour une tâche qui revient."}
+      title={initial ? `Edit “${initial.title}”` : "New skill"}
+      subtitle={initial ? undefined : "A method your agents will follow, in simple steps, for a recurring task."}
       onClose={onCancel}
       width="max-w-lg"
     >
-      <label className={labelClass} htmlFor="skill-title">Titre</label>
-      <input id="skill-title" value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="Prendre rendez-vous à la préfecture" maxLength={80} className={inputClass} autoFocus />
+      <label className={labelClass} htmlFor="skill-title">Title</label>
+      <input id="skill-title" value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="Book an appointment at the passport office" maxLength={80} className={inputClass} autoFocus />
 
-      <label className={labelClass} htmlFor="skill-summary">À quoi il sert</label>
-      <input id="skill-summary" value={draft.summary} onChange={(e) => set({ summary: e.target.value })} placeholder="Trouve et réserve le premier créneau libre." maxLength={200} className={inputClass} />
+      <label className={labelClass} htmlFor="skill-summary">What it's for</label>
+      <input id="skill-summary" value={draft.summary} onChange={(e) => set({ summary: e.target.value })} placeholder="Finds and books the first free slot." maxLength={200} className={inputClass} />
 
-      <label className={labelClass} htmlFor="skill-method">La méthode</label>
+      <label className={labelClass} htmlFor="skill-method">The method</label>
       {methodEditable ? (
         <>
-          <p className="mt-0.5 text-[12px] text-muted">Quand s'en servir, les étapes, les pièges, et comment vérifier que c'est fait. Jamais de mot de passe.</p>
+          <p className="mt-0.5 text-[12px] text-muted">When to use it, the steps, the pitfalls, and how to check it's done. Never a password.</p>
           <textarea id="skill-method" value={draft.method} onChange={(e) => set({ method: e.target.value })} rows={10} maxLength={20_000} placeholder={EXAMPLE} className={fieldClass("resize-none leading-relaxed")} />
         </>
       ) : (
-        <p className="mt-1 text-[12px] text-muted">Celle de son auteur : elle ne se modifie pas d'ici. Écris plutôt ton propre savoir-faire.</p>
+        <p className="mt-1 text-[12px] text-muted">Its author's: it can't be edited from here. Write your own skill instead.</p>
       )}
 
       {!initial && (
         <>
-          <p className={labelClass}>Qui s'en sert</p>
+          <p className={labelClass}>Who uses it</p>
           <AgentPicker value={holders} onChange={setHolders} />
         </>
       )}
@@ -214,7 +214,7 @@ export function SkillEditor({
 
       <div className="mt-6 flex justify-end gap-2">
         <button onClick={onCancel} className="rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover">
-          Annuler
+          Cancel
         </button>
         <button
           disabled={!ready || saving}
@@ -230,7 +230,7 @@ export function SkillEditor({
           }}
           className="send-button rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40"
         >
-          {saving ? "Enregistrement…" : initial ? "Enregistrer" : "Créer"}
+          {saving ? "Saving…" : initial ? "Save" : "Create"}
         </button>
       </div>
     </Modal>
@@ -243,7 +243,7 @@ function Check_({ preview }: { preview: Pick<SkillPreview, "check" | "warnings">
   if (preview.check === "block")
     return (
       <p className={`${box} bg-danger/10 text-danger`}>
-        <ShieldAlert size={16} className="mt-0.5 shrink-0" /> Ce savoir-faire n'est pas sûr : il ne peut pas être installé.
+        <ShieldAlert size={16} className="mt-0.5 shrink-0" /> This skill isn't safe: it can't be installed.
       </p>
     );
   if (preview.check === "warn")
@@ -251,7 +251,7 @@ function Check_({ preview }: { preview: Pick<SkillPreview, "check" | "warnings">
       <div className={`${box} border border-warn-border bg-warn-bg text-warn-text`}>
         <AlertTriangle size={16} className="mt-0.5 shrink-0" />
         <div>
-          <p className="font-medium">La vérification a relevé des points à lire avant d'installer.</p>
+          <p className="font-medium">The check found points to read before installing.</p>
           {preview.warnings.length > 0 && (
             <ul className="mt-1 list-disc pl-4 text-[12px] text-muted">
               {preview.warnings.map((w) => (
@@ -265,12 +265,12 @@ function Check_({ preview }: { preview: Pick<SkillPreview, "check" | "warnings">
   if (preview.check === "unknown")
     return (
       <p className={`${box} bg-field text-muted`}>
-        <AlertTriangle size={16} className="mt-0.5 shrink-0" /> La vérification n'a pas pu se faire.
+        <AlertTriangle size={16} className="mt-0.5 shrink-0" /> The check couldn't run.
       </p>
     );
   return (
     <p className={`${box} bg-ok/10 text-ok`}>
-      <ShieldCheck size={16} className="mt-0.5 shrink-0" /> Vérifié : rien à signaler.
+      <ShieldCheck size={16} className="mt-0.5 shrink-0" /> Checked: nothing to report.
     </p>
   );
 }
@@ -295,12 +295,12 @@ export function HubPreview({ item, onClose, onInstalled }: { item: HubSkill; onC
   return (
     <Modal title={readableName(item.name)} subtitle={item.summary || undefined} onClose={installing ? undefined : onClose} width="max-w-lg">
       <p className="mt-2 text-[12px] text-faint">
-        {sourceLabel(item.source, item.official)} · écrit en anglais par son auteur ; une fois installé, Orion lui donne un titre en français.
+        {sourceLabel(item.source, item.official)} · written by its author; once installed, Orion gives it a title in your language.
       </p>
 
       {!preview && !error && (
         <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> Vérification en cours…
+          <Loader2 size={14} className="animate-spin" /> Checking…
         </p>
       )}
 
@@ -310,28 +310,28 @@ export function HubPreview({ item, onClose, onInstalled }: { item: HubSkill; onC
           {preview.hasCode && (
             <p className="mt-2 flex items-start gap-2.5 rounded-xl border border-warn-border bg-warn-bg text-warn-text px-3 py-2.5 text-[13px]">
               <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-              Il s'appuie sur des programmes que tes agents ne peuvent pas lancer : seule sa méthode écrite leur servira, et il risque de mal marcher.
+              It relies on programs your agents can't run: only its written method will help them, and it may not work well.
             </p>
           )}
 
           <button onClick={() => setShowMethod((v) => !v)} className="mt-4 text-[13px] font-medium text-accent hover:underline">
-            {showMethod ? "Masquer la méthode" : "Voir la méthode"}
+            {showMethod ? "Hide the method" : "Show the method"}
           </button>
-          {showMethod && <Method text={preview.method || "_Pas de méthode écrite._"} />}
+          {showMethod && <Method text={preview.method || "_No written method._"} />}
 
           {item.installed ? (
             <p className="mt-4 flex items-center gap-2 text-[13px] text-ok">
-              <CheckCircle2 size={14} /> Déjà dans ta bibliothèque.
+              <CheckCircle2 size={14} /> Already in your library.
             </p>
           ) : (
             preview.check !== "block" && (
               <>
-                <p className={labelClass}>Qui s'en servira</p>
+                <p className={labelClass}>Who will use it</p>
                 <AgentPicker value={holders} onChange={setHolders} disabled={installing} />
                 {needsAgreement && (
                   <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[13px]">
                     <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5" disabled={installing} />
-                    J'ai lu ce qui précède : je l'installe quand même.
+                    I've read the above: install it anyway.
                   </label>
                 )}
               </>
@@ -344,7 +344,7 @@ export function HubPreview({ item, onClose, onInstalled }: { item: HubSkill; onC
 
       <div className="mt-6 flex justify-end gap-2">
         <button disabled={installing} onClick={onClose} className="rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40">
-          {item.installed ? "Fermer" : "Annuler"}
+          {item.installed ? "Close" : "Cancel"}
         </button>
         {!item.installed && (
           <button
@@ -363,7 +363,7 @@ export function HubPreview({ item, onClose, onInstalled }: { item: HubSkill; onC
             className="send-button flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40"
           >
             {installing && <Loader2 size={14} className="animate-spin" />}
-            {installing ? "Installation… (jusqu'à une minute)" : "Installer"}
+            {installing ? "Installing… (up to a minute)" : "Install"}
           </button>
         )}
       </div>
@@ -391,13 +391,13 @@ export function SkillUpdates({ onClose, onDone }: { onClose: () => void; onDone:
   const several = (updates?.length ?? 0) > 1;
 
   return (
-    <Modal title={several ? "Mises à jour disponibles" : "Mise à jour disponible"} subtitle="Une nouvelle version, écrite par l'auteur du savoir-faire." onClose={updating ? undefined : onClose} width="max-w-lg">
+    <Modal title={several ? "Updates available" : "Update available"} subtitle="A new version, written by the skill's author." onClose={updating ? undefined : onClose} width="max-w-lg">
       {!updates && !error && (
         <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> Vérification des nouvelles versions…
+          <Loader2 size={14} className="animate-spin" /> Checking for new versions…
         </p>
       )}
-      {updates?.length === 0 && <p className="mt-4 text-[13px] text-muted">Tes savoir-faire sont à jour.</p>}
+      {updates?.length === 0 && <p className="mt-4 text-[13px] text-muted">Your skills are up to date.</p>}
       {updates?.map((u) => (
         <section key={u.name} className="mt-4">
           <p className="text-[14px] font-medium">{u.title}</p>
@@ -405,17 +405,17 @@ export function SkillUpdates({ onClose, onDone }: { onClose: () => void; onDone:
           {u.hasCode && (
             <p className="mt-2 flex items-start gap-2.5 rounded-xl border border-warn-border bg-warn-bg px-3 py-2.5 text-[13px] text-warn-text">
               <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-              Il s'appuie sur des programmes que tes agents ne peuvent pas lancer : seule sa méthode écrite leur servira.
+              It relies on programs your agents can't run: only its written method will help them.
             </p>
           )}
         </section>
       ))}
-      {several && !blocked && <p className="mt-4 text-[12px] text-faint">Ton serveur les met toutes à jour ensemble.</p>}
-      {blocked && <p className="mt-4 text-[13px] text-danger">Rien ne peut être mis à jour tant que « {blocked.title} » est là : supprime-le pour mettre à jour les autres.</p>}
+      {several && !blocked && <p className="mt-4 text-[12px] text-faint">Your server updates them all together.</p>}
+      {blocked && <p className="mt-4 text-[13px] text-danger">Nothing can be updated while “{blocked.title}” is there: delete it to update the others.</p>}
       {updates && updates.length > 0 && !blocked && needsAgreement && (
         <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[13px]">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5" disabled={updating} />
-          J'ai lu ce qui précède : je mets à jour quand même.
+          I've read the above: update anyway.
         </label>
       )}
 
@@ -423,7 +423,7 @@ export function SkillUpdates({ onClose, onDone }: { onClose: () => void; onDone:
 
       <div className="mt-6 flex justify-end gap-2">
         <button disabled={updating} onClick={onClose} className="rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40">
-          {updates?.length === 0 ? "Fermer" : "Plus tard"}
+          {updates?.length === 0 ? "Close" : "Later"}
         </button>
         {updates && updates.length > 0 && (
           <button
@@ -442,7 +442,7 @@ export function SkillUpdates({ onClose, onDone }: { onClose: () => void; onDone:
             className="send-button flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40"
           >
             {updating && <Loader2 size={14} className="animate-spin" />}
-            {updating ? "Mise à jour… (quelques minutes au plus)" : several ? `Tout mettre à jour (${updates.length})` : "Mettre à jour"}
+            {updating ? "Updating… (a few minutes at most)" : several ? `Update all (${updates.length})` : "Update"}
           </button>
         )}
       </div>
@@ -464,14 +464,14 @@ export function SkillChooser({ list, value, onChange, name }: { list: Skill[]; v
   return (
     <>
       <p className="mt-4 text-[12px] leading-relaxed text-muted">
-        Les méthodes que {name} suit quand une tâche y correspond. Pour en ajouter à la bibliothèque ou écrire les tiennes : « Savoir-faire », dans le menu en bas à gauche.
+        The methods {name} follows when a task matches. To add some to the library or write your own: “Skills”, in the menu at the bottom left.
       </p>
       {list.length === 0 ? (
-        <p className="mt-4 text-center text-[13px] text-muted">La bibliothèque est vide pour l'instant.</p>
+        <p className="mt-4 text-center text-[13px] text-muted">The library is empty for now.</p>
       ) : (
         <>
           {list.length >= 8 && (
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher un savoir-faire" className={inputClass} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search skills" className={inputClass} />
           )}
           <div className="mt-3 max-h-80 divide-y divide-border overflow-y-auto rounded-xl border border-border">
             {shown.map((s) => (
@@ -483,9 +483,9 @@ export function SkillChooser({ list, value, onChange, name }: { list: Skill[]; v
                 </span>
               </label>
             ))}
-            {shown.length === 0 && <p className="px-3 py-4 text-center text-[13px] text-muted">Aucun savoir-faire ne correspond.</p>}
+            {shown.length === 0 && <p className="px-3 py-4 text-center text-[13px] text-muted">No matching skills.</p>}
           </div>
-          <p className="mt-2 text-[12px] text-faint">{value.length === 0 ? "Aucun pour l'instant." : `${value.length} savoir-faire.`}</p>
+          <p className="mt-2 text-[12px] text-faint">{value.length === 0 ? "None yet." : `${value.length} skill${value.length === 1 ? "" : "s"}.`}</p>
         </>
       )}
     </>

@@ -35,12 +35,12 @@ export function openWaitsOf(messages: readonly Pick<ChatMessage, "id" | "agentId
 
 /** « 1 attente en cours », « 2 attentes en cours ». */
 export function waitsCount(n: number): string {
-  return `${n} ${n > 1 ? "attentes" : "attente"} en cours`;
+  return `${n} ${n === 1 ? "wait" : "waits"} ongoing`;
 }
 
 /** La pastille repliée : « J'attends : la réponse d'Hexa » pour une seule, « 2 attentes en cours » au-delà. */
 export function waitsLabel(waits: readonly { what: string }[]): string {
-  return waits.length === 1 ? `J'attends : ${waits[0].what}` : waitsCount(waits.length);
+  return waits.length === 1 ? `Waiting for: ${waits[0].what}` : waitsCount(waits.length);
 }
 
 const startOfDay = (at: number) => {
@@ -51,7 +51,7 @@ const startOfDay = (at: number) => {
 /** « depuis aujourd'hui », « depuis hier », « depuis 3 jours » : depuis la réponse qui l'a posée. */
 export function waitingSince(since: number, now = Date.now()): string {
   const days = Math.max(0, Math.round((startOfDay(now) - startOfDay(since)) / 86_400_000));
-  return days === 0 ? "depuis aujourd'hui" : days === 1 ? "depuis hier" : `depuis ${days} jours`;
+  return days === 0 ? "since today" : days === 1 ? "since yesterday" : `for ${days} days`;
 }
 
 /**
@@ -60,7 +60,7 @@ export function waitingSince(since: number, now = Date.now()): string {
  * groupe, où plusieurs agents peuvent attendre.
  */
 export function waitDetail(w: Pick<OpenWait, "from" | "until" | "since">, now = Date.now(), agent?: string): string {
-  const day = new Date(w.until).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-  const when = w.from ? `un mail de ${w.from.replace(/^@/, "")} · jusqu'au ${day}` : `le ${day} à ${new Date(w.until).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+  const day = new Date(w.until).toLocaleDateString("en-US", { day: "numeric", month: "short" });
+  const when = w.from ? `an email from ${w.from.replace(/^@/, "")} · until ${day}` : `on ${day} at ${new Date(w.until).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
   return [agent, when, waitingSince(w.since, now)].filter(Boolean).join(" · ");
 }

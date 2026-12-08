@@ -21,7 +21,7 @@ import { offsetAt, zoneOf } from "./routines.ts";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 14;
 const KEEP_MS = 2 * 60_000;
-const THOUGHT = "Orion Sync : la vue Agenda d'Orion montre les rendez-vous déjà pris autour des créneaux proposés.";
+const THOUGHT = "Orion Sync: Orion's Calendar view shows the meetings already booked around the proposed slots.";
 
 export type WeekEvent = { start: string; end?: string; title: string; where?: string; people?: string; allDay: boolean; account: string };
 export type Week = { events: WeekEvent[]; zone: string; calendars: number; trouble: string[] };
@@ -63,8 +63,8 @@ const kept = new Map<string, { week: Week; at: number }>();
 
 /** `GET /agenda/week` : les rendez-vous de tous les agendas Google connectés, du jour `from` au jour `to` compris. */
 export async function agendaWeek(from: unknown, to: unknown): Promise<Week> {
-  if (typeof from !== "string" || typeof to !== "string" || !DAY.test(from) || !DAY.test(to) || to < from) throw new HttpError(400, "Choisis des jours dans l'ordre.");
-  if (shiftDay(from, MAX_DAYS - 1) < to) throw new HttpError(400, `${MAX_DAYS} jours au plus.`);
+  if (typeof from !== "string" || typeof to !== "string" || !DAY.test(from) || !DAY.test(to) || to < from) throw new HttpError(400, "Choose days in order.");
+  if (shiftDay(from, MAX_DAYS - 1) < to) throw new HttpError(400, `${MAX_DAYS} days at most.`);
   const now = Date.now();
   const key = `${from}|${to}`;
   const known = kept.get(key);
@@ -75,8 +75,8 @@ export async function agendaWeek(from: unknown, to: unknown): Promise<Week> {
   try {
     accounts = (await connectedAccounts()).filter((a) => a.toolkit === "googlecalendar");
   } catch (e) {
-    console.error("Vue Agenda :", (e as Error).message);
-    throw new HttpError(502, "Les applications ne répondent pas pour le moment. Réessaie dans un instant.", "apps");
+    console.error("Calendar view:", (e as Error).message);
+    throw new HttpError(502, "The apps aren't responding right now. Try again in a moment.", "apps");
   }
   const offsetOf = (d: string) => offsetAt(`${d}T00:00`, zone);
   const meetings: Meeting[] = [];
@@ -85,7 +85,7 @@ export async function agendaWeek(from: unknown, to: unknown): Promise<Week> {
     try {
       meetings.push(...(await meetingsBetween(account.name, wallTime(from, "00:00", zone), wallTime(shiftDay(to, 1), "00:00", zone), zone, offsetOf, 250, THOUGHT)));
     } catch (e) {
-      console.error("Vue Agenda :", (e as Error).message);
+      console.error("Calendar view:", (e as Error).message);
       trouble.push(account.name);
     }
   }

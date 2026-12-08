@@ -164,14 +164,14 @@ describe("les vues : ce que l'agent apprend et ce qu'on entend", () => {
     const id = viewId("c1", "l");
     const [pain] = s.lookup.items(id);
     s.apply([{ kind: "viewItem", id: pain.id, parent: id, data: { ...pain.data, done: true, by: "user", at: 2000 }, at: 2000 }]);
-    assert.equal(describeView(s.views.get(id)!.data, s.lookup.items(id), true), "Liste « Courses » (key l) : faites : Pain ; à faire : Lait (2026-11-08).");
+    assert.equal(describeView(s.views.get(id)!.data, s.lookup.items(id), true), "List “Courses” (key l): done: Pain; to do: Lait (2026-11-08).");
   });
 
   it("chaque vue a sa phrase, sans adresse ni numéro", () => {
-    assert.equal(spokenView("orion-list", JSON.stringify({ key: "a", title: "Courses", items: ["Pain", "Lait"] })), "Une liste : Courses, 2 choses : Pain, Lait.");
-    assert.equal(spokenView("orion-agenda", JSON.stringify({ key: "d", proposals: [{ start: "2026-11-13T14:00" }] })), "Je te propose 1 créneau : vendredi 13 novembre à 14 heures.");
-    assert.equal(spokenView("orion-person", JSON.stringify({ key: "p", name: "Jean-Pierre", phones: ["0612345678"], relation: "ton propriétaire" })), "La fiche de Jean-Pierre, ton propriétaire.");
-    assert.match(spokenView("orion-mail", JSON.stringify({ key: "m", mails: [{ from: "Free <factures@free.fr>", subject: "Votre facture" }] })), /^1 mail : Free, Votre facture\.$/);
+    assert.equal(spokenView("orion-list", JSON.stringify({ key: "a", title: "Courses", items: ["Pain", "Lait"] })), "A list: Courses, 2 items: Pain, Lait.");
+    assert.equal(spokenView("orion-agenda", JSON.stringify({ key: "d", proposals: [{ start: "2026-11-13T14:00" }] })), "I suggest 1 slot: Friday, November 13 at 2 PM.");
+    assert.equal(spokenView("orion-person", JSON.stringify({ key: "p", name: "Jean-Pierre", phones: ["0612345678"], relation: "ton propriétaire" })), "Jean-Pierre's card, ton propriétaire.");
+    assert.match(spokenView("orion-mail", JSON.stringify({ key: "m", mails: [{ from: "Free <factures@free.fr>", subject: "Votre facture" }] })), /^1 email: Free, Votre facture\./);
   });
 });
 
@@ -207,10 +207,10 @@ describe("les vues : le dernier changement de l'agent, surligné puis annulé (t
     assert.equal(kindOf("Crème solaire"), "removed");
     assert.equal(kindOf("Chargeurs USB-C"), "changed");
     assert.equal(kindOf("Lunettes"), undefined, "une chose à laquelle l'agent n'a pas touché n'est pas surlignée");
-    assert.equal(changeText(state), "1 ajoutée, 1 cochée, 1 modifiée, 1 retirée");
-    assert.equal(changeLabel("added", "Orion"), "Ajouté par Orion");
-    assert.equal(ofName("Orion"), "d'Orion");
-    assert.equal(ofName("Jules"), "de Jules");
+    assert.equal(changeText(state), "1 added, 1 checked, 1 changed, 1 removed");
+    assert.equal(changeLabel("added", "Orion"), "Added by Orion");
+    assert.equal(ofName("Orion"), "Orion's");
+    assert.equal(ofName("Jules"), "Jules'");
   });
 
   it("annuler ramène la liste d'avant, par un changement daté de maintenant, une seule fois", () => {

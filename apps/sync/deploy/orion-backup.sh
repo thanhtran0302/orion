@@ -26,7 +26,7 @@ fi
 mv "$file.part" "$file"
 
 find "$DIR" -name 'orion-*.dump' -mtime +"$KEEP_DAYS" -delete
-echo "Sauvegarde : $file ($(du -h "$file" | cut -f1))"
+echo "Backup: $file ($(du -h "$file" | cut -f1))"
 
 if [ -n "${DOCUMENTS_DIR:-}" ] && [ -d "$DOCUMENTS_DIR" ]; then
   copy="$DIR/documents-$(date +%F-%H%M)"
@@ -37,7 +37,7 @@ if [ -n "${DOCUMENTS_DIR:-}" ] && [ -d "$DOCUMENTS_DIR" ]; then
   # rsync a recopié la date du dossier d'origine : celle de la copie sert à la garder 14 jours.
   touch "$copy"
   find "$DIR" -maxdepth 1 -name 'documents-*' -type d -mtime +"$KEEP_DAYS" -exec rm -rf {} +
-  echo "Documents : $copy ($(du -sh "$copy" | cut -f1))"
+  echo "Documents: $copy ($(du -sh "$copy" | cut -f1))"
 fi
 
 # Après la base et les documents : la sauvegarde est complète.

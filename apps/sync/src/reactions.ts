@@ -40,8 +40,8 @@ export function reactionNote(history: Reacted[], memberId: string): string {
     .sort((a, b) => a.r.at - b.r.at)
     .slice(-NOTE_MAX);
   if (items.length === 0) return "";
-  const parts = items.map(({ m, r }) => `${r.emoji} à « ${excerpt(m.text) || "ta réponse"} »`);
-  return `(Depuis ta dernière réponse, l'utilisateur a réagi sans rien écrire : ${parts.join(" ; ")}. Inutile d'y répondre.)`;
+  const parts = items.map(({ m, r }) => `${r.emoji} to “${excerpt(m.text) || "your reply"}”`);
+  return `(Since your last reply, the user reacted without writing anything: ${parts.join("; ")}. No need to answer it.)`;
 }
 
 /** Un message auquel un agent a réagi au lieu de répondre : ce qu'en lit le membre qui le reçoit ensuite. */
@@ -49,7 +49,7 @@ export function autoReactionNote(message: Reacted, memberId: string): string {
   if (message.role !== "user") return "";
   const r = message.reactions?.find((x) => x.from === "agent" && x.auto);
   if (!r) return "";
-  return `(Il n'appelait pas de réponse : ${r.agentId === memberId ? "tu y as réagi" : "il a eu"} ${r.emoji}. N'y reviens pas.)`;
+  return `(It didn't call for an answer: ${r.agentId === memberId ? "you reacted to it with" : "it got"} ${r.emoji}. Don't come back to it.)`;
 }
 
 /** La réaction d'un agent à un message qui n'appelle pas de réponse : l'emoji envoyé seul s'il en est une, sinon 👍. */

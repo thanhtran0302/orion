@@ -21,24 +21,24 @@ useLessonsDeps({ serialize: (task) => task(), broadcast: () => {} });
 const started = Date.now();
 if (process.argv.includes("--lessons")) {
   const lessons = await dreamLessons();
-  console.log(`${lessons.length} leçon(s), en ${Math.round((Date.now() - started) / 1000)} s :`);
-  for (const l of lessons) console.log(`\n- ${l.rule} (agent ${l.agentId}, conversation ${l.conversationId})\n  Après : ${l.mistake} ${l.why}`);
+  console.log(`${lessons.length} lesson(s), in ${Math.round((Date.now() - started) / 1000)} s:`);
+  for (const l of lessons) console.log(`\n- ${l.rule} (agent ${l.agentId}, conversation ${l.conversationId})\n  After: ${l.mistake} ${l.why}`);
   if (save) {
     await saveProposals(lessons);
-    console.log("\nProposées dans la page Aujourd'hui et la fiche des agents.");
+    console.log("\nSuggested on the Today page and on the agents' cards.");
   }
   await close();
   process.exit(0);
 }
 const ideas = await dream();
-console.log(`${ideas.length} idée(s), en ${Math.round((Date.now() - started) / 1000)} s :`);
+console.log(`${ideas.length} idea(s), in ${Math.round((Date.now() - started) / 1000)} s:`);
 for (const i of ideas) {
-  console.log(`\n- ${i.name} (${i.schedule.expr}, avec ${i.agentName ?? "le groupe"} ; vu dans ${i.seen.messages} messages, ${i.seen.days} jours)`);
+  console.log(`\n- ${i.name} (${i.schedule.expr}, with ${i.agentName ?? "the group"}; seen in ${i.seen.messages} messages, ${i.seen.days} days)`);
   console.log(`  ${i.why}`);
-  console.log(`  Consigne : ${i.prompt}`);
+  console.log(`  Instructions: ${i.prompt}`);
 }
 if (save) {
   await saveIdeas(ideas);
-  console.log("\nProposées dans la page Routines.");
+  console.log("\nSuggested on the Routines page.");
 }
 await close();

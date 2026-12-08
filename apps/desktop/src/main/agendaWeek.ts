@@ -16,7 +16,7 @@ export function agendaWeekAvailable(): boolean {
 
 /** Les rendez-vous déjà pris du jour `from` au jour `to` (compris), à l'heure de l'utilisateur. */
 export async function readAgendaWeek(from: string, to: string): Promise<AgendaWeekResult> {
-  if (!agendaWeekAvailable()) return { ok: false, error: "Ton serveur doit être mis à jour pour ça." };
+  if (!agendaWeekAvailable()) return { ok: false, error: "Your server needs to be updated for this." };
   const key = `${from}|${to}`;
   const known = kept.get(key);
   if (known && Date.now() - known.at < KEEP_MS) return known.result;
@@ -24,10 +24,10 @@ export async function readAgendaWeek(from: string, to: string): Promise<AgendaWe
   try {
     res = await fetchService(`/agenda/week?${new URLSearchParams({ from, to })}`, { signal: AbortSignal.timeout(60_000) });
   } catch {
-    return { ok: false, error: "Ton serveur ne répond pas. Vérifie ta connexion à Internet." };
+    return { ok: false, error: "Your server isn't responding. Check your internet connection." };
   }
   const data = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-  if (!res.ok || !data) return { ok: false, error: data?.error?.message ?? "Ton agenda ne se lit pas pour le moment." };
+  if (!res.ok || !data) return { ok: false, error: data?.error?.message ?? "Your calendar can't be read right now." };
   const result = { ok: true as const, value: agendaWeekOf(data) };
   for (const [k, v] of kept) if (Date.now() - v.at > KEEP_MS) kept.delete(k);
   kept.set(key, { result, at: Date.now() });

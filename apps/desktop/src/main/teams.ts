@@ -56,7 +56,7 @@ export function previewTeam(source: unknown): TeamPreview | { error: string } {
   let team: TeamFile;
   if (kind === "gallery") {
     const builtin = typeof id === "string" ? teamById(id) : undefined;
-    if (!builtin) throw new Error("Cette équipe n'existe plus.");
+    if (!builtin) throw new Error("This team no longer exists.");
     team = teamFileOf(builtin);
   } else if (kind === "file" && typeof text === "string") {
     try {
@@ -65,7 +65,7 @@ export function previewTeam(source: unknown): TeamPreview | { error: string } {
       if (e instanceof TeamFileError) return { error: e.message };
       throw e;
     }
-  } else throw new Error("Choisis une équipe ou un fichier.");
+  } else throw new Error("Choose a team or a file.");
   const imported = kind === "file";
   const previewId = randomUUID();
   previews.set(previewId, { team, imported, at: now });
@@ -74,7 +74,7 @@ export function previewTeam(source: unknown): TeamPreview | { error: string } {
 
 export async function installTeam(previewId: string): Promise<TeamInstall> {
   const preview = previews.get(previewId);
-  if (!preview || Date.now() - preview.at > PREVIEW_MS) throw new Error("Cet aperçu a expiré : rouvre l'équipe pour l'installer.");
+  if (!preview || Date.now() - preview.at > PREVIEW_MS) throw new Error("This preview has expired: reopen the team to install it.");
   previews.delete(previewId);
   return installTeamFile(preview.team, preview.imported, deps);
 }
@@ -98,11 +98,11 @@ function keysOf(agents: Agent[], teamId: string | undefined): Map<string, string
 /** L'équipe d'un groupe, avant les retraits : ses agents (sans Orion), le groupe, les routines de ses membres. */
 function teamOfGroup(groupId: string): { team: TeamFile; suggested: TeamFile["apps"] } {
   const group = getConversation(groupId);
-  if (!group || group.kind !== "group") throw new Error("Ce groupe n'existe plus.");
+  if (!group || group.kind !== "group") throw new Error("This group no longer exists.");
   const members = group.agentIds.map((id) => getAgent(id)).filter((a): a is Agent => Boolean(a));
   const agents = members.filter((a) => !a.master);
-  if (agents.length === 0) throw new Error("Ce groupe n'a pas d'autre agent qu'Orion : il n'y a pas d'équipe à partager.");
-  if (agents.length > 8) throw new Error("Une équipe partagée a 8 agents au plus : retire des membres du groupe d'abord.");
+  if (agents.length === 0) throw new Error("This group has no agent other than Orion: there's no team to share.");
+  if (agents.length > 8) throw new Error("A shared team has at most 8 agents: remove members from the group first.");
   const origin = group.template;
   const builtin = origin ? teamById(origin.id) : undefined;
   const keys = keysOf(agents, origin?.id);
@@ -125,8 +125,8 @@ function teamOfGroup(groupId: string): { team: TeamFile; suggested: TeamFile["ap
   }
 
   // La description : celle de l'équipe de la galerie, sinon qui fait quoi.
-  const roles = agents.filter((a) => a.role).map((a) => `- **${a.name}** : ${a.role}`);
-  const description = builtin?.description ?? [`Écris dans le groupe « ${group.title} » : le bon agent te répond.`, roles.join("\n")].filter(Boolean).join("\n\n");
+  const roles = agents.filter((a) => a.role).map((a) => `- **${a.name}**: ${a.role}`);
+  const description = builtin?.description ?? [`Write in the group “${group.title}”: the right agent answers you.`, roles.join("\n")].filter(Boolean).join("\n\n");
   const team: TeamFile = {
     format: TEAM_FORMAT,
     version: TEAM_VERSION,
@@ -162,7 +162,7 @@ export async function exportTeam(groupId: string, choices: TeamExportChoices): P
   try {
     parseTeamFile(text);
   } catch (e) {
-    throw new Error(`Le fichier n'a pas pu être préparé : ${(e as Error).message}`);
+    throw new Error(`The file couldn't be prepared: ${(e as Error).message}`);
   }
   return { saved: await saveDownload(teamFileName(team.name), new TextEncoder().encode(text)) };
 }

@@ -72,7 +72,7 @@ export type BandView = BandPage & {
 };
 
 export function bandView(input: BandInput, now: number): BandView {
-  const name = input.browser ?? "ton navigateur";
+  const name = input.browser ?? "your browser";
   const last = input.last;
   const age = last ? Math.max(0, now - last.at) : Infinity;
   const held = input.enabled && input.userControl;
@@ -86,19 +86,19 @@ export function bandView(input: BandInput, now: number): BandView {
   let title: string;
   let status: string;
   if (held) {
-    title = "Tu as la main";
-    status = `Tu as la main dans ${name}`;
+    title = "You have control";
+    status = `You have control in ${name}`;
   } else if (working && input.waitingAllow) {
-    title = `Autorise Orion dans ${name}`;
+    title = `Allow Orion in ${name}`;
     status = title;
   } else if (last && (working || running)) {
-    title = `${last.agent} utilise ${name}`;
+    title = `${last.agent} is using ${name}`;
     status = site ? `${title} · ${site}` : title;
   } else if (last) {
-    title = `${last.agent} a utilisé ${name}`;
+    title = `${last.agent} used ${name}`;
     status = `${title} · ${ago(age)}`;
   } else {
-    title = `Tes agents utilisent ${name}`;
+    title = `Your agents are using ${name}`;
     status = title;
   }
 
@@ -121,5 +121,5 @@ export function bandView(input: BandInput, now: number): BandView {
 
 function ago(ms: number): string {
   const minutes = Math.floor(ms / 60_000);
-  return minutes < 1 ? "à l'instant" : `il y a ${minutes} min`;
+  return minutes < 1 ? "just now" : `${minutes} min ago`;
 }

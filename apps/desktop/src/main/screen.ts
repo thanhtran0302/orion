@@ -18,7 +18,7 @@ export function screenState(viewer?: string): Promise<ScreenState> {
 
 export async function watchScreen(viewer?: string): Promise<ScreenWatch> {
   const base = serviceUrl();
-  if (!base) throw new Error("Serveur non configuré.");
+  if (!base) throw new Error("Server not configured.");
   const watched = await callService<{ ticket: string; path: string; viewer: string; state: ScreenState }>("/screen/watch", { viewer });
   const stream = new URL(base + watched.path);
   stream.protocol = stream.protocol === "http:" ? "ws:" : "wss:";

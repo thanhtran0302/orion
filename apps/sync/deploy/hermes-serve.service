@@ -3,7 +3,7 @@
 # Il écoute seulement sur la machine (127.0.0.1:9119) : orion-sync lui demande les tickets d'écran,
 # et nginx ne publie que le flux d'écran (/orion/screen/rfb), protégé par ces tickets.
 [Unit]
-Description=Hermes : serveur local pour l'écran des agents (Orion)
+Description=Hermes: local server for the agents' screen (Orion)
 After=network-online.target hermes-gateway.service
 
 [Service]

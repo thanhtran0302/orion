@@ -114,7 +114,7 @@ function Card({ icon, title, children }: { icon: ReactNode; title: string; child
 
 function Pending({ label }: { label: string }) {
   return (
-    <Card icon={<Sparkles size={13} />} title="Proposition d'Orion">
+    <Card icon={<Sparkles size={13} />} title="Orion's suggestion">
       <p className="mt-2 flex items-center gap-2 text-[13px] text-muted">
         <Loader2 size={14} className="animate-spin" /> {label}
       </p>
@@ -127,7 +127,7 @@ function AgentProposal({ json }: { json: string }) {
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState("");
   const raw = parse<Partial<AgentInput>>(json);
-  if (!raw?.name) return <Pending label="Orion prépare un agent…" />;
+  if (!raw?.name) return <Pending label="Orion is preparing an agent…" />;
 
   const color: AgentColor = AGENT_COLORS.includes(raw.color as AgentColor) ? (raw.color as AgentColor) : "blue";
   const input: AgentInput = { name: raw.name, role: raw.role ?? "", instructions: raw.instructions ?? "", color };
@@ -135,7 +135,7 @@ function AgentProposal({ json }: { json: string }) {
   const preview: Agent = existing ?? { id: "preview", createdAt: 0, updatedAt: 0, ...input };
 
   return (
-    <Card icon={<Sparkles size={13} />} title="Nouvel agent proposé">
+    <Card icon={<Sparkles size={13} />} title="New agent suggested">
       <div className="mt-3 flex items-start gap-3">
         <AgentAvatar agent={preview} size={40} />
         <div className="min-w-0 flex-1">
@@ -147,7 +147,7 @@ function AgentProposal({ json }: { json: string }) {
       <div className="mt-3 flex items-center gap-2">
         {existing ? (
           <span className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-            <Check size={14} /> {input.name} fait partie de tes agents
+            <Check size={14} /> {input.name} is one of your agents
           </span>
         ) : (
           <button
@@ -164,7 +164,7 @@ function AgentProposal({ json }: { json: string }) {
             }}
             className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50"
           >
-            Créer {input.name}
+            Create {input.name}
           </button>
         )}
         {state === "error" && <span className="text-[13px] text-danger">{error}</span>}
@@ -189,29 +189,29 @@ function SkillProposal({ json }: { json: string }) {
   const [showMethod, setShowMethod] = useState(false);
   const [state, setState] = useState<"idle" | "saving" | "done" | "error">("idle");
   const [error, setError] = useState("");
-  if (!raw?.title || !raw.summary || !raw.method) return <Pending label="L'agent écrit un savoir-faire…" />;
+  if (!raw?.title || !raw.summary || !raw.method) return <Pending label="The agent is writing a skill…" />;
 
   const draft: SkillDraft = { title: raw.title, summary: raw.summary, method: raw.method };
   const ids = holders ?? (chosen.length ? chosen : [author]);
   const existing = library.list.find((s) => s.title.toLowerCase() === draft.title.trim().replace(/\.$/, "").toLowerCase());
 
   return (
-    <Card icon={<BookOpen size={13} />} title="Nouveau savoir-faire proposé">
+    <Card icon={<BookOpen size={13} />} title="New skill suggested">
       <p className="display mt-3 text-[15px] font-semibold">{draft.title}</p>
       <p className="text-[13px] text-muted">{draft.summary}</p>
       <button onClick={() => setShowMethod((v) => !v)} className="mt-2 text-[13px] font-medium text-accent hover:underline">
-        {showMethod ? "Masquer la méthode" : "Voir la méthode"}
+        {showMethod ? "Hide the method" : "Show the method"}
       </button>
       {showMethod && <p className="selectable mt-2 max-h-60 overflow-y-auto rounded-xl bg-bg px-3 py-2 text-[13px] whitespace-pre-wrap">{draft.method}</p>}
       {existing || state === "done" ? (
         <p className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-ok">
-          <Check size={14} /> Dans ta bibliothèque de savoir-faire
+          <Check size={14} /> In your skills library
         </p>
       ) : !library.available ? (
-        <p className="mt-3 text-[13px] text-muted">Ton serveur n'a pas encore de bibliothèque de savoir-faire : il faut mettre à jour son service Orion.</p>
+        <p className="mt-3 text-[13px] text-muted">Your server doesn't have a skills library yet: its Orion service needs to be updated.</p>
       ) : (
         <>
-          <p className="mt-3 text-[12px] font-medium text-muted">Qui s'en servira</p>
+          <p className="mt-3 text-[12px] font-medium text-muted">Who will use it</p>
           <AgentPicker value={ids} onChange={setHolders} disabled={state === "saving"} />
           <div className="mt-3 flex items-center gap-2">
             <button
@@ -228,7 +228,7 @@ function SkillProposal({ json }: { json: string }) {
               }}
               className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50"
             >
-              {state === "saving" ? "Création…" : "Créer le savoir-faire"}
+              {state === "saving" ? "Creating…" : "Create the skill"}
             </button>
             {state === "error" && <span className="text-[13px] text-danger">{error}</span>}
           </div>
@@ -253,7 +253,7 @@ function LessonProposal({ json }: { json: string }) {
   const mistake = field(raw?.erreur);
   const why = field(raw?.pourquoi);
   const rule = field(raw?.lecon);
-  if (!raw) return <Pending label="L'agent écrit une leçon…" />;
+  if (!raw) return <Pending label="The agent is writing a lesson…" />;
   if (!mistake || !rule) return null;
 
   const agent = agents.find((a) => a.id === message?.agentId) ?? agents.find((a) => a.master);
@@ -261,16 +261,16 @@ function LessonProposal({ json }: { json: string }) {
   const skill = field(raw.savoir_faire).replace(/^\[|\]$/g, "");
 
   return (
-    <Card icon={<NotebookPen size={13} />} title="Leçon à retenir">
+    <Card icon={<NotebookPen size={13} />} title="Lesson to remember">
       <p className="display mt-3 text-[15px] font-semibold">{rule}</p>
       <p className="mt-1 text-[13px] text-muted">
-        Après : {mistake}
+        After: {mistake}
         {why ? ` ${why}` : ""}
       </p>
       {!agent ? null : kept || state === "done" ? (
         <KeptBadge name={agent.name} />
       ) : !lessons.available ? (
-        <p className="mt-3 text-[13px] text-muted">Ton serveur n'a pas encore de carnet d'erreurs : il faut mettre à jour son service Orion.</p>
+        <p className="mt-3 text-[13px] text-muted">Your server doesn't have a mistakes notebook yet: its Orion service needs to be updated.</p>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
@@ -287,9 +287,9 @@ function LessonProposal({ json }: { json: string }) {
             }}
             className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50"
           >
-            {state === "saving" ? "Un instant…" : "Retenir"}
+            {state === "saving" ? "One moment…" : "Remember"}
           </button>
-          <span className="text-[12px] text-faint">{agent.name} l'appliquera dans ses prochaines tâches.</span>
+          <span className="text-[12px] text-faint">{agent.name} will apply it in its next tasks.</span>
           {state === "error" && <span className="w-full text-[13px] text-danger">{error}</span>}
         </div>
       )}
@@ -315,10 +315,10 @@ function AgentUpdateProposal({ json }: { json: string }) {
       {body}
     </Card>
   );
-  if (!block) return card("Fiche proposée", <p className="mt-2 flex items-center gap-2 text-[13px] text-muted"><Loader2 size={14} className="animate-spin" /> Préparation de la fiche…</p>);
+  if (!block) return card("Suggested profile", <p className="mt-2 flex items-center gap-2 text-[13px] text-muted"><Loader2 size={14} className="animate-spin" /> Preparing the profile…</p>);
   const wanted = block.name?.trim().toLowerCase();
   const target = author && !author.master ? author : wanted ? agents.find((a) => a.name.toLowerCase() === wanted) : undefined;
-  if (!target || target.master) return card("Fiche proposée", <p className="mt-2 text-[13px] text-muted">{block.name ?? "Cet agent"} ne fait pas partie de tes agents.</p>);
+  if (!target || target.master) return card("Suggested profile", <p className="mt-2 text-[13px] text-muted">{block.name ?? "This agent"} isn't one of your agents.</p>);
 
   const next = { role: block.role || target.role, instructions: block.instructions || target.instructions };
   const same = next.role === target.role.trim() && next.instructions === target.instructions.trim();
@@ -338,7 +338,7 @@ function AgentUpdateProposal({ json }: { json: string }) {
   const had = Boolean(target.role.trim() || target.instructions.trim());
 
   return card(
-    target.id === author?.id ? "Ma fiche" : `Fiche de ${target.name}`,
+    target.id === author?.id ? "My profile" : `${target.name}'s profile`,
     <>
       <div className="mt-3 flex items-start gap-3">
         <AgentAvatar agent={target} size={40} />
@@ -347,13 +347,13 @@ function AgentUpdateProposal({ json }: { json: string }) {
           {next.role && <p className="text-[13px] text-muted">{next.role}</p>}
           {next.instructions && (
             <details className="mt-1 text-[13px]">
-              <summary className="cursor-pointer text-accent">Voir sa mission</summary>
+              <summary className="cursor-pointer text-accent">Show its mission</summary>
               <p className="selectable mt-1 whitespace-pre-line text-muted">{next.instructions}</p>
             </details>
           )}
           {had && !same && !before && (
             <details className="mt-1 text-[12px] text-muted">
-              <summary className="cursor-pointer">Avant</summary>
+              <summary className="cursor-pointer">Before</summary>
               <p className="mt-1">{target.role}</p>
               <p className="selectable mt-1 whitespace-pre-line">{target.instructions}</p>
             </details>
@@ -364,15 +364,15 @@ function AgentUpdateProposal({ json }: { json: string }) {
         {before ? (
           <>
             <span className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-              <Check size={14} /> Fiche mise à jour
+              <Check size={14} /> Profile updated
             </span>
             <button disabled={busy} onClick={() => void apply(before, null)} className="rounded-xl px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50">
-              Annuler
+              Undo
             </button>
           </>
         ) : same ? (
           <span className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-            <Check size={14} /> Fiche à jour
+            <Check size={14} /> Profile up to date
           </span>
         ) : (
           <button
@@ -381,7 +381,7 @@ function AgentUpdateProposal({ json }: { json: string }) {
             className="send-button flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50"
           >
             {busy && <Loader2 size={14} className="animate-spin" />}
-            Appliquer
+            Apply
           </button>
         )}
         {error && <span className="text-[13px] text-danger">{error}</span>}
@@ -396,12 +396,12 @@ function AgentRemoval({ json }: { json: string }) {
   const [state, setState] = useState<"idle" | "removing" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const raw = parse<{ name?: string }>(json);
-  if (!raw?.name) return <Pending label="Orion prépare une suppression…" />;
+  if (!raw?.name) return <Pending label="Orion is preparing a deletion…" />;
 
   const name = raw.name.trim();
   const agent = agents.find((a) => a.name.toLowerCase() === name.toLowerCase());
   return (
-    <Card icon={<Trash2 size={13} />} title="Suppression proposée">
+    <Card icon={<Trash2 size={13} />} title="Suggested deletion">
       <div className="mt-3 flex items-start gap-3">
         <AgentAvatar agent={agent} size={40} />
         <div className="min-w-0 flex-1">
@@ -412,12 +412,12 @@ function AgentRemoval({ json }: { json: string }) {
       <div className="mt-3 flex items-center gap-2">
         {state === "done" ? (
           <span className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-            <Check size={14} /> Agent supprimé : {name}
+            <Check size={14} /> Agent deleted: {name}
           </span>
         ) : agent?.master ? (
-          <span className="text-[13px] text-muted">Orion, l'agent maître, ne se supprime pas.</span>
+          <span className="text-[13px] text-muted">Orion, the master agent, can't be deleted.</span>
         ) : !agent ? (
-          <span className="text-[13px] text-muted">{name} ne fait pas partie de tes agents.</span>
+          <span className="text-[13px] text-muted">{name} isn't one of your agents.</span>
         ) : (
           <button
             disabled={state === "removing"}
@@ -434,7 +434,7 @@ function AgentRemoval({ json }: { json: string }) {
             }}
             className="rounded-xl bg-danger px-3.5 py-1.5 text-[13px] font-medium text-white disabled:opacity-50"
           >
-            Supprimer {agent.name}
+            Delete {agent.name}
           </button>
         )}
         {state === "error" && <span className="text-[13px] text-danger">{error}</span>}
@@ -448,7 +448,7 @@ function GroupProposal({ json }: { json: string }) {
   const [state, setState] = useState<"idle" | "saving" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const raw = parse<{ name?: string; members?: string[]; mode?: GroupMode }>(json);
-  if (!raw?.name) return <Pending label="Orion prépare un groupe…" />;
+  if (!raw?.name) return <Pending label="Orion is preparing a group…" />;
 
   const names = raw.members ?? [];
   const members = names.map((n) => agents.find((a) => a.name.toLowerCase() === n.trim().toLowerCase()));
@@ -456,7 +456,7 @@ function GroupProposal({ json }: { json: string }) {
   const ready = missing.length === 0 && members.length >= 2;
 
   return (
-    <Card icon={<Users size={13} />} title="Nouveau groupe proposé">
+    <Card icon={<Users size={13} />} title="New group suggested">
       <p className="display mt-3 text-[15px] font-semibold">{raw.name}</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {names.map((name, i) => (
@@ -466,11 +466,11 @@ function GroupProposal({ json }: { json: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">{raw.mode === "mentions" ? "Les membres répondent quand tu les @mentionnes." : "Le groupe décide qui répond, selon la question."}</p>
+      <p className="mt-2 text-xs text-muted">{raw.mode === "mentions" ? "Members reply when you @mention them." : "The group decides who replies, based on the question."}</p>
       <div className="mt-3 flex items-center gap-2">
         {state === "done" ? (
           <span className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-            <Check size={14} /> Groupe créé : retrouve-le dans la barre latérale
+            <Check size={14} /> Group created: find it in the sidebar
           </span>
         ) : (
           <button
@@ -492,11 +492,11 @@ function GroupProposal({ json }: { json: string }) {
             }}
             className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-40"
           >
-            Créer le groupe
+            Create the group
           </button>
         )}
         {!ready && state !== "done" && missing.length > 0 && (
-          <span className="text-xs text-muted">Crée d'abord : {missing.join(", ")}</span>
+          <span className="text-xs text-muted">Create first: {missing.join(", ")}</span>
         )}
         {state === "error" && <span className="text-[13px] text-danger">{error}</span>}
       </div>
@@ -521,20 +521,20 @@ function ConnectProposal({ json }: { json: string }) {
   const block = parseBlock(json);
   if (!block) {
     return (
-      <Card icon={<Plug size={13} />} title="Application à connecter">
+      <Card icon={<Plug size={13} />} title="App to connect">
         <p className="mt-2 flex items-center gap-2 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> L'agent prépare une connexion…
+          <Loader2 size={14} className="animate-spin" /> The agent is preparing a connection…
         </p>
       </Card>
     );
   }
-  const asked = block.app ?? block.toolkit ?? "Cette application";
-  const shell = (body: ReactNode, title = "Application à connecter") => (
+  const asked = block.app ?? block.toolkit ?? "This app";
+  const shell = (body: ReactNode, title = "App to connect") => (
     <Card icon={<Plug size={13} />} title={title}>
       {body}
     </Card>
   );
-  if (!connections || !message) return shell(<p className="mt-2 text-[13px] text-muted">{asked} se connecte depuis « Connecter des applications », en bas de la liste.</p>);
+  if (!connections || !message) return shell(<p className="mt-2 text-[13px] text-muted">{asked} connects from “Connect apps”, at the bottom of the list.</p>);
   if (connections.error && (!connections.catalog || !connections.accounts)) return shell(<p className="mt-2 text-[13px] text-muted">{connections.error}</p>);
   if (!connections.catalog || !connections.accounts) {
     return shell(
@@ -548,17 +548,17 @@ function ConnectProposal({ json }: { json: string }) {
   if (!app) {
     return shell(
       <>
-        <p className="mt-2 text-[14px]">{asked} n'est pas proposée pour le moment.</p>
+        <p className="mt-2 text-[14px]">{asked} isn't available for now.</p>
         <div className="mt-3">
           <button onClick={() => connections.openApps(asked)} className="rounded-xl bg-field px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-            Voir les applications
+            Show apps
           </button>
         </div>
       </>,
     );
   }
 
-  const request: ReplyTo = { messageId: message.id, ...(message.agentId ? { agentId: message.agentId } : {}), excerpt: `Connecter ${app.name}` };
+  const request: ReplyTo = { messageId: message.id, ...(message.agentId ? { agentId: message.agentId } : {}), excerpt: `Connect ${app.name}` };
   const state = cardState(app.toolkit, connections.accounts, block.account);
   const outcome = connections.outcomeOf(message.id);
   const waiting = connections.waitingFor(message.id);
@@ -585,24 +585,24 @@ function ConnectProposal({ json }: { json: string }) {
     actions = (
       <>
         <span className="flex items-center gap-2 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> En attente de ta connexion…
+          <Loader2 size={14} className="animate-spin" /> Waiting for your connection…
         </span>
         <button onClick={() => connections.cancel(message.id)} className="text-[13px] font-medium text-muted hover:text-text">
-          Annuler
+          Cancel
         </button>
       </>
     );
   } else if (outcome?.kind === "connected") {
     const label = accountLabel(outcome.account);
-    actions = done(`${app.name} est connecté${label ? ` (${label})` : ""}. La tâche reprend.`);
+    actions = done(`${app.name} is connected${label ? ` (${label})` : ""}. The task is resuming.`);
   } else if (outcome?.kind === "resumed") {
-    actions = done("La tâche reprend.");
+    actions = done("The task is resuming.");
   } else if (outcome?.kind === "failed") {
     actions = (
       <>
-        <span className="text-[13px] text-danger">La connexion n'a pas abouti.</span>
+        <span className="text-[13px] text-danger">The connection didn't go through.</span>
         <button disabled={busy} onClick={() => void run(block.account ? { alias: block.account } : undefined)} className={primary}>
-          Réessayer
+          Retry
         </button>
       </>
     );
@@ -610,10 +610,10 @@ function ConnectProposal({ json }: { json: string }) {
     const label = accountLabel(state.account);
     actions = (
       <>
-        {done(`${app.name} est connecté${label ? ` (${label})` : ""}`)}
+        {done(`${app.name} is connected${label ? ` (${label})` : ""}`)}
         {connections.lastMessageId === message.id && (
           <button onClick={() => connections.resume(app, request, state.account)} className={primary}>
-            Continuer
+            Continue
           </button>
         )}
       </>
@@ -641,7 +641,7 @@ function ConnectProposal({ json }: { json: string }) {
         <BrandLogo brand={app.toolkit} name={app.name} src={app.logo} size={40} />
         <div className="min-w-0 flex-1">
           <p className="display text-[15px] font-semibold">{app.name}</p>
-          <p className="text-[13px] text-muted">{block.why ?? (state.kind === "reconnect" ? "Ce compte doit être reconnecté." : app.hint || "Avec ton compte")}</p>
+          <p className="text-[13px] text-muted">{block.why ?? (state.kind === "reconnect" ? "This account needs to be reconnected." : app.hint || "With your account")}</p>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -649,7 +649,7 @@ function ConnectProposal({ json }: { json: string }) {
         {error && <span className="text-[13px] text-danger">{error}</span>}
       </div>
     </>,
-    !waiting && (outcome?.kind === "connected" || outcome?.kind === "resumed" || (!outcome && state.kind === "connected")) ? "Application connectée" : undefined,
+    !waiting && (outcome?.kind === "connected" || outcome?.kind === "resumed" || (!outcome && state.kind === "connected")) ? "App connected" : undefined,
   );
 }
 
@@ -661,11 +661,11 @@ function ScreenRequest({ json }: { json: string }) {
   const screen = useScreen();
   const message = useContext(MessageContext);
   const raw = parse<{ task?: string }>(json);
-  if (!raw) return <Pending label="L'agent a besoin de toi…" />;
+  if (!raw) return <Pending label="The agent needs you…" />;
 
-  const task = raw.task?.trim() || "Une étape t'attend sur l'écran de l'agent.";
+  const task = raw.task?.trim() || "A step is waiting for you on the agent's screen.";
   return (
-    <Card icon={<Monitor size={13} />} title="À toi de jouer">
+    <Card icon={<Monitor size={13} />} title="Your turn">
       <p className="mt-2 text-[14px]">{task}</p>
       {screen && message ? (
         <div className="mt-3">
@@ -673,11 +673,11 @@ function ScreenRequest({ json }: { json: string }) {
             onClick={() => screen.take({ messageId: message.id, ...(message.agentId ? { agentId: message.agentId } : {}), excerpt: task })}
             className="send-button flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[13px] font-medium"
           >
-            <Monitor size={14} /> Prendre la main
+            <Monitor size={14} /> Take control
           </button>
         </div>
       ) : (
-        <p className="mt-2 text-[13px] text-muted">L'écran de l'agent n'est pas disponible sur ce serveur.</p>
+        <p className="mt-2 text-[13px] text-muted">The agent's screen isn't available on this server.</p>
       )}
     </Card>
   );
@@ -697,7 +697,7 @@ function MissionCard({ json }: { json: string }) {
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
   const block = missionBlock(json);
-  if (!block) return <Pending label="L'agent prépare une mission…" />;
+  if (!block) return <Pending label="The agent is preparing a mission…" />;
 
   const to = agents.find((a) => a.name.toLowerCase() === block.to.replace(/^@/, "").trim().toLowerCase());
   const from = agents.find((a) => a.id === message?.agentId);
@@ -707,7 +707,7 @@ function MissionCard({ json }: { json: string }) {
   const link = "text-[13px] font-medium text-accent hover:underline";
   const thread = mission?.threadId && openConversation && (
     <button onClick={() => openConversation(mission.threadId!)} className={link}>
-      Voir le fil
+      Show the thread
     </button>
   );
   const stop = async () => {
@@ -737,18 +737,18 @@ function MissionCard({ json }: { json: string }) {
   };
   const stopButton = (
     <button onClick={() => void stop()} disabled={busy} className="flex items-center gap-1 text-[13px] font-medium text-muted hover:text-text disabled:opacity-40">
-      <Square size={11} /> Arrêter
+      <Square size={11} /> Stop
     </button>
   );
 
   let status: ReactNode;
-  if (!to) status = <span className="text-[13px] text-muted">{block.to} ne fait pas partie de tes agents.</span>;
-  else if (!mission) status = <span className="flex items-center gap-1.5 text-[13px] text-muted"><Loader2 size={14} className="animate-spin" /> {name} va s'en occuper…</span>;
+  if (!to) status = <span className="text-[13px] text-muted">{block.to} isn't one of your agents.</span>;
+  else if (!mission) status = <span className="flex items-center gap-1.5 text-[13px] text-muted"><Loader2 size={14} className="animate-spin" /> {name} will take care of it…</span>;
   else if (mission.state === "running")
     status = (
       <>
         <span className="flex items-center gap-1.5 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> {name} s'en occupe
+          <Loader2 size={14} className="animate-spin" /> {name} is on it
         </span>
         {thread}
         {stopButton}
@@ -757,7 +757,7 @@ function MissionCard({ json }: { json: string }) {
   else if (mission.state === "needs_input")
     status = (
       <>
-        <span className="text-[13px] font-medium text-warn-text">{name} attend ta réponse</span>
+        <span className="text-[13px] font-medium text-warn-text">{name} is waiting for your answer</span>
         {thread}
         {stopButton}
       </>
@@ -766,39 +766,39 @@ function MissionCard({ json }: { json: string }) {
     status = (
       <>
         <span className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-          <Check size={14} /> Terminée
+          <Check size={14} /> Done
         </span>
-        <span className="text-[13px] text-muted">{mission.followUp ? `${fromName} a repris avec le compte rendu.` : `${fromName} reprend avec le compte rendu…`}</span>
+        <span className="text-[13px] text-muted">{mission.followUp ? `${fromName} picked up with the report.` : `${fromName} is picking up with the report…`}</span>
         {thread}
       </>
     );
   else if (mission.state === "stopped")
     status = (
       <>
-        <span className="text-[13px] text-muted">Arrêtée</span>
+        <span className="text-[13px] text-muted">Stopped</span>
         {thread}
       </>
     );
   else
     status = (
       <>
-        <span className="text-[13px] text-muted">{mission.refusal ?? `${name} n'a pas pu terminer.`}</span>
+        <span className="text-[13px] text-muted">{mission.refusal ?? `${name} couldn't finish.`}</span>
         {mission.state === "failed" && thread}
       </>
     );
 
   return (
-    <Card icon={<Send size={13} />} title={`Mission confiée à ${name}`}>
+    <Card icon={<Send size={13} />} title={`Mission given to ${name}`}>
       <div className="mt-3 flex items-start gap-3">
         {to && <AgentAvatar agent={to} size={30} />}
         <div className="min-w-0 flex-1">
           <p className="line-clamp-3 text-[14px]">{block.mission}</p>
-          {block.doneWhen && <p className="mt-1 text-[12px] text-muted">Fini quand : {block.doneWhen}</p>}
+          {block.doneWhen && <p className="mt-1 text-[12px] text-muted">Done when: {block.doneWhen}</p>}
         </div>
       </div>
       {mission?.state === "needs_input" && mission.question && (
         <div className="mt-3 rounded-xl bg-field px-3 py-2.5">
-          <p className="text-[12px] text-muted">{name} te demande</p>
+          <p className="text-[12px] text-muted">{name} is asking you</p>
           <p className="selectable mt-0.5 text-[14px] font-medium whitespace-pre-wrap">{mission.question}</p>
           <form
             className="mt-2 flex items-center gap-2"
@@ -812,12 +812,12 @@ function MissionCard({ json }: { json: string }) {
               disabled={busy}
               maxLength={8000}
               onChange={(e) => setAnswer(e.target.value)}
-              placeholder="Ta réponse"
-              aria-label={`Ta réponse à ${name}`}
+              placeholder="Your answer"
+              aria-label={`Your answer to ${name}`}
               className="selectable min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-2 text-[14px] outline-none placeholder:text-faint focus:border-accent"
             />
             <button type="submit" disabled={busy || !answer.trim()} className="send-button shrink-0 rounded-xl px-3.5 py-2 text-[13px] font-medium disabled:opacity-40">
-              {busy ? <Loader2 size={14} className="animate-spin" /> : "Répondre"}
+              {busy ? <Loader2 size={14} className="animate-spin" /> : "Reply"}
             </button>
           </form>
         </div>
@@ -845,7 +845,7 @@ function SecretRequest({ json }: { json: string }) {
   const agents = useAgents();
   const block = secretBlock(json);
   useEffect(() => vault?.load(), [vault?.load]);
-  if (!block) return <Pending label="L'agent a besoin de ton coffre…" />;
+  if (!block) return <Pending label="The agent needs your vault…" />;
 
   const card = (title: string, children: ReactNode) => (
     <Card icon={block.kind === "address" ? <MapPin size={13} /> : <KeyRound size={13} />} title={title}>
@@ -856,15 +856,15 @@ function SecretRequest({ json }: { json: string }) {
   // Une clé d'accès : rien ne permet à l'agent de s'en servir sans pouvoir la lire. Pas de champ, pas de « Prendre la main ».
   if (block.kind === "key") {
     return card(
-      block.service ? `Clé d'accès ${block.service}` : "Clé d'accès",
-      <p className="mt-2 text-[14px]">Ton coffre ne sait pas encore garder les clés d'accès. N'écris pas ta clé dans la conversation : elle y resterait.</p>,
+      block.service ? `${block.service} access key` : "Access key",
+      <p className="mt-2 text-[14px]">Your vault can't keep access keys yet. Don't write your key in the conversation: it would stay there.</p>,
     );
   }
 
   const label = block.label;
-  const title = block.kind === "address" ? (label ? `Adresse pour ${label}` : "Ton adresse") : block.kind === "payment" ? (label ? `Paiement sur ${label}` : "Paiement") : label ? `Connexion à ${label}` : "Connexion";
+  const title = block.kind === "address" ? (label ? `Address for ${label}` : "Your address") : block.kind === "payment" ? (label ? `Payment on ${label}` : "Payment") : label ? `Sign in to ${label}` : "Sign in";
   const request: ReplyTo | null = message ? { messageId: message.id, ...(message.agentId ? { agentId: message.agentId } : {}), excerpt: title } : null;
-  const takeLabel = block.kind === "login" ? "Je préfère me connecter moi-même" : block.kind === "address" ? "Je préfère la remplir moi-même" : "Prendre la main";
+  const takeLabel = block.kind === "login" ? "I'd rather sign in myself" : block.kind === "address" ? "I'd rather fill it in myself" : "Take control";
   const takeScreen = screen && request && (
     <button type="button" onClick={() => screen.take(request)} className="flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-text">
       <Monitor size={14} /> {takeLabel}
@@ -879,8 +879,8 @@ function SecretRequest({ json }: { json: string }) {
       </>,
     );
 
-  if (block.kind === "payment") return unavailable("Ton coffre ne garde pas encore tes cartes bancaires. Pour payer, prends la main sur l'écran de l'agent.");
-  if (block.kind === "other") return unavailable("Ton coffre ne sait pas encore garder ce genre de secret.");
+  if (block.kind === "payment") return unavailable("Your vault doesn't keep your bank cards yet. To pay, take control of the agent's screen.");
+  if (block.kind === "other") return unavailable("Your vault can't keep this kind of secret yet.");
 
   const origin = block.origin;
   const host = origin ? hostOf(origin) : "";
@@ -894,7 +894,7 @@ function SecretRequest({ json }: { json: string }) {
         </span>
         {vault && request && vault.lastMessageId === message?.id && !vault.resumed(request.messageId) && (
           <button onClick={() => vault.resume(resumeWith, request)} className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium">
-            Continuer
+            Continue
           </button>
         )}
       </div>,
@@ -906,40 +906,40 @@ function SecretRequest({ json }: { json: string }) {
   );
 
   if (block.kind === "address") {
-    if (!origin) return unavailable("Ce site n'est pas sécurisé (pas de cadenas dans ton navigateur) : Orion n'y remplit pas ton adresse.");
-    if (!vault || vault.available === false || vault.addressesAvailable === false || !request) return unavailable("Ton serveur ne sait pas encore garder tes adresses.");
+    if (!origin) return unavailable("This site isn't secure (no padlock in your browser): Orion doesn't fill in your address there.");
+    if (!vault || vault.available === false || vault.addressesAvailable === false || !request) return unavailable("Your server can't keep your addresses yet.");
     const saved = vault.addresses?.find((a) => a.origin === origin);
-    if (saved) return savedLine("Rangée dans ton coffre", addressSavedText(saved));
+    if (saved) return savedLine("Saved in your vault", addressSavedText(saved));
     return card(
       title,
       <>
         <p className="mt-2 text-[14px]">
-          {name} a besoin de ton adresse pour remplir la page. Elle va dans ton coffre : {name} la remplira sur ce site, sans que tu aies à la redonner.
+          {name} needs your address to fill in the page. It goes into your vault: {name} will fill it in on this site, without you having to give it again.
         </p>
         {site}
-        <AddressForm origin={origin} submit="Ranger dans mon coffre et continuer" onSubmit={(input) => vault.saveAddress(input, request)}>
+        <AddressForm origin={origin} submit="Save in my vault and continue" onSubmit={(input) => vault.saveAddress(input, request)}>
           {takeScreen}
         </AddressForm>
-        <p className="mt-2 text-[12px] text-muted">Vérifie que c'est bien le site où tu veux la donner.</p>
+        <p className="mt-2 text-[12px] text-muted">Make sure this is the site where you want to give it.</p>
       </>,
     );
   }
 
-  if (!origin) return unavailable("Cette adresse n'est pas sûre (elle ne commence pas par https://) : Orion n'y range pas de mot de passe.");
-  if (!vault || vault.available === false || !request) return unavailable("Ton serveur ne sait pas encore garder tes mots de passe.");
+  if (!origin) return unavailable("This address isn't safe (it doesn't start with https://): Orion doesn't store a password for it.");
+  if (!vault || vault.available === false || !request) return unavailable("Your server can't keep your passwords yet.");
   const saved = vault.logins?.find((l) => l.origin === origin);
-  if (saved) return savedLine("Rangé dans ton coffre", loginSavedText(saved));
+  if (saved) return savedLine("Saved in your vault", loginSavedText(saved));
   return card(
     title,
     <>
       <p className="mt-2 text-[14px]">
-        {name} a besoin de se connecter à ton compte. Ton mot de passe va dans ton coffre : {name} s'en sert sans jamais le voir.
+        {name} needs to sign in to your account. Your password goes into your vault: {name} uses it without ever seeing it.
       </p>
       {site}
-      <LoginForm origin={origin} username={block.username} submit="Ranger dans mon coffre et continuer" onSubmit={(input) => vault.save({ ...input, label }, request)}>
+      <LoginForm origin={origin} username={block.username} submit="Save in my vault and continue" onSubmit={(input) => vault.save({ ...input, label }, request)}>
         {takeScreen}
       </LoginForm>
-      <p className="mt-2 text-[12px] text-muted">Vérifie que c'est bien le site où tu veux te connecter.</p>
+      <p className="mt-2 text-[12px] text-muted">Make sure this is the site where you want to sign in.</p>
     </>,
   );
 }
@@ -957,7 +957,7 @@ function DocumentNote({ json }: { json: string }) {
         <button key={doc.id} onClick={() => open(doc.id)} className="flex items-start gap-1.5 text-left text-[12px] text-muted hover:text-text">
           <FolderOpen size={13} className="mt-0.5 shrink-0 text-accent" />
           <span>
-            Rangé dans tes documents : {doc.name}
+            Saved in your documents: {doc.name}
             {category ? ` (${category})` : ""}
           </span>
         </button>
@@ -979,14 +979,14 @@ function WaitNote({ json }: { json: string }) {
   if (!what) return null;
   const state = message?.waits?.find((w) => w.what === what);
   const from = state?.from ?? (typeof raw?.from === "string" ? raw.from.replace(/^@/, "") : undefined);
-  const date = (at: number) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(at);
+  const date = (at: number) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(at);
   const until = state?.until ?? (typeof raw?.until === "string" ? Date.parse(raw.until) : NaN);
   let line: string;
-  if (state?.state === "arrived") line = `Arrivé ${state.mail ? `le ${date(state.mail.at)} : « ${state.mail.subject} »` : ""} · ${what}`;
-  else if (state?.state === "expired") line = from ? `Pas de réponse à la date limite · ${what}` : `C'était prévu le ${date(state.until)} · ${what}`;
-  else if (state?.state === "cancelled") line = `Plus attendu · ${what}`;
-  else if (state?.state === "replaced") line = `Remplacé par une attente plus récente · ${what}`;
-  else line = `J'attends : ${what}${from ? ` · un mail de ${from}` : ""}${Number.isFinite(until) ? ` · ${from ? "jusqu'au" : "le"} ${date(until)}` : ""}`;
+  if (state?.state === "arrived") line = `Arrived ${state.mail ? `on ${date(state.mail.at)}: “${state.mail.subject}”` : ""} · ${what}`;
+  else if (state?.state === "expired") line = from ? `No reply by the deadline · ${what}` : `Was due on ${date(state.until)} · ${what}`;
+  else if (state?.state === "cancelled") line = `No longer expected · ${what}`;
+  else if (state?.state === "replaced") line = `Replaced by a more recent wait · ${what}`;
+  else line = `Waiting for: ${what}${from ? ` · an email from ${from}` : ""}${Number.isFinite(until) ? ` · ${from ? "until" : "on"} ${date(until)}` : ""}`;
   const cancel = async () => {
     if (!state) return;
     setBusy(true);
@@ -1009,7 +1009,7 @@ function WaitNote({ json }: { json: string }) {
             <>
               {" · "}
               <button onClick={() => void cancel()} disabled={busy} className="font-medium hover:text-text disabled:opacity-40">
-                Annuler
+                Cancel
               </button>
             </>
           )}
@@ -1035,8 +1035,8 @@ function MemoryNote({ json }: { json: string }) {
   const raw = parse<unknown>(json);
   const items = (Array.isArray(raw) ? raw : raw ? [raw] : []) as { remember?: unknown; forget?: unknown }[];
   const lines = items.flatMap((i) => [
-    ...(typeof i.remember === "string" && i.remember.trim() ? [`Retenu : ${i.remember.trim()}`] : []),
-    ...(typeof i.forget === "string" && i.forget.trim() ? [`Oublié : ${i.forget.trim()}`] : []),
+    ...(typeof i.remember === "string" && i.remember.trim() ? [`Remembered: ${i.remember.trim()}`] : []),
+    ...(typeof i.forget === "string" && i.forget.trim() ? [`Forgotten: ${i.forget.trim()}`] : []),
   ]);
   if (lines.length === 0) return null;
   return (

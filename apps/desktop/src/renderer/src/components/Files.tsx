@@ -8,13 +8,13 @@ import { ipcError } from "./Modal";
 /** Le genre d'un fichier, en mots simples, et son icône. */
 export function kindOf(path: string): { label: string; icon: LucideIcon } {
   const ext = extension(path);
-  if (ext === "pdf") return { label: "Document PDF", icon: FileText };
-  if (["doc", "docx", "odt", "rtf", "pages"].includes(ext)) return { label: "Document Word", icon: FileText };
-  if (["xls", "xlsx", "ods", "csv", "tsv", "numbers"].includes(ext)) return { label: "Tableur", icon: FileSpreadsheet };
-  if (["ppt", "pptx", "odp", "key"].includes(ext)) return { label: "Présentation", icon: Presentation };
+  if (ext === "pdf") return { label: "PDF document", icon: FileText };
+  if (["doc", "docx", "odt", "rtf", "pages"].includes(ext)) return { label: "Word document", icon: FileText };
+  if (["xls", "xlsx", "ods", "csv", "tsv", "numbers"].includes(ext)) return { label: "Spreadsheet", icon: FileSpreadsheet };
+  if (["ppt", "pptx", "odp", "key"].includes(ext)) return { label: "Presentation", icon: Presentation };
   if (["png", "jpg", "jpeg", "gif", "webp", "heic", "svg"].includes(ext)) return { label: "Image", icon: FileImage };
-  if (["mp3", "m4a", "wav"].includes(ext)) return { label: "Son", icon: FileAudio };
-  if (["mp4", "mov", "webm"].includes(ext)) return { label: "Vidéo", icon: FileVideo };
+  if (["mp3", "m4a", "wav"].includes(ext)) return { label: "Audio", icon: FileAudio };
+  if (["mp4", "mov", "webm"].includes(ext)) return { label: "Video", icon: FileVideo };
   if (ext === "zip") return { label: "Archive", icon: FileArchive };
   return { label: "Document", icon: FileText };
 }
@@ -33,7 +33,7 @@ function useDownload(path: string): Download {
     window.orion.files.download(path, message?.profile).then(
       ({ saved }) => {
         setState("done");
-        setNote(saved ? `Dans tes Téléchargements${saved !== fileName(path) ? ` : ${saved}` : ""}` : undefined);
+        setNote(saved ? `In your Downloads${saved !== fileName(path) ? `: ${saved}` : ""}` : undefined);
       },
       (e: unknown) => {
         setState("error");
@@ -76,13 +76,13 @@ function FileBox({ path, name }: { path: string; name: string }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-medium">{name}</span>
         <span className={`block truncate text-[12px] ${download.state === "error" ? "text-danger" : "text-muted"}`}>
-          {download.note ?? (shareable ? label : "Ce fichier ne peut pas être téléchargé.")}
+          {download.note ?? (shareable ? label : "This file can't be downloaded.")}
         </span>
       </span>
       {shareable && (
         <button onClick={download.start} disabled={download.state === "busy"} className="send-button flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium disabled:opacity-60">
           {download.state === "busy" ? <Loader2 size={14} className="animate-spin" /> : download.state === "done" ? <Check size={14} /> : <Download size={14} />}
-          {download.state === "done" ? (isIOS ? "Partager" : "Téléchargé") : "Télécharger"}
+          {download.state === "done" ? (isIOS ? "Share" : "Downloaded") : "Download"}
         </button>
       )}
     </div>
@@ -96,12 +96,12 @@ function FileBox({ path, name }: { path: string; name: string }) {
 export function FileChip({ path }: { path: string }) {
   const download = useDownload(path);
   const { icon: Icon } = kindOf(path);
-  if (!isShareable(path)) return <span className="text-muted">un fichier interne</span>;
+  if (!isShareable(path)) return <span className="text-muted">an internal file</span>;
   return (
     <button
       onClick={download.start}
       disabled={download.state === "busy"}
-      title={download.note ?? "Télécharger"}
+      title={download.note ?? "Download"}
       className={`mx-0.5 inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 py-px align-baseline text-[0.92em] font-medium ${download.state === "error" ? "bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-danger" : "bg-accent-soft text-accent hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"}`}
     >
       <Icon size={13} className="shrink-0" />

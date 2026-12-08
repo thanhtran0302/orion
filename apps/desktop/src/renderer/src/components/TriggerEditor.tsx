@@ -66,17 +66,17 @@ export function inputOf(d: TriggerDraft): RoutineTriggerInput {
 
 /** Ce qui manque pour enregistrer, en une phrase ; null si rien. */
 export function draftProblem(d: TriggerDraft): string | null {
-  if (d.kind === "mail" && !d.from.trim() && list(d.subject).length === 0 && d.words.length === 0) return "Dis de qui vient le mail, ou quels mots il contient.";
-  if (d.kind === "message" && (d.anyone || !d.contact) && list(d.contains).length === 0) return d.anyone ? "Dis quels mots le message contient." : "Choisis qui écrit, ou quels mots le message contient.";
-  if (d.kind === "message" && !d.anyone && d.contact && d.contact.handles.length === 0) return "Choisis le contact : son numéro ou son adresse iMessage.";
-  if (!Number.isInteger(d.perHour) || d.perHour < 1 || d.perHour > 12) return "De 1 à 12 passages par heure.";
+  if (d.kind === "mail" && !d.from.trim() && list(d.subject).length === 0 && d.words.length === 0) return "Say who the email comes from, or which words it contains.";
+  if (d.kind === "message" && (d.anyone || !d.contact) && list(d.contains).length === 0) return d.anyone ? "Say which words the message contains." : "Choose who's writing, or which words the message contains.";
+  if (d.kind === "message" && !d.anyone && d.contact && d.contact.handles.length === 0) return "Choose the contact: their number or iMessage address.";
+  if (!Number.isInteger(d.perHour) || d.perHour < 1 || d.perHour > 12) return "From 1 to 12 runs per hour.";
   return null;
 }
 
 const SOURCES: { kind: TriggerDraft["kind"]; label: string; Icon: typeof Mail }[] = [
-  { kind: "mail", label: "Quand un mail arrive…", Icon: Mail },
-  { kind: "message", label: "Quand un message arrive…", Icon: MessageCircle },
-  { kind: "hook", label: "Quand un service l'appelle", Icon: Webhook },
+  { kind: "mail", label: "When an email arrives…", Icon: Mail },
+  { kind: "message", label: "When a message arrives…", Icon: MessageCircle },
+  { kind: "hook", label: "When a service calls it", Icon: Webhook },
 ];
 
 const field = "rounded-xl border border-transparent bg-field px-3 py-2 text-[14px] outline-none focus:border-accent focus:bg-surface";
@@ -92,7 +92,7 @@ export function TriggerEditor({ value, onChange, routine, sources }: { value: Tr
   const offered = SOURCES.filter((s) => sources[s.kind] || routine?.trigger?.kind === s.kind);
   return (
     <div className="mt-2.5 space-y-2.5">
-      <div className="flex flex-col gap-1" role="radiogroup" aria-label="Ce qui lance la routine">
+      <div className="flex flex-col gap-1" role="radiogroup" aria-label="What starts the routine">
         {offered.map(({ kind, label: text, Icon }) => (
           <button
             key={kind}
@@ -109,7 +109,7 @@ export function TriggerEditor({ value, onChange, routine, sources }: { value: Tr
       {value.kind === "message" && <MessageEditor value={value} set={set} routine={routine} sources={sources} />}
       {value.kind === "hook" && <HookEditor value={value} set={set} routine={routine} />}
       <p className="text-[13px] leading-8 text-muted">
-        Au plus{" "}
+        At most{" "}
         <input
           type="number"
           min={1}
@@ -121,9 +121,9 @@ export function TriggerEditor({ value, onChange, routine, sources }: { value: Tr
           }}
           onBlur={() => setTypedPerHour(null)}
           className="inline-block h-8 w-14 rounded-lg border border-transparent bg-field px-2 align-middle text-[14px] text-text outline-none focus:border-accent focus:bg-surface"
-          aria-label="Passages par heure"
+          aria-label="Runs per hour"
         />{" "}
-        passages par heure. Au-delà, les suivants partent ensemble l'heure d'après.
+        runs per hour. Beyond that, the next ones go together the following hour.
       </p>
     </div>
   );
@@ -152,9 +152,9 @@ function MailEditor({ value, set }: { value: TriggerDraft; set: (patch: Partial<
   if (boxes && boxes.length === 0) {
     return (
       <div className="rounded-xl bg-field px-3 py-2.5 text-[13px]">
-        <p className="text-muted">Connecte Gmail pour qu'un mail puisse lancer une routine.</p>
+        <p className="text-muted">Connect Gmail so an email can start a routine.</p>
         <button onClick={() => void connect()} className="mt-2 rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text">
-          Connecter Gmail
+          Connect Gmail
         </button>
         {error && <p className="mt-1.5 text-danger">{error}</p>}
       </div>
@@ -163,9 +163,9 @@ function MailEditor({ value, set }: { value: TriggerDraft; set: (patch: Partial<
   return (
     <div>
       <div className={row}>
-        <span className={label}>Dans</span>
-        <select value={value.account} onChange={(e) => set({ account: e.target.value })} className={field} aria-label="La boîte">
-          <option value="">Toutes tes boîtes</option>
+        <span className={label}>In</span>
+        <select value={value.account} onChange={(e) => set({ account: e.target.value })} className={field} aria-label="The mailbox">
+          <option value="">All your mailboxes</option>
           {(boxes ?? []).map((b) => (
             <option key={b.id} value={b.alias ?? b.id}>
               {b.alias && b.identity && b.alias !== b.identity ? `${b.alias} · ${b.identity}` : (b.identity ?? b.alias ?? b.id)}
@@ -174,19 +174,19 @@ function MailEditor({ value, set }: { value: TriggerDraft; set: (patch: Partial<
         </select>
       </div>
       <div className={row}>
-        <span className={label}>De</span>
-        <input value={value.from} onChange={(e) => set({ from: e.target.value })} placeholder="ecole-jules-ferry.fr" className={field} aria-label="De" />
+        <span className={label}>From</span>
+        <input value={value.from} onChange={(e) => set({ from: e.target.value })} placeholder="lincoln-elementary.org" className={field} aria-label="From" />
       </div>
-      <p className="mt-0.5 pl-[140px] text-[12px] text-faint phone:pl-0">une adresse ou un domaine</p>
+      <p className="mt-0.5 pl-[140px] text-[12px] text-faint phone:pl-0">an address or a domain</p>
       <div className={row}>
-        <span className={label}>Le sujet contient</span>
-        <input value={value.subject} onChange={(e) => set({ subject: e.target.value })} placeholder="sortie, réunion (facultatif)" className={field} aria-label="Le sujet contient" />
+        <span className={label}>Subject contains</span>
+        <input value={value.subject} onChange={(e) => set({ subject: e.target.value })} placeholder="field trip, meeting (optional)" className={field} aria-label="Subject contains" />
       </div>
       <div className={row}>
-        <span className={label}>Le mail parle de</span>
-        <input value={value.about} onChange={(e) => set({ about: e.target.value })} placeholder="une date à retenir (facultatif)" className={field} aria-label="Le mail parle de" />
+        <span className={label}>The email is about</span>
+        <input value={value.about} onChange={(e) => set({ about: e.target.value })} placeholder="a date to remember (optional)" className={field} aria-label="The email is about" />
       </div>
-      <p className="mt-2 text-[12px] text-faint">Ton serveur regarde tes nouveaux mails toutes les 10 minutes.</p>
+      <p className="mt-2 text-[12px] text-faint">Your server checks your new emails every 10 minutes.</p>
     </div>
   );
 }
@@ -230,15 +230,15 @@ function MessageEditor({ value, set, routine, sources }: { value: TriggerDraft; 
   return (
     <div>
       <div className={row}>
-        <span className={label}>De</span>
+        <span className={label}>From</span>
         {value.contact && !value.anyone ? (
           <span className="flex items-center gap-2 text-[14px]">
             <span className="truncate">
               {value.contact.name}
-              {value.contact.handles.length === 0 ? <span className="text-warn-text"> · choisis son numéro</span> : value.contact.handles[0] !== value.contact.name ? <span className="text-faint"> · {value.contact.handles[0]}</span> : null}
+              {value.contact.handles.length === 0 ? <span className="text-warn-text"> · pick their number</span> : value.contact.handles[0] !== value.contact.name ? <span className="text-faint"> · {value.contact.handles[0]}</span> : null}
             </span>
             <button onClick={() => set({ contact: null })} className="shrink-0 text-[12px] font-medium text-accent">
-              Changer
+              Change
             </button>
           </span>
         ) : (
@@ -247,13 +247,13 @@ function MessageEditor({ value, set, routine, sources }: { value: TriggerDraft; 
               value={value.anyone ? "" : query}
               disabled={value.anyone}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={value.anyone ? "N'importe qui" : "Un contact ou un numéro"}
+              placeholder={value.anyone ? "Anyone" : "A contact or a number"}
               className={field}
-              aria-label="De"
+              aria-label="From"
             />
             {!value.anyone && typed && isHandle(typed) && (
               <button onClick={() => set({ contact: { name: typed, handles: [typed] } })} className="self-start text-[12px] font-medium text-accent">
-                Ce numéro : {typed}
+                This number: {typed}
               </button>
             )}
             {!value.anyone &&
@@ -263,26 +263,26 @@ function MessageEditor({ value, set, routine, sources }: { value: TriggerDraft; 
                 </button>
               ))}
             <label className="flex items-center gap-1.5 text-[12px] text-muted">
-              <input type="checkbox" checked={value.anyone} onChange={(e) => set({ anyone: e.target.checked, contact: null })} /> N'importe qui
+              <input type="checkbox" checked={value.anyone} onChange={(e) => set({ anyone: e.target.checked, contact: null })} /> Anyone
             </label>
           </div>
         )}
       </div>
       <div className={row}>
-        <span className={label}>Contient</span>
-        <input value={value.contains} onChange={(e) => set({ contains: e.target.value })} placeholder="maison, vacances (facultatif)" className={field} aria-label="Contient" />
+        <span className={label}>Contains</span>
+        <input value={value.contains} onChange={(e) => set({ contains: e.target.value })} placeholder="house, vacation (optional)" className={field} aria-label="Contains" />
       </div>
       <p className="mt-2 text-[12px] text-faint">
-        {isIOS ? "iOS ne laisse lire les messages à aucune app : c'est ton Mac qui écoute, avec Orion ouvert." : "Seulement quand ton Mac est allumé, avec Orion ouvert."} Les messages arrivés pendant qu'il dormait la lancent encore jusqu'à 12 heures après, en un seul passage ; plus anciens, non. Un message d'un autre contact ne quitte jamais ton Mac.
+        {isIOS ? "iOS doesn't let any app read messages: your Mac listens, with Orion open." : "Only when your Mac is on, with Orion open."} Messages that arrived while it was asleep still start it up to 12 hours later, in a single run; older ones don't. A message from another contact never leaves your Mac.
       </p>
-      {sources.mac && readable === false && <p className="mt-1 text-[12px] text-warn-text">Allume « Messages » dans Réglages, « Ce que tes agents peuvent lire », sur ton Mac.</p>}
+      {sources.mac && readable === false && <p className="mt-1 text-[12px] text-warn-text">Turn on “Messages” in Settings, “What your agents can read”, on your Mac.</p>}
       {listening && (
         <p className="mt-1 text-[12px] text-muted">
           {listening.listening
-            ? `Écoute sur : ${listening.listening.device} · ouvert`
+            ? `Listening on: ${listening.listening.device} · open`
             : listening.silentSince
-              ? `Ton Mac n'écoute plus depuis ${whenText(listening.silentSince, routine?.timeZone ?? null)} : les messages arrivés entre-temps ne l'ont pas lancée.`
-              : "Aucun Mac n'écoute pour l'instant."}
+              ? `Your Mac hasn't been listening since ${whenText(listening.silentSince, routine?.timeZone ?? null)}: messages that arrived in the meantime didn't start it.`
+              : "No Mac is listening for now."}
         </p>
       )}
     </div>
@@ -316,12 +316,12 @@ function HookEditor({ value, set, routine }: { value: TriggerDraft; set: (patch:
       {routine && hook ? (
         <>
           <div className={row}>
-            <span className={label}>Son adresse</span>
+            <span className={label}>Its address</span>
             <span className="flex min-w-0 items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-lg bg-field px-2 py-1.5 text-[12px] select-all">{shown}</code>
               {!url && (
                 <button onClick={() => void act(async () => setUrl(await full()))} disabled={busy} className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent disabled:opacity-40">
-                  <Eye size={12} /> Afficher
+                  <Eye size={12} /> Show
                 </button>
               )}
               <button
@@ -335,35 +335,35 @@ function HookEditor({ value, set, routine }: { value: TriggerDraft; set: (patch:
                 disabled={busy}
                 className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent disabled:opacity-40"
               >
-                {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copiée" : "Copier"}
+                {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copied" : "Copy"}
               </button>
             </span>
           </div>
           <p className="mt-1 text-[12px] text-faint">
-            Donne-la au service qui doit prévenir ton agent (un formulaire, Raccourcis, un paiement). Ce qu'il envoie est donné à ton agent comme une information, jamais comme un ordre. Garde-la pour toi : qui l'a peut lancer cette routine.
+            Give it to the service that should notify your agent (a form, Shortcuts, a payment). What it sends is given to your agent as information, never as an order. Keep it to yourself: whoever has it can start this routine.
           </p>
         </>
       ) : (
-        <p className="text-[12px] text-faint">Son adresse sera prête dès que tu auras créé la routine : tu la retrouveras ici. Ce qu'un service y envoie est donné à ton agent comme une information, jamais comme un ordre.</p>
+        <p className="text-[12px] text-faint">Its address will be ready as soon as you've created the routine: you'll find it here. What a service sends to it is given to your agent as information, never as an order.</p>
       )}
       <div className={row}>
-        <span className={label}>Nom</span>
-        <input value={value.label} onChange={(e) => set({ label: e.target.value })} placeholder="Mon formulaire" maxLength={60} className={field} aria-label="Nom du service" />
+        <span className={label}>Name</span>
+        <input value={value.label} onChange={(e) => set({ label: e.target.value })} placeholder="My form" maxLength={60} className={field} aria-label="Service name" />
       </div>
       {routine && hook && (
         <>
           <p className="mt-2 text-[12px] text-muted">
             {hook.lastCalledAt ? (
               <>
-                Dernier appel : {whenText(hook.lastCalledAt, routine.timeZone)} <Check size={11} className="inline" />
+                Last call: {whenText(hook.lastCalledAt, routine.timeZone)} <Check size={11} className="inline" />
               </>
             ) : (
-              "Pas encore appelée."
+              "Not called yet."
             )}
           </p>
           {confirming ? (
             <div className="mt-2 rounded-xl bg-field px-3 py-2.5 text-[13px]">
-              <p>L'ancienne adresse ne marchera plus. Pense à donner la nouvelle au service.</p>
+              <p>The old address will stop working. Remember to give the new one to the service.</p>
               <div className="mt-2 flex gap-2">
                 <button
                   onClick={() =>
@@ -375,16 +375,16 @@ function HookEditor({ value, set, routine }: { value: TriggerDraft; set: (patch:
                   disabled={busy}
                   className="rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text disabled:opacity-40"
                 >
-                  Changer
+                  Change
                 </button>
                 <button onClick={() => setConfirming(false)} className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text">
-                  Garder
+                  Keep
                 </button>
               </div>
             </div>
           ) : (
             <button onClick={() => setConfirming(true)} className="mt-2 flex items-center gap-1 text-[12px] font-medium text-muted hover:text-text">
-              <RefreshCw size={12} /> Changer d'adresse
+              <RefreshCw size={12} /> Change address
             </button>
           )}
         </>

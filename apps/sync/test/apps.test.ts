@@ -127,7 +127,7 @@ describe("les applications, pour l'app", () => {
   it("une clé de serveur refusée n'est pas montrée comme un refus de l'appareil", async () => {
     gateway.next = { status: 401, body: { error: { code: "invalid_key", message: "Ce serveur n'est pas reconnu." } } };
     const res = await b.call("/apps/accounts");
-    assert.deepEqual(res, { status: 503, data: { error: { code: "unavailable", message: "Ce serveur n'est plus relié aux applications. Préviens la personne qui l'a installé." } } });
+    assert.deepEqual(res, { status: 503, data: { error: { code: "unavailable", message: "This server is no longer linked to the apps. Tell the person who set it up." } } });
   });
 });
 
@@ -160,7 +160,7 @@ describe("les outils, pour Hermes", () => {
     await b.start({ ACCOUNT_ISSUER: "http://127.0.0.1:9" });
     try {
       assert.equal((await mcp("POST", { jsonrpc: "2.0", id: 1, method: "tools/list" })).status, 503);
-      assert.deepEqual(await b.call("/apps/catalog"), { status: 503, data: { error: { code: "unavailable", message: "Les applications ne répondent pas pour le moment. Réessaie dans un instant." } } });
+      assert.deepEqual(await b.call("/apps/catalog"), { status: 503, data: { error: { code: "unavailable", message: "The apps aren't responding right now. Try again in a moment." } } });
     } finally {
       await b.stop();
       await b.start();
@@ -175,7 +175,7 @@ describe("un serveur qui n'est pas relié aux applications", () => {
     try {
       const { data } = await b.call("/health", undefined, null);
       assert.ok(!data.features.includes("apps"));
-      assert.deepEqual(await b.call("/apps/catalog"), { status: 503, data: { error: { code: "unavailable", message: "Ce serveur n'est pas encore relié aux applications." } } });
+      assert.deepEqual(await b.call("/apps/catalog"), { status: 503, data: { error: { code: "unavailable", message: "This server isn't linked to the apps yet." } } });
       assert.equal((await mcp("POST", { jsonrpc: "2.0", id: 1, method: "tools/list" })).status, 503);
     } finally {
       await b.stop();

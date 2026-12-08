@@ -15,8 +15,8 @@ const WAIT_MS = 30_000;
 const CONTEXT = 6;
 
 const INSTRUCTIONS =
-  "Tu répartis la parole dans un groupe d'agents. Tu ne réponds jamais toi-même à l'utilisateur et tu n'utilises aucun outil : " +
-  "tu renvoies seulement l'objet JSON demandé, sur une ligne, sans texte autour.";
+  "You assign the floor in a group of agents. You never reply to the user yourself and you use no tools: " +
+  "you only return the requested JSON object, on one line, with no text around it.";
 
 export type Triage = { ids: string[]; why?: string };
 
@@ -44,24 +44,24 @@ export async function chooseSpeakers(client: HermesClient, members: Agent[], rec
 }
 
 function prompt(members: Agent[], recent: ChatMessage[], text: string): string {
-  const name = (id?: string) => members.find((m) => m.id === id)?.name ?? "un agent";
+  const name = (id?: string) => members.find((m) => m.id === id)?.name ?? "an agent";
   const lines = recent
     .filter((m) => m.text && m.status !== "passed")
     .slice(-CONTEXT)
-    .map((m) => `${m.role === "user" ? "Utilisateur" : name(m.agentId)} : ${m.text.replace(/\s+/g, " ").slice(0, 300)}`);
+    .map((m) => `${m.role === "user" ? "User" : name(m.agentId)}: ${m.text.replace(/\s+/g, " ").slice(0, 300)}`);
   return [
-    "Membres du groupe (id : nom, rôle) :",
-    ...members.map((m) => `- ${m.id} : ${m.name}, ${m.master ? "agent maître, coordonne et sait tout faire" : m.role || "sans rôle précis"}`),
+    "Group members (id: name, role):",
+    ...members.map((m) => `- ${m.id}: ${m.name}, ${m.master ? "master agent, coordinates and can do anything" : m.role || "no specific role"}`),
     "",
-    lines.length ? `Fin de la conversation :\n${lines.join("\n")}\n` : "",
-    `Nouveau message de l'utilisateur : « ${text.slice(0, 1500)} »`,
+    lines.length ? `End of the conversation:\n${lines.join("\n")}\n` : "",
+    `New message from the user: “${text.slice(0, 1500)}”`,
     "",
-    "Qui doit répondre ? Choisis le minimum utile :",
-    "- une question simple, une salutation, un remerciement, une précision : UN seul membre, le plus concerné par son rôle (ou celui qui vient de parler, si c'est une suite) ;",
-    "- une question qui touche plusieurs rôles : seulement ceux qui ont quelque chose de propre à apporter, le plus concerné d'abord ;",
-    "- tout le monde seulement si l'utilisateur demande l'avis de chacun, ou si chaque rôle a vraiment un point de vue distinct ;",
-    "- l'agent maître seulement s'il faut coordonner, trancher, ou si aucun rôle ne correspond.",
-    'Réponds uniquement : {"speakers": ["id", ...], "why": "une phrase courte"}',
+    "Who should reply? Choose the useful minimum:",
+    "- a simple question, a greeting, a thank-you, a clarification: ONE member only, the most concerned by their role (or the one who just spoke, if it's a follow-up);",
+    "- a question that touches several roles: only those who have something of their own to bring, the most concerned first;",
+    "- everyone only if the user asks for each one's opinion, or if each role truly has a distinct point of view;",
+    "- the master agent only if coordinating or deciding is needed, or if no role matches.",
+    'Reply only: {"speakers": ["id", ...], "why": "a short sentence"}',
   ].join("\n");
 }
 

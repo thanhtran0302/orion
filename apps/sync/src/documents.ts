@@ -101,7 +101,7 @@ const AVAILABLE = ((): boolean => {
     accessSync(DIR, constants.W_OK | constants.X_OK);
     return true;
   } catch {
-    console.error(`Documents : ${DIR} n'existe pas ou n'est pas accessible en écriture. Ils sont désactivés.`);
+    console.error(`Documents: ${DIR} doesn't exist or isn't writable. They're turned off.`);
     return false;
   }
 })();
@@ -178,7 +178,7 @@ const pending = new Map<string, Pending>();
  */
 export function startUpload(info: UploadInfo, size: number, replace?: string): Promise<{ id: string; chunk: number }> {
   return oneAtATime(async () => {
-    if (!Number.isSafeInteger(size) || size <= 0) throw new DocumentError(400, "Ce fichier est vide.");
+    if (!Number.isSafeInteger(size) || size <= 0) throw new DocumentError(400, "This file is empty.");
     const old = replace === undefined ? undefined : await current(replace);
     const reserved = Math.max(0, size - (old?.size ?? 0));
     await checkQuota(reserved);
@@ -197,12 +197,12 @@ export function startUpload(info: UploadInfo, size: number, replace?: string): P
  */
 export async function writeChunk(id: string, offset: number, req: IncomingMessage): Promise<{ received: number }> {
   const upload = pendingUpload(id);
-  if (upload.writing) throw new DocumentError(409, "Un morceau de cet envoi arrive déjà.");
+  if (upload.writing) throw new DocumentError(409, "A chunk of this upload is already arriving.");
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > upload.received) {
-    throw new DocumentError(409, `Ce morceau n'est pas le bon : le serveur attend la suite à partir de l'octet ${upload.received}.`);
+    throw new DocumentError(409, `This chunk isn't the right one: the server expects the rest from byte ${upload.received}.`);
   }
   const max = Math.min(CHUNK_BYTES, upload.size - offset);
-  if (Number(req.headers["content-length"] ?? 0) > max) throw new DocumentError(413, "Ce morceau est trop gros.");
+  if (Number(req.headers["content-length"] ?? 0) > max) throw new DocumentError(413, "This chunk is too large.");
   upload.writing = true;
   upload.timer.refresh();
   const path = join(UPLOADS, id);
@@ -213,7 +213,7 @@ export async function writeChunk(id: string, offset: number, req: IncomingMessag
       async function* (source: AsyncIterable<Buffer>) {
         for await (const chunk of source) {
           written += chunk.length;
-          if (written > max) throw new DocumentError(413, "Ce morceau est trop gros.");
+          if (written > max) throw new DocumentError(413, "This chunk is too large.");
           yield chunk;
         }
       },
@@ -235,7 +235,7 @@ export function finishUpload(id: string): Promise<{ id: string } & DocumentData>
   return oneAtATime(async () => {
     const upload = pendingUpload(id);
     if (upload.writing || upload.received !== upload.size) {
-      throw new DocumentError(409, `L'envoi n'est pas fini : ${upload.received} octets reçus sur ${upload.size}.`);
+      throw new DocumentError(409, `The upload isn't finished: ${upload.received} bytes received out of ${upload.size}.`);
     }
     const old = upload.replace === undefined ? undefined : await current(upload.replace);
     const part = join(UPLOADS, id);
@@ -258,7 +258,7 @@ export async function cancelUpload(id: string): Promise<void> {
 
 function pendingUpload(id: string): Pending {
   const upload = pending.get(id);
-  if (!upload) throw new DocumentError(404, "Cet envoi n'existe plus : recommence-le.");
+  if (!upload) throw new DocumentError(404, "This upload no longer exists: start it again.");
   return upload;
 }
 
@@ -313,13 +313,13 @@ export async function sendDocument(res: ServerResponse, id: string, download: bo
 /** Le texte tiré du document (pour l'aperçu des formats que l'app n'affiche pas). */
 export async function sendDocumentText(res: ServerResponse, id: string): Promise<void> {
   const doc = await current(id);
-  if (!doc.textPath) throw new DocumentError(404, "Ce document n'a pas de texte.");
+  if (!doc.textPath) throw new DocumentError(404, "This document has no text.");
   await stream(res, doc.textPath, "text/plain; charset=utf-8", `${doc.name}.txt`, false);
 }
 
 async function stream(res: ServerResponse, path: string, mime: string, name: string, download: boolean): Promise<void> {
   const info = await stat(path).catch(() => null);
-  if (!info?.isFile()) throw new DocumentError(404, "Ce document n'est plus sur le serveur.");
+  if (!info?.isFile()) throw new DocumentError(404, "This document is no longer on the server.");
   res.writeHead(200, {
     "Content-Type": mime,
     "Content-Length": String(info.size),
@@ -339,9 +339,9 @@ export function validId(id: string): boolean {
 }
 
 async function current(id: string): Promise<DocumentData> {
-  if (!validId(id)) throw new DocumentError(404, "Ce document n'existe pas.");
+  if (!validId(id)) throw new DocumentError(404, "This document doesn't exist.");
   const found = await record("document", id);
-  if (!found?.data) throw new DocumentError(404, "Ce document n'existe pas.");
+  if (!found?.data) throw new DocumentError(404, "This document doesn't exist.");
   return found.data as DocumentData;
 }
 
@@ -354,15 +354,15 @@ async function checkQuota(extra: number): Promise<void> {
   throw new DocumentError(
     507,
     free <= 0
-      ? `L'espace des documents est plein (${bytes(QUOTA)}). Supprime des documents pour en ajouter.`
-      : `Ce fichier ne tient pas : il reste ${bytes(free)} sur les ${bytes(QUOTA)} des documents. Supprime des documents pour faire de la place.`,
+      ? `The documents space is full (${bytes(QUOTA)}). Delete documents to add more.`
+      : `This file doesn't fit: ${bytes(free)} left out of the ${bytes(QUOTA)} for documents. Delete documents to make room.`,
   );
 }
 
 /** « 5 Go », « 1,2 Go », « 350 Mo », « 12 Ko ». */
 function bytes(n: number): string {
-  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Go`;
-  return n >= 1024 ** 2 ? `${Math.round(n / 1024 ** 2)} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`;
+  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toLocaleString("en-US", { maximumFractionDigits: 1 })} GB`;
+  return n >= 1024 ** 2 ? `${Math.round(n / 1024 ** 2)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
 function newId(): string {
@@ -371,8 +371,8 @@ function newId(): string {
 
 function decode(upload: Upload): Buffer {
   const file = Buffer.from(upload.data, "base64");
-  if (file.length === 0) throw new DocumentError(400, "Ce fichier est vide.");
-  if (file.length > MAX_FILE_BYTES) throw new DocumentError(413, `« ${upload.name} » dépasse 25 Mo.`);
+  if (file.length === 0) throw new DocumentError(400, "This file is empty.");
+  if (file.length > MAX_FILE_BYTES) throw new DocumentError(413, `“${upload.name}” is larger than 25 MB.`);
   return file;
 }
 
@@ -453,15 +453,15 @@ const READ_CHARS = 60_000;
 
 const READ_TOOL = {
   name: "document_text",
-  title: "Lire un document de l'utilisateur",
+  title: "Read one of the user's documents",
   description:
-    "Le texte d'un document que l'utilisateur a confié à Orion (CV, justificatif, facture, contrat…), par son identifiant (celui de la liste de ses documents). " +
-    `Au plus ${READ_CHARS} caractères à la fois : pour la suite, redemande avec offset. Sans texte (image, document scanné) : regarde-le avec vision_analyze et son chemin.`,
+    "The text of a document the user entrusted to Orion (resume, proof, invoice, contract…), by its identifier (the one in the list of their documents). " +
+    `At most ${READ_CHARS} characters at a time: for the rest, ask again with offset. No text (image, scanned document): look at it with vision_analyze and its path.`,
   inputSchema: {
     type: "object",
     properties: {
-      id: { type: "string", description: "L'identifiant du document (doc_…)." },
-      offset: { type: "integer", minimum: 0, description: "Où reprendre la lecture, en caractères (0 par défaut)." },
+      id: { type: "string", description: "The document's identifier (doc_…)." },
+      offset: { type: "integer", minimum: 0, description: "Where to resume reading, in characters (0 by default)." },
     },
     required: ["id"],
   },
@@ -469,7 +469,7 @@ const READ_TOOL = {
 
 /** Le texte d'un document, à partir de `offset`, pour l'agent. */
 async function readText(id: unknown, offset: unknown): Promise<ToolResult> {
-  if (typeof id !== "string") return toolText("Il faut l'identifiant du document (le paramètre « id »).", true);
+  if (typeof id !== "string") return toolText("It needs the document's identifier (the “id” parameter).", true);
   const from = typeof offset === "number" && Number.isInteger(offset) && offset > 0 ? offset : 0;
   let doc: DocumentData;
   try {
@@ -478,16 +478,16 @@ async function readText(id: unknown, offset: unknown): Promise<ToolResult> {
     return toolText((e as Error).message, true);
   }
   const all = doc.textPath ? await readFile(doc.textPath, "utf8").catch(() => null) : null;
-  if (!all) return toolText(`« ${doc.name} » n'a pas de texte (image ou document scanné) : regarde-le avec vision_analyze et son chemin, ${doc.path}.`);
+  if (!all) return toolText(`“${doc.name}” has no text (image or scanned document): look at it with vision_analyze and its path, ${doc.path}.`);
   const part = all.slice(from, from + READ_CHARS);
   const rest = all.length - from - part.length;
-  return toolText(`« ${doc.name} »${from ? `, à partir du caractère ${from}` : ""} :\n\n${part}${rest > 0 ? `\n\n[${rest} caractères encore : redemande avec offset ${from + part.length}.]` : ""}`);
+  return toolText(`“${doc.name}”${from ? `, from character ${from}` : ""}:\n\n${part}${rest > 0 ? `\n\n[${rest} more characters: ask again with offset ${from + part.length}.]` : ""}`);
 }
 
 /** Le serveur MCP orion-documents. */
 const SERVER: McpServer = {
   name: "orion-documents",
-  title: "Orion : les documents de l'utilisateur",
+  title: "Orion: the user's documents",
   tools: [READ_TOOL],
   call: (_name, args) => readText(args.id, args.offset),
 };

@@ -10,7 +10,7 @@ import { discretion, RELEASES, selfNotes } from "../src/main/selfText.ts";
 describe("qui est l'agent", () => {
   it("il sait qu'il est Orion, alias OrionSpace, et où lire ce qui est nouveau", () => {
     const text = selfNotes("0.2.45").join(" ");
-    assert.match(text, /Orion, aussi appelé OrionSpace/);
+    assert.match(text, /Orion, also called OrionSpace/);
     assert.match(text, /orionspace\.app/);
     assert.match(text, /version 0\.2\.45/);
     assert.ok(text.includes(RELEASES));
@@ -18,7 +18,7 @@ describe("qui est l'agent", () => {
 
   it("sans version connue, il garde les notes de version", () => {
     const text = selfNotes("").join(" ");
-    assert.doesNotMatch(text, /en version/);
+    assert.doesNotMatch(text, /This app is version/);
     assert.ok(text.includes(RELEASES));
   });
 
@@ -29,14 +29,14 @@ describe("qui est l'agent", () => {
 
 describe("la discrétion", () => {
   it("chez un client : rien de ce qui le fait fonctionner", () => {
-    assert.match(discretion(false), /pas de nom de logiciel, de modèle d'IA ou de fournisseur/);
+    assert.match(discretion(false), /Never show anything of what makes you work: no file or folder path, no server, machine, address or port name, no software, AI model or provider name, no command\. If someone asks what you run on, just say you are Orion\./);
   });
 
   it("avec le créateur : les coulisses, mais jamais une clé ni un mot de passe", () => {
     const text = discretion(true);
-    assert.match(text, /créateur d'Orion/);
-    assert.match(text, /tu peux nommer les logiciels/);
-    assert.match(text, /ni de clé ou de mot de passe/);
+    assert.match(text, /Orion's creator/);
+    assert.match(text, /you can name the software/);
+    assert.match(text, /nor a key or a password/);
   });
 });
 

@@ -34,7 +34,7 @@ const TICK_MS = Number(process.env.BUSY_TICK_MS ?? 30_000);
  */
 export function engineBusy(raw: string | undefined): boolean {
   const text = raw ?? "";
-  return /\b429\b|rate.?limit|too many requests|overloaded|surcharg|temporarily unavailable/i.test(text) && !/trop de tâches/i.test(text);
+  return /\b429\b|rate.?limit|too many requests|overloaded|surcharg|temporarily unavailable/i.test(text) && !/trop de tâches|too many tasks/i.test(text);
 }
 
 /** Un échec de plus : le prochain essai, ou la fin (trop longtemps). `before` : l'état avant cet essai (absent : le premier). */
@@ -62,7 +62,7 @@ let ticking = false;
 export function startBusy(next: Deps): void {
   deps = next;
   // Une base injoignable un instant (Postgres qui redémarre) ne doit pas arrêter le service : l'erreur est notée.
-  const timer = setInterval(() => void tick().catch((e: unknown) => console.error("Tours saturés :", e)), TICK_MS);
+  const timer = setInterval(() => void tick().catch((e: unknown) => console.error("Busy turns:", e)), TICK_MS);
   timer.unref();
 }
 
@@ -118,7 +118,7 @@ async function tick(): Promise<void> {
   if (!deps || ticking) return;
   ticking = true;
   try {
-    for (const row of await busyTurns()) await check(row).catch((e: unknown) => console.error(`Tour saturé ${row.replyId} :`, e));
+    for (const row of await busyTurns()) await check(row).catch((e: unknown) => console.error(`Busy turn ${row.replyId}:`, e));
   } finally {
     ticking = false;
   }

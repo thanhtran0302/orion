@@ -25,7 +25,7 @@ type RpcReply = { jsonrpc: "2.0"; id: string | number | null; result?: unknown; 
 export const toolText = (value: string, isError = false): ToolResult => ({ content: [{ type: "text", text: value }], ...(isError ? { isError: true } : {}) });
 
 async function answer(server: McpServer, r: RpcRequest, closed: AbortSignal): Promise<RpcReply | null> {
-  if (!r || typeof r !== "object" || typeof r.method !== "string") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Requête invalide." } };
+  if (!r || typeof r !== "object" || typeof r.method !== "string") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid request." } };
   const id = r.id ?? null;
   if (r.id === undefined) return null; // notification (initialized, cancelled…)
   const ok = (result: unknown): RpcReply => ({ jsonrpc: "2.0", id, result });
@@ -42,12 +42,12 @@ async function answer(server: McpServer, r: RpcRequest, closed: AbortSignal): Pr
       return ok({ tools: server.tools });
     case "tools/call": {
       const name = r.params?.name;
-      if (!server.tools.some((t) => t.name === name)) return { jsonrpc: "2.0", id, error: { code: -32602, message: `Outil inconnu : ${String(name)}` } };
+      if (!server.tools.some((t) => t.name === name)) return { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${String(name)}` } };
       const args = r.params?.arguments;
       return ok(await server.call(name as string, args && typeof args === "object" ? (args as Record<string, unknown>) : {}, closed));
     }
     default:
-      return { jsonrpc: "2.0", id, error: { code: -32601, message: `Méthode inconnue : ${r.method}` } };
+      return { jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown method: ${r.method}` } };
   }
 }
 

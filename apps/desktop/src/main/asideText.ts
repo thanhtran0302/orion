@@ -10,7 +10,7 @@ const HISTORY_MESSAGES = 30;
 const HISTORY_CHARS = 30_000;
 const MESSAGE_CHARS = 6_000;
 
-const TONES: Record<AsideTone, string> = { simple: "plus simple", polite: "plus poli", direct: "plus direct", warm: "plus chaleureux" };
+const TONES: Record<AsideTone, string> = { simple: "simpler", polite: "more polite", direct: "more direct", warm: "warmer" };
 
 /** Un échange fini du panneau : il revient dans l'historique des questions suivantes. */
 export type Exchange = { question: string; answer: string };
@@ -29,21 +29,21 @@ export function asideMessage(
   const selection = input.selection;
   if (selection && selection.action !== "explain") {
     const tone = TONES[selection.tone ?? "simple"];
-    const how = selection.action === "shorten" ? "Raccourcis ce texte en gardant le sens et le ton." : `Réécris ce texte sur un ton ${tone}.`;
-    const question = selection.action === "shorten" ? `Raccourcis ce passage : « ${selection.text} »` : `Réécris ce passage sur un ton ${tone} : « ${selection.text} »`;
+    const how = selection.action === "shorten" ? "Shorten this text, keeping its meaning and tone." : `Rewrite this text in a ${tone} tone.`;
+    const question = selection.action === "shorten" ? `Shorten this passage: “${selection.text}”` : `Rewrite this passage in a ${tone} tone: “${selection.text}”`;
     return { question, text: `${how}\n\n${selection.text}`, history: [], rewrite: true };
   }
-  const question = selection ? `Explique-moi ce passage : « ${selection.text} »` : (input.question ?? "").trim();
+  const question = selection ? `Explain this passage to me: “${selection.text}”` : (input.question ?? "").trim();
   let text = selection
-    ? `Explique-moi plus simplement ce passage de la conversation :\n\n${quote(selection.text)}`
-    : `(Question à côté de l'utilisateur, hors de la conversation : il ne la verra pas dans le fil.)\n\n${question}`;
+    ? `Explain this passage of the conversation to me more simply:\n\n${quote(selection.text)}`
+    : `(The user's side question, outside the conversation: they won't see it in the thread.)\n\n${question}`;
   const earlier = exchanges.flatMap((e): HistoryMessage[] => [
-    { role: "user", content: `(Question à côté) ${e.question}` },
+    { role: "user", content: `(Side question) ${e.question}` },
     { role: "assistant", content: e.answer },
   ]);
   const history = merge([...historyOf(conversation, agents, speaker), ...earlier]);
   // L'historique commence par l'utilisateur et finit par l'agent : la question le suit.
-  if (history[0]?.role === "assistant") history.unshift({ role: "user", content: "(Les messages plus anciens ne sont pas repris.)" });
+  if (history[0]?.role === "assistant") history.unshift({ role: "user", content: "(Older messages aren't included.)" });
   if (history.at(-1)?.role === "user") text = `${history.pop()!.content}\n\n${text}`;
   return { question, text, history, rewrite: false };
 }
@@ -72,7 +72,7 @@ export function historyOf(conversation: Conversation, agents: Agent[], speaker: 
   for (const m of shown.toReversed()) {
     const mine = m.role === "assistant" && m.agentId === speaker?.id;
     const body = contentOf(m);
-    const content = mine || !others ? body : `${authorOf(m, agents)} : ${body}`;
+    const content = mine || !others ? body : `${authorOf(m, agents)}: ${body}`;
     if (content.length > budget) break;
     budget -= content.length;
     picked.push({ role: mine ? "assistant" : "user", content });
@@ -88,15 +88,15 @@ export function acts(event: string): boolean {
 
 export function contentOf(m: ChatMessage): string {
   let text = m.text.length > MESSAGE_CHARS ? `${m.text.slice(0, MESSAGE_CHARS)}…` : m.text;
-  if (m.replyTo) text = `(En réponse à :)\n${quote(m.replyTo.excerpt)}\n\n${text}`;
-  if (m.attachments?.length) text += ` [pièces jointes : ${m.attachments.map((a) => a.name).join(", ")}]`;
-  if (m.status === "running") text += "\n(réponse en cours d'écriture)";
+  if (m.replyTo) text = `(In reply to:)\n${quote(m.replyTo.excerpt)}\n\n${text}`;
+  if (m.attachments?.length) text += ` [attachments: ${m.attachments.map((a) => a.name).join(", ")}]`;
+  if (m.status === "running") text += "\n(reply still being written)";
   return text;
 }
 
 export function authorOf(m: ChatMessage, agents: Agent[]): string {
-  if (m.role === "user") return "L'utilisateur";
-  return agents.find((a) => a.id === m.agentId)?.name ?? (m.agentId ? "Un agent" : "L'assistant");
+  if (m.role === "user") return "The user";
+  return agents.find((a) => a.id === m.agentId)?.name ?? (m.agentId ? "An agent" : "The assistant");
 }
 
 /** Deux messages du même côté à la suite n'en font qu'un : les modèles attendent une alternance. */

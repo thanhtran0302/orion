@@ -125,12 +125,12 @@ async function send(version: string, features: string[]): Promise<void> {
       body: JSON.stringify(await buildReport(version, features)),
       signal: AbortSignal.timeout(15_000),
     });
-    if (!res.ok) throw new Error(`orionspace.ai a répondu ${res.status}`);
-    if (failing) console.log("Rapport : orionspace.ai le reçoit de nouveau.");
+    if (!res.ok) throw new Error(`orionspace.ai answered ${res.status}`);
+    if (failing) console.log("Report: orionspace.ai receives it again.");
     failing = false;
   } catch (e) {
     // Une fois par panne, pas toutes les 5 minutes.
-    if (!failing) console.error(`Rapport : pas envoyé (${(e as Error).message}).`);
+    if (!failing) console.error(`Report: not sent (${(e as Error).message}).`);
     failing = true;
   }
 }

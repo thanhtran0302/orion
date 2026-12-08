@@ -39,11 +39,11 @@ describe("le rappel qui arrive avec la fiche", () => {
 
   it("le texte : les minutes qui restent, l'heure, le lieu ou la visio", () => {
     assert.deepEqual(meetingAlert(meeting({ remindedAt: at("09:50"), join: "https://meet.google.com/abc", people: "Martin Dupont" }), at("09:50")), {
-      title: "Dans 10\u00a0min : Appel avec Martin Dupont",
-      body: "10\u00a0h – 10\u00a0h\u00a030 · en visio",
+      title: "In 10\u00a0min: Appel avec Martin Dupont",
+      body: "10 AM – 10:30 AM · video call",
     });
-    assert.equal(meetingAlert(meeting({ remindedAt: at("09:50"), where: "12 rue des Lilas" }), at("09:56"))?.title, "Dans 4\u00a0min : Appel avec Martin Dupont");
-    assert.equal(meetingAlert(meeting({ remindedAt: at("09:50"), where: "12 rue des Lilas" }), at("09:56"))?.body, "10\u00a0h – 10\u00a0h\u00a030 · 12 rue des Lilas");
+    assert.equal(meetingAlert(meeting({ remindedAt: at("09:50"), where: "12 rue des Lilas" }), at("09:56"))?.title, "In 4\u00a0min: Appel avec Martin Dupont");
+    assert.equal(meetingAlert(meeting({ remindedAt: at("09:50"), where: "12 rue des Lilas" }), at("09:56"))?.body, "10 AM – 10:30 AM · 12 rue des Lilas");
   });
 
   it("trop tard, rien : le rendez-vous a commencé, ou le rappel date (un Mac sorti de veille)", () => {

@@ -68,7 +68,7 @@ export function addRule(raw: unknown): SendRule {
   const existing = listRules().find((r) => sameRule(r, input));
   if (existing) return existing;
   if (input.effect === "allow" && listRules().filter((r) => r.effect === "allow").length >= MAX_ALLOW_RULES) {
-    throw new Error(`${MAX_ALLOW_RULES} règles au plus pour « Laisser partir sans me demander » : retires-en une d'abord.`);
+    throw new Error(`At most ${MAX_ALLOW_RULES} rules for “Let it go without asking me”: remove one first.`);
   }
   const id = `sr_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
   const at = Date.now();

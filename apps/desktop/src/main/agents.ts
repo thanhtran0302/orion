@@ -18,7 +18,7 @@ function master(): Agent {
   return {
     id: MASTER_ID,
     name: "Orion",
-    role: "Ton assistant principal : il peut tout faire, et créer des agents et des groupes pour toi.",
+    role: "Your main assistant: it can do anything, and create agents and groups for you.",
     instructions: "",
     color: "violet",
     master: true,
@@ -48,9 +48,9 @@ export function loadAgents(): void {
       const copy = `${file()}.illisible-${new Date().toISOString().replace(/[:.]/g, "-")}`;
       try {
         writeFileSync(copy, text, { mode: 0o600 });
-        console.error(`Agents : fichier abîmé, l'original est gardé dans ${copy}.`);
+        console.error(`Agents: damaged file, the original is kept in ${copy}.`);
       } catch (e) {
-        console.error("Agents : fichier abîmé, et sa copie a échoué :", e);
+        console.error("Agents: damaged file, and copying it failed:", e);
       }
     }
   }
@@ -108,9 +108,9 @@ const skillsOf = (input: AgentInput, current?: Agent): Pick<Agent, "skills"> => 
  */
 async function clean(input: AgentInput, current?: Agent): Promise<Fields> {
   const name = input.name.trim().replace(/\s+/g, " ").slice(0, 32);
-  if (!name) throw new Error("Donne un nom à l'agent.");
+  if (!name) throw new Error("Give the agent a name.");
   const taken = findAgentByName(name);
-  if (taken && taken.id !== current?.id) throw new Error(`Un agent s'appelle déjà « ${taken.name} ».`);
+  if (taken && taken.id !== current?.id) throw new Error(`An agent is already called “${taken.name}”.`);
   const { engine, key } = await checkEngine(input.engine, current?.engine?.profile, hasProfileKey);
   if (engine && key) await saveProfileKey(engine.profile, key);
   return {
@@ -207,7 +207,7 @@ export function pinAgent(id: string, pinned: boolean): Agent {
 
 export function removeAgent(id: string): void {
   const agent = agents.get(id);
-  if (agent?.master) throw new Error("Orion, l'agent maître, ne se supprime pas.");
+  if (agent?.master) throw new Error("Orion, the master agent, can't be deleted.");
   agents.delete(id);
   save();
   forgetUnusedKeys(agent?.engine?.profile);

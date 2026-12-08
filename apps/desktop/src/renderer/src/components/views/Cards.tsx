@@ -63,7 +63,7 @@ export function CardsBody({ view, items, live, large, conversationId }: Body) {
   const keptKey = kept.map((c) => c.id).join(",");
   const watch = () => {
     setWatched(keptKey);
-    void say(conversationId, `Préviens-moi si le prix de ${kept.map((c) => `« ${c.title} »`).join(", ")} baisse : regarde chaque matin.`).catch((e) => {
+    void say(conversationId, `Let me know if the price of ${kept.map((c) => `“${c.title}”`).join(", ")} drops: check every morning.`).catch((e) => {
       setWatched(null);
       setError(ipcError(e));
     });
@@ -116,7 +116,7 @@ export function CardsBody({ view, items, live, large, conversationId }: Body) {
                       }}
                       onBlur={() => (put(card.id, { note: note.trim() || undefined }), setNoting(null))}
                       onKeyDown={(e) => e.key === "Enter" && (put(card.id, { note: note.trim() || undefined }), setNoting(null))}
-                      placeholder="Une note (visite samedi 10 h…)"
+                      placeholder="A note (visit Saturday at 10…)"
                       className="mt-2 rounded-xl border border-border bg-field px-3 py-1.5 text-[13px] outline-none focus:border-accent"
                     />
                   )}
@@ -124,10 +124,10 @@ export function CardsBody({ view, items, live, large, conversationId }: Body) {
                     {live && (
                       <>
                         <button type="button" onClick={() => put(card.id, { kept: !s.kept, dropped: false })} aria-pressed={!!s.kept} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium ${s.kept ? "border-accent bg-accent text-accent-fg" : "border-border hover:bg-hover"}`}>
-                          <Star size={12} fill={s.kept ? "currentColor" : "none"} /> {s.kept ? "Retenu" : "Retenir"}
+                          <Star size={12} fill={s.kept ? "currentColor" : "none"} /> {s.kept ? "Kept" : "Keep"}
                         </button>
                         <button type="button" onClick={() => put(card.id, { dropped: !s.dropped, kept: false })} aria-pressed={!!s.dropped} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[12px] hover:bg-hover">
-                          <X size={12} /> {s.dropped ? "Remettre" : "Écarter"}
+                          <X size={12} /> {s.dropped ? "Restore" : "Set aside"}
                         </button>
                         <button
                           type="button"
@@ -136,7 +136,7 @@ export function CardsBody({ view, items, live, large, conversationId }: Body) {
                             setNoting(card.id);
                             setNote(s.note ?? "");
                           }}
-                          aria-label="Ajouter une note"
+                          aria-label="Add a note"
                           className="rounded-full border border-border p-1.5 hover:bg-hover"
                         >
                           <StickyNote size={12} />
@@ -145,7 +145,7 @@ export function CardsBody({ view, items, live, large, conversationId }: Body) {
                     )}
                     {card.url && (
                       <button type="button" onClick={() => openLink(card.url)} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[12px] font-medium hover:bg-hover">
-                        Voir sur {hostOf(card.url)} <ArrowUpRight size={12} />
+                        See on {hostOf(card.url)} <ArrowUpRight size={12} />
                       </button>
                     )}
                   </div>
@@ -159,17 +159,17 @@ export function CardsBody({ view, items, live, large, conversationId }: Body) {
         <div className="flex flex-wrap items-center gap-2">
           {kept.length > 1 && (
             <Action icon={Columns3} onClick={() => setComparing(!comparing)}>
-              {comparing ? "Revenir aux fiches" : `Comparer les ${kept.length} retenus`}
+              {comparing ? "Back to the cards" : `Compare the ${kept.length} kept`}
             </Action>
           )}
           {kept.length > 0 && (
             <Action icon={BellRing} disabled={watched === keptKey} onClick={watch}>
-              {watched === keptKey ? "Surveillance des prix demandée" : "Prévenir si un prix baisse"}
+              {watched === keptKey ? "Price watch requested" : "Let me know if a price drops"}
             </Action>
           )}
           {dropped.length > 0 && (
             <button type="button" onClick={() => setHideDropped(!hideDropped)} className="text-[12px] text-muted hover:text-text">
-              {hideDropped ? `Montrer les écartées (${dropped.length})` : "Masquer les écartées"}
+              {hideDropped ? `Show the ones set aside (${dropped.length})` : "Hide the ones set aside"}
             </button>
           )}
         </div>
@@ -213,7 +213,7 @@ function Compare({ cards }: { cards: CardSpec[] }) {
         </thead>
         <tbody>
           <tr>
-            <td className="py-1.5 pr-2 text-muted">Prix</td>
+            <td className="py-1.5 pr-2 text-muted">Price</td>
             {cards.map((c) => (
               <td key={c.id} className="border-b border-border px-2 py-1.5 font-semibold">
                 {c.price ?? "—"}
@@ -222,7 +222,7 @@ function Compare({ cards }: { cards: CardSpec[] }) {
           </tr>
           {c0(cards) && (
             <tr>
-              <td className="py-1.5 pr-2 text-muted">Où</td>
+              <td className="py-1.5 pr-2 text-muted">Where</td>
               {cards.map((c) => (
                 <td key={c.id} className="border-b border-border px-2 py-1.5">
                   {c.subtitle ?? "—"}
@@ -232,7 +232,7 @@ function Compare({ cards }: { cards: CardSpec[] }) {
           )}
           {Array.from({ length: rows }, (_, i) => (
             <tr key={i}>
-              <td className="py-1.5 pr-2 text-muted">{i === 0 ? "Détails" : ""}</td>
+              <td className="py-1.5 pr-2 text-muted">{i === 0 ? "Details" : ""}</td>
               {cards.map((c) => (
                 <td key={c.id} className="border-b border-border px-2 py-1.5">
                   {c.details[i] ?? ""}

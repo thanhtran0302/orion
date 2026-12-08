@@ -74,7 +74,7 @@ function render(): void {
   try {
     update();
   } catch (e) {
-    console.error(`Bande du navigateur du Mac : ${(e as Error).message}`);
+    console.error(`Mac browser band: ${(e as Error).message}`);
   }
 }
 
@@ -154,7 +154,7 @@ function createBand(): BrowserWindow {
     type: "panel",
     alwaysOnTop: true,
     skipTaskbar: true,
-    title: "Orion · navigateur du Mac",
+    title: "Orion · Mac browser",
     webPreferences: {
       preload: join(import.meta.dirname, "../preload/band.cjs"),
       contextIsolation: true,
@@ -222,11 +222,11 @@ function popMenu(): void {
       { label: current.status, enabled: false },
       { type: "separator" },
       current.held
-        ? { label: "Rendre la main", click: () => act("release") }
-        : { label: "Prendre la main", enabled: current.canTake, click: () => act("take") },
-      { label: "Arrêter", enabled: current.canStop, click: () => act("stop") },
+        ? { label: "Give back control", click: () => act("release") }
+        : { label: "Take control", enabled: current.canTake, click: () => act("take") },
+      { label: "Stop", enabled: current.canStop, click: () => act("stop") },
       { type: "separator" },
-      { label: "Ouvrir la conversation", enabled: Boolean(current.conversationId), click: () => current.conversationId && deps.open(current.conversationId) },
+      { label: "Open conversation", enabled: Boolean(current.conversationId), click: () => current.conversationId && deps.open(current.conversationId) },
     ]),
   );
 }

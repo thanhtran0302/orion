@@ -106,7 +106,7 @@ export function deviceZone(): string {
 function validZone(zone: unknown): string | undefined {
   if (typeof zone !== "string" || !zone) return undefined;
   try {
-    new Intl.DateTimeFormat("fr-FR", { timeZone: zone });
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
     return zone;
   } catch {
     return undefined;

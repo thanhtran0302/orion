@@ -6,5 +6,5 @@ import { bootInfo } from "../native";
 
 export function thisDevice(owner: string): { name: string; platform: "mac" | "ios" | "web" } {
   const { device } = bootInfo();
-  return { name: (owner ? `${device} de ${owner}` : device).slice(0, 60), platform: "ios" };
+  return { name: (owner ? `${owner}'s ${device}` : device).slice(0, 60), platform: "ios" };
 }

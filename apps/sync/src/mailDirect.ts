@@ -28,7 +28,7 @@ import { callApps, connectedAccounts, mailAvailable } from "./mail.ts";
 import { rawMessages, threadOf, type Labels, type MailThread } from "./mailThread.ts";
 import { trustAvailable } from "./trust.ts";
 
-const THOUGHT = "Orion Sync : l'utilisateur lit ou range lui-même un mail depuis la vue Mail d'Orion.";
+const THOUGHT = "Orion Sync: the user reads or sorts an email themselves from Orion's Mail view.";
 const UNDO_MS = Number(process.env.MAIL_UNDO_MS ?? 2 * 60_000);
 const KNOWN_MS = 10 * 60_000;
 /** Au-delà, on remet l'étiquette au fil entier plutôt que message par message. */
@@ -52,8 +52,8 @@ export function refOf(input: unknown): MailRef {
   const o = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const thread = str(o.thread, 300);
   const message = str(o.message, 300);
-  if (!thread && !message) throw new HttpError(400, "Quel mail ?");
-  if ((thread && !GMAIL_ID.test(thread)) || (message && !GMAIL_ID.test(message))) throw new HttpError(409, "Ce mail ne se lit pas directement dans Gmail.", "not_gmail");
+  if (!thread && !message) throw new HttpError(400, "Which email?");
+  if ((thread && !GMAIL_ID.test(thread)) || (message && !GMAIL_ID.test(message))) throw new HttpError(409, "This email can't be read directly in Gmail.", "not_gmail");
   const account = str(o.account, 200);
   return { ...(account ? { account } : {}), ...(thread ? { thread } : {}), ...(message ? { message } : {}) };
 }
@@ -62,11 +62,11 @@ export function refOf(input: unknown): MailRef {
 
 /** Une erreur de Gmail en mots : le mail n'y est plus, la boîte est à reconnecter, ou Gmail ne répond pas. */
 export function gmailError(text: string): HttpError {
-  if (/not\s*found|notfound|requested entity was not found|invalid id|\b404\b/i.test(text)) return new HttpError(404, "Ce mail n'est plus dans ta boîte Gmail.", "not_found");
+  if (/not\s*found|notfound|requested entity was not found|invalid id|\b404\b/i.test(text)) return new HttpError(404, "This email is no longer in your Gmail inbox.", "not_found");
   if (/unauthori[sz]ed|\b40[13]\b|expired|reconnect|credential|no connected account|not connected|insufficient|permission/i.test(text)) {
-    return new HttpError(409, "Ta boîte Gmail est à reconnecter, dans Applications.", "reconnect");
+    return new HttpError(409, "Your Gmail inbox needs to be reconnected, in Apps.", "reconnect");
   }
-  return new HttpError(502, "Gmail ne répond pas pour le moment. Réessaie dans un instant.", "gmail");
+  return new HttpError(502, "Gmail isn't responding right now. Try again in a moment.", "gmail");
 }
 
 type Tool = { slug: string; args: Record<string, unknown> };
@@ -78,18 +78,18 @@ async function gmail(box: string, tools: Tool[]): Promise<unknown[]> {
   try {
     out = await callApps("COMPOSIO_MULTI_EXECUTE_TOOL", { tools: tools.map((t) => ({ tool_slug: t.slug, arguments: t.args, account: box })), thought: THOUGHT });
   } catch (e) {
-    console.error("Vue Mail :", (e as Error).message);
-    throw new HttpError(502, "Les applications ne répondent pas pour le moment. Réessaie dans un instant.", "apps");
+    console.error("Mail view:", (e as Error).message);
+    throw new HttpError(502, "Apps aren't responding right now. Try again in a moment.", "apps");
   }
   const fail = (text: string) => {
-    console.error(`Vue Mail : Gmail (${box}) : ${text.slice(0, 300)}`);
+    console.error(`Mail view: Gmail (${box}): ${text.slice(0, 300)}`);
     return gmailError(text);
   };
   if (typeof out === "string") throw fail(out);
   const results = (out as Results)?.data?.results;
-  if (!Array.isArray(results) || results.length < tools.length) throw fail(String((out as Results)?.error ?? "réponse vide"));
+  if (!Array.isArray(results) || results.length < tools.length) throw fail(String((out as Results)?.error ?? "empty answer"));
   return results.map((r) => {
-    const error = r?.error ?? (r?.response?.successful === false ? (r.response.error ?? "échec") : undefined);
+    const error = r?.error ?? (r?.response?.successful === false ? (r.response.error ?? "failed") : undefined);
     if (error) throw fail(typeof error === "string" ? error : JSON.stringify(error));
     return r?.response?.data ?? null;
   });
@@ -101,19 +101,19 @@ async function boxes(account?: string): Promise<string[]> {
   try {
     all = await connectedAccounts();
   } catch (e) {
-    console.error("Vue Mail :", (e as Error).message);
-    throw new HttpError(502, "Les applications ne répondent pas pour le moment. Réessaie dans un instant.", "apps");
+    console.error("Mail view:", (e as Error).message);
+    throw new HttpError(502, "Apps aren't responding right now. Try again in a moment.", "apps");
   }
   const wanted = account?.toLowerCase();
   const named = wanted ? all.find((a) => a.name.toLowerCase() === wanted || a.id.toLowerCase() === wanted) : undefined;
-  if (named && named.toolkit !== "gmail") throw new HttpError(409, "Ce mail n'est pas dans Gmail.", "not_gmail");
-  if (named && named.status !== "active") throw new HttpError(409, `Ta boîte Gmail « ${named.name} » est à reconnecter, dans Applications.`, "reconnect");
+  if (named && named.toolkit !== "gmail") throw new HttpError(409, "This email isn't in Gmail.", "not_gmail");
+  if (named && named.status !== "active") throw new HttpError(409, `Your Gmail inbox “${named.name}” needs to be reconnected, in Apps.`, "reconnect");
   if (named) return [named.name];
   const gmailBoxes = all.filter((a) => a.toolkit === "gmail");
   const active = gmailBoxes.filter((a) => a.status === "active").map((a) => a.name);
   if (active.length) return active;
-  if (gmailBoxes.length) throw new HttpError(409, "Ta boîte Gmail est à reconnecter, dans Applications.", "reconnect");
-  throw new HttpError(409, "Aucune boîte Gmail n'est connectée à Orion.", "no_gmail");
+  if (gmailBoxes.length) throw new HttpError(409, "Your Gmail inbox needs to be reconnected, in Apps.", "reconnect");
+  throw new HttpError(409, "No Gmail inbox is connected to Orion.", "no_gmail");
 }
 
 // ---------------------------------------------------------------- Ce qu'on sait d'un fil
@@ -175,7 +175,7 @@ async function locate(asked: MailRef): Promise<{ box: string; thread: MailThread
     }
   }
   if (failure) throw failure;
-  throw new HttpError(404, "Ce mail n'est plus dans ta boîte Gmail.", "not_found");
+  throw new HttpError(404, "This email is no longer in your Gmail inbox.", "not_found");
 }
 
 // ---------------------------------------------------------------- Lire
@@ -188,9 +188,9 @@ export async function readThread(ref: MailRef): Promise<MailThread> {
 // ---------------------------------------------------------------- Archiver, marquer comme lu, annuler
 
 const LABEL: Record<MailKind, string> = { archive: "INBOX", read: "UNREAD" };
-const DONE: Record<MailKind, string> = { archive: "archivé", read: "marqué comme lu" };
-const WANTED: Record<MailKind, string> = { archive: "archiver", read: "marquer comme lu" };
-const UNDONE: Record<MailKind, string> = { archive: "remis dans la boîte de réception", read: "remis en non lu" };
+const DONE: Record<MailKind, string> = { archive: "archived", read: "marked as read" };
+const WANTED: Record<MailKind, string> = { archive: "archive", read: "mark as read" };
+const UNDONE: Record<MailKind, string> = { archive: "moved back to the inbox", read: "marked as unread" };
 
 type Undo = { kind: MailKind; box: string; threadId: string; message?: string; had: string[] | null; until: number; words: Words; conversationId?: string };
 const undos = new Map<string, Undo>();
@@ -199,7 +199,7 @@ const undos = new Map<string, Undo>();
 export function mailWords(words: Words, box: string): string {
   const name = words.from ? senderName(words.from) : "";
   const subject = words.subject?.replace(/\s+/g, " ").trim().slice(0, 120);
-  return `${name ? `le mail de ${name}` : "un mail"}${subject ? ` « ${subject} »` : ""} (Gmail « ${box} »)`;
+  return `${name ? `the email from ${name}` : "an email"}${subject ? ` “${subject}”` : ""} (Gmail “${box}”)`;
 }
 
 function note(summary: string, decision: "changed" | "failed", u: Pick<Undo, "box" | "words" | "conversationId">, tool: string, device?: string): void {
@@ -258,7 +258,7 @@ export async function mailAction(kind: MailKind, ref: MailRef, context: { from?:
   try {
     await gmail(box, [tool]);
   } catch (e) {
-    note(`Tu as voulu ${WANTED[kind]} ${mailWords(words, box)}`, "failed", u, tool.slug, device);
+    note(`You tried to ${WANTED[kind]} ${mailWords(words, box)}`, "failed", u, tool.slug, device);
     throw e;
   }
   relabel(ref, threadId ? null : [ref.message ?? ""], label, false);
@@ -266,7 +266,7 @@ export async function mailAction(kind: MailKind, ref: MailRef, context: { from?:
   for (const [k, v] of undos) if (v.until < now) undos.delete(k);
   const id = randomUUID();
   undos.set(id, { kind, threadId, ...(ref.message ? { message: ref.message } : {}), had: had.length ? had : null, until: now + UNDO_MS, ...u });
-  note(`Tu as ${DONE[kind]} ${mailWords(words, box)}`, "changed", u, tool.slug, device);
+  note(`You ${DONE[kind]} ${mailWords(words, box)}`, "changed", u, tool.slug, device);
   return { id, kind, until: now + UNDO_MS };
 }
 
@@ -284,7 +284,7 @@ function restoreTools(u: Undo): Tool[] {
 /** `POST /mail/actions/:id/undo` : défaire, une fois, dans les 2 minutes. */
 export async function undoMailAction(id: string, device?: string): Promise<{ undone: true }> {
   const u = undos.get(id);
-  if (!u || u.until < Date.now()) throw new HttpError(409, "C'est trop tard pour annuler. Tu peux le faire dans Gmail.", "too_late");
+  if (!u || u.until < Date.now()) throw new HttpError(409, "It's too late to undo. You can do it in Gmail.", "too_late");
   undos.delete(id);
   const tools = restoreTools(u);
   try {
@@ -297,6 +297,6 @@ export async function undoMailAction(id: string, device?: string): Promise<{ und
   const ref = { thread: u.threadId || undefined, message: u.message };
   const onMessages = tools.every((t) => t.slug === "GMAIL_ADD_LABEL_TO_EMAIL");
   relabel(ref, onMessages ? tools.map((t) => String(t.args.message_id)) : null, LABEL[u.kind], true);
-  note(`Tu as ${UNDONE[u.kind]} ${mailWords(u.words, u.box)}`, "changed", u, tools[0]?.slug ?? "", device);
+  note(`You ${UNDONE[u.kind]} ${mailWords(u.words, u.box)}`, "changed", u, tools[0]?.slug ?? "", device);
   return { undone: true };
 }

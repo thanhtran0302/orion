@@ -41,11 +41,11 @@ export function RoutinesPage({ onClose, onBack }: Props) {
         {onBack && <BackButton onClick={onBack} />}
         <h1 className="display text-[17px] font-semibold">Routines</h1>
         <div className="no-drag ml-auto flex items-center gap-1">
-          <div className="flex rounded-full bg-field p-0.5" role="tablist" aria-label="Affichage">
+          <div className="flex rounded-full bg-field p-0.5" role="tablist" aria-label="View">
             {(
               [
-                ["list", "Liste", List],
-                ["week", "Semaine", CalendarDays],
+                ["list", "List", List],
+                ["week", "Week", CalendarDays],
               ] as const
             ).map(([value, label, Icon]) => (
               <button
@@ -59,11 +59,11 @@ export function RoutinesPage({ onClose, onBack }: Props) {
               </button>
             ))}
           </div>
-          <button onClick={() => create()} className="flex items-center gap-1 rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90" title="Nouvelle routine">
-            <Plus size={14} /> <span className="phone:hidden">Nouvelle</span>
+          <button onClick={() => create()} className="flex items-center gap-1 rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90" title="New routine">
+            <Plus size={14} /> <span className="phone:hidden">New</span>
           </button>
           {!onBack && (
-            <button onClick={onClose} className="touch-target rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Fermer" title="Fermer (Échap)">
+            <button onClick={onClose} className="touch-target rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Close" title="Close (Esc)">
               <X size={18} />
             </button>
           )}
@@ -73,7 +73,7 @@ export function RoutinesPage({ onClose, onBack }: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className={`mx-auto w-full px-6 pb-12 phone:px-4 ${view === "week" ? "max-w-[1100px]" : "max-w-[680px]"}`}>
           <p className="mt-1 px-1 text-[13px] leading-relaxed text-muted">
-            Ce que tes agents font tout seuls, {events ? "à heure fixe ou quand quelque chose arrive" : "à heure fixe"}. Ils t'écrivent dans la conversation où tu le leur as demandé, avec une notification.
+            What your agents do on their own, {events ? "at a set time or when something happens" : "at a set time"}. They write to you in the conversation where you asked them, with a notification.
           </p>
           <TravelBanner routines={list} />
           {view === "list" && <Ideas ideas={ideas} onOpen={edit} />}
@@ -81,21 +81,21 @@ export function RoutinesPage({ onClose, onBack }: Props) {
           {list.length === 0 ? (
             <div className="mt-10 flex flex-col items-center px-6 text-center">
               <AlarmClock size={28} className="text-faint" />
-              <p className="mt-3 text-[14px] font-medium">Aucune routine pour l'instant</p>
-              <p className="mt-1 max-w-sm text-[13px] text-muted">Demande à un agent : « Chaque matin à 8 h, résume mes mails. » Ou crée-la toi-même.</p>
+              <p className="mt-3 text-[14px] font-medium">No routines yet</p>
+              <p className="mt-1 max-w-sm text-[13px] text-muted">Ask an agent: “Every morning at 8, summarize my emails.” Or create it yourself.</p>
               <button onClick={() => create()} className="mt-4 flex items-center gap-1.5 rounded-full bg-button px-4 py-2 text-[13px] font-medium text-button-text">
-                <Plus size={14} /> Nouvelle routine
+                <Plus size={14} /> New routine
               </button>
             </div>
           ) : view === "week" ? (
             <Week routines={list.filter((r) => r.state === "scheduled" && !r.trigger)} onOpen={edit} />
           ) : (
             <>
-              <Group title="À regarder" routines={look} onOpen={edit} />
-              <Group title="Actives" routines={active} onOpen={edit} />
-              <Group title="En pause" routines={paused} onOpen={edit} />
-              <Group title="Terminées" routines={done} onOpen={edit} />
-              <Group title="Autres tâches" hint="Créées ailleurs (une messagerie) : leur résultat n'arrive pas dans Orion." routines={others} onOpen={edit} />
+              <Group title="Needs a look" routines={look} onOpen={edit} />
+              <Group title="Active" routines={active} onOpen={edit} />
+              <Group title="Paused" routines={paused} onOpen={edit} />
+              <Group title="Finished" routines={done} onOpen={edit} />
+              <Group title="Other tasks" hint="Created elsewhere (a messaging app): their result doesn't arrive in Orion." routines={others} onOpen={edit} />
             </>
           )}
         </div>
@@ -115,15 +115,15 @@ export function Ideas({ ideas, onOpen }: { ideas: RoutineIdea[]; onOpen: (key: s
   if (ideas.length === 0 && accepted.length === 0) return null;
   return (
     <section className="mt-6">
-      <h2 className="mb-2 px-1 section-label">Idées</h2>
+      <h2 className="mb-2 px-1 section-label">Ideas</h2>
       <div className="space-y-2">
         {accepted.map((a) => (
           <p key={a.name} className="flex items-center gap-2 rounded-2xl border border-border px-4 py-3 text-[13px] text-muted">
             <Check size={15} className="shrink-0 text-accent" />
-            <span className="min-w-0 flex-1">C'est programmé : {a.name}.</span>
+            <span className="min-w-0 flex-1">Scheduled: {a.name}.</span>
             {a.key && (
               <button onClick={() => onOpen(a.key!)} className="shrink-0 text-[12px] font-medium text-muted hover:text-text">
-                Voir
+                Show
               </button>
             )}
           </p>
@@ -160,17 +160,17 @@ function IdeaCard({ idea, onAccepted }: { idea: RoutineIdea; onAccepted: (routin
       </p>
       <p className="mt-1 pl-[23px] text-[12px] text-muted">
         {idea.name} · {when}
-        {idea.agentName ? ` · avec ${idea.agentName}` : ""}
+        {idea.agentName ? ` · with ${idea.agentName}` : ""}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-[23px]">
         <button onClick={() => void act("accept")} disabled={busy !== null} className="rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50">
-          {busy === "accept" ? "Un instant…" : `Oui, ${when.charAt(0).toLowerCase()}${when.slice(1)}`}
+          {busy === "accept" ? "One moment…" : `Yes, ${when.charAt(0).toLowerCase()}${when.slice(1)}`}
         </button>
         <button onClick={() => void act("decline")} disabled={busy !== null} className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50">
-          Non merci
+          No thanks
         </button>
         <span className="ml-auto text-[11px] text-faint">
-          Vu dans {idea.seen.messages} messages, sur {idea.seen.days} jours
+          Seen in {idea.seen.messages} messages, over {idea.seen.days} days
         </span>
       </div>
       {error && <p className="mt-1.5 pl-[23px] text-[12px] text-danger">{error}</p>}
@@ -212,7 +212,7 @@ function Row({ routine: r, onOpen }: { routine: Routine; onOpen: () => void }) {
         <span className="block truncate text-[14px] font-medium">{r.name}</span>
         <span className="block truncate text-[12px] text-muted">
           {r.trigger ? r.trigger.text : scheduleText(r.schedule, r.timeZone)}
-          {r.reminder !== undefined ? " · rappel" : ""}
+          {r.reminder !== undefined ? " · reminder" : ""}
         </span>
         {phone && badge}
       </span>
@@ -223,28 +223,28 @@ function Row({ routine: r, onOpen }: { routine: Routine; onOpen: () => void }) {
 
 function statusOf(r: Routine): { text: string; tone: string; icon?: ReactNode } {
   if (r.trigger) return triggerStatus(r);
-  if (r.missed?.count) return { text: `manqué ×${r.missed.count}`, tone: "text-warn-text", icon: <AlertCircle size={13} /> };
-  if (r.lastOutcome === "failed" && r.state !== "completed") return { text: "n'a pas abouti", tone: "text-danger", icon: <AlertCircle size={13} /> };
-  if (r.state === "paused") return { text: "En pause", tone: "text-muted", icon: <Pause size={12} /> };
-  if (r.state === "completed") return { text: r.lastRunAt ? `Fait ${whenText(r.lastRunAt, r.timeZone)}` : "Terminée", tone: "text-faint" };
-  if (r.nextRunAt) return { text: `Prochain : ${whenText(r.nextRunAt, r.timeZone)}`, tone: "text-muted" };
+  if (r.missed?.count) return { text: `missed ×${r.missed.count}`, tone: "text-warn-text", icon: <AlertCircle size={13} /> };
+  if (r.lastOutcome === "failed" && r.state !== "completed") return { text: "didn't go through", tone: "text-danger", icon: <AlertCircle size={13} /> };
+  if (r.state === "paused") return { text: "Paused", tone: "text-muted", icon: <Pause size={12} /> };
+  if (r.state === "completed") return { text: r.lastRunAt ? `Done ${whenText(r.lastRunAt, r.timeZone)}` : "Finished", tone: "text-faint" };
+  if (r.nextRunAt) return { text: `Next: ${whenText(r.nextRunAt, r.timeZone)}`, tone: "text-muted" };
   return { text: "", tone: "text-muted" };
 }
 
 /** L'état d'une routine sur événement : en pause (toute seule ?), le Mac qui n'écoute plus, l'échec, les passages du jour. */
 function triggerStatus(r: Routine): { text: string; tone: string; icon?: ReactNode } {
   const t = r.trigger!;
-  if (t.pausedReason === "loop") return { text: "En pause : partie 10 fois en 10 minutes", tone: "text-warn-text", icon: <AlertCircle size={13} /> };
-  if (r.state === "paused") return { text: "En pause", tone: "text-muted", icon: <Pause size={12} /> };
-  if (t.kind === "message" && t.silentSince) return { text: "Mac éteint : n'écoute pas", tone: "text-warn-text", icon: <AlertCircle size={13} /> };
-  if (r.lastOutcome === "failed") return { text: "n'a pas abouti", tone: "text-danger", icon: <AlertCircle size={13} /> };
-  if (t.firedToday > 0) return { text: `${t.firedToday} passage${t.firedToday > 1 ? "s" : ""} aujourd'hui`, tone: "text-muted", icon: <Check size={13} /> };
-  return { text: "À l'écoute", tone: "text-muted", icon: <Zap size={12} /> };
+  if (t.pausedReason === "loop") return { text: "Paused: fired 10 times in 10 minutes", tone: "text-warn-text", icon: <AlertCircle size={13} /> };
+  if (r.state === "paused") return { text: "Paused", tone: "text-muted", icon: <Pause size={12} /> };
+  if (t.kind === "message" && t.silentSince) return { text: "Mac off: not listening", tone: "text-warn-text", icon: <AlertCircle size={13} /> };
+  if (r.lastOutcome === "failed") return { text: "didn't go through", tone: "text-danger", icon: <AlertCircle size={13} /> };
+  if (t.firedToday > 0) return { text: `${t.firedToday} run${t.firedToday > 1 ? "s" : ""} today`, tone: "text-muted", icon: <Check size={13} /> };
+  return { text: "Listening", tone: "text-muted", icon: <Zap size={12} /> };
 }
 
 // ---------------------------------------------------------------- La semaine
 
-const NAMES = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /**
  * Minuit du jour de `at`, plus `days` jours, dans le fuseau de l'appareil. Au calendrier, pas par pas de 24 h : un
@@ -280,20 +280,20 @@ function Week({ routines, onOpen }: { routines: Routine[]; onOpen: (key: string)
     [routines, start],
   );
   const today = dayStart(Date.now());
-  const range = `${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(start)} – ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(dayStart(start, 6))}`;
+  const range = `${new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(start)} – ${new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(dayStart(start, 6))}`;
   return (
     <section className="mt-6">
       <div className="mb-3 flex items-center gap-2 px-1">
-        <button onClick={() => setOffset((o) => o - 1)} className="rounded-full px-2 py-1 text-[13px] text-muted hover:bg-hover hover:text-text" aria-label="Semaine d'avant">
+        <button onClick={() => setOffset((o) => o - 1)} className="rounded-full px-2 py-1 text-[13px] text-muted hover:bg-hover hover:text-text" aria-label="Previous week">
           ‹
         </button>
-        <span className="text-[13px] font-medium">{offset === 0 ? "Cette semaine" : range}</span>
-        <button onClick={() => setOffset((o) => o + 1)} className="rounded-full px-2 py-1 text-[13px] text-muted hover:bg-hover hover:text-text" aria-label="Semaine d'après">
+        <span className="text-[13px] font-medium">{offset === 0 ? "This week" : range}</span>
+        <button onClick={() => setOffset((o) => o + 1)} className="rounded-full px-2 py-1 text-[13px] text-muted hover:bg-hover hover:text-text" aria-label="Next week">
           ›
         </button>
         {offset !== 0 && (
           <button onClick={() => setOffset(0)} className="ml-1 text-[12px] font-medium text-accent">
-            Aujourd'hui
+            Today
           </button>
         )}
       </div>
@@ -365,11 +365,11 @@ function TravelBanner({ routines }: { routines: Routine[] }) {
   return (
     <div className="mt-4 rounded-2xl border border-border bg-surface p-4 text-[13px]">
       <p>
-        Tu es à l'heure de {city(travel.here)}. Tes {travel.fixed > 1 ? `${travel.fixed} routines restent` : "routines restent"} à l'heure de {city(travel.home)}.
+        You're on {city(travel.here)} time. Your {travel.fixed > 1 ? `${travel.fixed} routines stay` : "routines stay"} on {city(travel.home)} time.
       </p>
       <div className="mt-3 flex gap-2">
         <button onClick={travel.move} className="rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text">
-          Passer à l'heure de {city(travel.here)}
+          Switch to {city(travel.here)} time
         </button>
       </div>
     </div>
@@ -391,17 +391,17 @@ export function TravelPrompt({ routines }: { routines: Routine[] }) {
     setClosed(true);
   };
   return (
-    <Modal title={`Tu es à l'heure de ${city(travel.here)}`} onClose={done(travel.keep)}>
+    <Modal title={`You're on ${city(travel.here)} time`} onClose={done(travel.keep)}>
       <p className="mt-2 text-[14px] text-muted">
-        Tes {travel.fixed > 1 ? `${travel.fixed} routines restent` : "routines restent"} à l'heure de {city(travel.home)}
-        {next ? ` : « ${next.name} » passera ${whenText(next.nextRunAt!, travel.here)} chez toi.` : "."}
+        Your {travel.fixed > 1 ? `${travel.fixed} routines stay` : "routines stay"} on {city(travel.home)} time
+        {next ? `: “${next.name}” will run ${whenText(next.nextRunAt!, travel.here)} your time.` : "."}
       </p>
       <div className="mt-6 flex flex-wrap justify-end gap-2">
         <button onClick={done(travel.keep)} className="rounded-full bg-field px-4 py-2 text-[13px] font-medium hover:bg-hover">
-          Garder l'heure de {city(travel.home)}
+          Keep {city(travel.home)} time
         </button>
         <button onClick={done(travel.move)} className="send-button rounded-full px-4 py-2 text-[13px] font-medium">
-          Passer à l'heure d'ici
+          Switch to local time
         </button>
       </div>
     </Modal>

@@ -110,7 +110,7 @@ describe("le navigateur du Mac", () => {
       assert.equal(typed.ok, true);
       assert.equal(failed.success, false);
       assert.equal(failed.code, "secret_field");
-      assert.match(failed.error, /mot de passe.*Dia/);
+      assert.match(failed.error, /This field expects a password, a code or a card: it's up to the user to type it\. Tell them to do it in Dia, on their Mac, then end your reply\./);
 
       // Une action hors de la liste ne va pas jusqu'au Mac.
       const evaluated = await b.hermes.browser.command("s-1", "browser_evaluate", { expression: "document.cookie" });
@@ -137,7 +137,7 @@ describe("le navigateur du Mac", () => {
     const result = (await pending).result as { success: boolean; code: string; error: string };
     assert.equal(result.success, false);
     assert.equal(result.code, "mac_offline");
-    assert.match(result.error, /N'utilise pas un autre navigateur/);
+    assert.match(result.error, /The user's Mac browser isn't responding anymore \(Mac asleep or Orion closed\)\. Don't use another browser for this task\. Tell them in one sentence to open Orion on their Mac, then stop\./);
   });
 
   it("défait la liaison à la fin du run", async () => {

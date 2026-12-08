@@ -137,7 +137,7 @@ describe("un feu vert d'une réponse directe", () => {
     const { conversationId, messageId } = await direct("nettoie le dossier des téléchargements");
     const p = await asking(conversationId);
     assert.equal(p.payload.aps.category, "ORION_APPROVAL");
-    assert.equal(p.payload.aps.alert.title, "Orion attend ton feu vert");
+    assert.equal(p.payload.aps.alert.title, "Orion is waiting for your go-ahead");
     assert.equal(p.payload.aps.alert.body, "Supprimer les fichiers temporaires du téléchargement");
     assert.equal(p.payload.aps.sound, "default");
     const { ref, kind, expiresAt } = p.payload.action;
@@ -147,7 +147,7 @@ describe("un feu vert d'une réponse directe", () => {
 
     const done = await act({ ref, action: "approve" });
     assert.equal(done.status, 200, JSON.stringify(done.data));
-    assert.deepEqual(done.data, { state: "done", text: "Feu vert donné" });
+    assert.deepEqual(done.data, { state: "done", text: "Go-ahead given" });
     const approvals = b.hermes.approvals.filter((a) => a.request_id && String(a.request_id) === answersKey(p));
     assert.equal(approvals.length, 1);
     assert.equal(approvals[0].choice, "once");
@@ -169,7 +169,7 @@ describe("un feu vert d'une réponse directe", () => {
     await until(() => replaced(id).length === 1);
     const [r] = replaced(id);
     assert.equal(r.token, TOKEN);
-    assert.equal(r.payload.aps.alert.body, "Feu vert donné");
+    assert.equal(r.payload.aps.alert.body, "Go-ahead given");
     assert.equal(r.payload.aps.alert.title, "Orion");
     assert.equal(r.payload.aps.sound, undefined);
     assert.equal(r.payload.aps.category, undefined);
@@ -180,7 +180,7 @@ describe("un feu vert d'une réponse directe", () => {
     const again = await act({ ref, action: "deny" });
     assert.equal(again.status, 409);
     assert.equal(again.data.error.code, "settled");
-    assert.equal(again.data.error.message, "Déjà réglé depuis ton iPhone.");
+    assert.equal(again.data.error.message, "Already handled from your iPhone.");
     assert.equal(b.hermes.approvals.filter((a) => String(a.request_id) === answersKey(p)).length, 1);
   });
 
@@ -189,7 +189,7 @@ describe("un feu vert d'une réponse directe", () => {
     const p = await asking(conversationId);
     assert.equal(p.payload.aps.category, "ORION_APPROVAL_DENY_ONLY");
     // La commande ne passe pas par Apple.
-    assert.equal(p.payload.aps.alert.body, "Ouvre Orion pour voir ce qu'il veut faire.");
+    assert.equal(p.payload.aps.alert.body, "Open Orion to see what it wants to do.");
     assert.ok(!JSON.stringify(p.payload).includes("rm -rf"));
     const { ref } = p.payload.action;
     const approve = await act({ ref, action: "approve" });
@@ -198,10 +198,10 @@ describe("un feu vert d'une réponse directe", () => {
     assert.equal(b.hermes.approvals.filter((a) => String(a.request_id) === answersKey(p)).length, 0);
     const deny = await act({ ref, action: "deny" });
     assert.equal(deny.status, 200);
-    assert.equal(deny.data.text, "Tu as refusé");
+    assert.equal(deny.data.text, "You declined");
     assert.equal(b.hermes.approvals.find((a) => String(a.request_id) === answersKey(p))?.choice, "deny");
     await until(() => replaced(String(p.headers["apns-collapse-id"])).length === 1);
-    assert.equal(replaced(String(p.headers["apns-collapse-id"]))[0].payload.aps.alert.body, "Tu as refusé");
+    assert.equal(replaced(String(p.headers["apns-collapse-id"]))[0].payload.aps.alert.body, "You declined");
   });
 
   it("déjà réglée sur le Mac : « Déjà réglé depuis ton Mac. », sans rappeler Hermes", async () => {
@@ -216,7 +216,7 @@ describe("un feu vert d'une réponse directe", () => {
     const before = b.hermes.approvals.length;
     const r = await act({ ref: p.payload.action.ref, action: "approve" });
     assert.equal(r.status, 409);
-    assert.equal(r.data.error.message, "Déjà réglé depuis ton Mac.");
+    assert.equal(r.data.error.message, "Already handled from your Mac.");
     assert.equal(b.hermes.approvals.length, before);
     assert.equal(replaced(String(p.headers["apns-collapse-id"])).length, 0);
   });
@@ -228,17 +228,17 @@ describe("une question", () => {
     const p = await asking(conversationId);
     assert.equal(p.payload.action.kind, "question");
     // Les choix tels qu'affichés ; pas encore de boutons (étape 2).
-    assert.deepEqual(p.payload.action.choices, ["Samedi", "Dimanche"]);
+    assert.deepEqual(p.payload.action.choices, ["Saturday", "Sunday"]);
     assert.equal(p.payload.aps.category, undefined);
     assert.equal((await act({ ref: p.payload.action.ref, action: "choice", choice: 5 })).status, 400);
     const r = await act({ ref: p.payload.action.ref, action: "choice", choice: 0 });
     assert.equal(r.status, 200, JSON.stringify(r.data));
-    assert.deepEqual(r.data, { state: "done", text: "Réponse envoyée : Samedi", label: "Samedi" });
+    assert.deepEqual(r.data, { state: "done", text: "Answer sent: Saturday", label: "Saturday" });
     const sent = b.hermes.answers.filter((a) => String(a.request_id) === answersKey(p));
     assert.equal(sent.length, 1);
-    assert.equal(sent[0].answer, "Samedi (Recommended)");
+    assert.equal(sent[0].answer, "Saturday (Recommended)");
     const [answer] = (await answers()).filter((x) => x.data.messageId === messageId);
-    assert.equal(answer.data.choice, "Samedi (Recommended)");
+    assert.equal(answer.data.choice, "Saturday (Recommended)");
   });
 });
 
@@ -248,7 +248,7 @@ describe("un groupe mené par le service", () => {
     await turn(c, "@Léa nettoie le dossier d'essai");
     const p = await asking(c.id);
     assert.equal(p.payload.aps.category, "ORION_APPROVAL");
-    assert.equal(p.payload.aps.alert.title, "Léa attend ton feu vert");
+    assert.equal(p.payload.aps.alert.title, "Léa is waiting for your go-ahead");
     assert.equal(p.payload.aps.alert.subtitle, "Week-end");
     const r = await act({ ref: p.payload.action.ref, action: "approve" });
     assert.equal(r.status, 200, JSON.stringify(r.data));
@@ -257,7 +257,7 @@ describe("un groupe mené par le service", () => {
       { ...list[1].approvals[0], id: undefined, requestId: undefined, detail: undefined },
       { id: undefined, requestId: undefined, generation: 1, detail: undefined, choices: ["once", "deny"], state: "answered", answer: "once", via: "lockscreen", deviceName: "iPhone de Julien" },
     );
-    await waitMessages(b, c.id, (l) => l[1]?.status === "done" && /C'est supprimé/.test(l[1].text));
+    await waitMessages(b, c.id, (l) => l[1]?.status === "done" && /It's deleted/.test(l[1].text));
     assert.ok((await answers()).some((x) => x.data.messageId === list[1].id && x.parent === c.id));
     const id = String(p.headers["apns-collapse-id"]);
     await until(() => replaced(id).length === 1);
@@ -274,7 +274,7 @@ describe("un groupe mené par le service", () => {
     assert.equal((await act({ ref: p.payload.action.ref, action: "deny" })).status, 200);
     const list = await waitMessages(b, c.id, (l) => l[1]?.status === "done");
     assert.equal(list[1].approvals[0].answer, "deny");
-    assert.match(list[1].text, /Rien supprimé/);
+    assert.match(list[1].text, /Nothing deleted\./);
   });
 });
 
@@ -298,8 +298,8 @@ describe("un envoi retenu", () => {
     for (const action of ["approve", "choice"]) assert.equal((await act({ ref, action, choice: 0 })).status, 400, action);
     const r = await act({ ref, action: "deny" });
     assert.equal(r.status, 200, JSON.stringify(r.data));
-    assert.equal(r.data.text, "Tu as refusé : rien n'est parti.");
-    assert.match(await answer, /Rien n'est parti : l'utilisateur a refusé cet envoi/);
+    assert.equal(r.data.text, "You declined: nothing went out.");
+    assert.match(await answer, /Nothing went out: the user declined this send/);
     assert.equal((await act({ ref, action: "deny" })).status, 409);
   });
 });
@@ -311,7 +311,7 @@ describe("les refus", () => {
     assert.equal((await act({ ref: "act_x", action: "reply", text: "x".repeat(4001) })).status, 400);
     const unknown = await act({ ref: "act_inconnue", action: "deny" });
     assert.equal(unknown.status, 410);
-    assert.equal(unknown.data.error.message, "Cette demande n'attend plus de réponse.");
+    assert.equal(unknown.data.error.message, "This request is no longer waiting for an answer.");
     // La clé du Mac ne répond pas pour l'iPhone ; la clé de Hermes non plus.
     assert.equal((await act({ ref: "act_inconnue", action: "deny" }, mac.key)).status, 403);
     assert.equal((await act({ ref: "act_inconnue", action: "deny" }, KEY)).status, 403);

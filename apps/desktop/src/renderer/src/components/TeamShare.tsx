@@ -68,20 +68,20 @@ export function TeamShare({ group, onBack, onClose }: { group: Conversation; onB
   };
 
   return (
-    <Modal title="Partager l'équipe" subtitle={`« ${group.title} », en un fichier que tu peux envoyer à un proche.`} onClose={busy ? undefined : onClose} onBack={busy ? undefined : onBack} width="max-w-xl">
+    <Modal title="Share the team" subtitle={`“${group.title}”, as a file you can send to someone close.`} onClose={busy ? undefined : onClose} onBack={busy ? undefined : onBack} width="max-w-xl">
       {!preview && !error && (
         <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> Préparation…
+          <Loader2 size={14} className="animate-spin" /> Preparing…
         </p>
       )}
       {team && (
         <>
           <p className="mt-3 flex items-start gap-2 rounded-xl bg-field px-3.5 py-2.5 text-[13px] text-muted">
             <ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden />
-            Jamais dans le fichier : tes conversations, ce que tes agents ont retenu, tes documents, tes comptes connectés, tes clés.
+            Never in the file: your conversations, what your agents have remembered, your documents, your connected accounts, your keys.
           </p>
 
-          <Part title="Ce que contient le fichier">
+          <Part title="What the file contains">
             {team.agents.map((a) => (
               <div key={a.key} className="flex items-start gap-3 px-4 py-3">
                 <AgentAvatar agent={previewAgent(`share-${a.key}`, a.name, a.color)} size={30} />
@@ -90,7 +90,7 @@ export function TeamShare({ group, onBack, onClose }: { group: Conversation; onB
                   {a.role && <p className="text-[13px] text-muted">{a.role}</p>}
                   {a.instructions && (
                     <details className="mt-1 text-[12px]">
-                      <summary className="cursor-pointer text-accent">Voir sa mission</summary>
+                      <summary className="cursor-pointer text-accent">Show its mission</summary>
                       <p className="selectable mt-1 whitespace-pre-line text-muted">{a.instructions}</p>
                     </details>
                   )}
@@ -99,11 +99,11 @@ export function TeamShare({ group, onBack, onClose }: { group: Conversation; onB
             ))}
             {team.group && (
               <div className="px-4 py-3">
-                <p className="text-[14px] font-medium">Le groupe « {team.group.name} »</p>
-                <p className="text-[13px] text-muted">Avec {list(team.group.members.map(nameOf))}</p>
+                <p className="text-[14px] font-medium">The group “{team.group.name}”</p>
+                <p className="text-[13px] text-muted">With {list(team.group.members.map(nameOf))}</p>
                 {team.brief && (
                   <details className="mt-1 text-[12px]">
-                    <summary className="cursor-pointer text-accent">Voir les consignes partagées</summary>
+                    <summary className="cursor-pointer text-accent">Show the shared instructions</summary>
                     <p className="selectable mt-1 whitespace-pre-line text-muted">{team.brief}</p>
                   </details>
                 )}
@@ -123,7 +123,7 @@ export function TeamShare({ group, onBack, onClose }: { group: Conversation; onB
           </Part>
 
           {choices.length > 0 && (
-            <Part title="Les applications qu'il faudra connecter">
+            <Part title="The apps that will need connecting">
               {choices.map((app) => {
                 const known = catalogApp(connections?.catalog, app.toolkit);
                 const on = apps.includes(app.toolkit);
@@ -142,11 +142,11 @@ export function TeamShare({ group, onBack, onClose }: { group: Conversation; onB
           )}
 
           {(secrets.length > 0 || personal.length > 0) && (
-            <Part title="À vérifier avant de partager">
+            <Part title="Check before sharing">
               {secrets.map((f) => (
                 <p key={f.id} className="px-4 py-2.5 text-[13px]">
-                  {f.label} : {f.kind}
-                  <span className="text-muted"> · toujours retiré{feminine(f.kind)}</span>
+                  {f.label}: {f.kind}
+                  <span className="text-muted"> · always removed</span>
                 </p>
               ))}
               {personal.map((f) => {
@@ -154,16 +154,15 @@ export function TeamShare({ group, onBack, onClose }: { group: Conversation; onB
                 return (
                   <div key={f.id} className="flex items-center gap-3 px-4 py-2.5">
                     <p className="min-w-0 flex-1 text-[13px]">
-                      {f.label} : {f.kind}
+                      {f.label}: {f.kind}
                       {f.excerpt && <span className="text-muted"> ({f.excerpt})</span>}
                       <span className={kept ? "text-warn-text" : "text-muted"}>
                         {" "}
-                        · {kept ? "gardé" : "retiré"}
-                        {feminine(f.kind)}
+                        · {kept ? "kept" : "removed"}
                       </span>
                     </p>
                     <button onClick={() => setKeep((all) => toggle(all, f.id))} className="shrink-0 rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-hover">
-                      {kept ? "Retirer" : "Garder"}
+                      {kept ? "Remove" : "Keep"}
                     </button>
                   </div>
                 );
@@ -176,21 +175,19 @@ export function TeamShare({ group, onBack, onClose }: { group: Conversation; onB
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
       {saved !== undefined && (
         <p className="mt-4 flex items-center gap-1.5 text-[13px] font-medium text-ok">
-          <Check size={14} /> {saved ? `Enregistré dans Téléchargements : ${saved}` : "Le fichier est prêt."}
+          <Check size={14} /> {saved ? `Saved in Downloads: ${saved}` : "The file is ready."}
         </p>
       )}
       <div className="mt-5 flex items-center justify-end gap-2">
         <button onClick={onBack} disabled={busy} className="rounded-xl px-3.5 py-2 text-[14px] font-medium text-muted hover:text-text disabled:opacity-40">
-          Retour
+          Back
         </button>
         <button onClick={() => void save()} disabled={busy || !team} className="send-button flex items-center gap-1.5 rounded-xl px-4 py-2 text-[14px] font-medium disabled:opacity-50">
           {busy && <Loader2 size={15} className="animate-spin" />}
-          {isIOS ? "Partager le fichier" : "Enregistrer le fichier"}
+          {isIOS ? "Share the file" : "Save the file"}
         </button>
       </div>
     </Modal>
   );
 }
 
-/** « une adresse e-mail » : retirée ; « un mot de passe » : retiré. */
-const feminine = (kind: string) => (kind.startsWith("une ") ? "e" : "");

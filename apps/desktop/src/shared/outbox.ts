@@ -33,7 +33,7 @@ export function sendFailure(e: unknown): SendFailure | null {
   const code = typeof error.cause.code === "string" ? error.cause.code : "";
   // Un certificat refusé : un portail captif (Wi-Fi d'hôtel, de gare) qui se met en travers, avant le serveur.
   if (NOT_CONNECTED.has(code) || /CERT|SSL|TLS|UNABLE_TO_VERIFY/.test(code)) return "unsent";
-  if (/pas de connexion internet/i.test(String(error.cause.message ?? ""))) return "unsent";
+  if (/pas de connexion internet|not connected to the internet|no internet connection/i.test(String(error.cause.message ?? ""))) return "unsent";
   return "unknown";
 }
 

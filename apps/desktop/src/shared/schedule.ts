@@ -7,18 +7,20 @@
 import { Cron } from "croner";
 import type { RoutineMailCondition, RoutineMessageCondition, RoutineSchedule, RoutineTrigger } from "./types";
 
-const DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-export const DAY_LETTERS = ["D", "L", "M", "M", "J", "V", "S"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
 /** L'ordre de la semaine en France : lundi d'abord. */
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 /** « 8 h », « 8 h 30 ». */
 export function hourText(hour: number, minute: number): string {
-  return minute ? `${hour} h ${String(minute).padStart(2, "0")}` : `${hour} h`;
+  const h = hour % 12 || 12;
+  const half = hour < 12 ? "AM" : "PM";
+  return minute ? `${h}:${String(minute).padStart(2, "0")} ${half}` : `${h} ${half}`;
 }
 
 function list(items: string[]): string {
-  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`;
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
 /** Les jours d'une expression cron (0 = dimanche), ou null s'ils ne sont pas une simple liste. */
@@ -38,42 +40,43 @@ function daysOf(field: string): number[] | null {
 
 function daysText(days: number[]): string {
   const key = days.join(",");
-  if (key === "0,1,2,3,4,5,6") return "Chaque jour";
-  if (key === "1,2,3,4,5") return "Du lundi au vendredi";
-  if (key === "0,6") return "Le week-end";
-  if (days.length === 1) return `Chaque ${DAYS[days[0]]}`;
-  return `Le ${list(WEEK.filter((d) => days.includes(d)).map((d) => DAYS[d]))}`;
+  if (key === "0,1,2,3,4,5,6") return "Every day";
+  if (key === "1,2,3,4,5") return "Monday to Friday";
+  if (key === "0,6") return "On weekends";
+  if (days.length === 1) return `Every ${DAYS[days[0]]}`;
+  return `On ${list(WEEK.filter((d) => days.includes(d)).map((d) => DAYS[d]))}`;
 }
 
 /** L'horaire en mots, ou « Selon le réglage de ton agent » quand il ne se dit pas simplement. */
 export function scheduleText(schedule: RoutineSchedule | null, zone: string | null, now = Date.now()): string {
-  if (!schedule) return "Selon le réglage de ton agent";
+  if (!schedule) return "As set by your agent";
   if (schedule.kind === "once") return capitalize(whenText(Date.parse(schedule.at), zone, now));
   if (schedule.kind === "interval") return intervalText(schedule.minutes);
   const fields = schedule.expr.trim().split(/\s+/);
-  if (fields.length !== 5) return "Selon le réglage de ton agent";
+  if (fields.length !== 5) return "As set by your agent";
   const [min, hour, dom, month, dow] = fields;
-  if (month !== "*") return "Selon le réglage de ton agent";
+  if (month !== "*") return "As set by your agent";
   // Toutes les N minutes, toutes les N heures.
   const everyMin = /^\*\/(\d+)$/.exec(min);
   if (everyMin && hour === "*" && dom === "*" && dow === "*") return intervalText(Number(everyMin[1]));
   const everyHour = /^\*\/(\d+)$/.exec(hour);
   if (/^\d+$/.test(min) && (everyHour || hour === "*") && dom === "*" && dow === "*") return intervalText(60 * Number(everyHour?.[1] ?? 1));
-  if (!/^\d+$/.test(min) || !/^\d+(,\d+)*$/.test(hour)) return "Selon le réglage de ton agent";
+  if (!/^\d+$/.test(min) || !/^\d+(,\d+)*$/.test(hour)) return "As set by your agent";
   const times = list(hour.split(",").map((h) => hourText(Number(h), Number(min))));
-  if (/^\d+$/.test(dom) && dow === "*") return `Le ${Number(dom) === 1 ? "1er" : dom} de chaque mois à ${times}`;
-  if (dom !== "*") return "Selon le réglage de ton agent";
+  if (/^\d+$/.test(dom) && dow === "*") return `On the ${ordinal(Number(dom))} of every month at ${times}`;
+  if (dom !== "*") return "As set by your agent";
   const days = daysOf(dow);
-  return days ? `${daysText(days)} à ${times}` : "Selon le réglage de ton agent";
+  return days ? `${daysText(days)} at ${times}` : "As set by your agent";
 }
 
 function intervalText(minutes: number): string {
-  if (minutes === 1440) return "Chaque jour";
-  if (minutes % 60 === 0) return minutes === 60 ? "Toutes les heures" : `Toutes les ${minutes / 60} heures`;
-  return `Toutes les ${minutes} min`;
+  if (minutes === 1440) return "Every day";
+  if (minutes % 60 === 0) return minutes === 60 ? "Every hour" : `Every ${minutes / 60} hours`;
+  return `Every ${minutes} min`;
 }
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 
 /** Le jour d'un instant dans un fuseau, pour comparer : « 2026-10-29 ». */
 function dayKey(at: number, zone: string | null): string {
@@ -83,17 +86,17 @@ function dayKey(at: number, zone: string | null): string {
 /** « aujourd'hui à 8 h », « demain à 9 h 30 », « lundi à 8 h » (dans la semaine), « samedi 1 nov. à 9 h ». */
 export function whenText(at: number, zone: string | null, now = Date.now()): string {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("fr-FR", { timeZone: zone ?? undefined, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(at).map((p) => [p.type, p.value]),
+    new Intl.DateTimeFormat("en-US", { timeZone: zone ?? undefined, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(at).map((p) => [p.type, p.value]),
   );
   const time = hourText(Number(parts.hour), Number(parts.minute));
   const days = Math.round((Date.parse(dayKey(at, zone)) - Date.parse(dayKey(now, zone))) / 86_400_000);
-  if (days === 0) return `aujourd'hui à ${time}`;
-  if (days === 1) return `demain à ${time}`;
-  if (days === -1) return `hier à ${time}`;
-  const weekday = new Intl.DateTimeFormat("fr-FR", { timeZone: zone ?? undefined, weekday: "long" }).format(at);
-  if (days > 1 && days < 7) return `${weekday} à ${time}`;
-  const date = new Intl.DateTimeFormat("fr-FR", { timeZone: zone ?? undefined, weekday: "long", day: "numeric", month: "short" }).format(at);
-  return `${date} à ${time}`;
+  if (days === 0) return `today at ${time}`;
+  if (days === 1) return `tomorrow at ${time}`;
+  if (days === -1) return `yesterday at ${time}`;
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: zone ?? undefined, weekday: "long" }).format(at);
+  if (days > 1 && days < 7) return `${weekday} at ${time}`;
+  const date = new Intl.DateTimeFormat("en-US", { timeZone: zone ?? undefined, weekday: "long", day: "numeric", month: "short" }).format(at);
+  return `${date} at ${time}`;
 }
 
 // ---------------------------------------------------------------- L'éditeur « Quand »
@@ -141,7 +144,7 @@ export function fromEditable(e: Editable): RoutineSchedule {
 
 /** Une phrase pour l'éditeur, pendant qu'on le règle. */
 export function editableText(e: Editable, zone: string | null, now = Date.now()): string {
-  if (e.mode === "once") return capitalize(`le ${e.date.split("-").reverse().join("/")} à ${hourText(Number(e.time.slice(0, 2)), Number(e.time.slice(3)))}`);
+  if (e.mode === "once") return capitalize(`on ${e.date.slice(5, 7)}/${e.date.slice(8, 10)}/${e.date.slice(0, 4)} at ${hourText(Number(e.time.slice(0, 2)), Number(e.time.slice(3)))}`);
   return scheduleText(fromEditable(e), zone, now);
 }
 
@@ -186,27 +189,27 @@ export function triggerText(trigger: Pick<RoutineTrigger, "kind"> & { mail?: Par
   if (trigger.kind === "mail") {
     const c = trigger.mail ?? {};
     const what = c.from
-      ? `Quand un mail de ${c.from} arrive`
+      ? `When an email from ${c.from} arrives`
       : c.subject?.length
-        ? `Quand un mail sur « ${c.subject.join(", ")} » arrive`
+        ? `When an email about “${c.subject.join(", ")}” arrives`
         : c.words?.length
-          ? `Quand un mail qui parle de « ${c.words.join(", ")} » arrive`
-          : "Quand un mail arrive";
-    return c.account ? `${what} · boîte ${c.account}` : what;
+          ? `When an email mentioning “${c.words.join(", ")}” arrives`
+          : "When an email arrives";
+    return c.account ? `${what} · mailbox ${c.account}` : what;
   }
   if (trigger.kind === "message") {
     const c = trigger.message ?? {};
-    const words = c.words?.length ? ` (« ${c.words.join(", ")} »)` : "";
-    return c.from ? `Quand ${c.from.name} t'écrit sur iMessage${words}` : `Quand un message arrive${words}`;
+    const words = c.words?.length ? ` (“${c.words.join(", ")}”)` : "";
+    return c.from ? `When ${c.from.name} messages you on iMessage${words}` : `When a message arrives${words}`;
   }
-  if (trigger.kind === "hook") return trigger.hook?.label ? `Quand « ${trigger.hook.label} » l'appelle` : "Quand un service l'appelle";
-  return "Quand il se passe quelque chose dans une application";
+  if (trigger.kind === "hook") return trigger.hook?.label ? `When “${trigger.hook.label}” calls it` : "When a service calls it";
+  return "When something happens in an app";
 }
 
 /** La deuxième ligne de la carte et de la page : « Quand … · sur ton Mac », « Quand un service l'appelle · son adresse est dans sa fiche ». */
 export function triggerLine(trigger: RoutineTrigger): string {
   const text = trigger.text || triggerText(trigger);
-  if (trigger.kind === "message") return `${text} · sur ton Mac`;
-  if (trigger.kind === "hook") return `${text} · son adresse est dans sa fiche`;
+  if (trigger.kind === "message") return `${text} · on your Mac`;
+  if (trigger.kind === "hook") return `${text} · its address is in its form`;
   return text;
 }

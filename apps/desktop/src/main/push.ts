@@ -55,7 +55,7 @@ export function watchRun(conversation: Conversation, reply: ChatMessage): void {
     ...(conversation.kind === "group" ? { title: conversation.title } : {}),
     // Un profil dédié : le service a sa clé.
     ...(reply.profile ? { profile: reply.profile } : {}),
-  }).catch((e: Error) => console.error(`Suivi par le serveur : ${e.message}`));
+  }).catch((e: Error) => console.error(`Server tracking: ${e.message}`));
 }
 
 /** La fenêtre (ou l'app iOS) passe au premier plan, ou le quitte. */
@@ -115,7 +115,7 @@ async function syncToken(): Promise<void> {
     void giveActionAccess(device);
   } catch (e) {
     registered = false;
-    console.error(`Notifications du serveur : ${(e as Error).message}`);
+    console.error(`Server notifications: ${(e as Error).message}`);
   }
 }
 
@@ -136,11 +136,11 @@ async function giveActionAccess(device: string): Promise<void> {
   const url = serviceUrl();
   const { token: key } = resolveSettings();
   if (!serviceHas("push-actions") || !url || !key.startsWith("ord_")) return clearActionAccess();
-  await actionAccess.set({ url, token: key, device }).catch((e: Error) => console.error(`Boutons des notifications : ${e.message}`));
+  await actionAccess.set({ url, token: key, device }).catch((e: Error) => console.error(`Notification buttons: ${e.message}`));
 }
 
 async function clearActionAccess(): Promise<void> {
-  await actionAccess?.clear().catch((e: Error) => console.error(`Boutons des notifications : ${e.message}`));
+  await actionAccess?.clear().catch((e: Error) => console.error(`Notification buttons: ${e.message}`));
 }
 
 /** Le service prévient cet appareil : il ne crée plus ses propres notifications. */

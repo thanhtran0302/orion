@@ -54,15 +54,15 @@ describe("les choix de « Plus tard »", () => {
     const morning = laterChoices(new Date(2026, 10, 8, 10, 0));
     assert.deepEqual(
       morning.map((c) => c.label),
-      ["Dans 15 min", "Dans 1 h", "Ce soir", "Demain matin"],
+      ["In 15 min", "In 1 hour", "This evening", "Tomorrow morning"],
     );
     assert.equal(morning[0].at.getTime(), new Date(2026, 10, 8, 10, 15).getTime());
     assert.equal(morning[2].at.getTime(), new Date(2026, 10, 8, 19, 0).getTime());
     assert.equal(morning[3].at.getTime(), new Date(2026, 10, 9, 9, 0).getTime());
-    // À 18 h, « Ce soir » n'a plus de sens.
+    // À 18 h, « This evening » n'a plus de sens.
     assert.deepEqual(
       laterChoices(new Date(2026, 10, 8, 18, 0)).map((c) => c.label),
-      ["Dans 15 min", "Dans 1 h", "Demain matin"],
+      ["In 15 min", "In 1 hour", "Tomorrow morning"],
     );
   });
 });
@@ -112,9 +112,9 @@ describe("quand il revient", () => {
   // Dimanche 8 novembre 2026, 14 h 55 à Paris.
   const NOW = Date.parse("2026-11-08T14:55:00+01:00");
   it("à venir, puis passé", () => {
-    assert.equal(laterLine(Date.parse("2026-11-08T15:10:00+01:00"), PARIS, NOW), "Je te le rappelle à 15 h 10");
-    assert.equal(laterLine(Date.parse("2026-11-09T09:00:00+01:00"), PARIS, NOW), "Je te le rappelle demain à 9 h");
-    assert.equal(laterLine(Date.parse("2026-11-08T14:10:00+01:00"), PARIS, NOW), "Reporté à 14 h 10");
+    assert.equal(laterLine(Date.parse("2026-11-08T15:10:00+01:00"), PARIS, NOW), "I'll remind you at 3:10 PM");
+    assert.equal(laterLine(Date.parse("2026-11-09T09:00:00+01:00"), PARIS, NOW), "I'll remind you tomorrow at 9 AM");
+    assert.equal(laterLine(Date.parse("2026-11-08T14:10:00+01:00"), PARIS, NOW), "Postponed to 2:10 PM");
   });
 });
 

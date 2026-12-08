@@ -26,7 +26,7 @@ export function agendaWeekOf(raw: unknown): AgendaWeek {
     return [{
       start,
       ...(WHEN.test(end) ? { end } : {}),
-      title: str(e.title, 160) || "Sans titre",
+      title: str(e.title, 160) || "Untitled",
       ...(str(e.where) ? { where: str(e.where) } : {}),
       ...(str(e.people, 120) ? { people: str(e.people, 120) } : {}),
       allDay: e.allDay === true || DAY.test(start),

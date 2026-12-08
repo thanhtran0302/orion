@@ -54,8 +54,8 @@ export function Action({ icon: Icon, children, onClick, primary, disabled, title
   );
 }
 
-const DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Une date écrite par l'agent (`2026-11-13`, `2026-11-13T14:00`), à l'heure de l'agent, sans conversion de fuseau. */
 export function parts(iso: string | undefined): { date: Date; time?: string } | null {
   const m = iso ? /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(iso) : null;
@@ -68,15 +68,15 @@ export function dayLabel(iso: string | undefined, withWeekday = true): string {
   const today = new Date();
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diff = Math.round((start(p.date) - start(today)) / 86_400_000);
-  if (diff === 0) return "aujourd'hui";
-  if (diff === 1) return "demain";
-  if (diff === -1) return "hier";
-  return `${withWeekday ? DAYS[p.date.getDay()] + " " : ""}${p.date.getDate()} ${MONTHS[p.date.getMonth()]}${p.date.getFullYear() !== today.getFullYear() ? ` ${p.date.getFullYear()}` : ""}`;
+  if (diff === 0) return "today";
+  if (diff === 1) return "tomorrow";
+  if (diff === -1) return "yesterday";
+  return `${withWeekday ? DAYS[p.date.getDay()] + ", " : ""}${MONTHS[p.date.getMonth()]} ${p.date.getDate()}${p.date.getFullYear() !== today.getFullYear() ? `, ${p.date.getFullYear()}` : ""}`;
 }
 export const whenLabel = (iso: string | undefined) => {
   const p = parts(iso);
   if (!p) return iso ?? "";
-  return p.time ? `${dayLabel(iso)}, ${p.time.replace(":", " h ")}`.replace(/ h 00$/, " h") : dayLabel(iso);
+  return p.time ? `${dayLabel(iso)}, ${p.time}` : dayLabel(iso);
 };
 /** Une échéance : orange le jour même, rouge une fois passée. */
 export function dueTone(iso: string | undefined): string {
@@ -143,24 +143,24 @@ export function Frame({
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
           <Icon size={15} />
         </span>
-        <p className="display line-clamp-2 min-w-0 flex-1 text-[19px] leading-tight">{title || "Sans titre"}</p>
+        <p className="display line-clamp-2 min-w-0 flex-1 text-[19px] leading-tight">{title || "Untitled"}</p>
         {summary && <span className="section-label shrink-0">{summary}</span>}
-        {pinned && <Pin size={13} className="shrink-0 text-faint" aria-label="Épinglée" />}
+        {pinned && <Pin size={13} className="shrink-0 text-faint" aria-label="Pinned" />}
         {canExpand && (
-          <button type="button" onClick={() => setLarge(true)} aria-label="Ouvrir en grand" title="Ouvrir en grand" className="rounded-lg p-1.5 text-muted hover:bg-hover">
+          <button type="button" onClick={() => setLarge(true)} aria-label="Open full size" title="Open full size" className="rounded-lg p-1.5 text-muted hover:bg-hover">
             <Maximize2 size={14} />
           </button>
         )}
         {(onPin || text || !!more?.length) && (
           <div className="relative">
-            <button type="button" onClick={() => setMenu(true)} aria-label="Options de la vue" className="rounded-lg p-1.5 text-muted hover:bg-hover">
+            <button type="button" onClick={() => setMenu(true)} aria-label="View options" className="rounded-lg p-1.5 text-muted hover:bg-hover">
               <MoreHorizontal size={15} />
             </button>
             {menu && (
-              <Menu onClose={() => setMenu(false)} className={phone ? "" : "top-8 right-0 w-72"} label={title || "La vue"}>
-                {onPin && <MenuItem icon={pinned ? PinOff : Pin} label={pinned ? "Désépingler" : "Épingler en haut de la conversation"} onClick={() => (setMenu(false), onPin(!pinned))} />}
-                {canExpand && <MenuItem icon={Maximize2} label="Ouvrir en grand" onClick={() => (setMenu(false), setLarge(true))} />}
-                {text && <MenuItem icon={Copy} label={copied ? "Copié" : "Copier en texte"} onClick={() => (setMenu(false), copy())} />}
+              <Menu onClose={() => setMenu(false)} className={phone ? "" : "top-8 right-0 w-72"} label={title || "The view"}>
+                {onPin && <MenuItem icon={pinned ? PinOff : Pin} label={pinned ? "Unpin" : "Pin to the top of the conversation"} onClick={() => (setMenu(false), onPin(!pinned))} />}
+                {canExpand && <MenuItem icon={Maximize2} label="Open full size" onClick={() => (setMenu(false), setLarge(true))} />}
+                {text && <MenuItem icon={Copy} label={copied ? "Copied" : "Copy as text"} onClick={() => (setMenu(false), copy())} />}
                 {more?.map((m) => <MenuItem key={m.label} icon={m.icon} label={m.label} onClick={() => (setMenu(false), m.onClick())} />)}
               </Menu>
             )}
@@ -170,7 +170,7 @@ export function Frame({
       <div className="px-3.5 py-3">{children(false)}</div>
       {footer && <div className="border-t border-border px-3.5 py-2.5">{footer}</div>}
       {large && (
-        <Modal title={title || "La vue"} subtitle={summary} onClose={() => setLarge(false)} width="max-w-3xl">
+        <Modal title={title || "The view"} subtitle={summary} onClose={() => setLarge(false)} width="max-w-3xl">
           <div className="max-h-[75vh] overflow-y-auto pb-2">{children(true)}</div>
           {footer && <div className="mt-1 border-t border-border pt-2.5">{footer}</div>}
         </Modal>

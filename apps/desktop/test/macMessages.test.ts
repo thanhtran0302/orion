@@ -106,7 +106,7 @@ describe("les routines « Quand un message arrive » (ticket 49)", () => {
           [6, "+33698765432"],
         ],
       );
-      assert.match(after[0].text, /^Le code de la porte est \[code masqué\]\./);
+      assert.match(after[0].text, /^Le code de la porte est \[code hidden\]\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\. Long\./);
       assert.equal(after[0].at, at("2026-11-04T09:12:00+01:00"));
       assert.deepEqual(messagesAfter(db, 6), []);
     } finally {
@@ -127,7 +127,7 @@ describe("les conversations", () => {
         ["SMS;-;+33698765432", 0, "Votre colis arrive demain", false],
       ],
     );
-    assert.ok(chats[0].last.text.startsWith("Le code de la porte est [code masqué]. Long."), "le code de la porte ne sort pas");
+    assert.ok(chats[0].last.text.startsWith("Le code de la porte est [code hidden]. Long."), "le code de la porte ne sort pas");
     assert.equal(chats[1].last.attachment, true);
     assert.deepEqual(chats[1].chat.members, ["+33612345678", "paul@exemple.fr"]);
     assert.deepEqual(recentChats(db, { unread: true, limit: 10 }).map((c) => c.chat.id), [1]);
@@ -175,15 +175,15 @@ describe("les conversations", () => {
 describe("les codes reçus ne sortent pas", () => {
   it("un code de connexion, de paiement ou de porte est masqué ; le reste du message reste lisible", () => {
     const cases: [string, string][] = [
-      ["Votre code Doctolib : 482913. Ne le communiquez à personne.", "Votre code Doctolib : [code masqué]. Ne le communiquez à personne."],
-      ["G-482913 is your Google verification code.", "G-[code masqué] is your Google verification code."],
-      ["Code de sécurité : 482 913", "Code de sécurité : [code masqué]"],
-      ["Votre mot de passe temporaire : K7XQ2M", "Votre mot de passe temporaire : [code masqué]"],
-      ["Code de validation de votre paiement de 49,90 € : 7741", "Code de validation de votre paiement de 49,90 € : [code masqué]"],
-      ["Ton RDV du 04/11/2026 à 20:30, code 1234.", "Ton RDV du 04/11/2026 à 20:30, code [code masqué]."],
+      ["Votre code Doctolib : 482913. Ne le communiquez à personne.", "Votre code Doctolib : [code hidden]. Ne le communiquez à personne."],
+      ["G-482913 is your Google verification code.", "G-[code hidden] is your Google verification code."],
+      ["Code de sécurité : 482 913", "Code de sécurité : [code hidden]"],
+      ["Votre mot de passe temporaire : K7XQ2M", "Votre mot de passe temporaire : [code hidden]"],
+      ["Code de validation de votre paiement de 49,90 € : 7741", "Code de validation de votre paiement de 49,90 € : [code hidden]"],
+      ["Ton RDV du 04/11/2026 à 20:30, code 1234.", "Ton RDV du 04/11/2026 à 20:30, code [code hidden]."],
       [
         "Le digicode c'est 4521, appelle-moi au 06 12 34 56 78 ou au 0612345678 si ça bloque",
-        "Le digicode c'est [code masqué], appelle-moi au 06 12 34 56 78 ou au 0612345678 si ça bloque",
+        "Le digicode c'est [code hidden], appelle-moi au 06 12 34 56 78 ou au 0612345678 si ça bloque",
       ],
     ];
     for (const [text, masked] of cases) assert.equal(maskCodes(text), masked);
@@ -199,7 +199,7 @@ describe("les codes reçus ne sortent pas", () => {
     assert.deepEqual(searchMessages(db, "45", 10), []);
     assert.deepEqual(
       searchMessages(db, "porte", 10).map((m) => m.text.slice(0, 37)),
-      ["Le code de la porte est [code masqué]"],
+      ["Le code de la porte est [code hidden]"],
     );
     assert.ok(chatMessages(db, [1], 10).every((m) => !m.text.includes("4521")));
     db.close();
@@ -291,8 +291,8 @@ describe("les appels", () => {
     const db = open(callsPath);
     const calls = callHistory(db, { from: at("2026-10-28T00:00:00+01:00"), to: at("2026-11-05T00:00:00+01:00"), limit: 50 });
     assert.deepEqual(calls, [
-      { at: at("2026-11-04T08:30:00+01:00"), duration: 0, outgoing: false, answered: false, number: "+33612345678", kind: "téléphone" },
-      { at: at("2026-11-03T19:00:00+01:00"), duration: 312, outgoing: true, answered: true, number: "+33698765432", name: "Plombier", kind: "téléphone" },
+      { at: at("2026-11-04T08:30:00+01:00"), duration: 0, outgoing: false, answered: false, number: "+33612345678", kind: "phone" },
+      { at: at("2026-11-03T19:00:00+01:00"), duration: 312, outgoing: true, answered: true, number: "+33698765432", name: "Plombier", kind: "phone" },
       { at: at("2026-11-02T12:00:00+01:00"), duration: 65, outgoing: false, answered: true, number: "paul@exemple.fr", kind: "FaceTime audio" },
     ]);
     db.close();

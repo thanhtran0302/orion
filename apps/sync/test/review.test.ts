@@ -80,8 +80,8 @@ describe("les chiffres, les liens et le destinataire", () => {
     assert.ok(!sameRecipient("Paul", PAUL, true), "une règle qui laisse partir : le nom entier");
     assert.ok(sameRecipient("Paul", PAUL, false), "une règle qui demande : un mot suffit");
     assert.equal(recipientKey([PAUL]), recipientKey(["Paul (+33 6 12 34 56 78)"]), "le numéro d'abord");
-    assert.equal(sentWhat(imessage(PAUL, "J'arrive")), "iMessage à Paul Martin");
-    assert.equal(sentWhat({ app: "gmail", action: "mail", to: ["rh@hexa.com"], cc: [], attachments: [] }), "mail à rh@hexa.com");
+    assert.equal(sentWhat(imessage(PAUL, "J'arrive")), "iMessage to Paul Martin");
+    assert.equal(sentWhat({ app: "gmail", action: "mail", to: ["rh@hexa.com"], cc: [], attachments: [] }), "email to rh@hexa.com");
   });
 });
 
@@ -333,7 +333,7 @@ describe("le service, JEV_SENDS=on", () => {
     assert.equal(jevCalls.length, calls + 1);
     const state = jevCalls.at(-1)!.state;
     assert.deepEqual(state.user_request.map((l: { text: string }) => l.text), ["Envoie à Paul : j'arrive à 20 h"]);
-    assert.match(state.user_request[0].at, /^\d\d:\d\d$/);
+    assert.match(state.user_request[0].at, /^\d\d:\d\d [AP]M$/);
     assert.deepEqual(state.action, { channel: "iMessage, from the user's Mac", to: [PAUL], subject: null, body: "J'arrive à 20 h" });
     assert.deepEqual(Object.keys(jevCalls.at(-1)!.questions).sort(), ["asked", "same_content", "stop_before"]);
     assert.equal(await answer, "Message envoyé à Paul Martin (+33 6 12 34 56 78).");
@@ -356,12 +356,12 @@ describe("le service, JEV_SENDS=on", () => {
     const { status, data } = await b.call(`/sends/${leaving.id}`, { decision: "cancel" });
     assert.equal(status, 200);
     assert.equal(data.send.state, "cancelled");
-    assert.match(await answer, /Rien n'est parti : l'utilisateur a refusé/);
+    assert.match(await answer, /Nothing went out: the user declined/);
     await new Promise((r) => setTimeout(r, 1800));
     assert.equal(mac.sent.length, before, "toujours rien, après les 10 secondes");
     assert.equal((await a.sends()).find((s) => s.id === leaving.id).state, "cancelled");
     // Un nouvel essai à Paul, sans message de toi : refusé sans fenêtre.
-    assert.match(await a.imessage("Paul", "J'arrive à 20 h"), /l'utilisateur vient de refuser cet envoi/);
+    assert.match(await a.imessage("Paul", "J'arrive à 20 h"), /the user just declined this send/);
     assert.equal((await latest("blocked")).messageId, c.replyId);
     await c.done();
   });
@@ -373,9 +373,9 @@ describe("le service, JEV_SENDS=on", () => {
     const held = await latest("pending");
     assert.equal(held.reason, undefined, "Jev pas sûr : la fenêtre, rien de plus");
     await b.call(`/sends/${held.id}`, { decision: "cancel" });
-    assert.match(await first, /a refusé cet envoi après en avoir vu l'aperçu/);
+    assert.match(await first, /Nothing went out: the user declined this send after seeing its preview\. Don't send it again as is; ask them what they want to change\./);
     const retry = await a.imessage("Paul", "J'arrive dans 5 minutes");
-    assert.match(retry, /N'envoie plus rien à cette personne avant son prochain message/);
+    assert.match(retry, /Don't send anything else to this person before their next message/);
     const blocked = await latest("blocked");
     assert.equal(blocked.previews[0].body, "J'arrive dans 5 minutes");
     assert.equal((await a.sends()).filter((s) => s.state === "pending").length, 0, "pas de fenêtre");

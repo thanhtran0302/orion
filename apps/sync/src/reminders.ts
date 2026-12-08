@@ -108,10 +108,10 @@ async function mark(target: Target, next: { done?: number; later?: { at: number;
  * sinon celui du dernier passage). Renvoie la fiche à jour.
  */
 export async function reminderDone(key: string, done: boolean, messageId?: string): Promise<(Routine & { key: string }) | null> {
-  if (!routinesAvailable()) throw new HttpError(404, "Les routines ne sont pas installées sur ce serveur.");
+  if (!routinesAvailable()) throw new HttpError(404, "Routines aren't installed on this server.");
   const routine = knownRoutine(key);
   const target = messageId ? await ownMessage(messageId, key) : routine ? await currentMessage(key, routine) : undefined;
-  if (!routine && !target) throw new HttpError(404, "Ce rappel n'existe plus.");
+  if (!routine && !target) throw new HttpError(404, "This reminder no longer exists.");
   // Depuis son message : déjà fait, rien à refaire ; déjà reporté (depuis un autre appareil), il reviendra.
   if (messageId && done && target?.data.reminder.done) return routine ? { ...routine, key } : null;
   if (messageId && target?.data.reminder.later) throw await settled(target.data.reminder);
@@ -119,7 +119,7 @@ export async function reminderDone(key: string, done: boolean, messageId?: strin
   if (routine) await setRoutineDone(key, at);
   if (target) await mark(target, at ? { done: at } : {});
   if (!routine) return null;
-  await remirror().catch((e: unknown) => console.error("Routines :", e));
+  await remirror().catch((e: unknown) => console.error("Routines:", e));
   const fresh = knownRoutine(key);
   return fresh ? { ...fresh, key } : null;
 }
@@ -130,16 +130,16 @@ export async function reminderDone(key: string, done: boolean, messageId?: strin
  * fiche ou que c'était un script). Le message (`messageId`, sinon celui du dernier passage) dit quand il revient.
  */
 export async function reminderLater(key: string, at: number, messageId?: string): Promise<{ routine: (Routine & { key: string }) | null; at: number }> {
-  if (!routinesAvailable()) throw new HttpError(404, "Les routines ne sont pas installées sur ce serveur.");
+  if (!routinesAvailable()) throw new HttpError(404, "Routines aren't installed on this server.");
   const now = Date.now();
-  if (!Number.isFinite(at) || at < now - 60_000 || at > now + LATER_MAX_MS) throw new HttpError(400, "Choisis une heure à venir.");
+  if (!Number.isFinite(at) || at < now - 60_000 || at > now + LATER_MAX_MS) throw new HttpError(400, "Choose a time in the future.");
   const when = Math.max(Math.floor(at / 60_000) * 60_000, Math.ceil(now / 60_000) * 60_000 + 60_000);
   const routine = knownRoutine(key);
   // Déplacé seulement s'il n'a pas encore sonné. Depuis son message (`messageId`), il a sonné, même si le miroir (relu
   // chaque minute) le croit encore « prévu » : on en crée un autre, au lieu de déplacer une tâche que Hermes a finie.
   const moving = !messageId && routine?.schedule?.kind === "once" && routine.state === "scheduled" && (routine.nextRunAt ?? 0) > now;
   const target = messageId ? await ownMessage(messageId, key) : routine && !moving ? await currentMessage(key, routine) : undefined;
-  if (!routine && !target) throw new HttpError(404, "Ce rappel n'existe plus.");
+  if (!routine && !target) throw new HttpError(404, "This reminder no longer exists.");
   // Depuis son message, une seule fois : deux appareils ne le reportent pas deux fois.
   if (messageId && (target?.data.reminder.done || target?.data.reminder.later)) throw await settled(target.data.reminder);
   const schedule = onceAt(when, zoneOf((await record("profile", "me"))?.data));
@@ -148,10 +148,10 @@ export async function reminderLater(key: string, at: number, messageId?: string)
   else {
     const text = typeof target?.data.text === "string" ? target.data.text.trim().slice(0, 2000) : "";
     const what = routine?.reminder !== undefined ? { reminder: routine.reminder } : routine?.prompt ? { prompt: routine.prompt } : { reminder: text };
-    if (!what.reminder && !what.prompt) throw new HttpError(400, "Ce rappel ne se redit pas d'ici : demande à ton agent.");
+    if (!what.reminder && !what.prompt) throw new HttpError(400, "This reminder can't be repeated from here: ask your agent.");
     const agentId = routine ? (routine.agentId ?? null) : typeof target?.data.agentId === "string" ? target.data.agentId : null;
     next = await createRoutine({
-      name: (routine?.name ?? target?.data.reminder.name ?? "Rappel").slice(0, 80),
+      name: (routine?.name ?? target?.data.reminder.name ?? "Reminder").slice(0, 80),
       ...what,
       schedule,
       conversationId: routine?.conversationId ?? target?.conversationId,
@@ -164,15 +164,15 @@ export async function reminderLater(key: string, at: number, messageId?: string)
 
 /** 409 `settled` : ce qu'on a déjà fait de ce passage (« C'est déjà noté. », « Déjà reporté : je te le rappelle à 15 h 10. »). */
 async function settled(note: ReminderNote): Promise<HttpError> {
-  if (!note.later) return new HttpError(409, "C'est déjà noté.", "settled");
+  if (!note.later) return new HttpError(409, "It's already noted.", "settled");
   const zone = zoneOf((await record("profile", "me"))?.data);
-  return new HttpError(409, `Déjà reporté : ${laterText(note.later.at, zone).replace(/^J/, "j")}.`, "settled");
+  return new HttpError(409, `Already postponed: ${laterText(note.later.at, zone)}.`, "settled");
 }
 
 /** Le message d'un passage de ce rappel. */
 async function ownMessage(messageId: string, key: string): Promise<Target> {
   const target = await reminderMessage(messageId);
-  if (!target || target.data.reminder.key !== key) throw new HttpError(404, "Ce rappel n'existe plus.");
+  if (!target || target.data.reminder.key !== key) throw new HttpError(404, "This reminder no longer exists.");
   return target;
 }
 
@@ -192,7 +192,7 @@ export function onceAt(at: number, zone: string | null): Schedule {
 /** Ce qu'envoie l'iPhone pour un rappel (actions.ts, `validAction`) : `ref`, l'id du message. */
 export type ReminderInput = { device: string; ref: string; action: "done" | "later"; at?: number };
 
-const FAILED = "Ta réponse n'est pas passée. Ouvre Orion pour réessayer.";
+const FAILED = "Your answer didn't go through. Open Orion to try again.";
 
 /**
  * Un bouton touché sur la notification d'un rappel. 200 `{ state: "done", text }` (`text` : ce que dit la notification
@@ -201,23 +201,23 @@ const FAILED = "Ta réponse n'est pas passée. Ouvre Orion pour réessayer.";
  */
 export async function reminderAction(input: ReminderInput): Promise<{ state: "done"; text: string }> {
   const target = await reminderMessage(input.ref);
-  if (!target) throw new HttpError(410, "Ce rappel n'existe plus.", "expired");
+  if (!target) throw new HttpError(410, "This reminder no longer exists.", "expired");
   const note = target.data.reminder;
   if (note.done || note.later) throw await settled(note);
   const zone = zoneOf((await record("profile", "me"))?.data);
   const key = note.key!;
-  if (!isCurrent(knownRoutine(key), target.data)) throw new HttpError(410, "Ce rappel est déjà revenu depuis.", "expired");
+  if (!isCurrent(knownRoutine(key), target.data)) throw new HttpError(410, "This reminder has already come back since.", "expired");
   let text: string;
   try {
     if (input.action === "done") {
       await reminderDone(key, true, input.ref);
-      text = "C'est noté";
+      text = "Noted";
     } else {
       text = laterText((await reminderLater(key, input.at ?? NaN, input.ref)).at, zone);
     }
   } catch (e) {
     if (e instanceof HttpError && e.status < 500) throw e;
-    console.error("Rappel depuis une notification :", e instanceof Error ? e.message : e);
+    console.error("Reminder from a notification:", e instanceof Error ? e.message : e);
     throw new HttpError(502, FAILED, "not_sent");
   }
   const agentId = typeof target.data.agentId === "string" ? target.data.agentId : undefined;
@@ -231,9 +231,9 @@ export async function reminderAction(input: ReminderInput): Promise<{ state: "do
 
 // ---------------------------------------------------------------- Les mots
 
-/** « 8 h », « 15 h 10 ». */
+/** « 8 AM », « 3:10 PM ». */
 function hourText(hour: number, minute: number): string {
-  return minute ? `${hour} h ${String(minute).padStart(2, "0")}` : `${hour} h`;
+  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour < 12 ? "AM" : "PM"}`;
 }
 
 /** Le jour d'un instant dans un fuseau, pour comparer : « 2026-10-29 ». */
@@ -244,19 +244,19 @@ function dayKey(at: number, zone: string | null): string {
 /** « à 15 h 10 » (aujourd'hui), « demain à 9 h », « lundi à 9 h », « samedi 14 nov. à 9 h » (comme les apps, shared/schedule.ts). */
 function whenText(at: number, zone: string | null, now: number): string {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("fr-FR", { timeZone: zone ?? undefined, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(at).map((p) => [p.type, p.value]),
+    new Intl.DateTimeFormat("en-US", { timeZone: zone ?? undefined, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(at).map((p) => [p.type, p.value]),
   );
   const time = hourText(Number(parts.hour), Number(parts.minute));
   const days = Math.round((Date.parse(dayKey(at, zone)) - Date.parse(dayKey(now, zone))) / 86_400_000);
-  if (days === 0) return `à ${time}`;
-  if (days === 1) return `demain à ${time}`;
-  const weekday = new Intl.DateTimeFormat("fr-FR", { timeZone: zone ?? undefined, weekday: "long" }).format(at);
-  if (days > 1 && days < 7) return `${weekday} à ${time}`;
-  const date = new Intl.DateTimeFormat("fr-FR", { timeZone: zone ?? undefined, weekday: "long", day: "numeric", month: "short" }).format(at);
-  return `${date} à ${time}`;
+  if (days === 0) return `at ${time}`;
+  if (days === 1) return `tomorrow at ${time}`;
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: zone ?? undefined, weekday: "long" }).format(at);
+  if (days > 1 && days < 7) return `${weekday} at ${time}`;
+  const date = new Intl.DateTimeFormat("en-US", { timeZone: zone ?? undefined, weekday: "long", day: "numeric", month: "short" }).format(at);
+  return `${date} at ${time}`;
 }
 
 /** « Je te le rappelle à 15 h 10 », « Je te le rappelle demain à 9 h ». */
 export function laterText(at: number, zone: string | null, now = Date.now()): string {
-  return `Je te le rappelle ${whenText(at, zone, now)}`;
+  return `I'll remind you ${whenText(at, zone, now)}`;
 }

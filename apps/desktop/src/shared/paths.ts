@@ -48,7 +48,7 @@ export function isShareable(path: string): boolean {
 }
 
 /** Ce qu'on écrit à la place d'un chemin dans un texte simple : le nom du fichier qu'on peut donner, sinon rien de précis. */
-export const HIDDEN_PATH = "un fichier interne";
+export const HIDDEN_PATH = "an internal file";
 
 /** Un texte simple (petite phrase d'avancement, sous-tâche…) sans ses chemins de fichiers. */
 /**

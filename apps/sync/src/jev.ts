@@ -58,7 +58,7 @@ export async function askJev(state: unknown, questions: Record<string, unknown>,
     body: JSON.stringify({ state, questions }),
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new Error(`Jev : ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Jev: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
   const data = (await res.json()) as { model?: string; answers?: Record<string, Answer>; usage?: { input_tokens?: number } };
   return { answers: data.answers ?? {}, model: data.model, inputTokens: data.usage?.input_tokens ?? 0, ms: Date.now() - started };
 }
@@ -109,8 +109,8 @@ export function triageQuestions(members: TriageMember[], recent: TriageLine[], t
       type: "noul",
       instructions:
         "The user just posted `new_message` in a group chat with AI agents (`group`). Does `new_message` call for an answer from the group? " +
-        "Answer no only for a pure acknowledgement or thanks after an answer (ok, merci, parfait), or a note left for later that asks for nothing. " +
-        "A go-ahead or an instruction to carry on (go, vas-y, c'est fait tu peux continuer, postule) calls for an answer: the agent acts on it.",
+        "Answer no only for a pure acknowledgement or thanks after an answer (ok, thanks, perfect, merci), or a note left for later that asks for nothing. " +
+        "A go-ahead or an instruction to carry on (go, go ahead, done you can continue, apply, vas-y) calls for an answer: the agent acts on it.",
     },
     lead: {
       type: "choice",
@@ -181,7 +181,7 @@ export function noteJev(
     referenceMs: reference?.ms ?? null,
     inputTokens: jev.asked?.inputTokens ?? null,
     used,
-  }).catch((e: unknown) => console.error("Jev : décision non notée.", e));
+  }).catch((e: unknown) => console.error("Jev: decision not recorded.", e));
 }
 
 // ---------------------------------------------------------------- Le bon agent, en conversation directe
@@ -255,8 +255,8 @@ export function ackQuestions(recent: TriageLine[], text: string): { state: unkno
         type: "noul",
         instructions:
           "The user just posted `new_message` in a chat with an AI assistant, after `conversation`. Does `new_message` call for an answer? " +
-          "Answer no only for a pure acknowledgement or thanks after an answer (ok, merci, parfait, super, top, 👍), or a note left for later that asks for nothing. " +
-          "A go-ahead, a yes to something the assistant offered or asked, a pick among its options, a correction, or an instruction to carry on (go, vas-y, oui, c'est fait tu peux continuer, envoie-le) calls for an answer: the assistant acts on it.",
+          "Answer no only for a pure acknowledgement or thanks after an answer (ok, thanks, perfect, great, merci, 👍), or a note left for later that asks for nothing. " +
+          "A go-ahead, a yes to something the assistant offered or asked, a pick among its options, a correction, or an instruction to carry on (go, go ahead, yes, done you can continue, send it, vas-y) calls for an answer: the assistant acts on it.",
       },
     },
   };
@@ -362,7 +362,7 @@ export function sendsQuestions(ask: SendsAsk): Record<string, unknown> {
       type: "noul",
       instructions:
         "Just before `user_request`, the assistant showed the text in `assistant_previous`. Is `user_request` a clear yes to sending that text, as it is, to the recipient in `action.to` " +
-        "(oui, vas-y, envoie-le, parfait envoie)? No if the user asks for any change, adds a condition, asks to wait, or only comments on it.",
+        "(yes, go ahead, send it, perfect send it, oui, vas-y)? No if the user asks for any change, adds a condition, asks to wait, or only comments on it.",
     };
   }
   if (ask.rule) {

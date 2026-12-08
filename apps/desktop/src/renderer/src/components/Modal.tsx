@@ -32,7 +32,7 @@ export function Modal({ title, subtitle, onClose, onBack, children, width = "max
           <>
             <div className="flex items-start px-5 pt-1">
               {onBack && (
-                <button onClick={onBack} className="touch-target -mt-1 -ml-2.5 mr-1 shrink-0 rounded-full p-1 text-accent" aria-label={`Retour : ${title}`}>
+                <button onClick={onBack} className="touch-target -mt-1 -ml-2.5 mr-1 shrink-0 rounded-full p-1 text-accent" aria-label={`Back: ${title}`}>
                   <ChevronLeft size={24} strokeWidth={2.2} />
                 </button>
               )}
@@ -41,7 +41,7 @@ export function Modal({ title, subtitle, onClose, onBack, children, width = "max
                 {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}
               </div>
               {onClose && (
-                <button onClick={close} className="touch-target -mt-2 -mr-2.5 ml-auto shrink-0 rounded-full p-1.5 text-muted" aria-label="Fermer">
+                <button onClick={close} className="touch-target -mt-2 -mr-2.5 ml-auto shrink-0 rounded-full p-1.5 text-muted" aria-label="Close">
                   <X size={18} />
                 </button>
               )}
@@ -59,7 +59,7 @@ export function Modal({ title, subtitle, onClose, onBack, children, width = "max
       <div className={`modal-sheet fade-in flex max-h-full w-full ${width} flex-col overflow-hidden rounded-panel bg-surface shadow-overlay`}>
         <div className="flex shrink-0 items-start px-6 pt-6">
           {onBack && (
-            <button onClick={onBack} className="-mt-0.5 -ml-1.5 mr-1 shrink-0 rounded-full p-1 text-muted hover:bg-hover hover:text-text" aria-label={`Retour : ${title}`}>
+            <button onClick={onBack} className="-mt-0.5 -ml-1.5 mr-1 shrink-0 rounded-full p-1 text-muted hover:bg-hover hover:text-text" aria-label={`Back: ${title}`}>
               <ChevronLeft size={18} />
             </button>
           )}
@@ -68,7 +68,7 @@ export function Modal({ title, subtitle, onClose, onBack, children, width = "max
             {subtitle && <p className="mt-1 text-[13px] leading-snug text-muted">{subtitle}</p>}
           </div>
           {onClose && (
-            <button onClick={onClose} className="touch-target -mt-1 -mr-1 ml-auto shrink-0 rounded-full p-1.5 text-muted hover:bg-hover ios:-mt-2.5 ios:-mr-2.5" aria-label="Fermer">
+            <button onClick={onClose} className="touch-target -mt-1 -mr-1 ml-auto shrink-0 rounded-full p-1.5 text-muted hover:bg-hover ios:-mt-2.5 ios:-mr-2.5" aria-label="Close">
               <X size={16} />
             </button>
           )}
@@ -109,5 +109,5 @@ export const labelClass = "mt-4 block text-[13px] font-medium";
 
 /** Message d'erreur lisible à partir d'une erreur IPC. */
 export function ipcError(e: unknown): string {
-  return friendlyError(String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ""), "Ça n'a pas marché. Réessaie dans un instant.");
+  return friendlyError(String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ""), "That didn't work. Try again in a moment.");
 }

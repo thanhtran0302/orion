@@ -29,20 +29,20 @@ const since = (messages: ChatMessage[], at: number) => messages.filter((m) => m.
 export function setupActive(conversation: Pick<Conversation, "kind" | "setup" | "messages">, agent: Pick<Agent, "master" | "role" | "instructions"> | undefined): boolean {
   if (conversation.kind !== "direct" || !conversation.setup || !blankAgent(agent)) return false;
   const asked = since(conversation.messages, conversation.setup.at);
-  if (asked.some((m) => /^\s*annule\b/i.test(m.text))) return false;
+  if (asked.some((m) => /^\s*(annule|cancel)\b/i.test(m.text))) return false;
   return asked.length <= SETUP_MAX_MESSAGES;
 }
 
 /** La phrase de la carte, avant l'appui. */
 export function setupOffer(name: string): string {
-  return `Je suis ${name}. Dis-moi ce que tu attends de moi : je me configure en quelques questions.`;
+  return `I'm ${name}. Tell me what you expect from me: I'll set myself up in a few questions.`;
 }
 
 /** La réponse à l'appui, écrite à l'avance. */
 export function setupGreeting(address: "tu" | "vous"): string {
   return address === "vous"
-    ? "Super ! Dites-moi en quelques mots ce que vous voulez que je fasse. Par exemple : « trier mes mails chaque matin » ou « surveiller le prix des billets pour Lisbonne »."
-    : "Super ! Dis-moi en quelques mots ce que tu veux que je fasse. Par exemple : « trier mes mails chaque matin » ou « surveiller le prix des billets pour Lisbonne ».";
+    ? "Great! Tell me in a few words what you'd like me to do. For example: “sort my emails every morning” or “watch ticket prices to Lisbon”."
+    : "Great! Tell me in a few words what you want me to do. For example: “sort my emails every morning” or “watch ticket prices to Lisbon”.";
 }
 
 /** Le bloc ```orion-agent-update``` : la fiche que l'agent propose (`name` : l'agent visé, quand c'est Orion qui l'écrit). */

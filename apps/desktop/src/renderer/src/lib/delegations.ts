@@ -21,17 +21,17 @@ export function delegationTitle(d: Delegation): string {
   const n = d.tasks.length;
   switch (d.state) {
     case "running":
-      return `${plural(n, "sous-tâche")} en cours`;
+      return `${plural(n, "subtask")} ongoing`;
     case "stopping":
-      return "Arrêt des sous-tâches…";
+      return "Stopping subtasks…";
     case "done": {
       const failed = d.tasks.filter((t) => t.status === "error").length;
-      return `${plural(n, "sous-tâche")} ${n > 1 ? "terminées" : "terminée"}${failed ? ` · ${failed} sans succès` : ""}`;
+      return `${plural(n, "subtask")} finished${failed ? ` · ${failed} unsuccessful` : ""}`;
     }
     case "stopped":
-      return n > 1 ? "Sous-tâches arrêtées" : "Sous-tâche arrêtée";
+      return n > 1 ? "Subtasks stopped" : "Subtask stopped";
     case "lost":
-      return "Sous-tâches sans nouvelles";
+      return "No news from subtasks";
   }
 }
 

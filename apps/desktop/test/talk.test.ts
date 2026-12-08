@@ -29,11 +29,11 @@ describe("à qui parle le geste", () => {
     assert.deepEqual(talkTarget({ agentId: "disparu", agentName: "  Paul " }, connected), {
       agentId: "orion",
       autoSend: true,
-      note: "Paul n'est plus là : c'est Orion qui t'écoute.",
+      note: "Paul is no longer here: Orion is listening to you.",
     });
-    assert.deepEqual(talkTarget({ agentId: "disparu" }, connected), { agentId: "orion", autoSend: true, note: "Cet agent n'est plus là : c'est Orion qui t'écoute." });
+    assert.deepEqual(talkTarget({ agentId: "disparu" }, connected), { agentId: "orion", autoSend: true, note: "This agent is no longer here: Orion is listening to you." });
     // Celui des Réglages, supprimé depuis.
-    assert.equal(talkTarget({}, { ...connected, prefs: { agentId: "disparu", autoSend: true } })?.note, "Cet agent n'est plus là : c'est Orion qui t'écoute.");
+    assert.equal(talkTarget({}, { ...connected, prefs: { agentId: "disparu", autoSend: true } })?.note, "This agent is no longer here: Orion is listening to you.");
   });
 
   it("pas connecté : rien, la page de connexion reste", () => {

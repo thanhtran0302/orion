@@ -90,17 +90,17 @@ export function clearBriefs(): void {
 
 /** Une action au service : la fiche qu'il renvoie, affichée tout de suite, sans attendre la synchro. */
 async function call(path: string, body: unknown): Promise<Brief | null> {
-  if (!briefAvailable()) throw new Error("Ton serveur doit être mis à jour pour le brief du matin.");
+  if (!briefAvailable()) throw new Error("Your server needs to be updated for the morning brief.");
   let res: Response;
   try {
     res = await fetchService(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) });
   } catch {
-    throw new Error("Ton serveur est injoignable. Vérifie ta connexion à Internet.");
+    throw new Error("Your server can't be reached. Check your internet connection.");
   }
   // Un relais (Cloudflare au-delà de 100 s, le service qui redémarre) peut répondre en HTML : pas de JSON, et alors le
   // message d'ici plutôt que « Unexpected token '<' ».
   const data = (await res.json().catch(() => ({}))) as { brief?: Brief; error?: { message?: string } };
-  if (!res.ok) throw new Error(data.error?.message ?? "Le brief n'a pas pu se mettre à jour. Réessaie dans un instant.");
+  if (!res.ok) throw new Error(data.error?.message ?? "The brief couldn't be updated. Try again in a moment.");
   if (data.brief) putBrief(data.brief);
   return data.brief ?? null;
 }
@@ -120,7 +120,7 @@ export function draftsAvailable(): boolean {
 
 /** « Jeter » le brouillon d'un mail : il s'efface, et ce mail n'en aura plus. */
 export function discardBriefDraft(item: string): Promise<Brief | null> {
-  if (!draftsAvailable()) throw new Error("Ton serveur doit être mis à jour pour les brouillons de réponse.");
+  if (!draftsAvailable()) throw new Error("Your server needs to be updated for draft replies.");
   return call("/brief/drafts/discard", { item });
 }
 
@@ -135,13 +135,13 @@ export type FollowContext = {
 
 /** « Le suivre » : la promesse devient une attente (Orion Sync 0.39.0). */
 export function followPromise(id: string, context: FollowContext): Promise<Brief | null> {
-  if (!serviceHas("promises")) throw new Error("Ton serveur doit être mis à jour pour suivre les promesses de tes agents.");
+  if (!serviceHas("promises")) throw new Error("Your server needs to be updated to track your agents' promises.");
   return call(`/brief/promises/${encodeURIComponent(id)}/follow`, context);
 }
 
 /** « Non merci » : elle ne revient plus. */
 export function declinePromise(id: string): Promise<Brief | null> {
-  if (!serviceHas("promises")) throw new Error("Ton serveur doit être mis à jour pour suivre les promesses de tes agents.");
+  if (!serviceHas("promises")) throw new Error("Your server needs to be updated to track your agents' promises.");
   return call(`/brief/promises/${encodeURIComponent(id)}/decline`, {});
 }
 
@@ -152,7 +152,7 @@ export function learnsAvailable(): boolean {
 
 /** « Retirer » un fait appris cette nuit, ou « Annuler » sa correction : la mémoire d'Orion change tout de suite. */
 export function undoLearned(id: string): Promise<Brief | null> {
-  if (!learnsAvailable()) throw new Error("Ton serveur doit être mis à jour pour défaire ce qu'Orion a appris cette nuit.");
+  if (!learnsAvailable()) throw new Error("Your server needs to be updated to undo what Orion learned last night.");
   return call(`/dream/undo/${encodeURIComponent(id)}`, {});
 }
 

@@ -49,7 +49,7 @@ export function ResearchBody({ view, conversationId }: Body) {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ask = (text: string) => void say(conversationId, text).catch((e) => setError(ipcError(e)));
-  const name = `« ${view.title || "la recherche"} » (key ${view.key})`;
+  const name = `“${view.title || "the research"}” (key ${view.key})`;
 
   return (
     <div className="flex flex-col gap-3">
@@ -64,7 +64,7 @@ export function ResearchBody({ view, conversationId }: Body) {
       )}
       {typeof s.summary === "string" && s.summary && (
         <div>
-          <p className="mb-1 section-label">En bref</p>
+          <p className="mb-1 section-label">In short</p>
           <p className="text-[14px] leading-relaxed">
             <Cited text={s.summary} sources={sources} onSource={setSource} />
           </p>
@@ -72,16 +72,16 @@ export function ResearchBody({ view, conversationId }: Body) {
       )}
       {source && (
         <div className="relative rounded-xl border border-accent bg-accent-soft/40 p-3 text-[13px]">
-          <button type="button" onClick={() => setSource(null)} aria-label="Fermer la source" className="absolute top-2 right-2 rounded-md p-1 text-muted hover:bg-hover">
+          <button type="button" onClick={() => setSource(null)} aria-label="Close the source" className="absolute top-2 right-2 rounded-md p-1 text-muted hover:bg-hover">
             <X size={13} />
           </button>
           <p className="pr-6 font-semibold">
             {source.n}. {source.title}
           </p>
           <p className="text-[12px] text-muted">{hostOf(source.url)}</p>
-          {source.quote && <blockquote className="mt-1.5 border-l-2 border-accent pl-2 italic">« {source.quote} »</blockquote>}
+          {source.quote && <blockquote className="mt-1.5 border-l-2 border-accent pl-2 italic">“{source.quote}”</blockquote>}
           <button type="button" onClick={() => openLink(source.url)} className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-accent">
-            Ouvrir la page <ArrowUpRight size={12} />
+            Open the page <ArrowUpRight size={12} />
           </button>
         </div>
       )}
@@ -92,8 +92,8 @@ export function ResearchBody({ view, conversationId }: Body) {
           <p className="text-[14px] leading-relaxed">
             <Cited text={p.text + (p.sources.length && !/\[\d+\]/.test(p.text) ? ` ${p.sources.map((n) => `[${n}]`).join("")}` : "")} sources={sources} onSource={setSource} />
           </p>
-          <button type="button" onClick={() => ask(`Approfondis ce point de la recherche ${name} : « ${p.title ?? p.text.slice(0, 120)} ». Mets à jour la même vue.`)} className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-accent">
-            <Microscope size={12} /> Approfondir
+          <button type="button" onClick={() => ask(`Dig deeper into this point of the research ${name}: “${p.title ?? p.text.slice(0, 120)}”. Update the same view.`)} className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-accent">
+            <Microscope size={12} /> Dig deeper
           </button>
         </div>
       ))}
@@ -107,7 +107,7 @@ export function ResearchBody({ view, conversationId }: Body) {
                 <button type="button" onClick={() => setSource(src)} className="min-w-0 flex-1 truncate text-left hover:text-accent">
                   {src.title} <span className="text-faint">· {hostOf(src.url)}</span>
                 </button>
-                <button type="button" onClick={() => ask(`Refais la recherche ${name} sans t'appuyer sur ${hostOf(src.url)}. Mets à jour la même vue.`)} title="Écarter cette source" aria-label={`Écarter ${hostOf(src.url)}`} className="rounded-md p-1 text-faint opacity-0 group-hover/source:opacity-100 hover:bg-hover ios:opacity-100">
+                <button type="button" onClick={() => ask(`Redo the research ${name} without relying on ${hostOf(src.url)}. Update the same view.`)} title="Set this source aside" aria-label={`Set ${hostOf(src.url)} aside`} className="rounded-md p-1 text-faint opacity-0 group-hover/source:opacity-100 hover:bg-hover ios:opacity-100">
                   <X size={12} />
                 </button>
               </li>
@@ -124,26 +124,26 @@ export function ResearchBody({ view, conversationId }: Body) {
             onChange={(e) => setConstraint(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && constraint.trim()) {
-                ask(`Refais la recherche ${name} avec une contrainte de plus : ${constraint.trim()}. Mets à jour la même vue.`);
+                ask(`Redo the research ${name} with one more constraint: ${constraint.trim()}. Update the same view.`);
                 setConstraint("");
                 setAdding(false);
               }
               if (e.key === "Escape") setAdding(false);
             }}
-            placeholder="Sans engagement, avec la TV…"
+            placeholder="No contract, with TV…"
             className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
           />
         </div>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           <Action icon={Plus} onClick={() => setAdding(true)}>
-            Ajouter une contrainte
+            Add a constraint
           </Action>
-          <Action icon={BellRing} onClick={() => ask(`Chaque lundi matin, refais la recherche ${name} et dis-moi seulement ce qui a changé.`)}>
-            Suivre ce sujet
+          <Action icon={BellRing} onClick={() => ask(`Every Monday morning, redo the research ${name} and tell me only what has changed.`)}>
+            Follow this topic
           </Action>
-          <Action icon={FileDown} onClick={() => ask(`Fais-moi un PDF de la recherche ${name}, avec ses sources, et donne-le-moi.`)}>
-            Exporter
+          <Action icon={FileDown} onClick={() => ask(`Make me a PDF of the research ${name}, with its sources, and give it to me.`)}>
+            Export
           </Action>
         </div>
       )}
@@ -188,7 +188,7 @@ export function LiveSources({ tools, running }: { tools: ToolActivity[] | undefi
     <div className="not-prose my-2 rounded-2xl border border-border bg-surface px-3.5 py-2.5">
       <p className="mb-1.5 flex items-center gap-2 text-[12px] text-muted">
         <Loader2 size={13} className="animate-spin text-accent" />
-        {searches ? `${searches} recherche${searches > 1 ? "s" : ""} · ` : ""}
+        {searches ? `${searches} search${searches > 1 ? "es" : ""} · ` : ""}
         {pages.length} page{pages.length > 1 ? "s" : ""} lue{pages.length > 1 ? "s" : ""}
       </p>
       <ul className="flex flex-col gap-0.5 m-0 list-none p-0 [&>li]:m-0 [&>li]:p-0">

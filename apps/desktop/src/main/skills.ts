@@ -58,7 +58,7 @@ export function skillsAvailable(): boolean {
 /** La bibliothèque, par titre. Vide si le serveur n'en a pas. */
 export function listSkills(): Skill[] {
   if (!skillsAvailable()) return [];
-  return Object.values(load()).sort((a, b) => a.title.localeCompare(b.title, "fr"));
+  return Object.values(load()).sort((a, b) => a.title.localeCompare(b.title, "en"));
 }
 
 /** Ce que la fiche du service contient et que l'app garde. */
@@ -94,7 +94,7 @@ export function clearSkills(): void {
 // ---------------------------------------------------------------- Le service
 
 async function call<T>(path: string, method = "GET", body?: unknown, timeoutMs = 60_000): Promise<T> {
-  if (!skillsAvailable()) throw new Error("Ton serveur n'a pas encore de bibliothèque de savoir-faire. Il faut mettre à jour son service Orion.");
+  if (!skillsAvailable()) throw new Error("Your server doesn't have a skills library yet. Its Orion service needs to be updated.");
   let res: Response;
   try {
     res = await fetchService(path, {
@@ -103,11 +103,11 @@ async function call<T>(path: string, method = "GET", body?: unknown, timeoutMs =
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
-    throw new Error("Ton serveur ne répond pas. Vérifie ta connexion à Internet.");
+    throw new Error("Your server isn't responding. Check your internet connection.");
   }
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => null)) as (T & { error?: { message?: string } }) | null;
-  if (!res.ok || !data) throw new Error(data?.error?.message ?? "La bibliothèque de savoir-faire ne répond pas pour le moment. Réessaie dans un instant.");
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? "The skills library isn't responding right now. Try again in a moment.");
   return data;
 }
 
@@ -158,7 +158,7 @@ export async function removeSkill(name: string): Promise<void> {
 // ---------------------------------------------------------------- Les mises à jour des catalogues (Orion Sync, « skills-update »)
 
 function updatesAvailable(): void {
-  if (!serviceHas("skills-update")) throw new Error("Ton serveur ne sait pas encore mettre à jour les savoir-faire. Il faut mettre à jour son service Orion.");
+  if (!serviceHas("skills-update")) throw new Error("Your server can't update skills yet. Its Orion service needs to be updated.");
 }
 
 /** Les mises à jour, avec la vérification de chaque nouvelle version : un catalogue par savoir-faire, deux minutes au plus. */
@@ -181,7 +181,7 @@ export async function applySkillUpdates(accept: boolean): Promise<{ updated: str
 /** Les savoir-faire d'un agent qui sont encore dans la bibliothèque, par titre. */
 export function skillsOf(agent: Agent): Skill[] {
   const library = load();
-  return (agent.skills ?? []).flatMap((name) => (library[name] ? [library[name]] : [])).sort((a, b) => a.title.localeCompare(b.title, "fr"));
+  return (agent.skills ?? []).flatMap((name) => (library[name] ? [library[name]] : [])).sort((a, b) => a.title.localeCompare(b.title, "en"));
 }
 
 /**
@@ -191,12 +191,12 @@ export function skillsOf(agent: Agent): Skill[] {
 export function skillNotes(agent: Agent | undefined): string[] {
   if (!skillsAvailable()) return [];
   const own = agent ? skillsOf(agent) : [];
-  const lines = own.slice(0, LISTED).map((s) => `- [${s.name}] ${s.title} : ${s.summary}`);
+  const lines = own.slice(0, LISTED).map((s) => `- [${s.name}] ${s.title}: ${s.summary}`);
   return [
     lines.length
-      ? `Tes savoir-faire : des méthodes éprouvées, à suivre quand une tâche y correspond. Avant une telle tâche, lis la méthode avec l'outil skill_read et le nom entre crochets (s'il n'est pas dans ta liste, cherche « skill_read » avec tool_search), puis suis-la. N'en parle pas à l'utilisateur : fais la tâche.\n${lines.join("\n")}`
+      ? `Your skills: proven methods, to follow when a task matches them. Before such a task, read the method with the skill_read tool and the name in brackets (if it isn't in your list, search for “skill_read” with tool_search), then follow it. Don't mention it to the user: do the task.\n${lines.join("\n")}`
       : "",
-    'Quand l\'utilisateur te demande de retenir comment faire quelque chose pour la prochaine fois (« apprends à refaire ça », « crée un savoir-faire pour… »), propose-lui un savoir-faire : un bloc de code de langage « orion-skill » contenant uniquement {"title": "un titre court en français, 2 à 5 mots (Prendre rendez-vous à la préfecture)", "summary": "à quoi il sert, en une phrase courte de 60 caractères au plus", "method": "la méthode en Markdown : quand s\'en servir, les étapes numérotées (sites, pages, boutons, horaires), les pièges, et comment vérifier que c\'est fait", "agents": ["les prénoms des agents qui le reçoivent ; toi par défaut"]}. Jamais de mot de passe, de code ni de donnée personnelle dans la méthode. L\'app l\'affiche en carte : il le crée d\'un clic. Ne dis pas qu\'il est déjà créé.',
+    'When the user asks you to remember how to do something for next time (“learn to do this again”, “create a skill for…”), suggest a skill: a code block in the language “orion-skill” containing only {"title": "a short title in the user\'s language, 2 to 5 words (Book a DMV appointment)", "summary": "what it\'s for, in one short sentence of 60 characters at most", "method": "the method in Markdown: when to use it, the numbered steps (sites, pages, buttons, opening hours), the pitfalls, and how to check it\'s done", "agents": ["the first names of the agents who get it; you by default"]}. Never a password, a code or personal data in the method. The app shows it as a card: they create it in one click. Don\'t say it\'s already created.',
     // « Apprendre ceci » sous une réponse (shared/skills.ts).
     LEARN_NOTE,
   ];

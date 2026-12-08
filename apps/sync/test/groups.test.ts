@@ -31,8 +31,8 @@ describe("qui participe", () => {
     assert.equal(reply.onServer, true);
     assert.equal(reply.device, "orion-sync");
     assert.equal(reply.profile, "lea");
-    assert.match(reply.text, /^Réponse avec l'apport du groupe/, "« Léa : » est retiré");
-    assert.deepEqual(reply.deliberation, [{ agentId: "marc", text: "Le train coûte **35 €**.", status: "done" }]);
+    assert.match(reply.text, /^Reply with the group's input/, "« Léa: » est retiré");
+    assert.deepEqual(reply.deliberation, [{ agentId: "marc", text: "The train costs **€35**.", status: "done" }]);
     assert.deepEqual(reply.usage, { input: 3000, output: 300, cacheRead: 30 }, "choix + Marc + Léa");
     assert.ok(reply.createdAt > mine.createdAt);
     assert.equal(reply.tools.length, 1);
@@ -44,19 +44,19 @@ describe("qui participe", () => {
     assert.equal(lea.length, 1);
     assert.equal(lea[0].profile, "lea");
     assert.equal(lea[0].instructions, "Tu es Léa.");
-    assert.match(lea[0].input, /Concertation du groupe[\s\S]*- Marc : Le train coûte/);
+    assert.match(lea[0].input, /The group's discussion[\s\S]*- Marc: The train costs/);
     assert.equal(marc.length, 1);
-    assert.match(marc[0].input, /C'est Léa qui rédigera/);
+    assert.match(marc[0].input, /Léa will write the group's single reply/);
 
     // Le tour suivant : Marc voit la réponse de Léa (il n'en connaissait que son apport), Léa ne revoit pas la sienne.
     await turn(b, c, userMessage("Et pour un voyage à Nice, quel budget ?"));
     await waitMessages(b, c.id, (l) => replies(l).length === 2);
     const marc2 = runsOf(`${c.sessionId}-marc`)[1].input;
     const lea2 = runsOf(`${c.sessionId}-lea`)[1].input;
-    assert.match(marc2, /Léa : Réponse avec l'apport du groupe/);
-    assert.doesNotMatch(marc2, /L'utilisateur : Quel budget pour un voyage à Lyon/, "il a déjà vu le premier message");
-    assert.doesNotMatch(lea2, /Réponse avec l'apport/);
-    assert.match(lea2, /L'utilisateur : Et pour un voyage à Nice/);
+    assert.match(marc2, /Léa: Reply with the group's input/);
+    assert.doesNotMatch(marc2, /The user: Quel budget pour un voyage à Lyon/, "il a déjà vu le premier message");
+    assert.doesNotMatch(lea2, /Reply with the group's input/);
+    assert.match(lea2, /The user: Et pour un voyage à Nice/);
   });
 
   it("personne quand le message n'appelle pas de réponse : Orion y réagit, pour dire que le groupe l'a lu", async () => {
@@ -78,7 +78,7 @@ describe("qui participe", () => {
     const [, reply] = await waitMessages(b, c.id, done);
     assert.equal(reply.agentId, "lea");
     assert.equal(reply.deliberation, undefined);
-    assert.match(reply.text, /^Réponse seule à « Tu as un conseil \? »/);
+    assert.match(reply.text, /^Reply alone to “Tu as un conseil \?”\./);
   });
 
   it("les @mentionnés, sans choix", async () => {
@@ -111,7 +111,7 @@ describe("qui participe", () => {
     await turn(b, c, userMessage("Quel budget ? Marc, rien à dire là-dessus"));
     const [, reply] = await waitMessages(b, c.id, done);
     assert.deepEqual(reply.deliberation, [{ agentId: "marc", text: "", status: "passed" }]);
-    assert.match(reply.text, /^Réponse seule/);
+    assert.match(reply.text, /^Reply alone to “Quel budget \? Marc, rien à dire là-dessus”\./);
   });
 });
 
@@ -140,7 +140,7 @@ describe("pendant le tour", () => {
     run.listeners.clear();
     const [, reply] = await waitMessages(b, c.id, done, 15_000);
     assert.equal(reply.status, "error");
-    assert.match(reply.error, /a perdu cette réponse/);
+    assert.match(reply.error, /Interrupted: your server's agent restarted and lost this reply\. Try again\./);
   });
 
   it("un feu vert passe par le service", async () => {
@@ -158,7 +158,7 @@ describe("pendant le tour", () => {
     assert.equal(ok.status, 200);
     const [, end] = await waitMessages(b, c.id, done);
     assert.equal(end.approvals[0].state, "answered");
-    assert.equal(end.text, "C'est supprimé.");
+    assert.equal(end.text, "It's deleted.");
     const sent = b.hermes.approvals.at(-1)!;
     assert.equal(sent.choice, "once");
     assert.equal(sent.execution_generation, 1);
@@ -170,14 +170,14 @@ describe("pendant le tour", () => {
     await turn(b, c, userMessage("@Marc une question pour toi : quel jour partir ?"), ["marc"]);
     const list = await waitMessages(b, c.id, (l) => l[1]?.questions?.[0]?.state === "pending");
     const question = list[1].questions[0];
-    assert.equal(question.question, "Quel jour ?", "sans la ligne « Reply skip » de Hermes");
-    assert.deepEqual(question.choices, ["Samedi (Recommended)", "Dimanche"]);
+    assert.equal(question.question, "Which day?", "sans la ligne « Reply skip » de Hermes");
+    assert.deepEqual(question.choices, ["Saturday (Recommended)", "Sunday"]);
     const ok = await b.call("/groups/answer", { conversationId: c.id, messageId: list[1].id, questionId: question.id, answer: "Samedi (Recommended)" });
     assert.equal(ok.status, 200);
     const [, end] = await waitMessages(b, c.id, done);
     assert.equal(end.questions[0].state, "answered");
     assert.equal(end.questions[0].answer, "Samedi", "sans « (Recommended) »");
-    assert.equal(end.text, "Va pour Samedi (Recommended).");
+    assert.equal(end.text, "Samedi (Recommended) it is.");
     const again = await b.call("/groups/answer", { conversationId: c.id, messageId: list[1].id, questionId: question.id, answer: "Dimanche" });
     assert.equal(again.status, 409);
   });
@@ -211,11 +211,11 @@ describe("pendant le tour", () => {
     assert.equal(more.length, 0, "pas de seconde bulle");
     assert.equal(reply.id, stopped.id);
     assert.equal(reply.agentId, "lea");
-    assert.deepEqual(reply.deliberation, [{ agentId: "marc", text: "Le train coûte **35 €**.", status: "done" }]);
+    assert.deepEqual(reply.deliberation, [{ agentId: "marc", text: "The train costs **€35**.", status: "done" }]);
     assert.ok(reply.createdAt > mine.createdAt);
     // Léa n'avait pas répondu, et Marc avait été arrêté : le message de l'utilisateur leur arrive.
-    assert.match(runsOf(`${c.sessionId}-lea`)[0].input, /L'utilisateur : Quel budget/);
-    assert.match(runsOf(`${c.sessionId}-marc`)[1].input, /L'utilisateur : Quel budget/);
+    assert.match(runsOf(`${c.sessionId}-lea`)[0].input, /The user: Quel budget/);
+    assert.match(runsOf(`${c.sessionId}-marc`)[1].input, /The user: Quel budget/);
   });
 
   it("Réessayer sans réponse : la bulle se referme", async () => {
@@ -286,7 +286,7 @@ describe("requêtes refusées", () => {
     await b.call("/groups/turn", { conversation: c, user: userMessage("Bonjour"), members, addressed: [], payload: { images: [], documents: [] } });
     const [, reply] = await waitMessages(b, c.id, done);
     assert.equal(reply.status, "error");
-    assert.match(reply.error, /n'a pas la clé du profil « lea »/);
+    assert.match(reply.error, /This server doesn't have the key for the profile “lea”: save it again in Orion\./);
     assert.notEqual(PROFILE_KEY, undefined);
   });
 });
@@ -384,13 +384,13 @@ describe("les réactions", () => {
     await turn(b, c, userMessage("Et pour un voyage à Nice, quel budget ?"));
     await waitMessages(b, c.id, (l) => replies(l).length === 2);
     const lea = runsOf(`${c.sessionId}-lea`)[1].input;
-    assert.match(lea, /l'utilisateur a réagi sans rien écrire : 👍 à « Réponse avec l'apport du groupe/);
-    assert.doesNotMatch(runsOf(`${c.sessionId}-marc`)[1].input, /a réagi sans rien écrire/, "seulement à l'auteur");
+    assert.match(lea, /the user reacted without writing anything: 👍 to “Reply with the group's input/);
+    assert.doesNotMatch(runsOf(`${c.sessionId}-marc`)[1].input, /reacted without writing anything/, "seulement à l'auteur");
 
     // Le tour d'après : elle l'a déjà appris.
     await turn(b, c, userMessage("Et pour un voyage à Lille, quel budget ?"));
     await waitMessages(b, c.id, (l) => replies(l).length === 3);
-    assert.doesNotMatch(runsOf(`${c.sessionId}-lea`)[2].input, /a réagi sans rien écrire/);
+    assert.doesNotMatch(runsOf(`${c.sessionId}-lea`)[2].input, /reacted without writing anything/);
   });
 
   it("un « merci » auquel un agent a réagi : celui qui le lit ensuite n'y revient pas", async () => {
@@ -399,6 +399,6 @@ describe("les réactions", () => {
     await write(c, thanks);
     await turn(b, c, userMessage("Quel budget pour un voyage à Lyon ?"));
     await waitMessages(b, c.id, done);
-    assert.match(runsOf(`${c.sessionId}-lea`)[0].input, /L'utilisateur : Merci !\n\(Il n'appelait pas de réponse : il a eu ❤️\. N'y reviens pas\.\)/);
+    assert.match(runsOf(`${c.sessionId}-lea`)[0].input, /The user: Merci !\n\(It didn't call for an answer: it got ❤️\. Don't come back to it\.\)/);
   });
 });

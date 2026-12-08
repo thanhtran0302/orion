@@ -55,14 +55,14 @@ export function appsAvailable(): boolean {
   return ISSUER !== "" && /^ors_[A-Za-z0-9_-]{20,100}$/.test(SERVER_KEY);
 }
 
-const UNAVAILABLE = "Les applications ne répondent pas pour le moment. Réessaie dans un instant.";
+const UNAVAILABLE = "The apps aren't responding right now. Try again in a moment.";
 
 async function raw(req: IncomingMessage, max: number): Promise<Buffer> {
   let size = 0;
   const chunks: Buffer[] = [];
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > max) throw new HttpError(413, "Envoi trop gros.");
+    if (size > max) throw new HttpError(413, "Upload too large.");
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -77,22 +77,22 @@ async function upstream(path: string, init: RequestInit, timeout: number): Promi
       signal: init.signal ?? AbortSignal.timeout(timeout),
     });
   } catch (e) {
-    console.error(`Applications : orionspace.ai ne répond pas (${(e as Error).message}).`);
+    console.error(`Apps: orionspace.ai isn't responding (${(e as Error).message}).`);
     throw new HttpError(503, UNAVAILABLE, "unavailable");
   }
 }
 
 /** orionspace.ai refuse la clé de ce serveur : une réinstallation l'a remplacée, ou elle manque. */
 function keyRejected(): HttpError {
-  console.error("Applications : orionspace.ai refuse la clé de ce serveur (ACCOUNT_SERVER_KEY).");
-  return new HttpError(503, "Ce serveur n'est plus relié aux applications. Préviens la personne qui l'a installé.", "unavailable");
+  console.error("Apps: orionspace.ai refuses this server's key (ACCOUNT_SERVER_KEY).");
+  return new HttpError(503, "This server is no longer linked to the apps. Tell the person who set it up.", "unavailable");
 }
 
 // ---------------------------------------------------------------- Pour l'app
 
 /** `/orion/v1/apps/…`, déjà autorisé avec la clé d'un appareil. */
 export async function relayApps(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
-  if (!appsAvailable()) throw new HttpError(503, "Ce serveur n'est pas encore relié aux applications.", "unavailable");
+  if (!appsAvailable()) throw new HttpError(503, "This server isn't linked to the apps yet.", "unavailable");
   const rest = path.slice("/orion/v1/apps".length);
   // La reprise après « Connecter » (appLinks.ts) : ici seulement, rien ne part vers orionspace.ai.
   const resumed = /^\/links\/([A-Za-z0-9_-]{1,100})\/(resume|cancel)$/.exec(rest);
@@ -105,7 +105,7 @@ export async function relayApps(req: IncomingMessage, res: ServerResponse, path:
     (req.method === "GET" && (rest === "/catalog" || rest === "/accounts")) ||
     (req.method === "POST" && rest === "/link") ||
     ((req.method === "PATCH" || req.method === "DELETE") && id !== undefined);
-  if (!allowed) throw new HttpError(404, "Introuvable.");
+  if (!allowed) throw new HttpError(404, "Not found.");
 
   let body = req.method === "POST" || req.method === "PATCH" ? await raw(req, rest === "/link" ? MAX_LINK_BODY : MAX_APP_BODY) : undefined;
   const link = rest === "/link" && body ? withoutResume(body) : null;
@@ -142,7 +142,7 @@ function withoutResume(body: Buffer): { body: Buffer; toolkit: string; resume: R
     try {
       request = validResume(resume, forwarded.alias);
     } catch (e) {
-      console.error(`Applications : la reprise d'un lien est ignorée (${(e as Error).message}).`);
+      console.error(`Apps: resuming a link is ignored (${(e as Error).message}).`);
     }
   }
   return { body: Buffer.from(JSON.stringify(forwarded)), toolkit: typeof forwarded.toolkit === "string" ? forwarded.toolkit : "", resume: request };
@@ -154,7 +154,7 @@ async function watchLink(text: string, toolkit: string, resume: ResumeRequest): 
     const link = JSON.parse(text) as { id?: unknown; expiresAt?: unknown };
     if (typeof link.id === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(link.id)) await noteLink({ id: link.id, expiresAt: link.expiresAt }, toolkit, resume);
   } catch (e) {
-    console.error(`Applications : le lien ne sera pas suivi par le service (${(e as Error).message}).`);
+    console.error(`Apps: the link won't be followed by the service (${(e as Error).message}).`);
   }
 }
 
@@ -166,7 +166,7 @@ export async function handleAppsMcp(req: IncomingMessage, res: ServerResponse): 
     res.writeHead(401, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "unauthorized" }));
     return;
   }
-  if (!appsAvailable()) throw new HttpError(503, "Ce serveur n'est pas encore relié aux applications.", "unavailable");
+  if (!appsAvailable()) throw new HttpError(503, "This server isn't linked to the apps yet.", "unavailable");
   if (req.method !== "POST" && req.method !== "GET" && req.method !== "DELETE") return void res.writeHead(405, { Allow: "POST, GET, DELETE" }).end();
 
   const headers: Record<string, string> = {};

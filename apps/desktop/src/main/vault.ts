@@ -53,8 +53,8 @@ export async function removeAddress(id: string): Promise<void> {
 }
 
 async function call<T>(path: string, method = "GET", body?: unknown, addresses = false): Promise<T> {
-  if (!vaultAvailable()) throw new Error("Ton serveur ne sait pas encore garder tes mots de passe.");
-  if (addresses && !addressesAvailable()) throw new Error("Ton serveur ne sait pas encore garder tes adresses.");
+  if (!vaultAvailable()) throw new Error("Your server can't keep your passwords yet.");
+  if (addresses && !addressesAvailable()) throw new Error("Your server can't keep your addresses yet.");
   let res: Response;
   try {
     res = await fetchService(path, {
@@ -63,10 +63,10 @@ async function call<T>(path: string, method = "GET", body?: unknown, addresses =
       signal: AbortSignal.timeout(30_000),
     });
   } catch {
-    throw new Error("Ton coffre ne répond pas. Vérifie ta connexion à Internet.");
+    throw new Error("Your vault isn't responding. Check your internet connection.");
   }
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => null)) as (T & { error?: { message?: string } }) | null;
-  if (!res.ok || !data) throw new Error(data?.error?.message ?? "Ton coffre ne répond pas pour le moment. Réessaie dans un instant.");
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? "Your vault isn't responding right now. Try again in a moment.");
   return data;
 }

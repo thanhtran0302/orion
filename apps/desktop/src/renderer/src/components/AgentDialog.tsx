@@ -46,14 +46,14 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
   const mail = useAgentMail().available;
   const [history, setHistory] = useState(false);
   const tabs: { id: Tab; label: string }[] = [
-    ...(master ? [] : [{ id: "identity" as const, label: "Identité" }]),
+    ...(master ? [] : [{ id: "identity" as const, label: "Identity" }]),
     { id: "instructions", label: "Instructions" },
-    ...(library.available ? [{ id: "skills" as const, label: "Savoir-faire" }] : []),
-    ...(agent ? [{ id: "memory" as const, label: "Mémoire" }] : []),
-    ...(agent ? [{ id: "library" as const, label: "Bibliothèque" }] : []),
-    ...(agent && trust ? [{ id: "trust" as const, label: "Confiance" }] : []),
-    ...(agent && mail ? [{ id: "mail" as const, label: "Courrier" }] : []),
-    ...(master ? [] : [{ id: "advanced" as const, label: "Avancé" }]),
+    ...(library.available ? [{ id: "skills" as const, label: "Skills" }] : []),
+    ...(agent ? [{ id: "memory" as const, label: "Memory" }] : []),
+    ...(agent ? [{ id: "library" as const, label: "Library" }] : []),
+    ...(agent && trust ? [{ id: "trust" as const, label: "Trust" }] : []),
+    ...(agent && mail ? [{ id: "mail" as const, label: "Mail" }] : []),
+    ...(master ? [] : [{ id: "advanced" as const, label: "Advanced" }]),
   ];
   const [tab, setTab] = useState<Tab>(tabs.find((t) => t.id === initialTab)?.id ?? tabs[0].id);
   // « Courrier » demandé (« Son adresse », depuis la boîte) avant que le service ait dit « agent-mail » : il s'ouvre dès qu'il le dit.
@@ -88,12 +88,12 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
   const preview: Agent = { id: "preview", createdAt: 0, updatedAt: 0, ...input, name: input.name || "?" };
   const engine = profile.trim() ? { profile: profile.trim(), key: key.trim() || undefined } : undefined;
   const payload: AgentInput = { ...input, engine, skills, voice, ...(macBrowser ? { browser: onMac ? "mac" : "server" } : {}) };
-  const voiceFields = <AgentVoiceFields value={voice} onChange={setVoice} agentName={input.name.trim() || "ton nouvel agent"} />;
+  const voiceFields = <AgentVoiceFields value={voice} onChange={setVoice} agentName={input.name.trim() || "your new agent"} />;
 
   return (
     <Modal
-      title={agent ? `Gérer ${agent.name}` : "Créer un agent"}
-      subtitle={master ? "Ton assistant principal : donne-lui tes consignes et regarde ce qu'il a retenu." : "Un agent spécialisé, avec sa propre mission. Orion reste le maître : il peut tout faire."}
+      title={agent ? `Manage ${agent.name}` : "Create an agent"}
+      subtitle={master ? "Your main assistant: give it your instructions and see what it has remembered." : "A specialized agent, with its own mission. Orion stays the master: it can do anything."}
       onClose={onClose}
       // L'onglet « Confiance » (ticket 7) en plus : la fenêtre s'élargit pour que tous tiennent sur une ligne.
       width={tabs.length > 7 ? "max-w-3xl" : tab === "library" || tabs.length > 6 ? "max-w-2xl" : tabs.length > 5 ? "max-w-xl" : "max-w-lg"}
@@ -101,7 +101,7 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
       <div className="mt-4 flex items-center gap-3">
         <AgentAvatar agent={agent && master ? agent : preview} size={40} />
         <div className="min-w-0">
-          <p className="display truncate text-[15px] font-semibold">{input.name || "Nouvel agent"}</p>
+          <p className="display truncate text-[15px] font-semibold">{input.name || "New agent"}</p>
           {input.role && <p className="truncate text-[12px] text-muted">{input.role}</p>}
         </div>
       </div>
@@ -122,25 +122,25 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
 
       {tab === "identity" && (
         <>
-          <label className={labelClass} htmlFor="agent-name">Prénom</label>
-          <input id="agent-name" value={input.name} onChange={(e) => set({ name: e.target.value })} placeholder="Léa" maxLength={32} className={inputClass} autoFocus />
+          <label className={labelClass} htmlFor="agent-name">First name</label>
+          <input id="agent-name" value={input.name} onChange={(e) => set({ name: e.target.value })} placeholder="Leah" maxLength={32} className={inputClass} autoFocus />
           {/* « Configure-moi » (ticket 18) : un prénom seul suffit, l'agent se configure dans sa conversation. */}
           {!agent && !input.role.trim() && !input.instructions.trim() && (
-            <p className="mt-1.5 text-[12px] text-muted">Laisse le reste vide : {input.name.trim() || "ton agent"} te posera quelques questions pour se configurer.</p>
+            <p className="mt-1.5 text-[12px] text-muted">Leave the rest empty: {input.name.trim() || "your agent"} will ask you a few questions to set itself up.</p>
           )}
 
-          <label className={labelClass} htmlFor="agent-role">Rôle</label>
+          <label className={labelClass} htmlFor="agent-role">Role</label>
           <input
             id="agent-role"
             value={input.role}
             onChange={(e) => set({ role: e.target.value })}
-            placeholder="S'occupe de mes démarches administratives"
+            placeholder="Handles my paperwork"
             maxLength={140}
             className={inputClass}
           />
 
-          <p className={labelClass}>Couleur</p>
-          <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Couleur">
+          <p className={labelClass}>Color</p>
+          <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Color">
             {AGENT_COLORS.map((color: AgentColor) => (
               <button
                 key={color}
@@ -160,9 +160,9 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
 
       {tab === "instructions" && (
         <>
-          <label className={labelClass} htmlFor="agent-instructions">{master ? "Tes consignes pour Orion" : "Mission et façon de travailler"}</label>
+          <label className={labelClass} htmlFor="agent-instructions">{master ? "Your instructions for Orion" : "Mission and how it works"}</label>
           <p className="mt-0.5 text-[12px] text-muted">
-            {master ? "Elles s'ajoutent à tout ce qu'Orion sait déjà faire, à chaque tâche." : "Envoyées avec chaque tâche : sa spécialité, ses sources, ce qu'il ne doit jamais faire sans ton accord."}
+            {master ? "They add to everything Orion already knows how to do, on every task." : "Sent with every task: its specialty, its sources, what it must never do without your approval."}
           </p>
           <textarea
             id="agent-instructions"
@@ -173,8 +173,8 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
             autoFocus
             placeholder={
               master
-                ? "Réponds-moi toujours en quelques lignes. Avant d'envoyer un mail ou de payer quoi que ce soit, demande-moi."
-                : "Tu connais bien les sites service-public.fr, impots.gouv.fr et la CAF. Tu vérifies toujours les pièces à fournir et tu me donnes les liens officiels. Tu ne valides jamais un formulaire sans mon accord."
+                ? "Always answer me in a few lines. Before sending an email or paying for anything, ask me."
+                : "You know the government websites well (taxes, benefits, official forms). You always check which documents are required and give me the official links. You never submit a form without my approval."
             }
             className={fieldClass("resize-none leading-relaxed")}
           />
@@ -182,8 +182,8 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
             <label className="mt-4 flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={onMac} onChange={(e) => setOnMac(e.target.checked)} className="mt-1" />
               <span>
-                <span className="block text-[13px] font-medium">Naviguer avec le navigateur de ton Mac</span>
-                <span className="block text-[12px] text-muted">Pour les sites qui demandent ta connexion ou bloquent les serveurs. Quand ton Mac n'est pas joignable, il navigue sur le serveur.</span>
+                <span className="block text-[13px] font-medium">Browse with your Mac's browser</span>
+                <span className="block text-[12px] text-muted">For sites that require your sign-in or block servers. When your Mac can't be reached, it browses on the server.</span>
               </span>
             </label>
           )}
@@ -191,7 +191,7 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
         </>
       )}
 
-      {tab === "skills" && <SkillChooser list={library.list} value={skills} onChange={setSkills} name={input.name.trim() || "cet agent"} />}
+      {tab === "skills" && <SkillChooser list={library.list} value={skills} onChange={setSkills} name={input.name.trim() || "this agent"} />}
 
       {tab === "memory" && agent && (
         <>
@@ -208,12 +208,12 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
           <div className="mt-5 border-t border-border pt-3">
             {history ? (
               <>
-                <p className="text-[13px] font-medium">Ce {thatName(agent.name)} a fait</p>
+                <p className="text-[13px] font-medium">What {agent.name} did</p>
                 <JournalList agentId={agent.id} limit={30} />
               </>
             ) : (
               <button onClick={() => setHistory(true)} className="text-[13px] font-medium text-accent hover:underline">
-                Voir ce qu'il a fait
+                See what it did
               </button>
             )}
           </div>
@@ -225,11 +225,11 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
       {tab === "advanced" && (
         <>
           <p className="mt-4 text-[12px] leading-relaxed text-muted">
-            Avec son propre profil, l'agent a sa mémoire, ses méthodes, ses outils et son ordinateur, séparés des autres. Le profil se crée
-            d'abord sur ton serveur, avec sa clé d'accès. Laisse le nom vide pour qu'il partage l'agent par défaut.
+            With its own profile, the agent has its memory, its methods, its tools and its computer, separate from the others. The profile is created
+            first on your server, with its access key. Leave the name empty so it shares the default agent.
           </p>
 
-          <label className={labelClass} htmlFor="agent-profile">Nom du profil</label>
+          <label className={labelClass} htmlFor="agent-profile">Profile name</label>
           <input
             id="agent-profile"
             value={profile}
@@ -244,7 +244,7 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
             autoComplete="off"
           />
 
-          <label className={labelClass} htmlFor="agent-profile-key">Clé du profil</label>
+          <label className={labelClass} htmlFor="agent-profile-key">Profile key</label>
           <input
             id="agent-profile-key"
             type="password"
@@ -253,7 +253,7 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
               setKey(e.target.value);
               setTest(null);
             }}
-            placeholder={savedProfile && profile.trim() === savedProfile ? "Laisser vide pour garder la clé actuelle" : "La clé d'accès du profil"}
+            placeholder={savedProfile && profile.trim() === savedProfile ? "Leave empty to keep the current key" : "The profile's access key"}
             className={fieldClass("font-mono")}
             spellCheck={false}
             autoComplete="off"
@@ -270,17 +270,17 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
               }}
               className="shrink-0 rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40"
             >
-              Tester
+              Test
             </button>
             <div className="min-h-6 pt-2 text-[13px]">
               {test === "pending" && (
                 <span className="flex items-center gap-2 text-muted">
-                  <Loader2 size={14} className="animate-spin" /> Test en cours…
+                  <Loader2 size={14} className="animate-spin" /> Testing…
                 </span>
               )}
               {test && test !== "pending" && test.ok && (
                 <span className="flex items-center gap-2 text-ok">
-                  <CheckCircle2 size={14} className="shrink-0" /> Profil joignable
+                  <CheckCircle2 size={14} className="shrink-0" /> Profile reachable
                 </span>
               )}
               {test && test !== "pending" && !test.ok && (
@@ -309,11 +309,11 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
             }}
             className="rounded-full px-3 py-2 text-[13px] font-medium text-danger hover:bg-hover"
           >
-            Supprimer {agent.name}
+            Delete {agent.name}
           </button>
         )}
         <button onClick={onClose} className="ml-auto rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover">
-          {browsing ? "Fermer" : "Annuler"}
+          {browsing ? "Close" : "Cancel"}
         </button>
         {!browsing && (
           <button
@@ -331,7 +331,7 @@ export function AgentDialog({ agent, onClose, onSaved, onRemoved, initialTab, on
             }}
             className="send-button rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40"
           >
-            {agent ? "Enregistrer" : "Créer l'agent"}
+            {agent ? "Save" : "Create agent"}
           </button>
         )}
       </div>

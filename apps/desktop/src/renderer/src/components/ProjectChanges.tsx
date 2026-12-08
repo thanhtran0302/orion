@@ -26,32 +26,32 @@ export function ProjectChanges({ json }: { json: string }) {
     if (available && !view.state && !view.loading) void refreshProjects();
   }, [available]);
   if (block === null) return null;
-  if (block === "pending" || available === null) return <Quiet icon={<Loader2 size={13} className="animate-spin" />}>L'agent prépare ses changements…</Quiet>;
-  if (!available) return <Quiet>Ton serveur ne montre pas encore les projets : il faut mettre à jour son service Orion.</Quiet>;
+  if (block === "pending" || available === null) return <Quiet icon={<Loader2 size={13} className="animate-spin" />}>The agent is preparing its changes…</Quiet>;
+  if (!available) return <Quiet>Your server doesn't show projects yet: its Orion service needs to be updated.</Quiet>;
   const project = projectById(view, block.project);
   if (!project) {
-    if (!view.state && !view.error) return <Quiet icon={<Loader2 size={13} className="animate-spin" />}>Lecture des changements…</Quiet>;
+    if (!view.state && !view.error) return <Quiet icon={<Loader2 size={13} className="animate-spin" />}>Reading the changes…</Quiet>;
     if (!view.state)
       return (
         <Quiet>
           {view.error} ·{" "}
           <button onClick={() => void refreshProjects()} className="font-medium hover:text-text">
-            Réessayer
+            Retry
           </button>
         </Quiet>
       );
-    return <Quiet>Le projet « {block.project} » n'est plus sur ton serveur.</Quiet>;
+    return <Quiet>The project “{block.project}” is no longer on your server.</Quiet>;
   }
   if (!project.dev && view.state?.devError)
     return (
       <Quiet>
-        Les changements de {project.name} n'ont pas pu être lus pour l'instant ·{" "}
+        The changes in {project.name} couldn't be read for now ·{" "}
         <button onClick={() => void refreshProjects()} className="font-medium hover:text-text">
-          Réessayer
+          Retry
         </button>
       </Quiet>
     );
-  if (!project.dev) return <Quiet>{project.name} n'a pas de copie de travail sur ton serveur.</Quiet>;
+  if (!project.dev) return <Quiet>{project.name} has no working copy on your server.</Quiet>;
   return <ChangesCard project={project} />;
 }
 
@@ -82,10 +82,10 @@ function ChangesCard({ project }: { project: Project }) {
         const { subject } = await orion.projects.commit(project.id, message);
         setMessage("");
         setDiffOpen(false);
-        setNotice(`Committé : ${subject}`);
+        setNotice(`Committed: ${subject}`);
       } else {
         const { branch } = await orion.projects.push(project.id);
-        setNotice(`Poussé sur ${branch || dev.branch}`);
+        setNotice(`Pushed to ${branch || dev.branch}`);
       }
       await refreshProjects();
     } catch (e) {
@@ -97,12 +97,12 @@ function ChangesCard({ project }: { project: Project }) {
 
   const pushButton = dev.ahead > 0 && (
     <button onClick={() => void act("push")} disabled={busy !== null} className="rounded-xl border border-border px-3 py-1.5 text-[13px] font-medium hover:bg-hover disabled:opacity-50">
-      {busy === "push" ? "Envoi…" : "Pousser"}
+      {busy === "push" ? "Pushing…" : "Push"}
     </button>
   );
   const seeAll = (
     <button onClick={() => openProjectsPage(project.id)} className="text-[13px] font-medium text-accent hover:underline">
-      Tout voir dans Projets
+      See everything in Projects
     </button>
   );
 
@@ -112,13 +112,13 @@ function ChangesCard({ project }: { project: Project }) {
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-muted">
           <Check size={13} className="shrink-0 text-ok" />
-          {dev.ahead > 0 ? `Tout est committé dans ${project.name} · ${copyWords(dev)}` : `Plus rien en attente dans ${project.name}`}
+          {dev.ahead > 0 ? `Everything is committed in ${project.name} · ${copyWords(dev)}` : `Nothing left pending in ${project.name}`}
           {notice && <span className="text-faint">· {notice}</span>}
           {dev.ahead > 0 && (
             <>
               {" · "}
               <button onClick={() => void act("push")} disabled={busy !== null} className="font-medium hover:text-text disabled:opacity-40">
-                {busy === "push" ? "Envoi…" : "Pousser"}
+                {busy === "push" ? "Pushing…" : "Push"}
               </button>
             </>
           )}
@@ -129,15 +129,15 @@ function ChangesCard({ project }: { project: Project }) {
 
   const files = dev.files;
   return (
-    <div className="not-prose my-3 rounded-2xl border border-border bg-surface p-4" aria-label={`Changements dans ${project.name}`}>
+    <div className="not-prose my-3 rounded-2xl border border-border bg-surface p-4" aria-label={`Changes in ${project.name}`}>
       <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-warm uppercase">
         <FileDiff size={13} />
-        Changements
+        Changes
       </p>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
         <span className="display text-[15px] font-semibold">{project.name}</span>
         <span className="text-[13px] text-muted">
-          · {files.length} fichier{files.length > 1 ? "s" : ""} · <span className="font-mono tabular-nums">{lineCounts(files)}</span>
+          · {files.length} file{files.length > 1 ? "s" : ""} · <span className="font-mono tabular-nums">{lineCounts(files)}</span>
         </span>
       </p>
       <p className="text-[12px] text-faint">
@@ -154,7 +154,7 @@ function ChangesCard({ project }: { project: Project }) {
                 <FileRow file={f} />
               </div>
             ))}
-            {files.length > LISTED && <p className="text-[12px] text-muted">et {files.length - LISTED} autre{files.length - LISTED > 1 ? "s" : ""}</p>}
+            {files.length > LISTED && <p className="text-[12px] text-muted">and {files.length - LISTED} more</p>}
           </div>
         )}
       </div>
@@ -164,19 +164,19 @@ function ChangesCard({ project }: { project: Project }) {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && message.trim() && busy === null && void act("commit")}
-          placeholder="Message du commit : ce que ça change"
+          placeholder="Commit message: what this changes"
           maxLength={500}
-          aria-label="Message du commit"
+          aria-label="Commit message"
           className="selectable min-w-[180px] flex-1 rounded-xl border border-transparent bg-field px-3 py-1.5 text-[13px] outline-none placeholder:text-faint focus:border-accent focus:bg-surface"
         />
         <button onClick={() => void act("commit")} disabled={!message.trim() || busy !== null} className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50">
-          {busy === "commit" ? "Un instant…" : "Committer"}
+          {busy === "commit" ? "One moment…" : "Commit"}
         </button>
         {pushButton}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <button onClick={() => setDiffOpen((o) => !o)} className="text-[13px] font-medium text-accent hover:underline">
-          {diffOpen ? "Masquer le diff" : "Voir le diff"}
+          {diffOpen ? "Hide the diff" : "Show the diff"}
         </button>
         {seeAll}
       </div>

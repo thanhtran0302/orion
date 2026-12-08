@@ -26,7 +26,7 @@ describe("dans un groupe mené par le service", () => {
     await turn(b, c, userMessage("@Marc délègue la recherche"), ["marc"]);
     const list = await waitMessages(b, c.id, (l) => l.some((m) => m.role === "assistant" && m.status === "done" && m.delegations));
     const reply = list.find((m) => m.delegations);
-    assert.match(reply.text, /^C'est parti/);
+    assert.match(reply.text, /^On it, I'll get back to you\./);
     assert.equal(reply.delegations.length, 1);
     const [launched] = reply.delegations;
     assert.equal(launched.state, "running");
@@ -41,7 +41,7 @@ describe("dans un groupe mené par le service", () => {
     );
 
     // Le retour : les tâches finies, puis la suite de Marc, dans sa session, avec le rappel des résultats.
-    const done = await waitMessages(b, c.id, (l) => l.some((m) => m.text?.startsWith("Voici la synthèse") && m.status === "done"));
+    const done = await waitMessages(b, c.id, (l) => l.some((m) => m.text?.startsWith("Here is the summary") && m.status === "done"));
     const back = delegationsOf(done)[0];
     assert.equal(back.state, "done");
     assert.deepEqual(
@@ -52,15 +52,15 @@ describe("dans un groupe mené par le service", () => {
       ],
     );
     assert.ok(back.endedAt >= back.startedAt);
-    const followUp = done.find((m) => m.text?.startsWith("Voici la synthèse"));
+    const followUp = done.find((m) => m.text?.startsWith("Here is the summary"));
     assert.equal(back.followUp, followUp.id);
     assert.equal(followUp.agentId, "marc");
     assert.equal(followUp.onServer, true);
     assert.ok(followUp.createdAt > reply.createdAt);
     const run = b.hermes.runs.findLast((r) => r.session === `${c.sessionId}-marc`)!;
-    assert.match(run.input, /^\[Groupe « Week-end »\]/);
-    assert.match(run.input, /sous-tâches que tu as lancées en arrière-plan sont terminées/);
-    assert.match(run.input, /À toi, Marc : donne au groupe la suite/);
+    assert.match(run.input, /^\[Group “Week-end”\]/);
+    assert.match(run.input, /subtasks you started in the background are finished/);
+    assert.match(run.input, /Your turn, Marc: give the group the follow-up/);
     assert.equal(run.instructions, "Tu es Marc.");
   });
 
@@ -78,7 +78,7 @@ describe("dans un groupe mené par le service", () => {
       ["stopped", "stopped"],
     );
     const stopRun = b.hermes.runs.findLast((r) => r.session === `${c.sessionId}-marc`)!;
-    assert.match(stopRun.input, /^\[Orion\] L'utilisateur demande d'arrêter/);
+    assert.match(stopRun.input, /^\[Orion\] The user asks to stop/);
     assert.match(stopRun.input, new RegExp(reply.delegations[0].id));
     await new Promise((r) => setTimeout(r, 1000));
     const after = await messages(b, c.id);
@@ -118,14 +118,14 @@ describe("dans une conversation directe menée par l'app", () => {
   it("le service les suit et mène lui-même la suite de l'agent", async () => {
     const { conversationId, sessionId, reply, delegation } = await launched("délègue la recherche");
     assert.equal((await b.call("/delegations/watch", watch(conversationId, "direct", reply.id, delegation))).status, 202);
-    const list = await waitMessages(b, conversationId, (l) => l.some((m) => m.status === "done" && /Voici la synthèse/.test(m.text)));
-    const followUp = list.find((m) => /Voici la synthèse/.test(m.text));
+    const list = await waitMessages(b, conversationId, (l) => l.some((m) => m.status === "done" && /Here is the summary/.test(m.text)));
+    const followUp = list.find((m) => /Here is the summary/.test(m.text));
     assert.equal(followUp.onServer, true);
     assert.equal(followUp.agentId, "marc");
     assert.equal(delegationsOf(list)[0].followUp, followUp.id);
     const run = b.hermes.runs.findLast((r) => r.session === sessionId)!;
-    assert.match(run.input, /^\(Les sous-tâches que tu as lancées/);
-    assert.match(run.input, /Donne maintenant la suite/);
+    assert.match(run.input, /^\(The subtasks you started/);
+    assert.match(run.input, /Now give the follow-up/);
 
     // Une seconde demande (une app qui la renvoie) ne relance rien de plus.
     await b.call("/delegations/watch", watch(conversationId, "direct", reply.id, delegation));

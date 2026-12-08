@@ -37,7 +37,7 @@ export function AppBody({ view, large, conversationId }: Body) {
           {form === "messages" ? (
             <div className="min-w-0 flex-1">
               <p className="flex items-baseline gap-2 text-[13px]">
-                <span className="font-semibold">{it.subtitle ?? "Quelqu'un"}</span>
+                <span className="font-semibold">{it.subtitle ?? "Someone"}</span>
                 <span className="text-[11px] text-faint">{when(it.date)}</span>
               </p>
               <p className="text-[14px] leading-snug whitespace-pre-line">{it.title}</p>
@@ -55,19 +55,19 @@ export function AppBody({ view, large, conversationId }: Body) {
           )}
           <span className="flex shrink-0 gap-1 opacity-60 group-hover/app:opacity-100 ios:opacity-100">
             {form === "messages" && (
-              <button type="button" title="Répondre avec Orion" aria-label="Répondre avec Orion" onClick={() => void say(conversationId, `Prépare une réponse sur ${app} à ce message de ${it.subtitle ?? "quelqu'un"} : « ${it.title.slice(0, 300)} ». Montre-la-moi avant de l'envoyer.`).catch((e) => setError(ipcError(e)))} className="rounded-md p-1 text-muted hover:bg-hover">
+              <button type="button" title="Reply with Orion" aria-label="Reply with Orion" onClick={() => void say(conversationId, `Prepare a reply on ${app} to this message from ${it.subtitle ?? "someone"}: “${it.title.slice(0, 300)}”. Show it to me before sending it.`).catch((e) => setError(ipcError(e)))} className="rounded-md p-1 text-muted hover:bg-hover">
                 <Reply size={13} />
               </button>
             )}
             {it.url && (
-              <button type="button" title={`Ouvrir dans ${app}`} aria-label={`Ouvrir dans ${app}`} onClick={() => openLink(it.url)} className="rounded-md p-1 text-muted hover:bg-hover">
+              <button type="button" title={`Open in ${app}`} aria-label={`Open in ${app}`} onClick={() => openLink(it.url)} className="rounded-md p-1 text-muted hover:bg-hover">
                 <ArrowUpRight size={13} />
               </button>
             )}
           </span>
         </div>
       ))}
-      {!large && items.length > shown.length && <p className="pt-1.5 text-[12px] text-muted">Et {items.length - shown.length} autres : ouvre la vue en grand.</p>}
+      {!large && items.length > shown.length && <p className="pt-1.5 text-[12px] text-muted">And {items.length - shown.length} more: open the full view.</p>}
       {error && <p className="pt-1 text-[12px] text-danger">{error}</p>}
     </div>
   );

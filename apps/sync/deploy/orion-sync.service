@@ -1,6 +1,6 @@
 # Service de synchronisation d'Orion (voir ../README.md). À copier dans /etc/systemd/system/.
 [Unit]
-Description=Orion : synchronisation entre appareils
+Description=Orion: sync between devices
 After=network-online.target postgresql.service
 Wants=network-online.target
 

@@ -18,8 +18,8 @@ export function serverProfile(): string | null {
 
 /** Un nom de profil Hermes sert de dossier sur le serveur et de préfixe d'URL (/p/<profil>/). */
 export function profileNameError(profile: string): string | undefined {
-  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(profile)) return "Nom de profil invalide : lettres, chiffres, - et _ seulement.";
-  if (profile.toLowerCase() === "default") return "« default » est l'agent par défaut du serveur : laisse le nom du profil vide.";
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(profile)) return "Invalid profile name: letters, digits, - and _ only.";
+  if (profile.toLowerCase() === "default") return "“default” is the server's default agent: leave the profile name empty.";
   return undefined;
 }
 
@@ -37,7 +37,7 @@ export async function checkEngine(
   const invalid = profileNameError(profile);
   if (invalid) throw new Error(invalid);
   const key = input?.key?.trim() ?? "";
-  if (/\s/.test(key) || key.length > 512) throw new Error("Clé du profil invalide.");
-  if (!key && !(await hasKey(profile, profile === previous))) throw new Error(`Donne la clé du profil « ${profile} ».`);
+  if (/\s/.test(key) || key.length > 512) throw new Error("Invalid profile key.");
+  if (!key && !(await hasKey(profile, profile === previous))) throw new Error(`Enter the key for profile “${profile}”.`);
   return { engine: { profile }, key: key || undefined };
 }

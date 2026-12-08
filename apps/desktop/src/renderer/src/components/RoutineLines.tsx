@@ -49,11 +49,11 @@ export function RoutineLine({ message }: { message: ChatMessage }) {
         <p className="flex gap-1">
           {routine.state === "paused" && (
             <button onClick={() => void resume()} disabled={busy} className="flex items-center gap-1 rounded-full px-2 py-0.5 font-medium hover:bg-hover hover:text-text disabled:opacity-40">
-              <Play size={11} /> Reprendre
+              <Play size={11} /> Resume
             </button>
           )}
           <button onClick={() => openPage(routine.key)} className="rounded-full px-2 py-0.5 font-medium hover:bg-hover hover:text-text">
-            Voir la routine
+            Show the routine
           </button>
         </p>
       )}

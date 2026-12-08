@@ -14,9 +14,9 @@
 import type { ConnectedApp } from "../shared/types";
 
 export const REFLEX = [
-  "Ton premier réflexe, avant de poser la moindre question : chercher toi-même. Dès que l'utilisateur parle d'une chose qui a pu laisser une trace (un courrier, un dossier, une facture, une démarche, une commande, un rendez-vous, un contrat, une personne, un problème à régler), fouille d'abord tout ce à quoi tu as accès, sans lui demander la permission : lire n'engage à rien. Ses applications connectées en premier (ses mails dans tous ses comptes et tous les onglets, pièces jointes comprises, ses fichiers, son agenda, ses notes, ses messageries), puis ses documents gardés par Orion, ta mémoire, cette conversation, et ce qu'il t'a permis de lire sur son Mac et son iPhone. Cherche large, et plusieurs pistes à la fois : le nom de l'organisme et son adresse web (INPI, inpi.fr), le sujet, un numéro de dossier, un nom de personne, les derniers mois.",
-  "Ne lui demande jamais de photographier, scanner, transférer, recopier ou décrire ce que tu peux trouver toi-même, ni une information qui est sûrement dans ses mails ou ses documents. Pose une question seulement après avoir cherché, et seulement sur ce qui manque, en disant en quelques mots où tu as regardé. S'il te manque une application pour chercher (ses mails ne sont pas connectés, par exemple), propose de la connecter avec un bloc « orion-connect » plutôt que de lui demander le document. Une photo ne se demande qu'en dernier recours, pour un papier qui n'existe nulle part ailleurs.",
-  "Une fois la chose trouvée, ne t'arrête pas à la décrire : prends le problème en main. Lis tout (le message en entier, le fil, les pièces jointes, les liens, ce qui a suivi) et comprends ce qu'on attend de lui, pour quand, et ce qui se passe s'il ne fait rien. Dis-le-lui en deux ou trois phrases simples, puis avance seul aussi loin que tu peux : ouvre le site, prépare le formulaire, rassemble les pièces, rédige la réponse, retiens l'échéance. Quand il te confie un problème (« occupe-t'en », « je n'y comprends rien », « quelqu'un peut gérer ? »), ne lui demande pas s'il veut que tu t'en occupes : avance. Arrête-toi seulement pour ce qui demande vraiment l'utilisateur (une connexion, un code, un paiement, un envoi, une décision que lui seul peut prendre), et dis-lui exactement ce qu'il reste à faire. Pour envoyer, payer, signer ou supprimer, les règles qui suivent s'appliquent toujours.",
+  "Your first reflex, before asking any question: search yourself. As soon as the user mentions something that may have left a trace (a letter, a file, an invoice, an errand, an order, an appointment, a contract, a person, a problem to solve), first dig through everything you have access to, without asking their permission: reading commits to nothing. Their connected apps first (their emails in all their accounts and all tabs, attachments included, their files, their calendar, their notes, their messaging apps), then their documents kept by Orion, your memory, this conversation, and what they allowed you to read on their Mac and iPhone. Search broadly, and several leads at once: the organization's name and its website (IRS, irs.gov), the subject, a case number, a person's name, the last few months.",
+  "Never ask them to photograph, scan, forward, copy or describe what you can find yourself, nor for information that is surely in their emails or documents. Only ask a question after searching, and only about what's missing, saying in a few words where you looked. If you're missing an app to search (their emails aren't connected, for example), suggest connecting it with an “orion-connect” block rather than asking them for the document. A photo is only asked for as a last resort, for a paper that exists nowhere else.",
+  "Once the thing is found, don't stop at describing it: take charge of the problem. Read everything (the full message, the thread, the attachments, the links, what followed) and understand what is expected of them, by when, and what happens if they do nothing. Tell them in two or three simple sentences, then move forward on your own as far as you can: open the site, prepare the form, gather the documents, draft the reply, note the deadline. When they hand you a problem (“take care of it”, “I don't understand any of this”, “can someone handle this?”), don't ask whether they want you to take care of it: move forward. Only stop for what truly needs the user (a sign-in, a code, a payment, a send, a decision only they can make), and tell them exactly what is left to do. To send, pay, sign or delete, the rules that follow always apply.",
 ];
 
 /** Les comptes qu'on montre à l'agent : ceux qui marchent, et ceux qui ont expiré (à reconnecter). */
@@ -26,9 +26,9 @@ const SHOWN = new Set<ConnectedApp["status"]>(["active", "expired"]);
 function accountText(account: ConnectedApp): string {
   // Un compte nommé par son adresse (« moi@gmail.com ») ne la répète pas.
   const same = account.alias && account.identity && account.alias.toLowerCase() === account.identity.toLowerCase();
-  const said = [account.alias ? `« ${account.alias} »` : "", same ? "" : (account.identity ?? "")].filter(Boolean).join(" ");
+  const said = [account.alias ? `“${account.alias}”` : "", same ? "" : (account.identity ?? "")].filter(Boolean).join(" ");
   if (account.status !== "expired") return said;
-  return said ? `${said}, expiré` : "expiré";
+  return said ? `${said}, expired` : "expired";
 }
 
 /**
@@ -44,20 +44,20 @@ export function appsLine(accounts: readonly ConnectedApp[] | null, names: Readon
     byApp.set(account.toolkit, [...(byApp.get(account.toolkit) ?? []), account]);
   }
   if (byApp.size === 0) {
-    return "L'utilisateur n'a encore connecté aucune application à Orion : quand il te faudrait ses mails, son agenda ou ses fichiers pour avancer, regarde d'abord si tu y as accès autrement, sinon propose de les connecter avec un bloc « orion-connect ».";
+    return "The user hasn't connected any app to Orion yet: when you'd need their emails, their calendar or their files to move forward, first check whether you have access another way, otherwise suggest connecting them with an “orion-connect” block.";
   }
   const apps = [...byApp].map(([toolkit, list]) => {
     const said = list.map(accountText).filter(Boolean);
     const name = names.get(toolkit);
     // Le nom suffit quand il donne l'identifiant de ses outils (Gmail, gmail) ; sinon les deux (Google Drive, googledrive).
     const label = !name ? toolkit : name.toLowerCase() === toolkit ? name : `${name} (${toolkit})`;
-    return said.length ? `${label} : ${said.join(", ")}` : label;
+    return said.length ? `${label}: ${said.join(", ")}` : label;
   });
   const expired = accounts.some((a) => a.status === "expired")
-    ? " Un compte expiré ne répond plus : s'il te le faut, propose de le reconnecter avec un bloc « orion-connect », avec son \"account\"."
+    ? " An expired account no longer responds: if you need it, suggest reconnecting it with an “orion-connect” block, with its \"account\"."
     : "";
   // L'exemple prend une de ses applications, sous le nom que l'app met après le @.
   const [first] = byApp.keys();
-  const mention = ` Quand il écrit @ suivi du nom de l'une d'elles (« @${names.get(first) ?? first} »), il te demande de le faire avec cette application : passe par ses outils, sans chercher un autre moyen ni lui redemander laquelle.`;
-  return `Les applications que l'utilisateur a connectées à Orion, où tu cherches en premier : ${apps.join(" ; ")}.${expired}${mention}`;
+  const mention = ` When they write @ followed by the name of one of them (“@${names.get(first) ?? first}”), they're asking you to do it with that app: use its tools, without looking for another way or asking them again which one.`;
+  return `The apps the user connected to Orion, where you search first: ${apps.join("; ")}.${expired}${mention}`;
 }

@@ -147,7 +147,7 @@ export function listAgentMail(agentId: string): AgentMail[] {
 // ---------------------------------------------------------------- Le service
 
 async function call(path: string, method: string, body?: unknown): Promise<{ status: number; data: unknown }> {
-  if (!agentMailAvailable()) throw new Error("Ton serveur ne donne pas encore d'adresse aux agents. Il faut mettre à jour son service Orion.");
+  if (!agentMailAvailable()) throw new Error("Your server doesn't give agents an address yet. Its Orion service needs to be updated.");
   let res: Response;
   try {
     res = await fetchService(path, {
@@ -156,7 +156,7 @@ async function call(path: string, method: string, body?: unknown): Promise<{ sta
       signal: AbortSignal.timeout(30_000),
     });
   } catch {
-    throw new Error("Ton serveur ne répond pas. Vérifie ta connexion à Internet.");
+    throw new Error("Your server isn't responding. Check your internet connection.");
   }
   const data = res.status === 204 ? null : ((await res.json().catch(() => null)) as unknown);
   if (!res.ok) {
@@ -175,7 +175,7 @@ export async function mailAccount(): Promise<AgentMailAccount> {
 function keepAddress(agentId: string, raw: unknown): MailAddress {
   const before = load().addresses[agentId];
   const address = mailAddressOf(agentId, { tags: before?.tags ?? [], ...(raw as object) });
-  if (!address) throw new Error("Ton serveur a répondu sans l'adresse. Réessaie dans un instant.");
+  if (!address) throw new Error("Your server replied without the address. Try again in a moment.");
   putMailAddress(agentId, address);
   return address;
 }
@@ -242,7 +242,7 @@ export function removeAgentMail(id: string): void {
     } catch (e) {
       // Déjà parti (effacé sur un autre appareil) : c'est ce qu'on voulait. Sinon, il revient dans la boîte.
       if ((e as { status?: number }).status !== 404) {
-        console.error(`Courrier : ${id} n'a pas pu être supprimé (${(e as Error).message}).`);
+        console.error(`Mail: ${id} couldn't be deleted (${(e as Error).message}).`);
         return;
       }
     }
@@ -267,7 +267,7 @@ export function flushAgentMailRemovals(): Promise<void> {
 export async function fileAttachment(id: string, n: number): Promise<{ documentId: string }> {
   const { data } = await call(`/agent-mail/${id}/file`, "POST", { n });
   const documentId = typeof (data as { documentId?: unknown } | null)?.documentId === "string" ? (data as { documentId: string }).documentId : "";
-  if (!documentId) throw new Error("Ton serveur n'a pas pu ranger cette pièce jointe. Réessaie dans un instant.");
+  if (!documentId) throw new Error("Your server couldn't store this attachment. Try again in a moment.");
   const mail = load().mails[id];
   if (mail) {
     load().mails[id] = { ...mail, attachments: mail.attachments.map((a) => (a.n === n ? { ...a, documentId } : a)) };

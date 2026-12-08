@@ -8,15 +8,15 @@ import UIKit
 /// L'action ne fait qu'ouvrir Orion et ranger la demande (`TalkRequest`) : le micro s'ouvre dans l'app, à l'écran, avec
 /// la barre d'enregistrement visible (src/talk.ts, puis la conversation de l'agent). Rien n'est enregistré ici.
 struct TalkIntent: AppIntent {
-    static let title: LocalizedStringResource = "Parler à Orion"
-    static let description: IntentDescription? = IntentDescription("Ouvre Orion et t'écoute tout de suite.")
+    static let title: LocalizedStringResource = "Talk to Orion"
+    static let description: IntentDescription? = IntentDescription("Opens Orion and listens to you right away.")
     /// L'app au premier plan (Face ID d'abord si l'iPhone est verrouillé) : jusqu'à iOS 25, puis `supportedModes`.
     static let openAppWhenRun: Bool = true
 
     @available(iOS 26.0, *)
     static var supportedModes: IntentModes { .foreground }
 
-    @Parameter(title: "Agent", description: "Orion par défaut, ou l'agent choisi dans les Réglages d'Orion.")
+    @Parameter(title: "Agent", description: "Orion by default, or the agent chosen in Orion's Settings.")
     var agent: AgentEntity?
 
     func perform() async throws -> some IntentResult {
@@ -32,11 +32,11 @@ struct OrionShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: TalkIntent(),
             phrases: [
-                "Parle à \(.applicationName)",
-                "Dicte à \(.applicationName)",
-                "Parle à \(\.$agent) dans \(.applicationName)",
+                "Talk to \(.applicationName)",
+                "Dictate to \(.applicationName)",
+                "Talk to \(\.$agent) in \(.applicationName)",
             ],
-            shortTitle: "Parler à Orion",
+            shortTitle: "Talk to Orion",
             systemImageName: "waveform"
         )
     }
@@ -58,7 +58,7 @@ struct AgentEntity: AppEntity {
 struct AgentQuery: EntityStringQuery {
     func entities(for identifiers: [AgentEntity.ID]) async throws -> [AgentEntity] {
         let all = TalkAgents.all()
-        return identifiers.map { id in all.first { $0.id == id } ?? AgentEntity(id: id, name: TalkAgents.name(of: id) ?? "Cet agent") }
+        return identifiers.map { id in all.first { $0.id == id } ?? AgentEntity(id: id, name: TalkAgents.name(of: id) ?? "This agent") }
     }
 
     func entities(matching string: String) async throws -> [AgentEntity] {
@@ -98,7 +98,7 @@ enum TalkAgents {
 
     /// Sans accents ni majuscules : « lea » trouve Léa.
     static func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "fr_FR"))
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US"))
     }
 
     /// Orion d'abord, puis les autres par ordre de création, comme listAgents (apps/desktop/src/main/agents.ts).

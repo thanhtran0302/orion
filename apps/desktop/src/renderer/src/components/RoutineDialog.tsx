@@ -30,7 +30,7 @@ function placesOf(conversations: ConversationSummary[], agents: Agent[], current
   for (const c of [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)) {
     if (c.kind === "group") {
       const master = c.agentIds.find((id) => agents.find((a) => a.id === id)?.master) ?? c.agentIds[0] ?? null;
-      places.push({ conversationId: c.id, agentId: master, label: `Le groupe ${c.title}` });
+      places.push({ conversationId: c.id, agentId: master, label: `The group ${c.title}` });
     } else if (c.agentIds[0] && !seen.has(c.agentIds[0])) {
       const agent = agents.find((a) => a.id === c.agentIds[0]);
       if (!agent) continue;
@@ -44,7 +44,7 @@ function placesOf(conversations: ConversationSummary[], agents: Agent[], current
     }
   }
   // Orion d'abord, puis les autres agents, puis les groupes.
-  return places.sort((a, b) => Number(b.agentId === MASTER_ID && !b.label.startsWith("Le groupe")) - Number(a.agentId === MASTER_ID && !a.label.startsWith("Le groupe")));
+  return places.sort((a, b) => Number(b.agentId === MASTER_ID && !b.label.startsWith("The group")) - Number(a.agentId === MASTER_ID && !a.label.startsWith("The group")));
 }
 
 /**
@@ -147,32 +147,32 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
       true,
     );
 
-  const title = routine ? routine.name : "Nouvelle routine";
+  const title = routine ? routine.name : "New routine";
   const subtitle = routine?.trigger
     ? `${routine.trigger.text}${routine.state === "paused" ? " · en pause" : ""}`
     : routine
       ? `${scheduleText(routine.schedule, routine.timeZone)}${routine.state === "paused" ? " · en pause" : routine.nextRunAt && routine.schedule?.kind !== "once" ? ` · prochain : ${whenText(routine.nextRunAt, routine.timeZone)}` : ""}`
       : events
-        ? "Un rappel, ou une tâche que ton agent fait tout seul, à heure fixe ou quand quelque chose arrive."
-        : "Un rappel à heure fixe, ou une tâche que ton agent fait tout seul.";
+        ? "A reminder, or a task your agent does on its own, at a set time or when something happens."
+        : "A reminder at a set time, or a task your agent does on its own.";
 
   return (
     <Modal title={title} subtitle={subtitle} onClose={onClose} width="max-w-lg">
       <label className={labelClass} htmlFor="routine-name">
-        Nom
+        Name
       </label>
-      <input id="routine-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Point du lundi" maxLength={80} className={inputClass} autoFocus={!routine} />
+      <input id="routine-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Monday check-in" maxLength={80} className={inputClass} autoFocus={!routine} />
 
       {technical ? (
-        <p className="mt-4 rounded-xl bg-field px-3 py-2.5 text-[13px] text-muted">Ton agent a réglé cette routine lui-même : pour changer ce qu'elle fait, demande-le-lui dans la conversation.</p>
+        <p className="mt-4 rounded-xl bg-field px-3 py-2.5 text-[13px] text-muted">Your agent set up this routine itself: to change what it does, ask it in the conversation.</p>
       ) : (
         <>
           {!event && (
-          <div className={`${labelClass} flex gap-1 rounded-full bg-field p-1`} role="radiogroup" aria-label="Type de routine">
+          <div className={`${labelClass} flex gap-1 rounded-full bg-field p-1`} role="radiogroup" aria-label="Routine type">
             {(
               [
-                ["reminder", "Un rappel", Bell],
-                ["task", "Une tâche", Wand2],
+                ["reminder", "A reminder", Bell],
+                ["task", "A task", Wand2],
               ] as const
             ).map(([value, label, Icon]) => (
               <button
@@ -188,7 +188,7 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
           </div>
           )}
           <label className={labelClass} htmlFor="routine-text">
-            {kind === "reminder" && !event ? "Le message du rappel" : "Ce que ton agent fait"}
+            {kind === "reminder" && !event ? "The reminder's message" : "What your agent does"}
           </label>
           <textarea
             id="routine-text"
@@ -198,26 +198,26 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
             maxLength={kind === "reminder" && !event ? 2000 : 4000}
             placeholder={
               event
-                ? "Résume ce mail en trois lignes et ajoute les dates à mon agenda."
+                ? "Summarize this email in three lines and add the dates to my calendar."
                 : kind === "reminder"
-                  ? "Appeler le garage pour la révision."
-                  : "Fais le point sur mes mails de la semaine et sur les factures à payer, en liste courte."
+                  ? "Call the garage about the service."
+                  : "Go over my emails this week and the bills to pay, as a short list."
             }
             className={fieldClass("resize-none")}
           />
           <p className="mt-1 text-[12px] text-faint">
-            {kind === "reminder" && !event ? "Ton agent te l'écrit tel quel, à l'heure dite." : "Il le fait seul, sans cette conversation : dis-lui tout ce qu'il faut."}
+            {kind === "reminder" && !event ? "Your agent writes it to you as is, at the set time." : "It does it alone, without this conversation: tell it everything it needs."}
           </p>
         </>
       )}
 
-      <p className={labelClass}>Quand{!event && zone !== deviceZone() && city(zone) ? <span className="ml-1.5 font-normal text-faint">heure de {city(zone)}</span> : null}</p>
+      <p className={labelClass}>When{!event && zone !== deviceZone() && city(zone) ? <span className="ml-1.5 font-normal text-faint">{city(zone)} time</span> : null}</p>
       {events && (
-        <div className="mt-1.5 flex gap-1 rounded-full bg-field p-1" role="radiogroup" aria-label="Quand">
+        <div className="mt-1.5 flex gap-1 rounded-full bg-field p-1" role="radiogroup" aria-label="When">
           {(
             [
-              ["time", "À heure fixe"],
-              ["event", "Quand quelque chose arrive"],
+              ["time", "At a set time"],
+              ["event", "When something happens"],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -248,17 +248,17 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
           <span>{scheduleText(routine?.schedule ?? null, zone)}</span>
           {!technical && (
             <button onClick={() => setEditable({ mode: "daily", time: "08:00" })} className="shrink-0 text-[13px] font-medium text-accent">
-              Changer
+              Change
             </button>
           )}
         </div>
       )}
 
       <label className={labelClass} htmlFor="routine-place">
-        Où le résultat arrive
+        Where the result arrives
       </label>
       <select id="routine-place" value={place} onChange={(e) => setPlace(e.target.value)} className={inputClass}>
-        {!places.some((p) => p.conversationId === place) && <option value="">{routine ? "Une messagerie (pas dans Orion)" : "Choisis une conversation"}</option>}
+        {!places.some((p) => p.conversationId === place) && <option value="">{routine ? "A messaging app (not in Orion)" : "Pick a conversation"}</option>}
         {places.map((p) => (
           <option key={p.conversationId} value={p.conversationId}>
             {p.label}
@@ -268,7 +268,7 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
 
       {routine && runs && runs.length > 0 && (
         <>
-          <p className={labelClass}>Derniers passages</p>
+          <p className={labelClass}>Recent runs</p>
           <ul className="mt-1.5 divide-y divide-border rounded-xl bg-field">
             {runs.map((run) => (
               <li key={run.id} className="px-3 py-2 text-[13px]">
@@ -281,7 +281,7 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
       )}
 
       {routine?.trigger?.pausedReason === "loop" && routine.state === "paused" && (
-        <p className="mt-4 text-[13px] text-warn-text">Je l'ai mise en pause toute seule : elle partait trop souvent, peut-être à cause de ce qu'elle envoie elle-même. Reprends-la quand tu veux.</p>
+        <p className="mt-4 text-[13px] text-warn-text">I paused it on my own: it was firing too often, maybe because of what it sends itself. Resume it whenever you want.</p>
       )}
       {event && problem && dirty && <p className="mt-4 text-[13px] text-muted">{problem}</p>}
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
@@ -297,19 +297,19 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
                 className="flex items-center gap-1.5 rounded-full bg-field px-3 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40"
               >
                 {routine.state === "paused" ? <Play size={14} /> : <Pause size={14} />}
-                {routine.state === "paused" ? "Reprendre" : "Mettre en pause"}
+                {routine.state === "paused" ? "Resume" : "Pause"}
               </button>
             )}
             {routine.state !== "completed" && !technical && (
               <button
                 onClick={() => act("run", async () => {
                   await window.orion.routines.run(routine.key);
-                  setNotice("C'est lancé : le résultat arrive dans la conversation.");
+                  setNotice("Started: the result will arrive in the conversation.");
                 })}
                 disabled={busy !== null}
                 className="flex items-center gap-1.5 rounded-full bg-field px-3 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40"
               >
-                <Zap size={14} /> {routine.trigger ? "Essayer" : "Lancer maintenant"}
+                <Zap size={14} /> {routine.trigger ? "Try it" : "Run now"}
               </button>
             )}
             {routine.conversationId && (
@@ -320,21 +320,21 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
                 }}
                 className="flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-muted hover:bg-hover hover:text-text"
               >
-                <MessageSquare size={14} /> La conversation
+                <MessageSquare size={14} /> The conversation
               </button>
             )}
             <button
-              onClick={() => confirm(`Supprimer « ${routine.name} » ? Ton agent ne le fera plus.`) && act("remove", () => window.orion.routines.remove(routine.key), true)}
+              onClick={() => confirm(`Delete “${routine.name}”? Your agent won't do it anymore.`) && act("remove", () => window.orion.routines.remove(routine.key), true)}
               disabled={busy !== null}
               className="flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-danger hover:bg-hover disabled:opacity-40"
             >
-              <Trash2 size={14} /> Supprimer
+              <Trash2 size={14} /> Delete
             </button>
           </>
         )}
         {dirty && (
           <button onClick={save} disabled={!valid || busy !== null} className="send-button ml-auto rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40">
-            {busy === "save" ? "…" : routine ? "Enregistrer" : "Créer la routine"}
+            {busy === "save" ? "…" : routine ? "Save" : "Create the routine"}
           </button>
         )}
       </div>
@@ -343,10 +343,10 @@ export function RoutineDialog({ routine, conversationId, conversations, onClose,
 }
 
 const MODES: [Editable["mode"], string][] = [
-  ["once", "Une fois"],
-  ["daily", "Chaque jour"],
-  ["days", "Certains jours"],
-  ["interval", "Toutes les…"],
+  ["once", "Once"],
+  ["daily", "Every day"],
+  ["days", "Some days"],
+  ["interval", "Every…"],
 ];
 
 /** Demain, le jour d'ici (pas celui de Greenwich : entre minuit et 1 h, `toISOString` donnait aujourd'hui). */
@@ -395,7 +395,7 @@ export function ScheduleEditor({ value, onChange, zone }: { value: Editable; onC
       <div className="flex flex-wrap items-center gap-2">
         {value.mode === "once" && <input type="date" value={value.date} onChange={(e) => onChange({ ...value, date: e.target.value })} className={field} aria-label="Date" />}
         {value.mode === "days" && (
-          <div className="flex gap-1" role="group" aria-label="Jours">
+          <div className="flex gap-1" role="group" aria-label="Days">
             {WEEK.map((day) => {
               const on = value.days.includes(day);
               return (
@@ -427,7 +427,7 @@ export function ScheduleEditor({ value, onChange, zone }: { value: Editable; onC
               }}
               onBlur={() => setTypedEvery(null)}
               className={`${field} w-20`}
-              aria-label="Toutes les"
+              aria-label="Every"
             />
             <select
               value={value.unit}
@@ -437,14 +437,14 @@ export function ScheduleEditor({ value, onChange, zone }: { value: Editable; onC
                 onChange({ ...value, unit, every: everyOf(String(value.every), unit) });
               }}
               className={field}
-              aria-label="Unité"
+              aria-label="Unit"
             >
               <option value="minutes">minutes</option>
-              <option value="hours">heures</option>
+              <option value="hours">hours</option>
             </select>
           </>
         ) : (
-          <input type="time" value={time} onChange={(e) => e.target.value && onChange({ ...value, time: e.target.value } as Editable)} className={field} aria-label="Heure" />
+          <input type="time" value={time} onChange={(e) => e.target.value && onChange({ ...value, time: e.target.value } as Editable)} className={field} aria-label="Time" />
         )}
       </div>
       <p className="text-[12px] text-muted">{editableText(value, zone)}</p>

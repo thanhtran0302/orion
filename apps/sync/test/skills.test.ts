@@ -279,7 +279,7 @@ describe("la bibliothèque de savoir-faire", () => {
     const res = await b.request<{ error: { message: string; code: string } }>("POST", "/orion/v1/skills", { title: "Refusé", summary: "Court.", method: "refusé par le faux" });
     assert.equal(res.status, 422);
     assert.equal(res.data.error.code, "refused");
-    assert.match(res.data.error.message, /a refusé ce savoir-faire/);
+    assert.match(res.data.error.message, /Your server refused this skill as written\. Ask Orion to rephrase it, shorter\./);
   });
 
   it("voir et modifier la méthode d'un savoir-faire écrit pour l'utilisateur ; pas celle d'un savoir-faire de base", async () => {
@@ -349,7 +349,7 @@ describe("les catalogues", () => {
 
     const broken = await b.request<any>("POST", "/orion/v1/skills/install", { id: "casse" });
     assert.equal(broken.status, 502);
-    assert.equal(broken.data.error.message, "L'installation n'a pas abouti.");
+    assert.equal(broken.data.error.message, "The installation didn't go through.");
 
     // Supprimer un savoir-faire ajouté : il est désinstallé.
     assert.equal((await b.request("DELETE", "/orion/v1/skills/invoice")).status, 204);
@@ -360,7 +360,7 @@ describe("les catalogues", () => {
     down = true;
     const res = await b.request<any>("GET", "/orion/v1/skills/hub?q=train");
     assert.equal(res.status, 502);
-    assert.match(res.data.error.message, /ne répond pas/);
+    assert.match(res.data.error.message, /The skills library isn't responding\. Try again in a moment\./);
   });
 
   it("une clé d'appareil est demandée", async () => {
@@ -413,7 +413,7 @@ describe("l'outil skill_read (serveur MCP orion-skills)", () => {
     assert.equal(r.status, 201);
     assert.equal(r.data.lesson.skill, "reserver-un-train");
     const text = (await read({ name: "reserver-un-train" })).content[0].text as string;
-    assert.match(text, /\n## Leçons apprises en s'en servant\n[^\n]+\n- Je demande toujours la carte de réduction avant de payer\. \(erreur : J'ai pris un billet plein tarif\. Tu as une carte Avantage\.\)$/);
+    assert.match(text, /\n## Lessons learned while using it\n[^\n]+\n- Je demande toujours la carte de réduction avant de payer\. \(mistake: J'ai pris un billet plein tarif\. Tu as une carte Avantage\.\)$/);
     assert.doesNotMatch((await read({ name: "reserver-un-train", file: "references/gares.md" })).content[0].text, /Leçons/);
   });
 });
@@ -433,12 +433,12 @@ describe("les titres en français", () => {
     };
     // La relecture au démarrage (2 s), puis la tâche, suivie toutes les 2 s.
     const lib = await eventually(read, (l) => l.get("suivre-un-colis")?.french === true, 150);
-    assert.deepEqual(lib.get("suivre-un-colis"), { name: "suivre-un-colis", title: "Titre de suivre-un-colis", summary: "Sert à suivre-un-colis.", description: "Track a parcel.", category: "productivity", origin: "base", french: true, addedAt: 0 });
+    assert.deepEqual(lib.get("suivre-un-colis"), { name: "suivre-un-colis", title: "Title of suivre-un-colis", summary: "Used for suivre-un-colis.", description: "Track a parcel.", category: "productivity", origin: "base", french: true, addedAt: 0 });
     assert.equal(lib.get("reste-muet").title, "Reste muet");
     assert.equal(lib.get("reste-muet").french, false);
-    const run = t.hermes.runs.find((r) => r.instructions.startsWith("Tu écris des titres de fiches"))!;
-    assert.match(run.input, /^- suivre-un-colis : Track a parcel\.$/m);
-    assert.equal(t.hermes.runs.filter((r) => r.instructions.startsWith("Tu écris des titres")).length, 1, "une seule fois par description");
+    const run = t.hermes.runs.find((r) => r.instructions.startsWith("You write titles for cards"))!;
+    assert.match(run.input, /^- suivre-un-colis: Track a parcel\.$/m);
+    assert.equal(t.hermes.runs.filter((r) => r.instructions.startsWith("You write titles")).length, 1, "une seule fois par description");
   });
 });
 
@@ -446,7 +446,7 @@ describe("le tutoiement des titres", () => {
   const skill = (title: string, summary: string, origin: SkillData["origin"] = "base", french = true): SkillData => ({ name: "x", title, summary, description: "d", category: null, origin, french, addedAt: 0 });
 
   it("la consigne demande de tutoyer", () => {
-    assert.match(translatePrompt([skill("A", "B.")]), /Tutoie toujours/);
+    assert.match(translatePrompt([skill("A", "B.")]), /Address the person directly with “you”/);
   });
 
   it("un titre traduit qui vouvoie est réécrit ; pas un savoir-faire écrit pour l'utilisateur", () => {
@@ -528,7 +528,7 @@ describe("les mises à jour des catalogues", () => {
     const res = await u.request<any>("POST", "/orion/v1/skills/hub/update", { accept: true });
     assert.equal(res.status, 409);
     assert.equal(res.data.error.code, "unsafe");
-    assert.match(res.data.error.message, /« Outil » n'est pas sûre/);
+    assert.match(res.data.error.message, /The new version of “Outil” isn't safe: nothing was updated\. Delete this skill to update the others\./);
     assert.ok(!asked.some((a) => a.path === "/api/skills/hub/update"));
   });
 

@@ -96,9 +96,9 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
     <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
       <header className="drag safe-top flex h-[64px] shrink-0 items-center px-6 phone:h-[52px] phone:gap-1 phone:px-2">
         {onBack && <BackButton onClick={onBack} />}
-        <h1 className="display text-[17px] font-semibold">Réglages</h1>
+        <h1 className="display text-[17px] font-semibold">Settings</h1>
         {!onBack && (
-          <button onClick={onClose} className="touch-target no-drag ml-auto rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Fermer les réglages" title="Fermer (Échap)">
+          <button onClick={onClose} className="touch-target no-drag ml-auto rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Close settings" title="Close (Esc)">
             <X size={18} />
           </button>
         )}
@@ -108,43 +108,43 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
         <div className="mx-auto w-full max-w-[680px] px-6 pb-12 phone:px-4">
           {prefs && (
             <>
-              <Section title="Profil">
-                <Row label="Ton prénom" hint="Tes agents t'appellent comme ça.">
+              <Section title="Profile">
+                <Row label="Your first name" hint="Your agents call you this.">
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     onBlur={() => name.trim() !== prefs.name && void update({ name })}
                     onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                    placeholder="Ton prénom"
+                    placeholder="Your first name"
                     maxLength={40}
                     className={fieldClass("mt-0 w-48")}
                   />
                 </Row>
-                <Row label="Tes agents te parlent" hint="Le ton de leurs réponses.">
-                  <Segmented value={prefs.address} options={[["tu", "Tu"], ["vous", "Vous"]]} onChange={(address) => void update({ address })} />
+                <Row label="Your agents address you" hint="The tone of their replies (in languages that make the distinction).">
+                  <Segmented value={prefs.address} options={[["tu", "Informal"], ["vous", "Formal"]]} onChange={(address) => void update({ address })} />
                 </Row>
-                <Row label="Ce que tes autres assistants savent de toi" hint="Récupère ta mémoire de ChatGPT, Claude ou Grok.">
-                  <LinkButton onClick={() => openMemoryImport()}>Importer…</LinkButton>
+                <Row label="What your other assistants know about you" hint="Bring over your memory from ChatGPT, Claude or Grok.">
+                  <LinkButton onClick={() => openMemoryImport()}>Import…</LinkButton>
                 </Row>
               </Section>
 
               <AccountSections settings={settings} status={status} />
 
-              <Section title="Apparence">
-                <Row label="Thème">
-                  <Segmented value={prefs.theme} options={[["system", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]]} onChange={(theme) => void update({ theme })} />
+              <Section title="Appearance">
+                <Row label="Theme">
+                  <Segmented value={prefs.theme} options={[["system", "Automatic"], ["light", "Light"], ["dark", "Dark"]]} onChange={(theme) => void update({ theme })} />
                 </Row>
-                <Row label="Taille du texte">
-                  <Segmented value={prefs.textSize} options={[["normal", "Normale"], ["large", "Grande"], ["larger", "Très grande"]]} onChange={(textSize) => void update({ textSize })} />
+                <Row label="Text size">
+                  <Segmented value={prefs.textSize} options={[["normal", "Normal"], ["large", "Large"], ["larger", "Very large"]]} onChange={(textSize) => void update({ textSize })} />
                 </Row>
               </Section>
 
               {/* Ticket 23 : la voix de l'appareil, quand tu écoutes une réponse ou qu'un agent lit les siennes. Sur cet appareil. */}
-              <Section title="Voix">
-                <Row label="Vitesse" hint={`Quand tes agents te lisent leurs réponses, sur ${thisDevice}.`}>
+              <Section title="Voice">
+                <Row label="Speed" hint={`When your agents read their replies to you, on ${thisDevice}.`}>
                   <Segmented
                     value={prefs.speechRate ?? "normal"}
-                    options={[["slow", "Lente"], ["normal", "Normale"], ["fast", "Rapide"]]}
+                    options={[["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]]}
                     onChange={(speechRate) => {
                       setSpeechRate(speechRate);
                       void update({ speechRate });
@@ -152,16 +152,16 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
                   />
                 </Row>
                 <p className="px-4 py-2.5 text-[12px] leading-relaxed text-muted">
-                  Pour une voix plus naturelle, télécharge une voix « améliorée » : sur iPhone, Réglages, Accessibilité, Contenu énoncé, Voix ; sur Mac, Réglages Système, Accessibilité, Contenu énoncé.
+                  For a more natural voice, download an “enhanced” voice: on iPhone, Settings, Accessibility, Spoken Content, Voices; on Mac, System Settings, Accessibility, Spoken Content.
                 </p>
               </Section>
 
               <Section title="Notifications">
                 <Row
-                  label="Me prévenir quand une réponse est prête"
-                  hint={`Quand Orion n'est pas au premier plan, et quand un agent attend ton feu vert. ${isIOS ? "Toucher" : "Un clic sur"} la notification rouvre la conversation.`}
+                  label="Notify me when a reply is ready"
+                  hint={`When Orion isn't in the foreground, and when an agent is waiting for your go-ahead. ${isIOS ? "Tapping" : "Clicking"} the notification reopens the conversation.`}
                 >
-                  <Toggle checked={prefs.notify} onChange={(notify) => void update({ notify })} label="Me prévenir quand une réponse est prête" />
+                  <Toggle checked={prefs.notify} onChange={(notify) => void update({ notify })} label="Notify me when a reply is ready" />
                 </Row>
                 {prefs.notify && <NotificationCheck />}
               </Section>
@@ -179,9 +179,9 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
               {/* Les niveaux de confiance (ticket 7) : « Autorisations » et « Ce que tes agents ont fait ». */}
               <TrustSections />
 
-              <Section title="Applications">
-                <Row label="Applications connectées" hint="Gmail, Agenda, GitHub, Notion…">
-                  <LinkButton onClick={onOpenApps}>Gérer</LinkButton>
+              <Section title="Apps">
+                <Row label="Connected apps" hint="Gmail, Calendar, GitHub, Notion…">
+                  <LinkButton onClick={onOpenApps}>Manage</LinkButton>
                 </Row>
               </Section>
 
@@ -191,9 +191,9 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
 
               <AgentMailSection />
 
-              <Section title="Utilisation">
-                <Row label="Cette semaine" hint={week ? `${Math.round(week.percent)} % de ta limite de la semaine.` : "Par agent et jour par jour."}>
-                  <LinkButton onClick={onOpenUsage}>Voir</LinkButton>
+              <Section title="Usage">
+                <Row label="This week" hint={week ? `${Math.round(week.percent)}% of your weekly limit.` : "By agent and day by day."}>
+                  <LinkButton onClick={onOpenUsage}>View</LinkButton>
                 </Row>
               </Section>
 
@@ -201,15 +201,15 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
               {!isIOS && !isWeb && <MacSection />}
               {!isIOS && !isWeb && <BrowserSection />}
 
-              <Section title="Données">
+              <Section title="Data">
                 <Row
-                  label="Historique des conversations"
-                  hint={`Gardé sur ${synced ? `${thisDevice} et ton serveur` : thisDevice}. Tes agents, leurs mémoires et tes applications ne sont pas touchés.`}
+                  label="Conversation history"
+                  hint={`Kept on ${synced ? `${thisDevice} and your server` : thisDevice}. Your agents, their memories and your apps aren't affected.`}
                 >
                   <button
                     onClick={async () => {
-                      const where = synced ? "de tous tes appareils" : `de ${thisDevice}`;
-                      if (!confirm(`Effacer toutes les conversations ${where} ? Cette action est définitive.`)) return;
+                      const where = synced ? "from all your devices" : `from ${thisDevice}`;
+                      if (!confirm(`Erase all conversations ${where}? This can't be undone.`)) return;
                       try {
                         await window.orion.conversations.clear();
                         onCleared();
@@ -219,13 +219,13 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
                     }}
                     className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium text-danger hover:border-danger hover:bg-hover"
                   >
-                    Effacer
+                    Erase
                   </button>
                 </Row>
               </Section>
 
-              <Section title="Avancé">
-                <Row label="Limite d'utilisation" hint="Ce qui vaut 100 % dans « Utilisation », chaque semaine. La même sur tous tes appareils.">
+              <Section title="Advanced">
+                <Row label="Usage limit" hint="What counts as 100% in “Usage”, each week. The same on all your devices.">
                   <span className="flex items-center gap-1.5 text-[13px] text-muted">
                     <input
                       type="number"
@@ -241,36 +241,36 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
                         else setLimit(String(prefs.weeklyLimit));
                       }}
                       className="selectable w-20 rounded-lg border border-transparent bg-field px-2.5 py-1.5 text-right text-[14px] text-text outline-none focus:border-accent focus:bg-surface"
-                      aria-label="Limite d'utilisation par semaine, en dollars"
+                      aria-label="Usage limit per week, in dollars"
                     />
-                    $ par semaine
+                    $ per week
                   </span>
                 </Row>
                 {sync.state !== "off" && (
-                  <Row label="Synchronisation" hint={syncHint(sync)} warn={sync.state === "error"}>
+                  <Row label="Sync" hint={syncHint(sync)} warn={sync.state === "error"}>
                     <button
                       onClick={async () => setSync(await window.orion.sync.now())}
                       className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover"
                     >
-                      {sync.state === "absent" ? "Vérifier" : "Synchroniser"}
+                      {sync.state === "absent" ? "Check" : "Sync"}
                     </button>
                   </Row>
                 )}
-                <Row label="Quoi de neuf" hint="Ce qui change à chaque version d'Orion.">
-                  <LinkButton onClick={() => openWhatsNew()}>Voir</LinkButton>
+                <Row label="What's new" hint="What changes in each version of Orion.">
+                  <LinkButton onClick={() => openWhatsNew()}>View</LinkButton>
                 </Row>
                 {version && (
-                  <Row label="Version d'Orion" hint={updateHint(updater)}>
+                  <Row label="Orion version" hint={updateHint(updater)}>
                     {updater.state === "ready" ? (
                       <button onClick={() => void window.orion.updates.install()} className="send-button rounded-full px-3.5 py-1.5 text-[13px] font-medium">
-                        {isIOS ? "Mettre à jour" : "Redémarrer"}
+                        {isIOS ? "Update" : "Restart"}
                       </button>
                     ) : updater.state === "idle" || updater.state === "error" ? (
                       <button
                         onClick={async () => setUpdater(await window.orion.updates.check())}
                         className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover"
                       >
-                        Rechercher
+                        Check for updates
                       </button>
                     ) : (
                       <span className="text-[13px] text-muted">{version}</span>
@@ -292,14 +292,14 @@ export function SettingsPage({ status, settings, onClose, onOpenApps, onOpenUsag
 function syncHint(sync: SyncStatus): string {
   switch (sync.state) {
     case "ok":
-      if (sync.lost) return `Connexion à ton serveur perdue : Orion réessaie.${sync.heard ? ` Dernier signe de ton serveur ${relativeTime(sync.heard)}.` : ""}`;
-      return `Tes agents et tes conversations sont les mêmes sur tous tes appareils. Dernière synchro ${relativeTime(sync.at)}.`;
+      if (sync.lost) return `Connection to your server lost: Orion is retrying.${sync.heard ? ` Last sign from your server ${relativeTime(sync.heard)}.` : ""}`;
+      return `Your agents and conversations are the same on all your devices. Last sync ${relativeTime(sync.at)}.`;
     case "syncing":
-      return "Synchronisation…";
+      return "Syncing…";
     case "absent":
-      return "Ton serveur n'a pas le service de synchro d'Orion : chaque appareil garde ses propres données.";
+      return "Your server doesn't have Orion's sync service: each device keeps its own data.";
     case "error":
-      return `Synchronisation impossible : ${friendlyError(sync.error, "le service ne répond pas pour le moment.")}`;
+      return `Sync failed: ${friendlyError(sync.error, "the service isn't responding right now.")}`;
     default:
       return "";
   }
@@ -309,18 +309,18 @@ function syncHint(sync: SyncStatus): string {
 function updateHint(update: UpdateStatus): string | undefined {
   switch (update.state) {
     case "checking":
-      return "Recherche d'une mise à jour…";
+      return "Checking for an update…";
     case "downloading":
-      return `Téléchargement de la version ${update.version}… ${update.percent} %`;
+      return `Downloading version ${update.version}… ${update.percent}%`;
     case "ready":
-      return isIOS ? "Une nouvelle version d'Orion t'attend dans TestFlight." : isWeb ? "Recharge la page pour avoir la nouvelle version." : `La version ${update.version} est prête. Elle s'installe au redémarrage.`;
+      return isIOS ? "A new version of Orion is waiting for you in TestFlight." : isWeb ? "Reload the page to get the new version." : `Version ${update.version} is ready. It installs when you restart.`;
     case "error":
-      return "Impossible de vérifier les mises à jour pour le moment.";
+      return "Can't check for updates right now.";
     case "idle":
-      return "Orion est à jour.";
+      return "Orion is up to date.";
     default:
       // Sur iOS, les nouvelles versions passent par TestFlight ou l'App Store.
-      return isIOS ? "Les mises à jour s'installent depuis TestFlight ou l'App Store." : isWeb ? "Cette page se met à jour toute seule." : undefined;
+      return isIOS ? "Updates install from TestFlight or the App Store." : isWeb ? "This page updates itself." : undefined;
   }
 }
 
@@ -357,39 +357,39 @@ function AccountSections({ settings, status }: { settings: Settings; status: Con
       setBusy(false);
     }
   };
-  const again = settings.mode === "server" ? "avec la clé de l'API Hermes" : "avec ton e-mail";
+  const again = settings.mode === "server" ? "with the Hermes API key" : "with your email";
   const signOut = () => {
-    if (confirm(`Te déconnecter de ${thisDevice} ? Tu pourras te reconnecter ${again}.`)) void run(() => window.orion.account.signOut());
+    if (confirm(`Sign out of ${thisDevice}? You can sign in again ${again}.`)) void run(() => window.orion.account.signOut());
   };
   const disconnect = (device: ConnectedDevice) => {
-    if (!confirm(`Déconnecter « ${device.name} » ? Il n'aura plus accès à Orion tant qu'il ne se reconnecte pas ${again}.`)) return;
+    if (!confirm(`Sign out “${device.name}”? It won't have access to Orion until it signs in again ${again}.`)) return;
     void run(async () => {
       await window.orion.devices.remove(device.id);
       await load();
     });
   };
-  const state = status.state === "ok" ? `Connecté sur ${thisDevice}.` : status.state === "error" ? "Ton serveur ne répond pas pour le moment." : "Connexion…";
+  const state = status.state === "ok" ? `Signed in on ${thisDevice}.` : status.state === "error" ? "Your server isn't responding right now." : "Connecting…";
 
   return (
     <>
-      <Section title="Compte">
+      <Section title="Account">
         {/* L'espace du compte n'existe qu'avec un compte Orion, pas avec ton propre serveur. */}
         {isWeb && settings.mode !== "server" && (
-          <Row label="Espace" hint="Disponibilité, stockage, usage et factures.">
+          <Row label="Space" hint="Availability, storage, usage and invoices.">
             <a href="/espace" className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-              Ouvrir
+              Open
             </a>
           </Row>
         )}
-        <Row label={settings.email ?? (settings.mode === "server" ? hostOf(settings.url) || "Ton serveur" : "Ton compte")} hint={state} warn={status.state === "error"}>
+        <Row label={settings.email ?? (settings.mode === "server" ? hostOf(settings.url) || "Your server" : "Your account")} hint={state} warn={status.state === "error"}>
           <button onClick={signOut} disabled={busy} className={DANGER_BUTTON}>
-            Se déconnecter
+            Sign out
           </button>
         </Row>
       </Section>
 
       {list && (list.length > 0 || error) && (
-        <Section title="Appareils">
+        <Section title="Devices">
           {list.map((device) => {
             const Icon = device.platform ? PLATFORM_ICONS[device.platform] : KeyRound;
             return (
@@ -397,11 +397,11 @@ function AccountSections({ settings, status }: { settings: Settings; status: Con
                 <Icon size={18} className="shrink-0 text-muted" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium">{device.name}</p>
-                  <p className="mt-0.5 text-[12px] text-muted">{device.current ? "Cet appareil" : `Dernière visite ${relativeTime(device.lastSeenAt)}`}</p>
+                  <p className="mt-0.5 text-[12px] text-muted">{device.current ? "This device" : `Last seen ${relativeTime(device.lastSeenAt)}`}</p>
                 </div>
                 {!device.current && (
                   <button onClick={() => disconnect(device)} disabled={busy} className={DANGER_BUTTON}>
-                    Déconnecter
+                    Sign out
                   </button>
                 )}
               </div>
@@ -441,12 +441,12 @@ function AgentMailSection() {
     };
   }, [available, addresses.length]);
   if (!available) return null;
-  const received = (n: number) => (n === 0 ? "aucun mail reçu" : `${n} mail${n > 1 ? "s" : ""} reçu${n > 1 ? "s" : ""}`);
+  const received = (n: number) => (n === 0 ? "no email received" : `${n} email${n > 1 ? "s" : ""} received`);
   return (
-    <Section title="Le courrier de tes agents">
+    <Section title="Your agents' mail">
       {addresses.length === 0 ? (
         <p className="px-4 py-3 text-[13px] leading-relaxed text-muted">
-          Chaque agent peut avoir sa propre adresse, pour s'inscrire sur un site et recevoir codes, devis et factures sans passer par ta boîte. Elle se crée dans sa fiche, onglet Courrier.
+          Each agent can have its own address, to sign up on a site and receive codes, quotes and invoices without going through your inbox. It's created in its profile, Mail tab.
         </p>
       ) : (
         addresses.map((a) => {
@@ -456,9 +456,9 @@ function AgentMailSection() {
             <Row
               key={a.agentId}
               label={agent?.name ?? a.display}
-              hint={[a.email, a.state === "closed" ? "coupée" : "", month ? `ce mois-ci : ${received(month.received)}` : ""].filter(Boolean).join(" · ")}
+              hint={[a.email, a.state === "closed" ? "closed" : "", month ? `this month: ${received(month.received)}` : ""].filter(Boolean).join(" · ")}
             >
-              <LinkButton onClick={() => openAgentMail(a.agentId)}>Sa boîte</LinkButton>
+              <LinkButton onClick={() => openAgentMail(a.agentId)}>Its inbox</LinkButton>
             </Row>
           );
         })
@@ -499,7 +499,7 @@ function VaultSection() {
   if (!available) return null;
 
   const remove = async (login: VaultLogin) => {
-    if (!confirm(`Retirer ta connexion à ${login.label} (${login.username}) de ton coffre ? Tes agents ne pourront plus s'y connecter seuls.`)) return;
+    if (!confirm(`Remove your login to ${login.label} (${login.username}) from your vault? Your agents won't be able to sign in there on their own anymore.`)) return;
     setError(null);
     try {
       await window.orion.vault.remove(login.id);
@@ -510,7 +510,7 @@ function VaultSection() {
   };
 
   const removeAddress = async (address: VaultAddress) => {
-    if (!confirm(`Retirer ton adresse « ${address.label} » pour ${hostOf(address.origin)} de ton coffre ? Tes agents ne pourront plus la remplir sur ce site.`)) return;
+    if (!confirm(`Remove your address “${address.label}” for ${hostOf(address.origin)} from your vault? Your agents won't be able to fill it in on this site anymore.`)) return;
     setError(null);
     try {
       await window.orion.vault.removeAddress(address.id);
@@ -522,7 +522,7 @@ function VaultSection() {
 
   const cancel = (
     <button type="button" onClick={() => setAdding(null)} className="text-[13px] font-medium text-muted hover:text-text">
-      Annuler
+      Cancel
     </button>
   );
 
@@ -540,10 +540,10 @@ function VaultSection() {
             </div>
             <div className="flex shrink-0 gap-2">
               <button onClick={() => setReplacing((id) => (id === login.id ? null : login.id))} className={SECONDARY_BUTTON}>
-                Remplacer
+                Replace
               </button>
               <button onClick={() => void remove(login)} className={DANGER_BUTTON}>
-                Retirer
+                Remove
               </button>
             </div>
           </div>
@@ -562,7 +562,7 @@ function VaultSection() {
       {adding === "login" ? (
         <div className="px-4 pt-1 pb-4">
           <LoginForm
-            submit="Ranger dans mon coffre"
+            submit="Store in my vault"
             onSubmit={async (input) => {
               const login = await window.orion.vault.add(input);
               setLogins((all) => [login, ...all]);
@@ -574,11 +574,11 @@ function VaultSection() {
         </div>
       ) : (
         <Row
-          label={logins.length ? "Ajouter une connexion" : "Aucune connexion pour l'instant"}
-          hint="Tes mots de passe sont chiffrés sur ton serveur. Tes agents s'en servent pour se connecter à tes sites, sans jamais les lire. Garde-les aussi ailleurs : un serveur perdu emporte son coffre."
+          label={logins.length ? "Add a login" : "No logins yet"}
+          hint="Your passwords are encrypted on your server. Your agents use them to sign in to your sites, without ever reading them. Keep them somewhere else too: a lost server takes its vault with it."
         >
           <button onClick={() => setAdding("login")} className={SECONDARY_BUTTON}>
-            Ajouter
+            Add
           </button>
         </Row>
       )}
@@ -588,7 +588,7 @@ function VaultSection() {
   // Un serveur sans les adresses : la section d'avant, sans titres de parties.
   if (addresses === null) {
     return (
-      <Section title="Coffre">
+      <Section title="Vault">
         {loginRows}
         {error && <p className="px-4 py-2 text-[13px] text-danger">{error}</p>}
       </Section>
@@ -596,9 +596,9 @@ function VaultSection() {
   }
 
   return (
-    <Section title="Coffre">
-      <VaultPart title="Connexions">{loginRows}</VaultPart>
-      <VaultPart title="Adresses">
+    <Section title="Vault">
+      <VaultPart title="Logins">{loginRows}</VaultPart>
+      <VaultPart title="Addresses">
         {addresses.map((address) => (
           <div key={address.id} className="px-4 py-3">
             <div className="flex items-center gap-3 phone:flex-wrap">
@@ -609,10 +609,10 @@ function VaultSection() {
               </div>
               <div className="flex shrink-0 gap-2">
                 <button onClick={() => setReplacing((id) => (id === address.id ? null : address.id))} className={SECONDARY_BUTTON}>
-                  Modifier
+                  Edit
                 </button>
                 <button onClick={() => void removeAddress(address)} className={DANGER_BUTTON}>
-                  Retirer
+                  Remove
                 </button>
               </div>
             </div>
@@ -620,8 +620,8 @@ function VaultSection() {
               <AddressForm
                 site={hostOf(address.origin)}
                 label={address.label}
-                note="Ton coffre ne relit jamais une adresse rangée : écris-la en entier."
-                submit="Enregistrer"
+                note="Your vault never shows a stored address again: write it in full."
+                submit="Save"
                 onSubmit={async (input) => {
                   const next = await window.orion.vault.replaceAddress(address.id, input);
                   setAddresses((all) => (all ?? []).map((a) => (a.id === address.id ? next : a)));
@@ -629,7 +629,7 @@ function VaultSection() {
                 }}
               >
                 <button type="button" onClick={() => setReplacing(null)} className="text-[13px] font-medium text-muted hover:text-text">
-                  Annuler
+                  Cancel
                 </button>
               </AddressForm>
             )}
@@ -638,7 +638,7 @@ function VaultSection() {
         {adding === "address" ? (
           <div className="px-4 pt-1 pb-4">
             <AddressForm
-              submit="Ranger dans mon coffre"
+              submit="Store in my vault"
               onSubmit={async (input) => {
                 const address = await window.orion.vault.addAddress(input);
                 setAddresses((all) => [address, ...(all ?? [])]);
@@ -650,11 +650,11 @@ function VaultSection() {
           </div>
         ) : (
           <Row
-            label={addresses.length ? "Ajouter une adresse" : "Aucune adresse pour l'instant"}
-            hint="Chiffrées sur ton serveur. Tes agents les remplissent pour une livraison ou un formulaire, seulement sur le site choisi pour chacune."
+            label={addresses.length ? "Add an address" : "No addresses yet"}
+            hint="Encrypted on your server. Your agents fill them in for a delivery or a form, only on the site chosen for each one."
           >
             <button onClick={() => setAdding("address")} className={SECONDARY_BUTTON}>
-              Ajouter
+              Add
             </button>
           </Row>
         )}
@@ -675,29 +675,29 @@ function VaultPart({ title, children }: { title: string; children: ReactNode }) 
 }
 
 const KIND_LABELS: Record<DeviceKind, string> = {
-  location: "Position",
+  location: "Location",
   contacts: "Contacts",
-  calendar: "Agenda",
-  reminders: "Rappels",
+  calendar: "Calendar",
+  reminders: "Reminders",
   photos: "Photos",
-  files: "Fichiers",
+  files: "Files",
   notes: "Notes",
   messages: "Messages",
-  calls: "Appels",
-  codes: "Codes de connexion",
+  calls: "Calls",
+  codes: "Sign-in codes",
 };
 
 const KIND_HINTS: Record<DeviceKind, string> = {
-  location: "Où tu es, pour « près de moi », un trajet ou la météo.",
-  contacts: "Retrouver un numéro, une adresse, un anniversaire.",
-  calendar: `Les calendriers de ${thisDevice} : iCloud, Google, Exchange…`,
-  reminders: "Tes listes et ce qu'il te reste à faire.",
-  photos: "Retrouver une photo et la regarder : un ticket, un document, un souvenir.",
-  files: "Les dossiers que tu choisis, et seulement eux.",
-  notes: "Tes notes de l'app Notes.",
-  messages: "Lire tes conversations iMessage et SMS, et envoyer un message, seulement après ton accord.",
-  calls: "Ton historique d'appels, et lancer un appel : macOS te demande de confirmer.",
-  codes: "Quand ton agent se connecte à un site pour toi : ton Mac lit le code reçu par SMS et le tape dans la page. Seulement ce code, jamais le reste de tes messages ; jamais ceux de ta banque ni d'un paiement.",
+  location: "Where you are, for “near me”, a trip or the weather.",
+  contacts: "Find a number, an address, a birthday.",
+  calendar: `The calendars on ${thisDevice}: iCloud, Google, Exchange…`,
+  reminders: "Your lists and what you still have to do.",
+  photos: "Find a photo and look at it: a receipt, a document, a memory.",
+  files: "The folders you choose, and only those.",
+  notes: "Your notes from the Notes app.",
+  messages: "Read your iMessage and SMS conversations, and send a message, only after your approval.",
+  calls: "Your call history, and start a call: macOS asks you to confirm.",
+  codes: "When your agent signs in to a site for you: your Mac reads the code received by SMS and types it in the page. Only that code, never the rest of your messages; never those from your bank or a payment.",
 };
 
 /** Ce que macOS ne demande par aucune fenêtre : il faut l'accès complet au disque, à donner dans Réglages Système. */
@@ -743,32 +743,32 @@ function DeviceAccessSection() {
       return false;
     }
   };
-  const settingsName = isIOS ? "Réglages" : isWeb ? "le navigateur" : "Réglages Système";
+  const settingsName = isIOS ? "Settings" : isWeb ? "the browser" : "System Settings";
   const anyOn = state.kinds.some((k) => k.enabled);
   const status = !state.available
-    ? "Le service de ton serveur ne relaie pas encore ces demandes : tes agents ne peuvent rien lire pour l'instant."
+    ? "Your server's service doesn't relay these requests yet: your agents can't read anything for now."
     : anyOn && !state.connected
-      ? "Connexion au service de ton serveur…"
-      : `${state.changes ? "Quand une tâche en a besoin" : "En lecture seulement, quand une tâche en a besoin"}, tant qu'Orion est ouvert${isIOS ? ` sur ${thisDevice}` : ""}. ${systemName} te demande ton accord la première fois.${
-          state.changes ? " Pour ajouter, modifier ou supprimer un événement, un rappel ou un contact, tes agents te demandent d'abord, selon le niveau de confiance de chacun." : ""
+      ? "Connecting to your server's service…"
+      : `${state.changes ? "When a task needs it" : "Read-only, when a task needs it"}, while Orion is open${isIOS ? ` on ${thisDevice}` : ""}. ${systemName} asks for your approval the first time.${
+          state.changes ? " To add, edit or delete an event, a reminder or a contact, your agents ask you first, according to each one's trust level." : ""
         }`;
   const journal = all ? state.journal : state.journal.slice(0, 5);
 
   const hintOf = (k: DeviceKindState): { text: string; warn: boolean; settings: boolean } => {
-    if (k.permission === "unsupported") return { text: `Pas disponible sur ${thisDevice} avec cette version d'Orion.`, warn: false, settings: false };
+    if (k.permission === "unsupported") return { text: `Not available on ${thisDevice} with this version of Orion.`, warn: false, settings: false };
     if (k.permission === "denied" && FULL_DISK.includes(k.kind)) {
-      return { text: "Il faut l'accès complet au disque : dans Réglages Système, Confidentialité et sécurité, Accès complet au disque, active Orion (ou ajoute-le avec « + » s'il n'y est pas). Puis quitte et rouvre Orion, et rallume.", warn: true, settings: true };
+      return { text: "Full Disk Access is needed: in System Settings, Privacy & Security, Full Disk Access, turn on Orion (or add it with “+” if it isn't there). Then quit and reopen Orion, and turn it back on.", warn: true, settings: true };
     }
-    if (k.permission === "denied") return { text: `${systemName} le refuse à Orion : autorise-le dans ${settingsName}, puis rallume.`, warn: true, settings: true };
+    if (k.permission === "denied") return { text: `${systemName} denies it to Orion: allow it in ${settingsName}, then turn it back on.`, warn: true, settings: true };
     if (k.enabled && k.permission === "limited") {
-      return { text: k.kind === "photos" ? "Accès limité : seulement les photos que tu as choisies." : "Accès limité : seulement ce que tu as choisi.", warn: false, settings: true };
+      return { text: k.kind === "photos" ? "Limited access: only the photos you chose." : "Limited access: only what you chose.", warn: false, settings: true };
     }
-    if (k.enabled && k.kind === "files" && state.folders.length === 0) return { text: "Aucun dossier partagé : ajoute-en un.", warn: true, settings: false };
+    if (k.enabled && k.kind === "files" && state.folders.length === 0) return { text: "No shared folder: add one.", warn: true, settings: false };
     return { text: KIND_HINTS[k.kind], warn: false, settings: false };
   };
 
   return (
-    <Section title="Ce que tes agents peuvent lire">
+    <Section title="What your agents can read">
       <p className={`px-4 py-3 text-[12px] leading-relaxed ${!state.available || (anyOn && !state.connected) ? "text-warn-text" : "text-muted"}`}>{status}</p>
       {state.kinds.map((k) => {
         const hint = hintOf(k);
@@ -793,8 +793,8 @@ function DeviceAccessSection() {
                       <button
                         onClick={() => void run("folder", () => window.orion.deviceAccess.removeFolder(folder.id))}
                         className="rounded-full p-1 text-faint hover:bg-hover hover:text-text"
-                        aria-label={`Ne plus partager ${folder.name}`}
-                        title="Ne plus partager"
+                        aria-label={`Stop sharing ${folder.name}`}
+                        title="Stop sharing"
                       >
                         <X size={12} />
                       </button>
@@ -805,7 +805,7 @@ function DeviceAccessSection() {
                     disabled={busy !== null}
                     className="flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-40"
                   >
-                    <FolderPlus size={13} /> Ajouter un dossier
+                    <FolderPlus size={13} /> Add a folder
                   </button>
                 </div>
               </div>
@@ -814,10 +814,10 @@ function DeviceAccessSection() {
           </div>
         );
       })}
-      {isIOS && <p className="px-4 py-2.5 text-[12px] text-muted">Les notes, les messages et les appels se lisent depuis le Mac : iOS ne les ouvre à aucune app.</p>}
+      {isIOS && <p className="px-4 py-2.5 text-[12px] text-muted">Notes, messages and calls are read from the Mac: iOS doesn't open them to any app.</p>}
       {state.journal.length > 0 && (
         <div className="px-4 py-3">
-          <p className="text-[14px] font-medium">{state.changes ? "Ce que tes agents ont lu ou changé" : "Ce que tes agents ont lu"}</p>
+          <p className="text-[14px] font-medium">{state.changes ? "What your agents read or changed" : "What your agents read"}</p>
           <ol className="mt-2 space-y-1.5">
             {journal.map((entry, i) => (
               <li key={`${entry.at}-${i}`} className="flex items-baseline gap-2 text-[12px]">
@@ -834,7 +834,7 @@ function DeviceAccessSection() {
           </ol>
           {state.journal.length > 5 && (
             <button onClick={() => setAll((a) => !a)} className="mt-2 text-[12px] text-accent hover:underline">
-              {all ? "Moins" : `Les ${state.journal.length} dernières`}
+              {all ? "Less" : `The last ${state.journal.length}`}
             </button>
           )}
         </div>
@@ -866,18 +866,18 @@ function LoginCodeRows({ codes, onChange }: { codes: NonNullable<DeviceAccessSta
     <>
       {codes.mailAvailable && (
         <Row
-          label="Aussi dans tes mails"
-          hint="Si le code n'arrive pas par SMS, ton serveur le cherche dans tes boîtes Gmail : seulement dans un mail de ce site, reçu depuis 5 minutes. Un lien de connexion du même site s'ouvre dans la page de ton agent."
+          label="Also in your emails"
+          hint="If the code doesn't arrive by SMS, your server looks for it in your Gmail inboxes: only in an email from that site, received in the last 5 minutes. A sign-in link from the same site opens in your agent's page."
         >
           <span className={busy ? "pointer-events-none opacity-50" : undefined}>
-            <Toggle checked={codes.mail} onChange={(mail) => void change({ mail })} label="Aussi dans tes mails" />
+            <Toggle checked={codes.mail} onChange={(mail) => void change({ mail })} label="Also in your emails" />
           </span>
         </Row>
       )}
       <div className="px-4 pt-1 pb-3">
-        <p className="text-[14px] font-medium">Ne jamais lire les codes de…</p>
+        <p className="text-[14px] font-medium">Never read codes from…</p>
         <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-          Ta banque, tes paiements, Apple, Google, Microsoft, ton opérateur et ton identité numérique ne sont jamais lus. Ajoute les sites que tu gardes pour toi. Au plus 10 codes par heure, et 3 par site.
+          Your bank, your payments, Apple, Google, Microsoft, your carrier and your digital identity are never read. Add the sites you keep to yourself. At most 10 codes per hour, and 3 per site.
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {codes.never.map((host) => (
@@ -887,8 +887,8 @@ function LoginCodeRows({ codes, onChange }: { codes: NonNullable<DeviceAccessSta
                 onClick={() => void change({ never: codes.never.filter((h) => h !== host) })}
                 disabled={busy}
                 className="rounded-full p-1 text-faint hover:bg-hover hover:text-text"
-                aria-label={`Retirer ${host}`}
-                title="Retirer"
+                aria-label={`Remove ${host}`}
+                title="Remove"
               >
                 <X size={12} />
               </button>
@@ -904,15 +904,15 @@ function LoginCodeRows({ codes, onChange }: { codes: NonNullable<DeviceAccessSta
             <input
               value={site}
               onChange={(e) => setSite(e.target.value)}
-              placeholder="leboncoin.fr"
-              aria-label="Un site dont les codes ne se lisent jamais"
+              placeholder="ebay.com"
+              aria-label="A site whose codes are never read"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
               className={fieldClass("mt-0 w-40 py-1.5 text-[13px]")}
             />
             <button type="submit" disabled={busy || !site.trim()} className={SECONDARY_BUTTON}>
-              Ajouter
+              Add
             </button>
           </form>
         </div>
@@ -946,40 +946,40 @@ function MacSection() {
   };
   const { access } = state;
   const hint = !state.available
-    ? "Le service de ton serveur ne propose pas encore le terminal du Mac."
+    ? "Your server's service doesn't offer the Mac terminal yet."
     : !access.enabled
-      ? "Coupé : aucun agent ne peut lancer de commande sur ce Mac."
+      ? "Off: no agent can run a command on this Mac."
       : state.connected
-        ? "Tes agents peuvent lancer des commandes ici, avec tes droits, tant qu'Orion est ouvert."
-        : "Connexion au service de ton serveur…";
+        ? "Your agents can run commands here, with your permissions, while Orion is open."
+        : "Connecting to your server's service…";
   const journal = all ? state.journal : state.journal.slice(0, 5);
 
   return (
-    <Section title="Ce Mac">
-      <Row label="Les agents peuvent utiliser ce Mac" hint={hint} warn={access.enabled && !state.connected}>
-        <Toggle checked={access.enabled} onChange={(enabled) => void run(() => window.orion.mac.set({ enabled }))} label="Les agents peuvent utiliser ce Mac" />
+    <Section title="This Mac">
+      <Row label="Agents can use this Mac" hint={hint} warn={access.enabled && !state.connected}>
+        <Toggle checked={access.enabled} onChange={(enabled) => void run(() => window.orion.mac.set({ enabled }))} label="Agents can use this Mac" />
       </Row>
       {access.enabled && (
         <Row
-          label="Sans ton feu vert"
+          label="Without your go-ahead"
           hint={
             access.level === "read"
-              ? "Ce qui ne fait que lire passe seul ; le reste attend ton feu vert. Les fichiers sensibles (clés, mots de passe, jetons) le demandent toujours."
-              : "Rien : chaque commande attend ton feu vert, même pour lire. Tes autorisations « toujours » sont mises de côté."
+              ? "What only reads goes through on its own; the rest waits for your go-ahead. Sensitive files (keys, passwords, tokens) always ask."
+              : "Nothing: every command waits for your go-ahead, even to read. Your “always” permissions are set aside."
           }
         >
-          <Segmented value={access.level} options={[["read", "La lecture"], ["ask", "Rien"]]} onChange={(level) => void run(() => window.orion.mac.set({ level }))} />
+          <Segmented value={access.level} options={[["read", "Reading"], ["ask", "Nothing"]]} onChange={(level) => void run(() => window.orion.mac.set({ level }))} />
         </Row>
       )}
       {access.always.length > 0 && (
         <div className="px-4 py-3">
-          <p className="text-[14px] font-medium">Toujours autorisé</p>
-          <p className="mt-0.5 text-[12px] text-muted">Ces commandes passent sans demander. Retire-en une pour qu'elle redemande ton feu vert.</p>
+          <p className="text-[14px] font-medium">Always allowed</p>
+          <p className="mt-0.5 text-[12px] text-muted">These commands go through without asking. Remove one so it asks for your go-ahead again.</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {access.always.map((rule) => (
               <span key={rule} className="flex items-center gap-1 rounded-full border border-border py-1 pr-1 pl-3 font-mono text-[12px]">
                 {rule}
-                <button onClick={() => void run(() => window.orion.mac.forget(rule))} className="rounded-full p-1 text-faint hover:bg-hover hover:text-text" aria-label={`Retirer ${rule}`} title="Retirer">
+                <button onClick={() => void run(() => window.orion.mac.forget(rule))} className="rounded-full p-1 text-faint hover:bg-hover hover:text-text" aria-label={`Remove ${rule}`} title="Remove">
                   <X size={12} />
                 </button>
               </span>
@@ -989,11 +989,11 @@ function MacSection() {
       )}
       {state.journal.length > 0 && (
         <div className="px-4 py-3">
-          <p className="text-[14px] font-medium">Dernières commandes</p>
+          <p className="text-[14px] font-medium">Latest commands</p>
           <ol className="mt-2 space-y-1.5">
             {journal.map((entry, i) => (
               <li key={`${entry.at}-${i}`} className="flex items-baseline gap-2 text-[12px]">
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${DECISION_TONE[entry.decision]}`}>{entry.decision}</span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${DECISION_TONE[entry.decision]}`}>{DECISION_LABEL[entry.decision] ?? entry.decision}</span>
                 <code className="selectable min-w-0 truncate font-mono" title={entry.command}>
                   {entry.command}
                 </code>
@@ -1006,7 +1006,7 @@ function MacSection() {
           </ol>
           {state.journal.length > 5 && (
             <button onClick={() => setAll((a) => !a)} className="mt-2 text-[12px] text-accent hover:underline">
-              {all ? "Moins" : `Les ${state.journal.length} dernières`}
+              {all ? "Less" : `The last ${state.journal.length}`}
             </button>
           )}
         </div>
@@ -1024,20 +1024,20 @@ function MacSection() {
 function TalkSection({ talk = { agentId: MASTER_ID, autoSend: true }, onChange }: { talk?: TalkPrefs; onChange: (talk: TalkPrefs) => void }) {
   const agents = useAgents();
   const other = agents.find((a) => !a.master)?.name;
-  const siri = `Ou demande à Siri : « Parle à Orion »${other ? `, « Parle à ${other} dans Orion »` : ""}.`;
+  const siri = `Or ask Siri: “Talk to Orion”${other ? `, “Talk to ${other} in Orion”` : ""}.`;
   return (
-    <Section title={device === "iPad" ? "Siri et Raccourcis" : "Bouton Action et Siri"}>
-      <TalkAgentRow label="Le geste parle à" talk={talk} onChange={onChange} />
+    <Section title={device === "iPad" ? "Siri and Shortcuts" : "Action button and Siri"}>
+      <TalkAgentRow label="The gesture talks to" talk={talk} onChange={onChange} />
       <Row
-        label="Envoyer quand je me tais"
-        hint={talk.autoSend ? "Un peu plus d'une seconde de silence, et le message part." : "Éteint, tu envoies d'un toucher sur la flèche."}
+        label="Send when I stop talking"
+        hint={talk.autoSend ? "A little over a second of silence, and the message goes." : "Off, you send with a tap on the arrow."}
       >
-        <Toggle checked={talk.autoSend} onChange={(autoSend) => onChange({ ...talk, autoSend })} label="Envoyer quand je me tais" />
+        <Toggle checked={talk.autoSend} onChange={(autoSend) => onChange({ ...talk, autoSend })} label="Send when I stop talking" />
       </Row>
       <p className="px-4 py-2.5 text-[12px] leading-relaxed text-muted">
         {device === "iPad"
-          ? `Dans l'app Raccourcis, l'action « Parler à Orion ». ${siri}`
-          : `Sur iPhone 15 Pro et plus : Réglages de l'iPhone, Bouton Action, Raccourci, puis Orion, « Parler à Orion ». ${siri}`}
+          ? `In the Shortcuts app, the “Talk to Orion” action. ${siri}`
+          : `On iPhone 15 Pro and later: iPhone Settings, Action Button, Shortcut, then Orion, “Talk to Orion”. ${siri}`}
       </p>
     </Section>
   );
@@ -1047,7 +1047,7 @@ function TalkSection({ talk = { agentId: MASTER_ID, autoSend: true }, onChange }
 function TalkAgentRow({ label, talk, onChange }: { label: string; talk: TalkPrefs; onChange: (talk: TalkPrefs) => void }) {
   const agents = useAgents();
   return (
-    <Row label={label} hint="Sa dernière conversation s'ouvre.">
+    <Row label={label} hint="Its latest conversation opens.">
       <select
         value={agents.some((a) => a.id === talk.agentId) ? talk.agentId : MASTER_ID}
         onChange={(e) => onChange({ ...talk, agentId: e.target.value })}
@@ -1088,33 +1088,33 @@ function TalkShortcutRows() {
     }
   };
   const hint = !shortcut.enabled
-    ? "Coupé."
+    ? "Off."
     : taken
-      ? `${label} est déjà pris par une autre app.`
-      : `${label} fait passer Orion devant, sur la conversation, le curseur dans le champ : dicte avec la touche 🌐.`;
+      ? `${label} is already taken by another app.`
+      : `${label} brings Orion to the front, on the conversation, cursor in the field: dictate with the 🌐 key.`;
   return (
     <>
-      <Row label="Parler à Orion depuis n'importe quelle app" hint={hint} warn={shortcut.enabled && taken}>
+      <Row label="Talk to Orion from any app" hint={hint} warn={shortcut.enabled && taken}>
         <Toggle
           checked={shortcut.enabled}
           onChange={(enabled) => void set({ talkShortcut: { ...shortcut, enabled } })}
-          label="Parler à Orion depuis n'importe quelle app"
+          label="Talk to Orion from any app"
         />
       </Row>
       {shortcut.enabled && (
         <>
-          <Row label="Le raccourci" hint="⌃⌥Espace sert aussi à changer de clavier dans macOS : choisis-en un autre s'il est pris.">
+          <Row label="The shortcut" hint="⌃⌥Space is also used to switch keyboards in macOS: choose another one if it's taken.">
             <Segmented
               value={shortcut.key}
               options={Object.entries(TALK_KEYS).map(([key, { label }]) => [key as keyof typeof TALK_KEYS, label])}
               onChange={(key) => void set({ talkShortcut: { ...shortcut, key } })}
             />
           </Row>
-          <TalkAgentRow label="Le raccourci parle à" talk={talk} onChange={(next) => void set({ talk: next })} />
+          <TalkAgentRow label="The shortcut talks to" talk={talk} onChange={(next) => void set({ talk: next })} />
         </>
       )}
       <p className="px-4 py-2.5 text-[12px] leading-relaxed text-muted">
-        Dans l'app Raccourcis, l'action « Ouvrir des URL » avec orion://parler fait la même chose, et tu peux lui donner ton propre raccourci clavier.
+        In the Shortcuts app, the “Open URLs” action with orion://parler does the same thing, and you can give it your own keyboard shortcut.
       </p>
     </>
   );
@@ -1147,72 +1147,72 @@ function BrowserSection() {
     }
   };
   const { access } = state;
-  const name = state.browser?.name ?? "ton navigateur";
+  const name = state.browser?.name ?? "your browser";
   const ready = state.status === "ready" && state.connected;
   const hint = !access.enabled
-    ? "Coupé : tes agents naviguent sur le serveur."
+    ? "Off: your agents browse on the server."
     : state.status === "missing"
-      ? "Il faut Dia, Chrome 144 ou plus, ou un navigateur de la même famille."
+      ? "Dia, Chrome 144 or later, or a browser from the same family is needed."
       : state.status === "not_enabled"
-        ? `${name} n'autorise pas encore le pilotage.`
+        ? `${name} doesn't allow control yet.`
         : state.status === "closed"
-          ? `${name} est fermé : ouvre-le pour que tes agents s'en servent.`
+          ? `${name} is closed: open it so your agents can use it.`
           : !state.connected
-            ? "Connexion au service de ton serveur…"
-            : `Prêt · ${name}. Tes agents naviguent dans une fenêtre à eux, avec tes comptes, tant qu'Orion est ouvert.`;
+            ? "Connecting to your server's service…"
+            : `Ready · ${name}. Your agents browse in a window of their own, with your accounts, while Orion is open.`;
   const journal = all ? state.journal : state.journal.slice(0, 5);
 
   return (
-    <Section title={`${name} sur ce Mac`}>
-      <Row label={`Les agents peuvent utiliser ${name} sur ce Mac`} hint={hint} warn={access.enabled && !ready}>
-        <Toggle checked={access.enabled} onChange={(enabled) => void run(() => window.orion.browser.set({ enabled }))} label={`Les agents peuvent utiliser ${name} sur ce Mac`} />
+    <Section title={`${name} on this Mac`}>
+      <Row label={`Agents can use ${name} on this Mac`} hint={hint} warn={access.enabled && !ready}>
+        <Toggle checked={access.enabled} onChange={(enabled) => void run(() => window.orion.browser.set({ enabled }))} label={`Agents can use ${name} on this Mac`} />
       </Row>
-      {state.unsupportedDefault && <p className="px-4 py-2.5 text-[12px] text-muted">{`${state.unsupportedDefault} ne se pilote pas encore : tes agents utilisent ${name}.`}</p>}
+      {state.unsupportedDefault && <p className="px-4 py-2.5 text-[12px] text-muted">{`${state.unsupportedDefault} can't be controlled yet: your agents use ${name}.`}</p>}
       {access.enabled && state.status === "not_enabled" && (
         <Row
-          label={`Dans ${name}, autorise le pilotage`}
+          label={`In ${name}, allow control`}
           hint={
             opened === false
-              ? `L'adresse est copiée : colle-la dans ${name}, puis coche « Allow remote debugging for this browser instance ».`
-              : `Dans l'onglet qu'Orion ouvre dans ${name}, coche « Allow remote debugging for this browser instance ».`
+              ? `The address is copied: paste it in ${name}, then check “Allow remote debugging for this browser instance”.`
+              : `In the tab Orion opens in ${name}, check “Allow remote debugging for this browser instance”.`
           }
         >
-          <LinkButton onClick={() => void run(async () => setOpened((await window.orion.browser.openSetting()).opened))}>Ouvrir le réglage</LinkButton>
+          <LinkButton onClick={() => void run(async () => setOpened((await window.orion.browser.openSetting()).opened))}>Open the setting</LinkButton>
         </Row>
       )}
       {access.enabled && state.status === "ready" && !state.authorized && (
         <Row
-          label={state.authorizing ? `Clique sur « Autoriser » dans ${name}` : `${name} n'a pas encore autorisé Orion`}
+          label={state.authorizing ? `Click “Allow” in ${name}` : `${name} hasn't allowed Orion yet`}
           hint={
             state.authorizing
-              ? `${name} te le demande maintenant : une fois, tant qu'Orion et ${name} restent ouverts.`
-              : `Sinon, ${name} te le demandera à la première action d'un agent, peut-être pendant que tu n'es pas là.`
+              ? `${name} is asking you now: once, as long as Orion and ${name} stay open.`
+              : `Otherwise, ${name} will ask you at an agent's first action, maybe while you're away.`
           }
           warn={!state.authorizing}
         >
           {!state.authorizing && (
             <button onClick={() => void run(() => window.orion.browser.authorize())} className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-              Autoriser Orion
+              Allow Orion
             </button>
           )}
         </Row>
       )}
       {access.enabled && (state.userControl || state.active) && (
         <Row
-          label={state.userControl ? "Tu as la main" : `${state.active!.agent} utilise ${name}`}
-          hint={state.userControl ? "Tes agents attendent que tu la rendes." : "Pour taper un code ou un mot de passe toi-même : prends la main."}
+          label={state.userControl ? "You have control" : `${state.active!.agent} is using ${name}`}
+          hint={state.userControl ? "Your agents are waiting for you to give it back." : "To type a code or a password yourself: take control."}
         >
           <button
             onClick={() => void run(() => window.orion.browser.control(state.userControl ? "release" : "take"))}
             className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover"
           >
-            {state.userControl ? "Rendre la main" : "Prendre la main"}
+            {state.userControl ? "Give back control" : "Take control"}
           </button>
         </Row>
       )}
       {state.journal.length > 0 && (
         <div className="px-4 py-3">
-          <p className="text-[14px] font-medium">Ce que tes agents ont fait dans {name}</p>
+          <p className="text-[14px] font-medium">What your agents did in {name}</p>
           <ol className="mt-2 space-y-1.5">
             {journal.map((entry, i) => (
               <li key={`${entry.at}-${i}`} className="flex items-baseline gap-2 text-[12px]">
@@ -1227,15 +1227,15 @@ function BrowserSection() {
           </ol>
           {state.journal.length > 5 && (
             <button onClick={() => setAll((a) => !a)} className="mt-2 text-[12px] text-accent hover:underline">
-              {all ? "Moins" : `Les ${state.journal.length} dernières`}
+              {all ? "Less" : `The last ${state.journal.length}`}
             </button>
           )}
         </div>
       )}
       {access.enabled && (
-        <Row label="La fenêtre des agents" hint={`Elle se rouvre à leur prochaine action dans ${name}.`}>
+        <Row label="The agents' window" hint={`It reopens at their next action in ${name}.`}>
           <button onClick={() => void run(() => window.orion.browser.closeWindow())} className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-            Fermer
+            Close
           </button>
         </Row>
       )}
@@ -1246,15 +1246,15 @@ function BrowserSection() {
 
 /** Ce qu'une action de l'agent a fait, en un mot. */
 const BROWSER_ACTIONS: Record<string, string> = {
-  browser_navigate: "ouvre",
-  browser_snapshot: "lit",
-  browser_click: "clique",
-  browser_type: "tape",
-  browser_press: "touche",
-  browser_scroll: "défile",
-  browser_back: "revient",
-  fill_code: "tape ton code de connexion",
-  open_link: "ouvre ton lien de connexion",
+  browser_navigate: "opens",
+  browser_snapshot: "reads",
+  browser_click: "clicks",
+  browser_type: "types",
+  browser_press: "presses",
+  browser_scroll: "scrolls",
+  browser_back: "goes back",
+  fill_code: "types your sign-in code",
+  open_link: "opens your sign-in link",
 };
 
 const DECISION_TONE: Record<MacEntry["decision"], string> = {
@@ -1264,6 +1264,16 @@ const DECISION_TONE: Record<MacEntry["decision"], string> = {
   refusée: "bg-danger/10 text-danger",
   "sans réponse": "bg-hover text-muted",
   erreur: "bg-danger/10 text-danger",
+};
+
+/** Les décisions du journal du terminal, gardées telles quelles (types.ts), en mots. */
+const DECISION_LABEL: Record<MacEntry["decision"], string> = {
+  lecture: "read",
+  toujours: "always",
+  "une fois": "once",
+  refusée: "denied",
+  "sans réponse": "no answer",
+  erreur: "error",
 };
 
 /**
@@ -1304,50 +1314,50 @@ function BriefSection({
   if (!available) return null;
   const set = (patch: Partial<BriefPrefs>) => onChange({ ...brief, ...patch });
   return (
-    <Section title="Le brief du matin">
-      <Row label="Le brief du matin" hint="Je lis tes nouveaux mails et ton agenda toutes les 30 minutes, sans faire travailler tes agents, et je prépare la page Aujourd'hui.">
-        <Toggle checked={brief.enabled} onChange={(enabled) => set({ enabled })} label="Le brief du matin" />
+    <Section title="Morning brief">
+      <Row label="Morning brief" hint="I read your new emails and your calendar every 30 minutes, without putting your agents to work, and I prepare the Today page.">
+        <Toggle checked={brief.enabled} onChange={(enabled) => set({ enabled })} label="Morning brief" />
       </Row>
       {brief.enabled && (
         <>
-          <Row label="Me prévenir à" hint="Une notification, seulement s'il y a quelque chose.">
+          <Row label="Notify me at" hint="A notification, only if there's something.">
             <input type="time" value={brief.at} onChange={(e) => /^\d\d:\d\d$/.test(e.target.value) && set({ at: e.target.value })} className={fieldClass("mt-0 w-28")} />
           </Row>
           <div className="px-4 py-3">
-            <p className="text-[14px] font-medium">Ce qui compte pour toi</p>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-muted">Pour trier tes mails : « les mails de l'école et du comptable, pas les newsletters ».</p>
+            <p className="text-[14px] font-medium">What matters to you</p>
+            <p className="mt-0.5 text-[12px] leading-relaxed text-muted">To sort your emails: “emails from the school and the accountant, not newsletters”.</p>
             <textarea
               value={focus}
               onChange={(e) => setFocus(e.target.value)}
               onBlur={() => focus.trim() !== brief.focus && set({ focus: focus.trim() })}
               maxLength={300}
               rows={2}
-              placeholder="Les mails de l'école et du comptable…"
+              placeholder="Emails from the school and the accountant…"
               className={fieldClass("mt-2 w-full resize-none")}
             />
           </div>
           {drafts && (
             <Row
-              label="Prépare les brouillons tout seul"
-              hint="Pour les mails importants qui attendent ta réponse, Orion lit le mail et prépare un brouillon dans la page Aujourd'hui, 3 par jour au plus. Rien ne part : tu relis, tu modifies, et l'envoi passe par ton feu vert."
+              label="Prepare drafts on its own"
+              hint="For important emails waiting for your reply, Orion reads the email and prepares a draft in the Today page, 3 per day at most. Nothing goes out: you review, you edit, and sending needs your go-ahead."
             >
-              <Toggle checked={prefs.briefDrafts === true} onChange={onDrafts} label="Prépare les brouillons tout seul" />
+              <Toggle checked={prefs.briefDrafts === true} onChange={onDrafts} label="Prepare drafts on its own" />
             </Row>
           )}
           {learns && (
             <Row
-              label="Apprendre de mes conversations, la nuit"
-              hint="Chaque nuit, Orion relit tes conversations récentes pour retenir ce qui revient. Tu le vois le matin, et tu le retires d'un clic. Rien ne part ailleurs que chez ton agent."
+              label="Learn from my conversations, at night"
+              hint="Every night, Orion rereads your recent conversations to remember what keeps coming up. You see it in the morning, and you remove it with a click. Nothing goes anywhere other than your agent."
             >
-              <Toggle checked={prefs.dream !== false} onChange={onDream} label="Apprendre de mes conversations, la nuit" />
+              <Toggle checked={prefs.dream !== false} onChange={onDream} label="Learn from my conversations, at night" />
             </Row>
           )}
           {brainMail && (
             <Row
-              label="Remplir le cerveau avec mes mails"
-              hint="Chaque nuit, Orion relit tes mails importants du jour et ceux que tu as envoyés, puis met à jour les pages des gens, des entreprises et des projets. Il laisse de côté les newsletters et les notifications. Tu vois le matin ce qui a changé."
+              label="Fill the brain with my emails"
+              hint="Every night, Orion rereads your important emails of the day and the ones you sent, then updates the pages of people, companies and projects. It leaves out newsletters and notifications. You see in the morning what changed."
             >
-              <Toggle checked={prefs.brainMail === true} onChange={onBrainMail} label="Remplir le cerveau avec mes mails" />
+              <Toggle checked={prefs.brainMail === true} onChange={onBrainMail} label="Fill the brain with my emails" />
             </Row>
           )}
         </>
@@ -1379,7 +1389,7 @@ function SendsSection({ prefs, onChange }: { prefs: Preferences; onChange: (send
       <Row label={title} hint={rulesOf(list, effect).length ? undefined : empty}>
         {adding !== effect && (
           <button onClick={() => setAdding(effect)} className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-            Ajouter une règle
+            Add a rule
           </button>
         )}
       </Row>
@@ -1388,22 +1398,22 @@ function SendsSection({ prefs, onChange }: { prefs: Preferences; onChange: (send
         <div key={r.id} className="flex items-center gap-4 py-2.5 pr-4 pl-8">
           <p className="min-w-0 flex-1 text-[13px]">{r.label}</p>
           <button onClick={() => void remove(r.id)} className="shrink-0 text-[13px] font-medium text-danger hover:underline">
-            Retirer
+            Remove
           </button>
         </div>
       ))}
     </>
   );
   return (
-    <Section title="Ce qui part sans te demander">
+    <Section title="What goes out without asking you">
       <Row
-        label="Laisser partir ce que tu as demandé toi-même"
-        hint="Quand tu demandes un envoi avec tes mots (« envoie à Paul : j'arrive à 20 h »), il part sans la fenêtre « Avant que ça parte ». Tu as 10 secondes pour l'annuler. Jamais pour une routine, un autre agent, ou un texte venu d'un mail ou d'un message reçu."
+        label="Let go what you asked for yourself"
+        hint="When you ask for a send in your own words (“send to Paul: I'll be there at 8 pm”), it goes out without the “Before it goes out” window. You have 10 seconds to cancel it. Never for a routine, another agent, or a text that came from an email or a message received."
       >
-        <Toggle checked={sends.auto} onChange={(auto) => onChange({ ...sends, auto, offeredAt: sends.offeredAt ?? Date.now() })} label="Laisser partir ce que tu as demandé toi-même" />
+        <Toggle checked={sends.auto} onChange={(auto) => onChange({ ...sends, auto, offeredAt: sends.offeredAt ?? Date.now() })} label="Let go what you asked for yourself" />
       </Row>
-      {group("ask", "Toujours me demander", "Même un envoi demandé mot pour mot montre alors la fenêtre.")}
-      {group("allow", "Laisser partir sans me demander", "Un agent, une application, une personne, une sorte de message (« un merci »), sans chiffre ni lien.")}
+      {group("ask", "Always ask me", "Even a send requested word for word then shows the window.")}
+      {group("allow", "Let it go without asking me", "An agent, an app, a person, a kind of message (“a thank-you”), without numbers or links.")}
       {error && <p className="px-4 py-2 text-[12px] text-danger">{error}</p>}
     </Section>
   );
@@ -1456,22 +1466,22 @@ function NotificationCheck() {
   const blocked = status.state === "blocked";
   const hint = blocked
     ? isIOS
-      ? "iOS les bloque : autorise les notifications d'Orion dans Réglages."
-      : "macOS les bloque : l'icône du Dock rebondit et affiche un badge à la place. Une version non signée, comme en développement, ne peut pas en afficher."
+      ? "iOS blocks them: allow Orion's notifications in Settings."
+      : "macOS blocks them: the Dock icon bounces and shows a badge instead. An unsigned build, like in development, can't show any."
     : status.state === "ok"
-      ? `${systemName} affiche les notifications d'Orion.`
-      : `Envoie une notification d'essai pour vérifier qu${isIOS ? "'iOS" : "e macOS"} l'affiche.`;
+      ? `${systemName} shows Orion's notifications.`
+      : `Send a test notification to check that ${isIOS ? "iOS" : "macOS"} shows it.`;
 
   return (
-    <Row label={isIOS ? "Notifications d'iOS" : "Notifications de macOS"} hint={hint} warn={blocked}>
+    <Row label={isIOS ? "iOS notifications" : "macOS notifications"} hint={hint} warn={blocked}>
       <div className="flex items-center gap-2">
-        {blocked && <LinkButton onClick={() => void window.orion.notifications.openSettings()}>{isIOS ? "Réglages" : "Réglages Système"}</LinkButton>}
+        {blocked && <LinkButton onClick={() => void window.orion.notifications.openSettings()}>{isIOS ? "Settings" : "System Settings"}</LinkButton>}
         <button
           onClick={() => void test()}
           disabled={testing}
           className="rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover disabled:opacity-40"
         >
-          {testing ? "Envoi…" : blocked ? "Réessayer" : "Essayer"}
+          {testing ? "Sending…" : blocked ? "Try again" : "Try it"}
         </button>
       </div>
     </Row>

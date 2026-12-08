@@ -91,11 +91,11 @@ describe("le bloc orion-secret", () => {
 
 describe("ce que l'app dit à l'agent", () => {
   it("une connexion rangée : le site, jamais le mot de passe", () => {
-    assert.equal(loginSavedText({ id: "vault_1", label: "Impôts", origin: "https://cfspart.impots.gouv.fr", username: "123", addedAt: 0 }), "C'est rangé dans ton coffre : la connexion à Impôts (cfspart.impots.gouv.fr). Tu peux continuer.");
+    assert.equal(loginSavedText({ id: "vault_1", label: "Impôts", origin: "https://cfspart.impots.gouv.fr", username: "123", addedAt: 0 }), "Saved in your vault: the sign-in for Impôts (cfspart.impots.gouv.fr). You can continue.");
   });
 
   it("une adresse rangée : son nom et son site, jamais son contenu", () => {
-    assert.equal(addressSavedText({ id: "vault_2", label: "Maison", origin: "https://www.fnac.com", addedAt: 0 }), "C'est rangé dans ton coffre : l'adresse « Maison » pour www.fnac.com. Tu peux continuer.");
+    assert.equal(addressSavedText({ id: "vault_2", label: "Maison", origin: "https://www.fnac.com", addedAt: 0 }), "Saved in your vault: the address “Maison” for www.fnac.com. You can continue.");
   });
 });
 
@@ -103,7 +103,7 @@ describe("l'adresse qui part au serveur", () => {
   const filled = { label: "  Maison ", line1: "12  rue des Lilas", line2: " ", postalCode: "69003", city: "Lyon", country: "France" };
 
   it("prête quand la rue, le code postal, la ville et le pays sont remplis ; le pays est déjà « France »", () => {
-    assert.equal(EMPTY_ADDRESS.country, "France");
+    assert.equal(EMPTY_ADDRESS.country, "");
     assert.equal(addressReady(EMPTY_ADDRESS), false);
     assert.equal(addressReady(filled), true);
     assert.equal(addressReady({ ...filled, city: " " }), false);
@@ -117,10 +117,10 @@ describe("l'adresse qui part au serveur", () => {
   it("reçue de l'interface : seulement les champs attendus, en texte", () => {
     const input = addressInput({ origin: "https://www.fnac.com", label: "Maison", line1: "12 rue des Lilas", postalCode: "69003", city: "Lyon", country: "France", phone: "0612345678", extra: { a: 1 } });
     assert.deepEqual(input, { origin: "https://www.fnac.com", label: "Maison", line1: "12 rue des Lilas", postalCode: "69003", city: "Lyon", country: "France" });
-    assert.throws(() => addressInput({ origin: "fnac.com", line1: "12 rue des Lilas", city: "Lyon", country: "France" }), /Remplis le site, la rue, le code postal, la ville et le pays/);
-    assert.throws(() => addressInput({ origin: "fnac.com", line1: 12, postalCode: "69003", city: "Lyon", country: "France" }), /trop de caractères/);
-    assert.throws(() => addressInput({ origin: "fnac.com", line1: "x".repeat(201), postalCode: "69003", city: "Lyon", country: "France" }), /trop de caractères/);
-    assert.throws(() => addressInput(null), /Remplis/);
+    assert.throws(() => addressInput({ origin: "fnac.com", line1: "12 rue des Lilas", city: "Lyon", country: "France" }), /Fill in the site, street, postal code, city and country\./);
+    assert.throws(() => addressInput({ origin: "fnac.com", line1: 12, postalCode: "69003", city: "Lyon", country: "France" }), /A line of your address has too many characters\./);
+    assert.throws(() => addressInput({ origin: "fnac.com", line1: "x".repeat(201), postalCode: "69003", city: "Lyon", country: "France" }), /A line of your address has too many characters\./);
+    assert.throws(() => addressInput(null), /Fill in the site, street, postal code, city and country\./);
   });
 });
 
@@ -139,18 +139,18 @@ describe("la consigne de l'agent", () => {
     const notes = all(vaultNotes({ vault: true, addresses: false, serverBrowser: true }));
     assert.match(notes, /"kind": "login"/);
     assert.doesNotMatch(notes, /"kind": "address"/);
-    assert.match(notes, /clé d'accès/);
+    assert.match(notes, /access key/);
   });
 
   it("avec les adresses : remplir celle du site avec fill, sinon la carte ; le nom et le téléphone ne sont pas dans le coffre", () => {
     const notes = all(vaultNotes({ vault: true, addresses: true, serverBrowser: true }));
-    assert.match(notes, /"kind": "address", "origin": "l'adresse exacte de la page, en https:\/\/"/);
-    assert.match(notes, /remplis-la avec l'action fill, sans lui demander/);
-    assert.match(notes, /ni le nom de la personne ni son téléphone/);
+    assert.match(notes, /"kind": "address", "origin": "the exact address of the page, in https:\/\/"/);
+    assert.match(notes, /fill it in with the fill action, without asking them/);
+    assert.match(notes, /neither the person's name nor their phone/);
   });
 
   it("une clé d'accès : ni dans la conversation, ni par une carte", () => {
-    assert.match(KEYS, /ne la lui demande jamais dans la conversation et n'écris pas de bloc « orion-secret » pour elle/);
+    assert.match(KEYS, /never ask them for it in the conversation and don't write an “orion-secret” block for it/);
     for (const notes of [vaultNotes({ vault: true, addresses: true, serverBrowser: true }), vaultNotes({ vault: true, addresses: false, serverBrowser: false })]) {
       assert.doesNotMatch(all(notes), /api_key/);
     }
@@ -197,7 +197,7 @@ describe("les adresses, contre le faux service", () => {
     link.features = ["vault"];
     assert.equal(addressesAvailable(), false);
     assert.deepEqual(await listAddresses(), []);
-    await assert.rejects(addAddress(MAISON), /Ton serveur ne sait pas encore garder tes adresses/);
+    await assert.rejects(addAddress(MAISON), /Your server can't keep your addresses yet\./);
     assert.equal(sync.vaultAddresses.length, 0);
   });
 });

@@ -10,17 +10,17 @@ import type { ChatMessage, Routine } from "./types";
  * Le début de la consigne d'un rappel simple : l'agent transmet le message tel quel. Le même que `REMINDER` du service
  * (apps/sync/src/routines.ts), qui reconnaît ainsi un rappel ; un agent qui en crée un l'écrit aussi (persona.ts).
  */
-export const REMINDER_PROMPT = "Rappel à transmettre à l'utilisateur, tel quel, sans rien faire d'autre ni rien ajouter :";
+export const REMINDER_PROMPT = "Reminder to pass on to the user, as is, without doing anything else or adding anything:";
 
 /** Les choix de « Plus tard », à l'heure de l'appareil. « Ce soir » seulement s'il reste plus d'une heure et demie avant 19 h. */
 export function laterChoices(now = new Date()): { label: string; at: Date }[] {
   const evening = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 19, 0);
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0);
   return [
-    { label: "Dans 15 min", at: new Date(now.getTime() + 15 * 60_000) },
-    { label: "Dans 1 h", at: new Date(now.getTime() + 60 * 60_000) },
-    ...(evening.getTime() - now.getTime() > 90 * 60_000 ? [{ label: "Ce soir", at: evening }] : []),
-    { label: "Demain matin", at: tomorrow },
+    { label: "In 15 min", at: new Date(now.getTime() + 15 * 60_000) },
+    { label: "In 1 hour", at: new Date(now.getTime() + 60 * 60_000) },
+    ...(evening.getTime() - now.getTime() > 90 * 60_000 ? [{ label: "This evening", at: evening }] : []),
+    { label: "Tomorrow morning", at: tomorrow },
   ];
 }
 
@@ -69,6 +69,6 @@ export function reminderState(message: Pick<ChatMessage, "reminder" | "createdAt
 
 /** « Je te le rappelle à 15 h 10 », « Je te le rappelle demain à 9 h » ; une fois l'heure passée, « Reporté à 15 h 10 ». */
 export function laterLine(at: number, zone: string | null, now = Date.now()): string {
-  const when = whenText(at, zone, now).replace(/^aujourd'hui /, "");
-  return at > now ? `Je te le rappelle ${when}` : `Reporté ${when}`;
+  const when = whenText(at, zone, now).replace(/^today /, "");
+  return at > now ? `I'll remind you ${when}` : `Postponed to ${when.replace(/^at /, "")}`;
 }

@@ -28,19 +28,19 @@ export function replyText(text: unknown): string | null {
 /** Le message pour Orion, et sa note. Avec `draft` : « Répondre avec ce brouillon ». */
 export function replyRequest(mail: BriefMail, draft?: string | null): { text: string; note: string } {
   const where = [
-    `- boîte Gmail : ${mail.account}`,
-    `- expéditeur : ${mail.address}`,
-    ...(mail.threadId ? [`- fil (thread_id) : ${mail.threadId}`] : []),
-    `- message (message_id) : ${mail.messageId}`,
+    `- Gmail inbox: ${mail.account}`,
+    `- sender: ${mail.address}`,
+    ...(mail.threadId ? [`- thread (thread_id): ${mail.threadId}`] : []),
+    `- message (message_id): ${mail.messageId}`,
   ];
   if (draft) {
     return {
-      text: `Réponds au mail de ${mail.from} « ${mail.subject} » avec ce texte :\n\n${draft}`,
-      note: ["Le mail du brief du matin auquel répondre (dans ce fil, à son expéditeur seulement, sans copie, avec le texte de l'utilisateur tel quel) :", ...where].join("\n"),
+      text: `Reply to the email from ${mail.from} “${mail.subject}” with this text:\n\n${draft}`,
+      note: ["The morning brief email to reply to (in this thread, to its sender only, no cc, with the user's text as is):", ...where].join("\n"),
     };
   }
   return {
-    text: `Prépare une réponse au mail de ${mail.from} « ${mail.subject} ». Écris-la en brouillon dans Gmail, dans le même fil, sans l'envoyer.`,
-    note: ["Le mail du brief du matin auquel répondre (ne l'envoie pas : un brouillon seulement, dans ce fil) :", ...where].join("\n"),
+    text: `Prepare a reply to the email from ${mail.from} “${mail.subject}”. Write it as a draft in Gmail, in the same thread, without sending it.`,
+    note: ["The morning brief email to reply to (don't send it: a draft only, in this thread):", ...where].join("\n"),
   };
 }

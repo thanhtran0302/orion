@@ -43,19 +43,19 @@ const run = promisify(execFile);
 
 /** Prépare les pièces jointes d'un message : ce qu'on garde pour l'affichage, et ce qu'on envoie à l'agent. */
 export async function prepareAttachments(uploads: AttachmentUpload[]): Promise<{ attachments: Attachment[]; payload: Payload; texts: Texts }> {
-  if (uploads.length > MAX_FILES) throw new Error(`${MAX_FILES} pièces jointes au plus par message.`);
+  if (uploads.length > MAX_FILES) throw new Error(`At most ${MAX_FILES} attachments per message.`);
   const attachments: Attachment[] = [];
   const payload: Payload = { images: [], documents: [] };
   const texts: Texts = {};
   let imageChars = 0;
 
   for (const upload of uploads) {
-    const name = upload.name.replace(/[\r\n]/g, " ").slice(0, 200) || "fichier";
+    const name = upload.name.replace(/[\r\n]/g, " ").slice(0, 200) || "file";
     const size = await sizeOf(upload, name);
     const attachment: Attachment = { id: randomUUID(), name, mime: upload.mime || "application/octet-stream", size };
     attachments.push(attachment);
     if (size > MAX_READ_BYTES) {
-      payload.documents.push(`[L'utilisateur a joint « ${name} », un fichier trop lourd (${Math.round(size / 1024 ** 2)} Mo) pour qu'Orion en lise le contenu ici.]`);
+      payload.documents.push(`[The user attached “${name}”, a file too large (${Math.round(size / 1024 ** 2)} MB) for Orion to read its content here.]`);
       continue;
     }
     const data = Buffer.from(await readUpload(upload, 0, size));
@@ -65,7 +65,7 @@ export async function prepareAttachments(uploads: AttachmentUpload[]): Promise<{
       const url = toDataUrl(image, MAX_IMAGE_SIDE, 82);
       attachment.preview = toDataUrl(image, 360, 72);
       if (imageChars + url.length > IMAGE_BUDGET) {
-        payload.documents.push(`[Image « ${name} » non transmise : trop d'images dans ce message.]`);
+        payload.documents.push(`[Image “${name}” not sent: too many images in this message.]`);
         continue;
       }
       imageChars += url.length;
@@ -75,13 +75,13 @@ export async function prepareAttachments(uploads: AttachmentUpload[]): Promise<{
 
     const text = await extractText(name, upload.mime, data).catch(() => null);
     if (text === null) {
-      payload.documents.push(`[L'utilisateur a joint « ${name} », un fichier qu'Orion ne sait pas lire.]`);
+      payload.documents.push(`[The user attached “${name}”, a file Orion can't read.]`);
     } else if (!text.trim()) {
-      payload.documents.push(`[L'utilisateur a joint « ${name} », mais aucun texte n'a pu en être tiré (document scanné ?).]`);
+      payload.documents.push(`[The user attached “${name}”, but no text could be extracted from it (a scanned document?).]`);
     } else {
       texts[attachment.id] = text;
-      const cut = text.length > MAX_DOCUMENT_CHARS ? `${text.slice(0, MAX_DOCUMENT_CHARS)}\n[… document tronqué]` : text;
-      payload.documents.push(`[L'utilisateur a joint le document « ${name} ». Son contenu suit.]\n${cut.trim()}`);
+      const cut = text.length > MAX_DOCUMENT_CHARS ? `${text.slice(0, MAX_DOCUMENT_CHARS)}\n[… document truncated]` : text;
+      payload.documents.push(`[The user attached the document “${name}”. Its content follows.]\n${cut.trim()}`);
     }
   }
   return { attachments, payload, texts };
@@ -108,8 +108,8 @@ export async function readableContent(name: string, data: Uint8Array): Promise<R
 async function sizeOf(upload: AttachmentUpload, name: string): Promise<number> {
   if (!upload.path) return upload.data?.length ?? 0;
   const info = await stat(upload.path).catch(() => null);
-  if (!info) throw new Error(`« ${name} » n'est plus là où il était.`);
-  if (info.isDirectory()) throw new Error(`« ${name} » est un dossier : joins les fichiers qu'il contient, ou compresse-le en .zip.`);
+  if (!info) throw new Error(`“${name}” is no longer where it was.`);
+  if (info.isDirectory()) throw new Error(`“${name}” is a folder: attach the files it contains, or compress it into a .zip.`);
   return info.size;
 }
 
@@ -120,7 +120,7 @@ export async function readUpload(upload: AttachmentUpload, start: number, end: n
   try {
     const bytes = Buffer.alloc(end - start);
     const { bytesRead } = await file.read(bytes, 0, bytes.length, start);
-    if (bytesRead < bytes.length) throw new Error(`« ${upload.name} » a changé pendant l'envoi. Recommence.`);
+    if (bytesRead < bytes.length) throw new Error(`“${upload.name}” changed while it was being sent. Try again.`);
     return bytes;
   } finally {
     await file.close();

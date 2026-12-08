@@ -25,13 +25,13 @@ import { asideActs } from "./jev";
 const USAGE_KEPT_MS = 35 * 24 * 3600_000;
 
 const ASIDE_RULES =
-  "Ceci est une question à côté : l'utilisateur la pose hors de la conversation, qui n'en saura rien. Réponds en quelques phrases, " +
-  "à partir de ce qui a été dit jusqu'ici, sans aucun outil, sans rien lancer, envoyer ni modifier, et sans bloc de code orion-… . " +
-  "Si la question demande d'agir, dis seulement, en une phrase, qu'il faut la poser dans la conversation.";
+  "This is a side question: the user asks it outside the conversation, which won't know about it. Answer in a few sentences, " +
+  "based on what has been said so far, without any tool, without starting, sending or changing anything, and without any orion-… code block. " +
+  "If the question asks you to act, just say, in one sentence, that it needs to be asked in the conversation.";
 
 const REWRITE_RULES =
-  "Tu réécris un texte pour l'utilisateur. Réponds seulement avec le nouveau texte, sans phrase autour, sans guillemets et sans aucun outil. " +
-  "Garde la langue, le sens, les noms, les chiffres et les liens.";
+  "You are rewriting a text for the user. Reply only with the new text, with no sentence around it, no quotes and no tools. " +
+  "Keep the language, the meaning, the names, the numbers and the links.";
 
 /** Le fil d'un panneau : les échanges finis (pour les questions suivantes), et la réponse en cours. */
 type Thread = {
@@ -110,7 +110,7 @@ async function answer(
     const instructions = rewrite ? REWRITE_RULES : `${speakerInstructions(conversation, speaker?.id, agents, false)} ${ASIDE_RULES}`;
     const run = await client.createRun({ text }, session, randomUUID(), instructions, history);
     const runId = run.run_id;
-    if (!runId) throw new Error("Le serveur n'a pas lancé la question.");
+    if (!runId) throw new Error("The server didn't start the question.");
     current.runId = runId;
     // Arrêtée pendant le lancement : le run vient seulement d'avoir son identifiant.
     if (abort.signal.aborted) return void client.stop(runId).catch(() => {});

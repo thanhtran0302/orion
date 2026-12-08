@@ -13,24 +13,24 @@ import type { RoutineTrigger } from "../src/shared/types.ts";
 describe("« Quand » en mots", () => {
   it("un mail, un message, un service", () => {
     const table: [Parameters<typeof triggerText>[0], string][] = [
-      [{ kind: "mail", mail: { from: "edf.fr" } }, "Quand un mail de edf.fr arrive"],
-      [{ kind: "mail", mail: { from: "ecole-jules-ferry.fr", account: "Perso" } }, "Quand un mail de ecole-jules-ferry.fr arrive · boîte Perso"],
-      [{ kind: "mail", mail: { subject: ["sortie", "réunion"] } }, "Quand un mail sur « sortie, réunion » arrive"],
-      [{ kind: "mail", mail: { words: ["facture"] } }, "Quand un mail qui parle de « facture » arrive"],
-      [{ kind: "message", message: { from: { name: "Karim", handles: [] }, words: [] } }, "Quand Karim t'écrit sur iMessage"],
-      [{ kind: "message", message: { from: { name: "Karim", handles: ["+33612345678"] }, words: ["maison"] } }, "Quand Karim t'écrit sur iMessage (« maison »)"],
-      [{ kind: "message", message: { words: ["urgent"] } }, "Quand un message arrive (« urgent »)"],
-      [{ kind: "hook" }, "Quand un service l'appelle"],
-      [{ kind: "hook", hook: { label: "Mon formulaire" } }, "Quand « Mon formulaire » l'appelle"],
+      [{ kind: "mail", mail: { from: "edf.fr" } }, "When an email from edf.fr arrives"],
+      [{ kind: "mail", mail: { from: "ecole-jules-ferry.fr", account: "Perso" } }, "When an email from ecole-jules-ferry.fr arrives · mailbox Perso"],
+      [{ kind: "mail", mail: { subject: ["sortie", "réunion"] } }, "When an email about “sortie, réunion” arrives"],
+      [{ kind: "mail", mail: { words: ["facture"] } }, "When an email mentioning “facture” arrives"],
+      [{ kind: "message", message: { from: { name: "Karim", handles: [] }, words: [] } }, "When Karim messages you on iMessage"],
+      [{ kind: "message", message: { from: { name: "Karim", handles: ["+33612345678"] }, words: ["maison"] } }, "When Karim messages you on iMessage (“maison”)"],
+      [{ kind: "message", message: { words: ["urgent"] } }, "When a message arrives (“urgent”)"],
+      [{ kind: "hook" }, "When a service calls it"],
+      [{ kind: "hook", hook: { label: "Mon formulaire" } }, "When “Mon formulaire” calls it"],
     ];
     for (const [trigger, text] of table) assert.equal(triggerText(trigger), text);
   });
 
   it("la deuxième ligne de la carte : sur ton Mac, ou l'adresse dans sa fiche", () => {
     const base = { perHour: 4, firedToday: 0, waiting: 0, waitingUntil: null, dayLimited: false, pausedReason: null, pausedAt: null, instructions: true } as const;
-    assert.equal(triggerLine({ ...base, kind: "message", text: "Quand Karim t'écrit sur iMessage" } as RoutineTrigger), "Quand Karim t'écrit sur iMessage · sur ton Mac");
-    assert.equal(triggerLine({ ...base, kind: "hook", text: "Quand un service l'appelle" } as RoutineTrigger), "Quand un service l'appelle · son adresse est dans sa fiche");
-    assert.equal(triggerLine({ ...base, kind: "mail", text: "Quand un mail de edf.fr arrive" } as RoutineTrigger), "Quand un mail de edf.fr arrive");
+    assert.equal(triggerLine({ ...base, kind: "message", text: "Quand Karim t'écrit sur iMessage" } as RoutineTrigger), "Quand Karim t'écrit sur iMessage · on your Mac");
+    assert.equal(triggerLine({ ...base, kind: "hook", text: "When a service calls it" } as RoutineTrigger), "When a service calls it · its address is in its form");
+    assert.equal(triggerLine({ ...base, kind: "mail", text: "When an email from edf.fr arrives" } as RoutineTrigger), "When an email from edf.fr arrives");
   });
 });
 

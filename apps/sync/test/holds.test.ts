@@ -74,7 +74,7 @@ describe("l'état des pauses", () => {
   it("ce que le membre reçoit à son retour : chaque message, coupé à 1 000 caractères", () => {
     assert.equal(heldIntro([]), "");
     const intro = heldIntro(["Et le tarif\ndu dimanche ?", "x".repeat(1200)]);
-    assert.match(intro, /^\(Tu étais en pause, arrêté par l'utilisateur\. Pendant ta pause, ces messages t'étaient adressés :\)\n- « Et le tarif du dimanche \? »\n- « x{1000}… »$/);
+    assert.match(intro, /^\(You were paused, stopped by the user\. During your pause, these messages were addressed to you:\)\n- “Et le tarif du dimanche \?”\n- “x{1000}…”$/);
   });
 });
 
@@ -131,8 +131,8 @@ describe("les pauses, gardées par le service", () => {
     assert.equal(back.status, "done");
     assert.deepEqual(list.find((m) => m.text === "reprends @Marc").hold, { action: "released", agentIds: ["marc"] });
     const input = runsOf(`${c.sessionId}-marc`)[runs].input;
-    assert.match(input, /^\(Tu étais en pause, arrêté par l'utilisateur\. Pendant ta pause, ces messages t'étaient adressés :\)\n- « Et le tarif du dimanche \? »\n- « Avec une carte jeune \? »/);
-    assert.match(input, /tu reviens de ta pause/);
+    assert.match(input, /^\(You were paused, stopped by the user\. During your pause, these messages were addressed to you:\)\n- “Et le tarif du dimanche \?”\n- “Avec une carte jeune \?”/);
+    assert.match(input, /you're back from your pause/);
     assert.deepEqual(await waitState(c.id, (s) => !s.heldMessages.marc), { holds: {}, heldMessages: {} });
   });
 
@@ -150,7 +150,7 @@ describe("les pauses, gardées par le service", () => {
     await turn(b, c, userMessage("@Marc tu en penses quoi ?"), ["marc"]);
     list = await waitMessages(b, c.id, (l) => replies(l).length === 3);
     assert.equal(replies(list)[2].agentId, "marc");
-    assert.match(runsOf(`${c.sessionId}-marc`)[runs].input, /ces messages t'étaient adressés :\)\n- « @Léa tu peux regarder le prix \? »/);
+    assert.match(runsOf(`${c.sessionId}-marc`)[runs].input, /these messages were addressed to you:\)\n- “@Léa tu peux regarder le prix \?”/);
     assert.deepEqual(await waitState(c.id, (s) => !s.heldMessages.marc), { holds: {}, heldMessages: {} });
   });
 

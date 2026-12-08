@@ -89,14 +89,14 @@ function load(): Record<string, MemoryStore> {
     // identifiants ne changent plus d'un lancement à l'autre).
     for (const [agentId, data] of Object.entries(readable ? (raw as Record<string, unknown>) : {})) {
       try {
-        if (!data || typeof data !== "object") throw new Error("pas une mémoire");
+        if (!data || typeof data !== "object") throw new Error("not a memory");
         migrated ||= !isStore(data);
         loaded[agentId] = isStore(data) ? withLists(data) : reconcile(emptyStore(), data as MemoryLists, now).store;
       } catch {
         skipped++;
       }
     }
-    if (skipped && text !== null) keepUnreadable(text, `${skipped} mémoire(s) d'agent abîmée(s)`);
+    if (skipped && text !== null) keepUnreadable(text, `${skipped} damaged agent memor${skipped === 1 ? "y" : "ies"}`);
     store = loaded;
     if (migrated) {
       const tmp = file() + ".tmp";
@@ -111,9 +111,9 @@ function keepUnreadable(text: string, why: string): void {
   const copy = `${file()}.illisible-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   try {
     writeFileSync(copy, text, { mode: 0o600 });
-    console.error(`Mémoire des agents : ${why}, le fichier d'origine est gardé dans ${copy}.`);
+    console.error(`Agent memory: ${why}, the original file is kept in ${copy}.`);
   } catch (e) {
-    console.error(`Mémoire des agents : ${why}, et la copie du fichier a échoué :`, e);
+    console.error(`Agent memory: ${why}, and copying the file failed:`, e);
   }
 }
 

@@ -32,7 +32,7 @@ describe("la clé", () => {
     assert.equal((await b.request("GET", "/orion/autre")).status, 404);
     assert.equal((await b.request("GET", "/mcp/autre")).status, 404);
     assert.equal((await b.request("GET", "/autre", undefined, null)).data.error.code, "missing_key");
-    assert.deepEqual(await b.request("GET", "/autre").then((r) => [r.status, r.data]), [404, { error: { code: "not_found", message: "Introuvable." } }]);
+    assert.deepEqual(await b.request("GET", "/autre").then((r) => [r.status, r.data]), [404, { error: { code: "not_found", message: "Not found." } }]);
   });
 });
 

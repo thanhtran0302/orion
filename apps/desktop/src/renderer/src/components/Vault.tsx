@@ -57,18 +57,18 @@ export function LoginForm({
           <input
             value={site}
             onChange={(e) => setSite(e.target.value)}
-            placeholder="impots.gouv.fr"
+            placeholder="irs.gov"
             inputMode="url"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
             className={inputClass}
           />
-          <span className="mt-1 block text-[12px] font-normal text-muted">L'adresse de la page où tu te connectes. Le plus sûr : copie-la depuis ton navigateur.</span>
+          <span className="mt-1 block text-[12px] font-normal text-muted">The address of the page where you sign in. Safest: copy it from your browser.</span>
         </label>
       )}
       <label className={labelClass}>
-        Identifiant
+        Username
         <input
           name="username"
           value={user}
@@ -81,7 +81,7 @@ export function LoginForm({
         />
       </label>
       <label className={labelClass}>
-        Mot de passe
+        Password
         <span className="relative block">
           <input
             name="password"
@@ -98,8 +98,8 @@ export function LoginForm({
             type="button"
             onClick={() => setShown((s) => !s)}
             className="absolute top-1/2 right-1.5 mt-[3px] -translate-y-1/2 rounded-full p-1.5 text-faint hover:bg-hover hover:text-text"
-            aria-label={shown ? "Masquer ce que tu tapes" : "Afficher ce que tu tapes"}
-            title={shown ? "Masquer" : "Afficher"}
+            aria-label={shown ? "Hide what you type" : "Show what you type"}
+            title={shown ? "Hide" : "Show"}
           >
             {shown ? <EyeOff size={15} /> : <Eye size={15} />}
           </button>
@@ -175,7 +175,7 @@ export function AddressForm({
           <input
             value={site}
             onChange={(e) => setSite(e.target.value)}
-            placeholder="fnac.com"
+            placeholder="amazon.com"
             inputMode="url"
             autoComplete="off"
             autoCapitalize="none"
@@ -183,33 +183,33 @@ export function AddressForm({
             spellCheck={false}
             className={inputClass}
           />
-          <span className="mt-1 block text-[12px] font-normal text-muted">Le site où tes agents la rempliront : une boutique, un formulaire. Ton coffre ne la remplit que sur ce site.</span>
+          <span className="mt-1 block text-[12px] font-normal text-muted">The site where your agents will fill it in: a shop, a form. Your vault only fills it in on this site.</span>
         </label>
       )}
       <label className={labelClass}>
-        Nom de l'adresse <span className="font-normal text-muted">(facultatif)</span>
-        <input value={fields.label} onChange={set("label")} placeholder="Maison" autoComplete="off" maxLength={80} className={inputClass} />
+        Address name <span className="font-normal text-muted">(optional)</span>
+        <input value={fields.label} onChange={set("label")} placeholder="Home" autoComplete="off" maxLength={80} className={inputClass} />
       </label>
       <label className={labelClass}>
-        Adresse
-        <input name="address-line1" value={fields.line1} onChange={set("line1")} placeholder="12 rue des Lilas" autoComplete="address-line1" maxLength={200} className={inputClass} />
+        Address
+        <input name="address-line1" value={fields.line1} onChange={set("line1")} placeholder="12 Lilac Street" autoComplete="address-line1" maxLength={200} className={inputClass} />
       </label>
       <label className={labelClass}>
-        Complément <span className="font-normal text-muted">(facultatif)</span>
-        <input name="address-line2" value={fields.line2} onChange={set("line2")} placeholder="Bâtiment B, 3e étage" autoComplete="address-line2" maxLength={200} className={inputClass} />
+        Address line 2 <span className="font-normal text-muted">(optional)</span>
+        <input name="address-line2" value={fields.line2} onChange={set("line2")} placeholder="Building B, 3rd floor" autoComplete="address-line2" maxLength={200} className={inputClass} />
       </label>
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3">
         <label className={labelClass}>
-          Code postal
+          Postal code
           <input name="postal-code" value={fields.postalCode} onChange={set("postalCode")} autoComplete="postal-code" maxLength={200} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Ville
+          City
           <input name="address-level2" value={fields.city} onChange={set("city")} autoComplete="address-level2" maxLength={200} className={inputClass} />
         </label>
       </div>
       <label className={labelClass}>
-        Pays
+        Country
         <input name="country-name" value={fields.country} onChange={set("country")} autoComplete="country-name" maxLength={200} className={inputClass} />
       </label>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -248,16 +248,16 @@ export function PasswordForm({ onSubmit, onCancel }: { onSubmit: (password: stri
   return (
     <form onSubmit={(e) => void save(e)} className="mt-3">
       <label className="block text-[13px] font-medium">
-        Nouveau mot de passe
+        New password
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" autoFocus className={inputClass} />
       </label>
       <div className="mt-3 flex items-center gap-3">
         <button type="submit" disabled={!password || busy} className="send-button flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50">
           {busy && <Loader2 size={14} className="animate-spin" />}
-          Remplacer
+          Replace
         </button>
         <button type="button" onClick={onCancel} className="text-[13px] font-medium text-muted hover:text-text">
-          Annuler
+          Cancel
         </button>
       </div>
       {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}

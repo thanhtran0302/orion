@@ -30,7 +30,7 @@ function DelegationCard({ delegation: d, agentName, onStop }: { delegation: Dele
   const [open, setOpen] = useState(active);
   const [asking, setAsking] = useState(false);
   const now = useNow(active);
-  const who = agentName ?? "L'agent";
+  const who = agentName ?? "The agent";
   // Les résultats viennent d'arriver : l'agent reprend la main dans un instant.
   const resuming = d.state === "done" && !d.followUp && now - (d.endedAt ?? 0) < 3 * 60_000;
   const stop = async () => {
@@ -53,7 +53,7 @@ function DelegationCard({ delegation: d, agentName, onStop }: { delegation: Dele
       </button>
 
       {open && (
-        <ol className="fade-in mt-2 space-y-1.5 border-t border-border pt-2" aria-label="Sous-tâches">
+        <ol className="fade-in mt-2 space-y-1.5 border-t border-border pt-2" aria-label="Subtasks">
           {d.tasks.map((t, i) => (
             <li key={i} className="flex items-start gap-2">
               <TaskStatus status={t.status} />
@@ -70,22 +70,22 @@ function DelegationCard({ delegation: d, agentName, onStop }: { delegation: Dele
         <div className="mt-1.5 flex items-center gap-2">
           <p className={`min-w-0 flex-1 text-[12px] text-faint ${resuming ? "animate-pulse" : ""}`}>
             {d.state === "running"
-              ? `${who} reprendra tout seul quand elles auront fini.`
+              ? `${who} will pick up on its own when they're done.`
               : d.state === "stopping"
-                ? `${who} les arrête…`
+                ? `${who} is stopping them…`
                 : resuming
-                  ? `${who} reprend avec les résultats…`
-                  : "Résultats repris dans la réponse qui suit."}
+                  ? `${who} is picking up with the results…`
+                  : "Results used in the reply that follows."}
           </p>
           {d.state === "running" && onStop && (
             <button
               onClick={() => void stop()}
               disabled={asking}
               className="touch-target flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium text-danger hover:bg-hover disabled:opacity-50"
-              title="L'agent arrête ses sous-tâches, en quelques secondes"
+              title="The agent stops its subtasks, in a few seconds"
             >
               {asking ? <Loader2 size={12} className="animate-spin" /> : <Square size={10} />}
-              Arrêter
+              Stop
             </button>
           )}
         </div>
@@ -98,15 +98,15 @@ function DelegationCard({ delegation: d, agentName, onStop }: { delegation: Dele
 export function TaskStatus({ status }: { status: DelegatedTask["status"] }) {
   if (status === "running") {
     return (
-      <span className="flex size-4 shrink-0 items-center justify-center" aria-label="En cours">
+      <span className="flex size-4 shrink-0 items-center justify-center" aria-label="Running">
         <span className="size-1.5 animate-pulse rounded-full bg-accent" />
       </span>
     );
   }
   const view = {
-    done: { icon: <Check size={10} strokeWidth={3} />, className: "bg-warm-soft text-warm", label: "Finie" },
-    error: { icon: <X size={10} strokeWidth={3} />, className: "bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-danger", label: "Sans succès" },
-    stopped: { icon: <Square size={7} />, className: "bg-hover text-faint", label: "Arrêtée" },
+    done: { icon: <Check size={10} strokeWidth={3} />, className: "bg-warm-soft text-warm", label: "Done" },
+    error: { icon: <X size={10} strokeWidth={3} />, className: "bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-danger", label: "Failed" },
+    stopped: { icon: <Square size={7} />, className: "bg-hover text-faint", label: "Stopped" },
   }[status];
   return (
     <span className={`mt-px flex size-4 shrink-0 items-center justify-center rounded-full ${view.className}`} aria-label={view.label}>

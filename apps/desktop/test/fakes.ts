@@ -150,7 +150,7 @@ export async function startFakeAccount(users: FakeUser[], port = 0): Promise<Fak
       const jwk = publicKey.export({ format: "jwk" });
       return { status: 200, body: { keys: [{ ...jwk, kid: KID, alg: "ES256", use: "sig" }] }, headers: { "Cache-Control": "max-age=3600" } };
     }
-    return fail(404, "not_found", "Introuvable.");
+    return fail(404, "not_found", "Not found.");
   };
 
   const server = createServer((req, res) => void handle(req).then((reply) => send(res, reply)));
@@ -1247,7 +1247,7 @@ export async function startFakeSync(account: FakeSync["account"], port = 0): Pro
       return null;
     }
     if (req.method === "GET" && /^(\/p\/[^/]+)?\/v1\/toolsets$/.test(path)) return { status: 200, body: { data: [{ name: "web", enabled: true }] } };
-    return fail(404, "not_found", "Introuvable.");
+    return fail(404, "not_found", "Not found.");
   };
 
   const server = createServer((req, res) => void handle(req, res).then((reply) => reply && send(res, reply)));

@@ -60,7 +60,7 @@ async function persist(): Promise<void> {
         onDisk.delete(name);
       }
     } catch (e) {
-      console.error(`Écriture de ${name} :`, (e as Error).message);
+      console.error(`Writing ${name}:`, (e as Error).message);
     }
   }
 }

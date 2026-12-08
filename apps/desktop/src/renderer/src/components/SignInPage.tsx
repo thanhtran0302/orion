@@ -138,23 +138,23 @@ export function SignInPage({ settings, onSignedIn }: Props) {
           )}
           {!online && (
             <p className="mt-6 flex items-center gap-2 rounded-xl bg-field px-3.5 py-2.5 text-[13px] text-muted">
-              <WifiOff size={15} className="shrink-0" /> Tu n'es pas connecté à Internet.
+              <WifiOff size={15} className="shrink-0" /> You're not connected to the Internet.
             </p>
           )}
 
           {step.step === "email" && (
             <form onSubmit={submitEmail} noValidate>
-              <h1 className="display mt-6 text-[24px] font-semibold">Connecte-toi à Orion</h1>
-              <p className="mt-2 text-[14px] leading-relaxed text-muted">Entre ton e-mail : on t'envoie un code. Première fois&nbsp;? Ton compte se crée tout seul.</p>
+              <h1 className="display mt-6 text-[24px] font-semibold">Sign in to Orion</h1>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted">Enter your email: we'll send you a code. First time? Your account is created automatically.</p>
               <label htmlFor="signin-email" className="sr-only">
-                Ton e-mail
+                Your email
               </label>
               <input
                 id="signin-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="ton.email@exemple.fr"
+                placeholder="you@example.com"
                 autoComplete="email"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -168,29 +168,29 @@ export function SignInPage({ settings, onSignedIn }: Props) {
                 className="send-button mt-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] font-medium disabled:opacity-40"
               >
                 {busy && <Loader2 size={16} className="animate-spin" />}
-                {wait > 0 ? `Réessaie dans ${clock(wait)}` : "Recevoir un code"}
+                {wait > 0 ? `Try again in ${clock(wait)}` : "Get a code"}
               </button>
               <button type="button" onClick={() => chooseServer(true)} className="mx-auto mt-5 flex items-center gap-1.5 text-[13px] text-muted hover:text-text">
-                <Server size={14} /> Utiliser ton propre serveur
+                <Server size={14} /> Use your own server
               </button>
             </form>
           )}
 
           {step.step === "server" && (
             <form onSubmit={(e) => void connectServer(e)} noValidate>
-              <h1 className="display mt-6 text-[24px] font-semibold">Ton propre serveur</h1>
+              <h1 className="display mt-6 text-[24px] font-semibold">Your own server</h1>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                L'adresse d'Orion Sync sur ton serveur, et la clé de l'API Hermes (API_SERVER_KEY). Elle sert une fois : ton serveur donne à cet appareil sa propre clé.
+                The address of Orion Sync on your server, and the Hermes API key (API_SERVER_KEY). It's used once: your server gives this device its own key.
               </p>
               <label htmlFor="signin-server" className="mt-6 block text-[13px] font-medium">
-                Adresse du serveur
+                Server address
               </label>
               <input
                 id="signin-server"
                 type="url"
                 value={serverUrl}
                 onChange={(e) => setServerUrl(e.target.value)}
-                placeholder="https://orion.exemple.fr"
+                placeholder="https://orion.example.com"
                 autoComplete="url"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -199,7 +199,7 @@ export function SignInPage({ settings, onSignedIn }: Props) {
                 className={fieldClass("mt-1.5 py-3 text-[16px]")}
               />
               <label htmlFor="signin-key" className="mt-4 block text-[13px] font-medium">
-                Clé de l'API Hermes
+                Hermes API key
               </label>
               <input
                 id="signin-key"
@@ -218,11 +218,11 @@ export function SignInPage({ settings, onSignedIn }: Props) {
                 className="send-button mt-4 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] font-medium disabled:opacity-40"
               >
                 {busy && <Loader2 size={16} className="animate-spin" />}
-                Se connecter
+                Sign in
               </button>
               {ORIONSPACE_ACCOUNTS && (
                 <button type="button" onClick={() => chooseServer(false)} disabled={busy} className="mx-auto mt-5 block text-[13px] text-muted hover:text-text disabled:opacity-40">
-                  Se connecter avec un compte Orion
+                  Sign in with an Orion account
                 </button>
               )}
             </form>
@@ -230,9 +230,9 @@ export function SignInPage({ settings, onSignedIn }: Props) {
 
           {step.step === "code" && (
             <>
-              <h1 className="display mt-6 text-[24px] font-semibold">Entre le code</h1>
+              <h1 className="display mt-6 text-[24px] font-semibold">Enter the code</h1>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                On l'a envoyé à <span className="font-medium text-text">{email.trim()}</span>. Il vaut 10 minutes.
+                We sent it to <span className="font-medium text-text">{email.trim()}</span>. It's valid for 10 minutes.
               </p>
               <CodeField value={code} disabled={busy} inputRef={codeRef} onChange={typeCode} />
               <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
@@ -241,10 +241,10 @@ export function SignInPage({ settings, onSignedIn }: Props) {
                   disabled={busy || wait > 0 || !online}
                   className="font-medium text-accent hover:underline disabled:text-faint disabled:no-underline"
                 >
-                  {wait > 0 ? `Renvoyer le code dans ${clock(wait)}` : "Renvoyer le code"}
+                  {wait > 0 ? `Resend the code in ${clock(wait)}` : "Resend the code"}
                 </button>
                 <button onClick={changeEmail} disabled={busy} className="text-muted hover:text-text disabled:opacity-40">
-                  Changer d'e-mail
+                  Change email
                 </button>
               </div>
             </>
@@ -260,11 +260,11 @@ export function SignInPage({ settings, onSignedIn }: Props) {
                 className="send-button mt-6 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[15px] font-medium disabled:opacity-40"
               >
                 {busy && <Loader2 size={16} className="animate-spin" />}
-                {wait > 0 ? `Réessaie dans ${clock(wait)}` : "Réessayer"}
+                {wait > 0 ? `Try again in ${clock(wait)}` : "Try again"}
               </button>
-              <p className="mt-2 text-center text-[12px] text-faint">Un nouveau code partira à {email.trim()}.</p>
+              <p className="mt-2 text-center text-[12px] text-faint">A new code will go to {email.trim()}.</p>
               <button onClick={changeEmail} disabled={busy} className="mx-auto mt-4 block text-[13px] text-muted hover:text-text">
-                Changer d'e-mail
+                Change email
               </button>
             </>
           )}
@@ -272,7 +272,7 @@ export function SignInPage({ settings, onSignedIn }: Props) {
           <div className="text-[13px]" aria-live="polite">
             {busy && step.step === "code" && (
               <span className="mt-4 flex items-center gap-2 text-muted">
-                <Loader2 size={14} className="animate-spin" /> Connexion…
+                <Loader2 size={14} className="animate-spin" /> Signing in…
               </span>
             )}
             {error && !busy && (
@@ -290,8 +290,8 @@ export function SignInPage({ settings, onSignedIn }: Props) {
 /** Ce que dit la page quand la connexion s'arrête après le code : le titre, puis ce que le client peut faire. */
 function stopped(failure: AccountFailure): Step {
   const title = failure.message.replace(/\.$/, "");
-  if (failure.code === "server_pending") return { step: "stopped", title, hint: "Tu pourras te connecter dès qu'il sera prêt." };
-  if (failure.code === "outdated") return { step: "stopped", title, hint: "Réessaie un peu plus tard." };
+  if (failure.code === "server_pending") return { step: "stopped", title, hint: "You'll be able to sign in as soon as it's ready." };
+  if (failure.code === "outdated") return { step: "stopped", title, hint: "Try again a little later." };
   return { step: "stopped", title };
 }
 
@@ -324,7 +324,7 @@ function CodeField({ value, disabled, inputRef, onChange }: { value: string; dis
         inputMode="numeric"
         autoComplete="one-time-code"
         pattern="[0-9]*"
-        aria-label="Code à 6 chiffres"
+        aria-label="6-digit code"
         className="selectable absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
       />
     </div>

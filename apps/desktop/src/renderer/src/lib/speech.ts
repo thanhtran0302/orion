@@ -195,7 +195,7 @@ function speakHere(parts: string[], wanted: AgentVoice | undefined, append: bool
   const reader = token;
   const added = parts.map((part) => {
     const utterance = new SpeechSynthesisUtterance(part);
-    utterance.lang = voice?.lang ?? "fr-FR";
+    utterance.lang = voice?.lang ?? "en-US";
     if (voice) utterance.voice = voice;
     utterance.rate = rate;
     utterance.onend = () => reader === token && utterance === queued.at(-1) && drained();

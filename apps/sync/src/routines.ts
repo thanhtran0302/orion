@@ -88,7 +88,9 @@ const DONE_KEPT_MS = 7 * 24 * 3600_000;
 const RUN_AGAIN_MS = 60_000;
 
 /** Ce que dit le début de la consigne d'un rappel simple, créé depuis l'app : l'agent transmet le message, tel quel. */
-export const REMINDER = "Rappel à transmettre à l'utilisateur, tel quel, sans rien faire d'autre ni rien ajouter :";
+export const REMINDER = "Reminder to pass on to the user, as is, without doing anything else or adding anything:";
+/** La même consigne, écrite en français par les versions d'avant : un rappel déjà créé reste un rappel. */
+const LEGACY_REMINDER = "Rappel à transmettre à l'utilisateur, tel quel, sans rien faire d'autre ni rien ajouter :";
 
 export type Schedule = { kind: "cron"; expr: string } | { kind: "interval"; minutes: number } | { kind: "once"; at: string };
 
@@ -139,7 +141,7 @@ export function startRoutines(next: Deps): void {
   const tick = () => {
     void restartIdle()
       .then(() => mirror())
-      .catch((e: unknown) => console.error("Routines :", e))
+      .catch((e: unknown) => console.error("Routines:", e))
       .finally(() => setTimeout(tick, POLL_MS).unref());
   };
   setTimeout(tick, Math.min(POLL_MS, 3000)).unref();
@@ -148,7 +150,7 @@ export function startRoutines(next: Deps): void {
     .then(async (zone) => {
       if (zone) await setZone(zone);
     })
-    .catch((e: unknown) => console.error("Fuseau des routines :", e));
+    .catch((e: unknown) => console.error("Routines time zone:", e));
 }
 
 // ---------------------------------------------------------------- Clés et formes
@@ -159,7 +161,7 @@ export function routineKey(profile: string, jobId: string): string {
 
 export function parseKey(key: string): { profile: string; jobId: string } {
   const at = key.indexOf(":");
-  if (at < 1 || !/^[A-Za-z0-9_-]{1,100}$/.test(key.slice(at + 1))) throw new HttpError(404, "Cette routine n'existe plus.");
+  if (at < 1 || !/^[A-Za-z0-9_-]{1,100}$/.test(key.slice(at + 1))) throw new HttpError(404, "This routine no longer exists.");
   const profile = key.slice(0, at);
   return { profile: profile === "default" ? "" : profile, jobId: key.slice(at + 1) };
 }
@@ -187,7 +189,8 @@ export function routineOf(job: Job, zone: string | null, link: Where | undefined
   const technical = Boolean(job.script || job.no_agent);
   const prompt = job.prompt ?? "";
   // Un agent qui crée un rappel écrit ce début lui-même (persona.ts de l'app) : ses apostrophes peuvent être typographiques.
-  const reminder = !technical && prompt.replace(/’/g, "'").startsWith(REMINDER) ? prompt.slice(REMINDER.length).trim() : undefined;
+  const head = [REMINDER, LEGACY_REMINDER].find((h) => prompt.replace(/’/g, "'").startsWith(h));
+  const reminder = !technical && head ? prompt.slice(head.length).trim() : undefined;
   const completed = job.state === "completed" || (Boolean(job.repeat?.times) && (job.repeat?.completed ?? 0) >= (job.repeat?.times ?? 0) && !job.next_run_at);
   const lastRunAt = ms(job.last_run_at);
   // Le dernier résultat que le service a écrit, s'il parle bien du dernier passage ; sinon ce qu'en dit Hermes.
@@ -369,10 +372,10 @@ export function occurrences(schedule: Schedule | null, zone: string | null, from
 
 /** « Point du lundi n'a pas eu lieu lundi 27 et mardi 28 oct. (ton agent était à l'arrêt). » */
 export function missedText(name: string, times: number[], zone: string | null): string {
-  const day = (t: number) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "short", timeZone: zone ?? undefined }).format(t);
+  const day = (t: number) => new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", month: "short", timeZone: zone ?? undefined }).format(t);
   const days = [...new Set(times.map(day))];
-  const when = days.length === 1 ? days[0] : days.length <= 3 ? `${days.slice(0, -1).join(", ")} et ${days.at(-1)}` : `${times.length} fois depuis ${days[0]}`;
-  return `« ${name} » n'a pas eu lieu ${when} (ton agent était à l'arrêt).`;
+  const when = days.length === 1 ? days[0] : days.length <= 3 ? `${days.slice(0, -1).join(", ")} and ${days.at(-1)}` : `${times.length} times since ${days[0]}`;
+  return `“${name}” didn't run ${when} (your agent was stopped).`;
 }
 
 // ---------------------------------------------------------------- Le fuseau
@@ -382,7 +385,7 @@ export function zoneOf(profile: unknown): string | null {
   const zone = (profile as { timeZone?: unknown } | null | undefined)?.timeZone;
   if (typeof zone !== "string" || !zone) return null;
   try {
-    new Intl.DateTimeFormat("fr-FR", { timeZone: zone });
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
     return zone;
   } catch {
     return null;
@@ -432,9 +435,9 @@ function restartIdle(): Promise<void> {
         if (await gatewayBusy(profile)) continue;
         await restartGateway(profile);
         restarts.delete(profile);
-        console.log(`Fuseau : le gateway ${name} redémarre pour lire le nouveau fuseau.`);
+        console.log(`Time zone: gateway ${name} is restarting to read the new time zone.`);
       } catch (e) {
-        console.error(`Fuseau : le gateway ${name} n'a pas redémarré (nouvel essai dans une minute).`, e);
+        console.error(`Time zone: gateway ${name} didn't restart (trying again in a minute).`, e);
       }
     }
   })().finally(() => (restarting = null));
@@ -471,20 +474,20 @@ export type RoutineInput = {
  */
 export function scheduleText(schedule: Schedule, zone: string | null = null): string {
   if (schedule.kind === "interval") {
-    if (!Number.isInteger(schedule.minutes) || schedule.minutes < 5 || schedule.minutes > 7 * 24 * 60) throw new HttpError(400, "Un intervalle de 5 minutes à 7 jours.");
+    if (!Number.isInteger(schedule.minutes) || schedule.minutes < 5 || schedule.minutes > 7 * 24 * 60) throw new HttpError(400, "An interval from 5 minutes to 7 days.");
     return `every ${schedule.minutes}m`;
   }
   if (schedule.kind === "once") {
     const at = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?([+-]\d\d:\d\d|Z)?$/.exec(schedule.at);
-    if (!at) throw new HttpError(400, "Une date et une heure.");
+    if (!at) throw new HttpError(400, "A date and a time.");
     return at[2] || !zone ? schedule.at : `${schedule.at}${offsetAt(schedule.at, zone)}`;
   }
   const fields = schedule.expr.trim().split(/\s+/);
-  if (fields.length !== 5) throw new HttpError(400, "Cet horaire n'est pas valable.");
+  if (fields.length !== 5) throw new HttpError(400, "This schedule isn't valid.");
   try {
     new Cron(schedule.expr, { paused: true });
   } catch {
-    throw new HttpError(400, "Cet horaire n'est pas valable.");
+    throw new HttpError(400, "This schedule isn't valid.");
   }
   return fields.join(" ");
 }
@@ -506,12 +509,12 @@ export function offsetAt(at: string, zone: string): string {
 function promptOf(input: RoutineInput): string | undefined {
   if (typeof input.reminder === "string") {
     const text = input.reminder.trim();
-    if (!text || text.length > 2000) throw new HttpError(400, "Écris le message du rappel (2 000 caractères au plus).");
+    if (!text || text.length > 2000) throw new HttpError(400, "Write the reminder's message (2,000 characters at most).");
     return `${REMINDER}\n\n${text}`;
   }
   if (typeof input.prompt === "string") {
     const text = input.prompt.trim();
-    if (!text || text.length > 4000) throw new HttpError(400, "Écris ce que l'agent doit faire (4 000 caractères au plus).");
+    if (!text || text.length > 4000) throw new HttpError(400, "Write what the agent should do (4,000 characters at most).");
     return text;
   }
   return undefined;
@@ -520,7 +523,7 @@ function promptOf(input: RoutineInput): string | undefined {
 async function jobOf(profile: string, jobId: string): Promise<Job> {
   try {
     const job = await cronJob(profile, jobId);
-    if (!job?.id) throw new HttpError(404, "Cette routine n'existe plus.");
+    if (!job?.id) throw new HttpError(404, "This routine no longer exists.");
     return job;
   } catch (e) {
     throw failure(e);
@@ -531,13 +534,13 @@ async function jobOf(profile: string, jobId: string): Promise<Job> {
 function failure(e: unknown): Error {
   if (e instanceof HttpError) return e;
   if (e instanceof DashboardError) {
-    console.error("Routines :", e.message, e.detail);
-    if (e.status === 404) return new HttpError(404, "Cette routine n'existe plus.");
-    if (e.status === 400 || e.status === 422) return new HttpError(400, "Ton agent n'a pas accepté ce changement. Vérifie l'horaire.");
-    return new HttpError(503, "Les routines sont momentanément indisponibles.");
+    console.error("Routines:", e.message, e.detail);
+    if (e.status === 404) return new HttpError(404, "This routine no longer exists.");
+    if (e.status === 400 || e.status === 422) return new HttpError(400, "Your agent didn't accept this change. Check the schedule.");
+    return new HttpError(503, "Routines are temporarily unavailable.");
   }
-  console.error("Routines :", e);
-  return new HttpError(503, "Les routines sont momentanément indisponibles.");
+  console.error("Routines:", e);
+  return new HttpError(503, "Routines are temporarily unavailable.");
 }
 
 /** Une action sur les tâches de Hermes, avec ses erreurs en mots simples. */
@@ -553,31 +556,31 @@ async function call<T>(task: () => Promise<T>): Promise<T> {
 async function fresh(key: string): Promise<(Routine & { key: string }) | null> {
   // Le miroir qui tournait déjà a pu lire la liste avant ce changement : on en relance un après lui.
   if (running) await running.catch(() => {});
-  await mirror().catch((e: unknown) => console.error("Routines :", e));
+  await mirror().catch((e: unknown) => console.error("Routines:", e));
   const data = known.get(key)?.data;
   return data ? { ...data, key } : null;
 }
 
 export async function createRoutine(input: RoutineInput): Promise<(Routine & { key: string }) | null> {
   if (input.trigger) {
-    if (!triggersAvailable()) throw new HttpError(404, "Ton serveur ne sait pas encore lancer une routine quand quelque chose arrive.");
+    if (!triggersAvailable()) throw new HttpError(404, "Your server can't start a routine when something arrives yet.");
     return (await createTrigger({ ...input, prompt: promptOf(input) })) as unknown as Routine & { key: string };
   }
-  if (!routinesAvailable()) throw new HttpError(404, "Les routines ne sont pas installées sur ce serveur.");
+  if (!routinesAvailable()) throw new HttpError(404, "Routines aren't installed on this server.");
   const name = (input.name ?? "").trim();
-  if (!name || name.length > 80) throw new HttpError(400, "Donne un nom à la routine (80 caractères au plus).");
+  if (!name || name.length > 80) throw new HttpError(400, "Give the routine a name (80 characters at most).");
   const prompt = promptOf(input);
-  if (!prompt) throw new HttpError(400, "Écris ce que l'agent doit faire.");
-  if (!input.schedule) throw new HttpError(400, "Choisis quand.");
-  if (!input.conversationId) throw new HttpError(400, "Choisis la conversation où le résultat arrive.");
+  if (!prompt) throw new HttpError(400, "Write what the agent should do.");
+  if (!input.schedule) throw new HttpError(400, "Choose when.");
+  if (!input.conversationId) throw new HttpError(400, "Choose the conversation where the result arrives.");
   const conversation = (await record("conversation", input.conversationId))?.data as Record<string, unknown> | null | undefined;
-  if (!conversation) throw new HttpError(404, "Cette conversation n'existe plus.");
+  if (!conversation) throw new HttpError(404, "This conversation no longer exists.");
   const agent = input.agentId ? ((await record("agent", input.agentId))?.data as { name?: string; engine?: { profile?: string } } | null | undefined) : undefined;
-  if (input.agentId && !agent) throw new HttpError(404, "Cet agent n'existe plus.");
+  if (input.agentId && !agent) throw new HttpError(404, "This agent no longer exists.");
   const profile = agent?.engine?.profile ?? "";
   const schedule = scheduleText(input.schedule, await userZone());
   const job = await call(() => createCronJob(profile, { name, prompt, schedule }));
-  if (!job?.id) throw new HttpError(503, "Les routines sont momentanément indisponibles.");
+  if (!job?.id) throw new HttpError(503, "Routines are temporarily unavailable.");
   await linkCron({
     profile,
     jobId: job.id,
@@ -603,12 +606,12 @@ export async function updateRoutine(key: string, input: RoutineInput): Promise<(
   const updates: Record<string, unknown> = {};
   if (input.name !== undefined) {
     const name = input.name.trim();
-    if (!name || name.length > 80) throw new HttpError(400, "Donne un nom à la routine (80 caractères au plus).");
+    if (!name || name.length > 80) throw new HttpError(400, "Give the routine a name (80 characters at most).");
     updates.name = name;
   }
   const prompt = promptOf(input);
   if (prompt !== undefined) {
-    if (technical) throw new HttpError(400, "Cette routine ne se modifie pas d'ici : demande à ton agent.");
+    if (technical) throw new HttpError(400, "This routine can't be edited from here: ask your agent.");
     updates.prompt = prompt;
   }
   if (input.schedule) updates.schedule = scheduleText(input.schedule, await userZone());
@@ -623,7 +626,7 @@ export async function updateRoutine(key: string, input: RoutineInput): Promise<(
  */
 async function switchKind(key: string, input: RoutineInput): Promise<(Routine & { key: string }) | null> {
   const before = knownRoutine(key);
-  if (!before) throw new HttpError(404, "Cette routine n'existe plus.");
+  if (!before) throw new HttpError(404, "This routine no longer exists.");
   const prompt = promptOf(input) ?? (before.reminder !== undefined ? `${REMINDER}\n\n${before.reminder}` : before.prompt);
   const merged: RoutineInput = {
     name: input.name ?? before.name,
@@ -641,7 +644,7 @@ async function switchKind(key: string, input: RoutineInput): Promise<(Routine & 
 /** Le résultat arrivera dans une autre conversation. */
 async function relink(profile: string, jobId: string, job: Job, conversationId: string, agentId: string | null | undefined): Promise<void> {
   const conversation = (await record("conversation", conversationId))?.data;
-  if (!conversation) throw new HttpError(404, "Cette conversation n'existe plus.");
+  if (!conversation) throw new HttpError(404, "This conversation no longer exists.");
   const agent = agentId ? ((await record("agent", agentId))?.data as { name?: string } | null | undefined) : undefined;
   await unlinkCron(profile, jobId);
   await linkCron({ profile, jobId, conversationId, agentId: agentId ?? null, agentName: agent?.name ?? null, name: job.name ?? "Routine", linkedAt: Date.now(), lastRunAt: job.last_run_at ?? null });
@@ -669,7 +672,7 @@ export async function runRoutine(key: string): Promise<void> {
   if (isTriggerKey(key)) return tryTrigger(key);
   const { profile, jobId } = parseKey(key);
   const state = (await routineStates()).get(key);
-  if (state?.manualRunAt && Date.now() - state.manualRunAt < RUN_AGAIN_MS) throw new HttpError(409, "Elle vient d'être lancée : le résultat arrive dans la conversation.");
+  if (state?.manualRunAt && Date.now() - state.manualRunAt < RUN_AGAIN_MS) throw new HttpError(409, "It was just started: the result is coming in the conversation.");
   await saveRoutineState(key, { manualRunAt: Date.now() });
   await call(() => triggerCronJob(profile, jobId));
 }
@@ -699,17 +702,17 @@ export async function routineRuns(key: string): Promise<{ id: string; at: number
  */
 export async function undoRoutine(key: string, messageId: string): Promise<void> {
   const change = await routineChange(messageId, key);
-  if (!change || change.action === "deleted") throw new HttpError(409, "Ce changement ne peut plus être annulé d'ici.");
+  if (!change || change.action === "deleted") throw new HttpError(409, "This change can no longer be undone from here.");
   if (isTriggerKey(key)) {
-    if (change.action !== "created") throw new HttpError(409, "Ce changement ne peut plus être annulé d'ici.");
+    if (change.action !== "created") throw new HttpError(409, "This change can no longer be undone from here.");
     return undoTrigger(key, change.revision);
   }
   const { profile, jobId } = parseKey(key);
   const job = await jobOf(profile, jobId);
-  if (revisionOf(job) !== change.revision) throw new HttpError(409, "Elle a changé depuis : je ne peux plus l'annuler d'ici.", "changed_since");
+  if (revisionOf(job) !== change.revision) throw new HttpError(409, "It has changed since: I can no longer undo it from here.", "changed_since");
   if (change.action === "created") return deleteRoutine(key);
   const before = change.before as { name?: string; prompt?: string; schedule?: Schedule | null; enabled?: boolean } | null;
-  if (!before) throw new HttpError(409, "Ce changement ne peut plus être annulé d'ici.");
+  if (!before) throw new HttpError(409, "This change can no longer be undone from here.");
   const updates: Record<string, unknown> = {};
   if (before.name !== undefined) updates.name = before.name;
   if (before.prompt !== undefined) updates.prompt = before.prompt;
@@ -757,7 +760,7 @@ export async function noteAgentChanges(
     return force(SERVICE_DEVICE, [{ kind: "message", id: messageId, parent: conversationId, data: m, at: Date.now() }]);
   });
   if (rev !== null) deps.broadcast(rev);
-  await mirror().catch((e: unknown) => console.error("Routines :", e));
+  await mirror().catch((e: unknown) => console.error("Routines:", e));
 }
 
 /** Le dernier passage d'une routine : ce que le service en a écrit (crons.ts), pour la page et la carte. */

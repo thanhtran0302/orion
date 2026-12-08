@@ -48,7 +48,7 @@ jobs:
           TEST_DATABASE_URL: postgres://orion:orion@127.0.0.1:5432/orion
 
   apps:
-    name: Orion Desktop et Orion iOS
+    name: Orion Desktop and Orion iOS
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -63,14 +63,14 @@ jobs:
             apps/desktop/pnpm-lock.yaml
             apps/mobile/pnpm-lock.yaml
 
-      - name: "L'app Mac : dépendances, types, tests"
+      - name: "Mac app: dependencies, types, tests"
         working-directory: apps/desktop
         run: |
           pnpm install --frozen-lockfile
           pnpm typecheck
           pnpm test
 
-      - name: "L'app iOS : dépendances, types"
+      - name: "iOS app: dependencies, types"
         working-directory: apps/mobile
         run: |
           pnpm install --frozen-lockfile

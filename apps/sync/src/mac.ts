@@ -51,7 +51,7 @@ export function macAvailable(): boolean {
 export function openChannel(req: IncomingMessage, res: ServerResponse, device: string, name: string): void {
   channel?.res.end();
   res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
-  res.write(": prêt\n\n");
+  res.write(": ready\n\n");
   const mine: Channel = { res, device, name };
   channel = mine;
   // Cloudflare coupe un flux silencieux au bout de 100 s.
@@ -64,7 +64,7 @@ export function openChannel(req: IncomingMessage, res: ServerResponse, device: s
     for (const [id, p] of pending) {
       if (p.device !== device) continue;
       pending.delete(id);
-      p.resolve({ status: "error", error: "Le Mac s'est déconnecté avant de répondre (Orion fermé, ou le Mac en veille)." });
+      p.resolve({ status: "error", error: "The Mac disconnected before answering (Orion closed, or the Mac asleep)." });
     }
   });
 }
@@ -87,13 +87,13 @@ function askMac(command: string, cwd: string | undefined, reason: string | undef
   if (!target) {
     return Promise.resolve({
       status: "error",
-      error: "Le Mac n'est pas joignable : Orion n'y est pas ouvert, ou « Les agents peuvent utiliser ce Mac » est coupé dans ses Réglages.",
+      error: "The Mac can't be reached: Orion isn't open on it, or “Agents can use this Mac” is off in its Settings.",
     });
   }
   const id = randomUUID();
   return new Promise<MacResult>((resolve) => {
     const timer = setTimeout(() => {
-      if (pending.delete(id)) resolve({ status: "error", error: "Le Mac n'a pas répondu à temps." });
+      if (pending.delete(id)) resolve({ status: "error", error: "The Mac didn't answer in time." });
     }, WAIT_MS);
     pending.set(id, {
       device: target.device,
@@ -110,21 +110,21 @@ function askMac(command: string, cwd: string | undefined, reason: string | undef
 
 const TOOL = {
   name: "mac_terminal",
-  title: "Terminal du Mac de l'utilisateur",
+  title: "User's Mac terminal",
   description:
-    "Le Mac de l'utilisateur : lance une commande shell (zsh) sur SON ordinateur personnel, avec ses droits, dans son dossier personnel par défaut. " +
-    "Ton propre terminal est l'ordinateur du serveur, où ses fichiers ne sont pas : dès qu'il parle de son Mac, de ses fichiers ou de ses dossiers " +
-    "(Téléchargements, Bureau, Documents, ~/…), de ses apps ou de ses outils, utilise CET outil, jamais ton terminal. " +
-    "Les commandes qui ne font que lire (ls, cat, grep, find…) passent tout de suite ; celles qui modifient quelque chose attendent son feu vert sur le Mac, " +
-    "jusqu'à 5 minutes, et peuvent être refusées : dis-lui alors que tu attends son feu vert dans Orion sur son Mac. " +
-    "Pas de saisie interactive (pas de sudo, d'éditeur, de mot de passe) ; 2 minutes au plus par commande ; une sortie très longue est coupée. " +
-    "Renvoie le code de sortie, la sortie et les erreurs.",
+    "The user's Mac: runs a shell command (zsh) on THEIR personal computer, with their rights, in their home folder by default. " +
+    "Your own terminal is the server's computer, where their files aren't: as soon as they talk about their Mac, their files or their folders " +
+    "(Downloads, Desktop, Documents, ~/…), their apps or their tools, use THIS tool, never your terminal. " +
+    "Commands that only read (ls, cat, grep, find…) go through right away; those that change something wait for their go-ahead on the Mac, " +
+    "up to 5 minutes, and can be declined: then tell them you're waiting for their go-ahead in Orion on their Mac. " +
+    "No interactive input (no sudo, editor, password); 2 minutes at most per command; a very long output is cut. " +
+    "Returns the exit code, the output and the errors.",
   inputSchema: {
     type: "object",
     properties: {
-      command: { type: "string", description: "La commande, telle qu'on la taperait dans le Terminal (zsh)." },
-      cwd: { type: "string", description: "Le dossier où la lancer (chemin absolu, ou ~/…). Par défaut, le dossier personnel." },
-      reason: { type: "string", description: "En une phrase, pour l'utilisateur : pourquoi tu lances cette commande." },
+      command: { type: "string", description: "The command, as you'd type it in Terminal (zsh)." },
+      cwd: { type: "string", description: "The folder to run it in (absolute path, or ~/…). By default, the home folder." },
+      reason: { type: "string", description: "In one sentence, for the user: why you're running this command." },
     },
     required: ["command"],
     additionalProperties: false,
@@ -159,7 +159,7 @@ export async function handleMcp(req: IncomingMessage, res: ServerResponse, read:
 }
 
 async function answer(r: RpcRequest, closed: AbortSignal): Promise<RpcReply | null> {
-  if (!r || typeof r !== "object" || typeof r.method !== "string") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Requête invalide." } };
+  if (!r || typeof r !== "object" || typeof r.method !== "string") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid request." } };
   const id = r.id ?? null;
   if (r.id === undefined) return null; // notification (initialized, cancelled…)
   const ok = (result: unknown): RpcReply => ({ jsonrpc: "2.0", id, result });
@@ -168,7 +168,7 @@ async function answer(r: RpcRequest, closed: AbortSignal): Promise<RpcReply | nu
       return ok({
         protocolVersion: typeof r.params?.protocolVersion === "string" ? r.params.protocolVersion : "2025-06-18",
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "orion-mac", title: "Orion : le Mac et l'iPhone de l'utilisateur", version: "1.1.0" },
+        serverInfo: { name: "orion-mac", title: "Orion: the user's Mac and iPhone", version: "1.1.0" },
       });
     case "ping":
       return ok({});
@@ -185,33 +185,33 @@ async function answer(r: RpcRequest, closed: AbortSignal): Promise<RpcReply | nu
         return ok(await callAgentMailTool(name as string, args && typeof args === "object" ? (args as Record<string, unknown>) : {}, closed));
       }
       const args = (r.params?.arguments ?? {}) as { command?: unknown; cwd?: unknown; reason?: unknown };
-      if (name !== TOOL.name) return { jsonrpc: "2.0", id, error: { code: -32602, message: `Outil inconnu : ${String(name)}` } };
+      if (name !== TOOL.name) return { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${String(name)}` } };
       if (typeof args.command !== "string" || !args.command.trim() || args.command.length > MAX_COMMAND) {
-        return ok(text("Il faut une commande (le paramètre « command »).", true));
+        return ok(text("It needs a command (the “command” parameter).", true));
       }
       const cwd = typeof args.cwd === "string" && args.cwd.trim() ? args.cwd.trim() : undefined;
       const reason = typeof args.reason === "string" && args.reason.trim() ? args.reason.trim().slice(0, 300) : undefined;
       return ok(describe(await askMac(args.command, cwd, reason)));
     }
     default:
-      return { jsonrpc: "2.0", id, error: { code: -32601, message: `Méthode inconnue : ${r.method}` } };
+      return { jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown method: ${r.method}` } };
   }
 }
 
 function describe(result: MacResult): { content: { type: "text"; text: string }[]; isError?: boolean } {
   switch (result.status) {
     case "denied":
-      return text("L'utilisateur a refusé cette commande sur son Mac. Ne la relance pas telle quelle : demande-lui ce qu'il préfère.", true);
+      return text("The user declined this command on their Mac. Don't run it again as is: ask them what they prefer.", true);
     case "timeout":
-      return text("Pas de feu vert de l'utilisateur sur son Mac en 5 minutes : la commande n'a pas été lancée.", true);
+      return text("No go-ahead from the user on their Mac within 5 minutes: the command wasn't run.", true);
     case "error":
-      return text(result.error ?? "La commande n'a pas pu être lancée sur le Mac.", true);
+      return text(result.error ?? "The command couldn't be run on the Mac.", true);
     case "done": {
-      const parts = [`Code de sortie : ${result.exitCode ?? "aucun (arrêtée)"}`];
-      if (result.stdout) parts.push(`Sortie :\n${result.stdout}`);
-      if (result.stderr) parts.push(`Erreurs :\n${result.stderr}`);
-      if (!result.stdout && !result.stderr) parts.push("(aucune sortie)");
-      if (result.truncated) parts.push("(sortie coupée : trop longue)");
+      const parts = [`Exit code: ${result.exitCode ?? "none (stopped)"}`];
+      if (result.stdout) parts.push(`Output:\n${result.stdout}`);
+      if (result.stderr) parts.push(`Errors:\n${result.stderr}`);
+      if (!result.stdout && !result.stderr) parts.push("(no output)");
+      if (result.truncated) parts.push("(output cut: too long)");
       return text(parts.join("\n\n"));
     }
   }

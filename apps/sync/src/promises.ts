@@ -29,8 +29,8 @@ const RUN_WAIT_MS = 4 * 60_000;
 const KEEP_MS = 10 * 86_400_000;
 
 const INSTRUCTIONS =
-  "Tu relis des réponses d'agents pour repérer les promesses qu'ils ont faites sans les noter. Tu n'utilises aucun outil et tu ne réponds jamais " +
-  "à l'utilisateur : tu renvoies seulement l'objet JSON demandé, sur une ligne, sans texte autour.";
+  "You reread agents' replies to spot the promises they made without noting them. You don't use any tool and you never reply " +
+  "to the user: you only return the requested JSON object, on one line, with no text around it.";
 
 type Reply = { ref: string; conversationId: string; messageId: string; agentId?: string; agentName: string; asked: string; reply: string; at: number };
 
@@ -66,28 +66,28 @@ export async function recentReplies(now: number, known: Set<string>): Promise<Re
     .map((r, i) => ({ ...r, ref: `r${i + 1}` }));
 }
 
-const dayOf = (at: number, zone: string) => new Intl.DateTimeFormat("fr-FR", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(at);
+const dayOf = (at: number, zone: string) => new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(at);
 const isoDay = (at: number, zone: string) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 
 export function promisesPrompt(replies: Reply[], open: string[], declined: string[], zone: string, now: number): string {
   return [
-    `Nous sommes le ${dayOf(now, zone)} (${isoDay(now, zone)}). Voici des réponses récentes des agents de l'utilisateur. Pour chacune : [repère] l'agent et le jour, ce que l'utilisateur venait d'écrire, puis la réponse.`,
+    `Today is ${dayOf(now, zone)} (${isoDay(now, zone)}). Here are recent replies from the user's agents. For each one: [marker] the agent and the day, what the user had just written, then the reply.`,
     "",
-    ...replies.flatMap((r) => [`[${r.ref}] ${r.agentName}, ${dayOf(r.at, zone)}`, `Utilisateur : ${r.asked || "(rien)"}`, `Réponse : ${r.reply}`, ""]),
-    open.length ? `Déjà suivi (ne le propose pas) : ${open.join(" ; ")}.` : "",
-    declined.length ? `L'utilisateur a déjà refusé de suivre (ne le propose plus) : ${declined.join(" ; ")}.` : "",
+    ...replies.flatMap((r) => [`[${r.ref}] ${r.agentName}, ${dayOf(r.at, zone)}`, `User: ${r.asked || "(nothing)"}`, `Reply: ${r.reply}`, ""]),
+    open.length ? `Already followed (don't suggest it): ${open.join("; ")}.` : "",
+    declined.length ? `The user already declined to follow (don't suggest it anymore): ${declined.join("; ")}.` : "",
     "",
-    "Trouve les réponses où l'agent promet de revenir plus tard sur quelque chose, sans que ce soit déjà fait : « je te relance lundi », « je reviens vers toi dès qu'ils répondent », « je reprends ça à ton retour », « on en reparle jeudi ».",
-    "Pas une question à l'utilisateur, pas une chose faite dans la même réponse, pas une tâche qui revient chaque jour ou chaque semaine (c'est une routine), pas une simple formule de politesse (« n'hésite pas à revenir vers moi »).",
-    `Au plus ${MAX_PROPOSED}, les plus importantes pour l'utilisateur. Aucune s'il n'y en a pas : c'est la réponse la plus fréquente.`,
-    "Pour chacune :",
-    "- \"repere\" : le repère de la réponse ;",
-    "- \"quoi\" : ce qui doit être repris, comme l'utilisateur le dirait (« la réponse de Basikon après l'entretien », « relancer Mistral ») ;",
-    "- \"de\" : si la suite viendra par un mail, le domaine ou l'adresse de l'expéditeur attendu (basikon.com) ; sinon \"\" ;",
-    "- \"quand\" : la date à laquelle reprendre, AAAA-MM-JJ (ou AAAA-MM-JJTHH:MM pour une heure dite), calculée d'après le jour de la réponse ; \"\" seulement si \"de\" est rempli et qu'aucune date n'a été dite ;",
-    "- \"ensuite\" : ce que l'agent fera à ce moment-là, une phrase à la deuxième personne qui s'adresse à l'agent (« Relance Mistral par mail et dis-le à l'utilisateur. »).",
-    "Jamais de mot de passe, de code, de numéro de carte ou de compte.",
-    'Réponds uniquement : {"promesses": [{"repere": "r3", "quoi": "…", "de": "", "quand": "2026-11-10", "ensuite": "…"}]}',
+    "Find the replies where the agent promises to come back to something later, without it already being done: “I'll follow up on Monday”, “I'll get back to you as soon as they answer”, “I'll pick this up when you're back”, “let's talk about it again on Thursday”.",
+    "Not a question to the user, not something done in the same reply, not a task that comes back every day or every week (that's a routine), not a simple polite phrase (“feel free to come back to me”).",
+    `At most ${MAX_PROPOSED}, the most important ones for the user. None if there aren't any: that's the most frequent answer.`,
+    "For each one:",
+    "- \"repere\": the reply's marker;",
+    "- \"quoi\": what has to be picked up, as the user would say it (“Basikon's answer after the interview”, “follow up with Mistral”);",
+    "- \"de\": if the follow-up will come by email, the domain or address of the expected sender (basikon.com); otherwise \"\";",
+    "- \"quand\": the date to pick it up, YYYY-MM-DD (or YYYY-MM-DDTHH:MM for a stated time), computed from the day of the reply; \"\" only if \"de\" is filled and no date was said;",
+    "- \"ensuite\": what the agent will do at that point, a sentence in the second person addressed to the agent (“Follow up with Mistral by email and tell the user.”).",
+    "Never a password, a code, a card or account number.",
+    'Answer only, in English, with these exact keys: {"promesses": [{"repere": "r3", "quoi": "…", "de": "", "quand": "2026-11-10", "ensuite": "…"}]}',
   ]
     .filter((l, i, all) => l !== "" || all[i - 1] !== "")
     .join("\n");
@@ -168,7 +168,7 @@ export type FollowContext = Pick<WaitRequest, "kind" | "title" | "sessionId" | "
 /** « Le suivre » : la promesse devient une attente, sur la réponse qui la portait. */
 export async function followPromise(id: string, context: FollowContext, now = Date.now()): Promise<void> {
   const p = await promiseById(id);
-  if (!p || p.state !== "proposed") throw new HttpError(404, "Cette promesse n'est plus proposée.", "not_found");
+  if (!p || p.state !== "proposed") throw new HttpError(404, "This promise is no longer proposed.", "not_found");
   const zone = zoneOf((await record("profile", "me"))?.data) ?? "Europe/Paris";
   // La date dite est passée depuis la nuit (« ce matin à 9 h ») : l'agent reprend tout de suite.
   let until = p.data.until;
@@ -194,5 +194,5 @@ export async function followPromise(id: string, context: FollowContext, now = Da
 
 /** « Non merci » : elle ne revient plus. */
 export async function declinePromise(id: string): Promise<void> {
-  if (!(await answerPromise(id, "declined"))) throw new HttpError(404, "Cette promesse n'est plus proposée.", "not_found");
+  if (!(await answerPromise(id, "declined"))) throw new HttpError(404, "This promise is no longer proposed.", "not_found");
 }

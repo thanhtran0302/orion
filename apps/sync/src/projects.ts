@@ -62,29 +62,29 @@ const isObject = (v: unknown): v is Json => v !== null && typeof v === "object" 
 const text = (v: unknown, max: number): string | undefined => (typeof v === "string" && v.trim() && v.length <= max ? v.trim() : undefined);
 
 function projectOfConfig(raw: unknown, at: number): Project {
-  if (!isObject(raw)) throw new Error(`le projet ${at + 1} n'est pas un objet`);
+  if (!isObject(raw)) throw new Error(`project ${at + 1} isn't an object`);
   const id = typeof raw.id === "string" && TOKEN.test(raw.id) ? raw.id : undefined;
-  if (!id) throw new Error(`le projet ${at + 1} n'a pas d'id valide`);
+  if (!id) throw new Error(`project ${at + 1} has no valid id`);
   const name = text(raw.name, 80) ?? id;
-  if (raw.repo !== undefined && !(typeof raw.repo === "string" && REPO.test(raw.repo))) throw new Error(`${id} : repo s'écrit « propriétaire/nom »`);
+  if (raw.repo !== undefined && !(typeof raw.repo === "string" && REPO.test(raw.repo))) throw new Error(`${id}: repo is written “owner/name”`);
   const project: Project = { id, name, ...(raw.repo ? { repo: raw.repo as string } : {}) };
   if (raw.dev !== undefined) {
     const dev = raw.dev as Json;
     const dir = isObject(dev) ? text(dev.dir, 500) : undefined;
-    if (!dir || !dir.startsWith("/")) throw new Error(`${id} : dev.dir est un chemin absolu`);
+    if (!dir || !dir.startsWith("/")) throw new Error(`${id}: dev.dir is an absolute path`);
     const port = dev.port;
-    if (port !== undefined && !(Number.isInteger(port) && (port as number) > 0 && (port as number) < 65536)) throw new Error(`${id} : dev.port est un port`);
+    if (port !== undefined && !(Number.isInteger(port) && (port as number) > 0 && (port as number) < 65536)) throw new Error(`${id}: dev.port is a port`);
     project.dev = { dir, ...(port !== undefined ? { port: port as number } : {}) };
   }
   if (raw.prod !== undefined && raw.prod !== null) {
     const prod = raw.prod as Json;
-    if (!isObject(prod)) throw new Error(`${id} : prod n'est pas un objet`);
+    if (!isObject(prod)) throw new Error(`${id}: prod isn't an object`);
     const processes = Array.isArray(prod.processes) ? prod.processes : [];
-    if (!processes.every((p) => typeof p === "string" && TOKEN.test(p))) throw new Error(`${id} : prod.processes a un nom invalide`);
+    if (!processes.every((p) => typeof p === "string" && TOKEN.test(p))) throw new Error(`${id}: prod.processes has an invalid name`);
     const url = prod.url === undefined ? undefined : text(prod.url, 500);
-    if (prod.url !== undefined && !(url && /^https?:\/\/[^\s]+$/.test(url))) throw new Error(`${id} : prod.url est une adresse http(s)`);
+    if (prod.url !== undefined && !(url && /^https?:\/\/[^\s]+$/.test(url))) throw new Error(`${id}: prod.url is an http(s) address`);
     const deploy = prod.deploy === undefined ? undefined : Array.isArray(prod.deploy) ? prod.deploy : null;
-    if (deploy === null || (deploy && !deploy.every((s) => typeof s === "string" && s.trim() && s.length <= 500))) throw new Error(`${id} : prod.deploy est une liste de commandes`);
+    if (deploy === null || (deploy && !deploy.every((s) => typeof s === "string" && s.trim() && s.length <= 500))) throw new Error(`${id}: prod.deploy is a list of commands`);
     project.prod = {
       ...(text(prod.dir, 500) ? { dir: text(prod.dir, 500) } : {}),
       processes: [...new Set(processes as string[])],
@@ -97,16 +97,16 @@ function projectOfConfig(raw: unknown, at: number): Project {
 
 /** La configuration lue et vérifiée ; une erreur (en français) dit ce qui ne va pas. */
 export function parseSetup(raw: unknown): ProjectsSetup {
-  if (!isObject(raw)) throw new Error("ce n'est pas un objet JSON");
+  if (!isObject(raw)) throw new Error("it isn't a JSON object");
   const profile = typeof raw.profile === "string" && PROFILE.test(raw.profile) ? raw.profile : undefined;
-  if (!profile) throw new Error("profile : le nom du profil de Hermes de l'agent Dev");
+  if (!profile) throw new Error("profile: the name of the Dev agent's Hermes profile");
   const devUser = raw.devUser === undefined ? "dev" : typeof raw.devUser === "string" && USER.test(raw.devUser) ? raw.devUser : undefined;
   const prodUser = raw.prodUser === undefined ? "ubuntu" : typeof raw.prodUser === "string" && USER.test(raw.prodUser) ? raw.prodUser : undefined;
-  if (!devUser || !prodUser) throw new Error("devUser et prodUser : des noms de comptes Unix");
-  if (!Array.isArray(raw.projects) || raw.projects.length > 50) throw new Error("projects : une liste (50 au plus)");
+  if (!devUser || !prodUser) throw new Error("devUser and prodUser: Unix account names");
+  if (!Array.isArray(raw.projects) || raw.projects.length > 50) throw new Error("projects: a list (50 at most)");
   const projects = raw.projects.map(projectOfConfig);
   const ids = new Set(projects.map((p) => p.id));
-  if (ids.size !== projects.length) throw new Error("deux projets ont le même id");
+  if (ids.size !== projects.length) throw new Error("two projects have the same id");
   return { profile, devUser, prodUser, projects };
 }
 
@@ -116,16 +116,16 @@ function load(): ProjectsSetup | null {
   try {
     setup = parseSetup(JSON.parse(readFileSync(CONFIG_PATH, "utf8")));
   } catch (e) {
-    console.error(`Projets : ${CONFIG_PATH} ne se lit pas (${e instanceof Error ? e.message : e}). Les projets sont coupés.`);
+    console.error(`Projects: ${CONFIG_PATH} can't be read (${e instanceof Error ? e.message : e}). Projects are turned off.`);
     return null;
   }
   if (!RUNNER) {
     const missing = (["prod", "dev"] as const).filter((m) => !KEYS[m] || !existsSync(KEYS[m]));
     if (missing.length) {
-      console.error(`Projets : il manque ${missing.map((m) => `PROJECTS_SSH_KEY_${m.toUpperCase()}`).join(" et ")} (le fichier de la clé). Les projets sont coupés.`);
+      console.error(`Projects: ${missing.map((m) => `PROJECTS_SSH_KEY_${m.toUpperCase()}`).join(" and ")} ${missing.length > 1 ? "are" : "is"} missing (the key file${missing.length > 1 ? "s" : ""}). Projects are turned off.`);
       return null;
     }
-    if (!existsSync(KNOWN_HOSTS)) console.warn(`Projets : ${KNOWN_HOSTS} n'existe pas (PROJECTS_KNOWN_HOSTS) : ssh refusera la connexion.`);
+    if (!existsSync(KNOWN_HOSTS)) console.warn(`Projects: ${KNOWN_HOSTS} doesn't exist (PROJECTS_KNOWN_HOSTS): ssh will refuse the connection.`);
   }
   return setup;
 }
@@ -144,7 +144,7 @@ export function projectsAvailable(): boolean {
 /** Un projet de la configuration, par son id ; 404 sinon. Rien n'est appelé avant. */
 export function projectOf(id: unknown): Project {
   const found = typeof id === "string" && TOKEN.test(id) ? SETUP?.projects.find((p) => p.id === id) : undefined;
-  if (!found) throw new HttpError(404, "Ce projet n'existe pas sur ce serveur.", "unknown_project");
+  if (!found) throw new HttpError(404, "This project doesn't exist on this server.", "unknown_project");
   return found;
 }
 
@@ -156,7 +156,7 @@ export function processOf(project: Project, name: unknown): Where {
     if (project.prod?.processes.includes(name)) return { mode: "prod", project, name };
     if (project.dev && (name === `${project.id}-dev` || name.startsWith(`${project.id}-dev-`))) return { mode: "dev", project, name };
   }
-  throw new HttpError(404, `Ce process n'appartient pas à ${project.name}.`, "unknown_process");
+  throw new HttpError(404, `This process doesn't belong to ${project.name}.`, "unknown_process");
 }
 
 // ---------------------------------------------------------------- L'appel
@@ -184,10 +184,10 @@ function sshArgs(mode: Mode, setup: ProjectsSetup, command: string): string[] {
 /** La phrase d'erreur du script, nettoyée. */
 function phrase(v: unknown): string {
   const s = typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 500) : "";
-  return s || "Le serveur n'a pas pu le faire.";
+  return s || "The server couldn't do it.";
 }
 
-const WHO: Record<Mode, string> = { prod: "les sites en ligne", dev: "les copies de travail" };
+const WHO: Record<Mode, string> = { prod: "the live sites", dev: "the working copies" };
 
 /**
  * Un appel du script `orion-projets` : `{ ok: true, … }` ou `{ ok: false, error, … }` tel quel. Une erreur seulement
@@ -195,8 +195,8 @@ const WHO: Record<Mode, string> = { prod: "les sites en ligne", dev: "les copies
  */
 async function invoke(mode: Mode, action: string, args: string[] = [], input?: Json, ms = CALL_MS): Promise<Json> {
   const setup = SETUP;
-  if (!setup) throw new HttpError(404, "Les projets ne sont pas installés sur ce serveur.");
-  for (const word of [action, ...args]) if (!TOKEN.test(word)) throw new HttpError(400, "Demande invalide pour les projets.");
+  if (!setup) throw new HttpError(404, "Projects aren't installed on this server.");
+  for (const word of [action, ...args]) if (!TOKEN.test(word)) throw new HttpError(400, "Invalid request for projects.");
   const [file, argv] = RUNNER ? [RUNNER, [mode, action, ...args]] : ["ssh", sshArgs(mode, setup, [action, ...args].join(" "))];
   return new Promise<Json>((resolve, reject) => {
     // Rien des secrets du service : seulement de quoi trouver ssh.
@@ -220,13 +220,13 @@ async function invoke(mode: Mode, action: string, args: string[] = [], input?: J
     child.stderr.on("data", (chunk: Buffer) => void (err = (err + chunk.toString("utf8")).slice(-2000)));
     child.on("error", (e) => {
       clearTimeout(timer);
-      console.error(`Projets : ${mode} ${action} ne démarre pas (${e.message}).`);
-      reject(new HttpError(503, `Impossible de joindre ${WHO[mode]} du serveur.`, "projects_unreachable"));
+      console.error(`Projects: ${mode} ${action} doesn't start (${e.message}).`);
+      reject(new HttpError(503, `Can't reach ${WHO[mode]} of the server.`, "projects_unreachable"));
     });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (late) return reject(new HttpError(504, `Le serveur n'a pas fini à temps (${Math.round(ms / 1000)} s au plus) : c'est peut-être fait quand même.`, "projects_timeout"));
-      if (over) return reject(new HttpError(502, "La réponse du serveur est trop longue.", "projects_failed"));
+      if (late) return reject(new HttpError(504, `The server didn't finish in time (${Math.round(ms / 1000)} s at most): it may be done anyway.`, "projects_timeout"));
+      if (over) return reject(new HttpError(502, "The server's answer is too long.", "projects_failed"));
       let parsed: unknown;
       try {
         parsed = JSON.parse(Buffer.concat(out).toString("utf8"));
@@ -234,8 +234,8 @@ async function invoke(mode: Mode, action: string, args: string[] = [], input?: J
         parsed = undefined;
       }
       if (isObject(parsed) && typeof parsed.ok === "boolean") return resolve(parsed);
-      console.error(`Projets : ${mode} ${action} n'a rien rendu de lisible (code ${code})${err.trim() ? ` : ${err.trim()}` : ""}`);
-      reject(new HttpError(code === 255 && !RUNNER ? 503 : 502, code === 255 && !RUNNER ? `Impossible de joindre ${WHO[mode]} du serveur.` : "Le serveur a répondu sans qu'on le comprenne.", code === 255 ? "projects_unreachable" : "projects_failed"));
+      console.error(`Projects: ${mode} ${action} returned nothing readable (code ${code})${err.trim() ? `: ${err.trim()}` : ""}`);
+      reject(new HttpError(code === 255 && !RUNNER ? 503 : 502, code === 255 && !RUNNER ? `Can't reach ${WHO[mode]} of the server.` : "The server answered in a way we don't understand.", code === 255 ? "projects_unreachable" : "projects_failed"));
     });
     child.stdin.on("error", () => {});
     child.stdin.end(input ? JSON.stringify(input) : "");
@@ -317,8 +317,8 @@ export function deployOf(id: string): DeployRun | undefined {
  * rejette jamais. Elle va au bout même si celui qui l'a demandée s'en va.
  */
 export function startDeploy(project: Project, by: DeployRun["by"]): { run: DeployRun; done: Promise<DeployRun> } {
-  if (!project.prod?.deploy?.length) throw new HttpError(409, `${project.name} n'a pas de mise en ligne prévue sur ce serveur.`, "no_deploy");
-  if (deploys.get(project.id)?.state === "running") throw new HttpError(409, `Une mise en ligne de ${project.name} est déjà en cours.`, "deploy_running");
+  if (!project.prod?.deploy?.length) throw new HttpError(409, `${project.name} has no deployment planned on this server.`, "no_deploy");
+  if (deploys.get(project.id)?.state === "running") throw new HttpError(409, `A deployment of ${project.name} is already in progress.`, "deploy_running");
   const run: DeployRun = { state: "running", by, startedAt: Date.now() };
   deploys.set(project.id, run);
   const done = invoke("prod", "mettre-en-ligne", [project.id], undefined, DEPLOY_MS)
@@ -345,7 +345,7 @@ export type ProjectView = {
 };
 export type ProjectsView = { profile: string; projects: ProjectView[]; devProcesses: ProcessState[]; prodError?: string; devError?: string };
 
-const failure = (e: unknown) => (e instanceof HttpError ? e.message : "Le serveur ne répond pas pour le moment.");
+const failure = (e: unknown) => (e instanceof HttpError ? e.message : "The server isn't responding right now.");
 
 /**
  * Tous les projets : les sites en ligne et les copies, demandés ensemble. L'un qui échoue n'empêche pas l'autre
@@ -353,7 +353,7 @@ const failure = (e: unknown) => (e instanceof HttpError ? e.message : "Le serveu
  */
 export async function projectsView(): Promise<ProjectsView> {
   const setup = SETUP;
-  if (!setup) throw new HttpError(404, "Les projets ne sont pas installés sur ce serveur.");
+  if (!setup) throw new HttpError(404, "Projects aren't installed on this server.");
   const state = (mode: Mode, wanted: boolean): Promise<{ data: Json } | { error: string } | null> =>
     wanted ? must(mode, "etat").then((data) => ({ data }), (e: unknown) => ({ error: failure(e) })) : Promise.resolve(null);
   const [prod, dev] = await Promise.all([state("prod", setup.projects.some((p) => p.prod)), state("dev", setup.projects.some((p) => p.dev))]);
@@ -388,7 +388,7 @@ export async function projectsView(): Promise<ProjectsView> {
 }
 
 function needsCopy(project: Project): void {
-  if (!project.dev) throw new HttpError(409, `${project.name} n'a pas de copie de travail sur ce serveur.`, "no_copy");
+  if (!project.dev) throw new HttpError(409, `${project.name} has no working copy on this server.`, "no_copy");
 }
 
 /** Les changements de la copie par rapport à son dernier commit, fichiers nouveaux compris. */
@@ -415,7 +415,7 @@ export async function projectDiff(project: Project): Promise<{ files: FileDiff[]
 /** Un chemin dans la copie : relatif, sans `..`, sans caractère de contrôle. */
 export function validPath(v: unknown): string {
   const ok = typeof v === "string" && v.length > 0 && v.length <= 1000 && !/[\u0000-\u001f\u007f]/.test(v) && !v.startsWith("/") && !v.split("/").some((part) => part === ".." || part === "");
-  if (!ok) throw new HttpError(400, "Chemin de fichier invalide.");
+  if (!ok) throw new HttpError(400, "Invalid file path.");
   return v as string;
 }
 
@@ -428,7 +428,7 @@ export async function revertFile(project: Project, path: string): Promise<void> 
 /** Le message d'un commit : du texte, 2 000 caractères au plus. */
 export function validMessage(v: unknown): string {
   const clean = typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "";
-  if (!clean || clean.length > 2000 || clean.includes("\u0000")) throw new HttpError(400, "Écris le message du commit (2 000 caractères au plus).");
+  if (!clean || clean.length > 2000 || clean.includes("\u0000")) throw new HttpError(400, "Write the commit message (2,000 characters at most).");
   return clean;
 }
 

@@ -29,11 +29,11 @@ export async function saveDownload(name: string, data: Uint8Array): Promise<stri
 /** Un fichier du service, écrit au fil de l'eau sans passer en entier par la mémoire : un document peut peser des Go. */
 export async function saveFromService(name: string, { url, headers }: ServiceRequest): Promise<string | null> {
   const res = await fetch(url, { headers }).catch(() => {
-    throw new Error("Le serveur ne répond pas. Réessaie dans un instant.");
+    throw new Error("The server isn't responding. Try again in a moment.");
   });
   if (!res.ok || !res.body) {
     const message = ((await res.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message;
-    throw new Error(message ?? `Le serveur a répondu ${res.status}.`);
+    throw new Error(message ?? `The server responded ${res.status}.`);
   }
   // Le fichier est créé avant d'écrire (« wx » : jamais par-dessus un autre). Deux téléchargements du même nom en même
   // temps : le second prend « Facture 2.pdf », au lieu d'échouer et d'effacer le fichier du premier.
@@ -43,7 +43,7 @@ export async function saveFromService(name: string, { url, headers }: ServiceReq
     try {
       handle = await open(file, "wx");
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "EEXIST" || tries >= 20) throw new Error("Impossible d'écrire dans Téléchargements.");
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST" || tries >= 20) throw new Error("Can't write to Downloads.");
       file = freeName(name);
     }
   }
@@ -52,7 +52,7 @@ export async function saveFromService(name: string, { url, headers }: ServiceReq
   } catch {
     await handle.close().catch(() => {});
     await rm(file, { force: true });
-    throw new Error("Le téléchargement s'est arrêté en route. Réessaie.");
+    throw new Error("The download stopped midway. Try again.");
   }
   shell.showItemInFolder(file);
   return basename(file);
@@ -61,7 +61,7 @@ export async function saveFromService(name: string, { url, headers }: ServiceReq
 function freeName(name: string): string {
   const dir = app.getPath("downloads");
   const ext = extname(name);
-  const stem = basename(name, ext) || "Fichier";
+  const stem = basename(name, ext) || "File";
   let file = join(dir, `${stem}${ext}`);
   for (let n = 2; existsSync(file); n++) file = join(dir, `${stem} ${n}${ext}`);
   return file;

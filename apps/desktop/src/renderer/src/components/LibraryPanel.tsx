@@ -47,28 +47,28 @@ type Props = {
 
 type Filter = "all" | Exclude<LibraryKind, "view">;
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "Tout" },
-  { id: "file", label: "Fichiers" },
+  { id: "all", label: "All" },
+  { id: "file", label: "Files" },
   { id: "image", label: "Images" },
-  { id: "link", label: "Liens" },
+  { id: "link", label: "Links" },
   { id: "document", label: "Documents" },
 ];
 
 /** Les vues épinglées : ce qu'elles sont, en un mot, et leur icône. */
 const VIEWS: Record<string, { label: string; icon: LucideIcon }> = {
-  list: { label: "Liste", icon: ListChecks },
-  form: { label: "Formulaire", icon: ListChecks },
-  cards: { label: "Fiches", icon: LayoutGrid },
-  mail: { label: "Mails", icon: Mail },
-  draft: { label: "Brouillon", icon: Mail },
-  agenda: { label: "Agenda", icon: CalendarDays },
-  reminders: { label: "Rappels", icon: CalendarDays },
-  research: { label: "Recherche", icon: Search },
-  places: { label: "Lieux", icon: MapPin },
-  trip: { label: "Voyage", icon: MapPin },
-  order: { label: "Commande", icon: ShoppingBag },
-  person: { label: "Fiche", icon: User },
-  files: { label: "Fichiers", icon: FolderOpen },
+  list: { label: "List", icon: ListChecks },
+  form: { label: "Form", icon: ListChecks },
+  cards: { label: "Cards", icon: LayoutGrid },
+  mail: { label: "Emails", icon: Mail },
+  draft: { label: "Draft", icon: Mail },
+  agenda: { label: "Calendar", icon: CalendarDays },
+  reminders: { label: "Reminders", icon: CalendarDays },
+  research: { label: "Research", icon: Search },
+  places: { label: "Places", icon: MapPin },
+  trip: { label: "Trip", icon: MapPin },
+  order: { label: "Order", icon: ShoppingBag },
+  person: { label: "Contact", icon: User },
+  files: { label: "Files", icon: FolderOpen },
   images: { label: "Images", icon: FileImage },
 };
 
@@ -83,14 +83,14 @@ function dayLabel(at: number, now = Date.now()): string {
   const date = new Date(at);
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((start(new Date(now)) - start(date)) / 86_400_000);
-  if (days <= 0) return "aujourd'hui";
-  if (days === 1) return "hier";
-  if (days < 7) return date.toLocaleDateString("fr-FR", { weekday: "short" });
-  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short", ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: "numeric" }) });
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 7) return date.toLocaleDateString("en-US", { weekday: "short" });
+  return date.toLocaleDateString("en-US", { day: "numeric", month: "short", ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: "numeric" }) });
 }
 
 /** Ce qu'on montre d'un titre : jamais un chemin (le nom du fichier), ni le nom du moteur. */
-const shownTitle = (item: LibraryItem) => (item.kind === "file" || item.kind === "image" ? fileName(item.title) : hidePaths(item.title)) || "Sans titre";
+const shownTitle = (item: LibraryItem) => (item.kind === "file" || item.kind === "image" ? fileName(item.title) : hidePaths(item.title)) || "Untitled";
 
 type RowState = { busy?: boolean; note?: string; error?: boolean; gone?: boolean };
 
@@ -192,12 +192,12 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
     if (!item.path || rows[item.key]?.busy) return;
     setRow(item.key, { busy: true, note: undefined, error: false });
     window.orion.files.download(item.path, item.profile).then(
-      ({ saved }) => setRow(item.key, { busy: false, note: saved ? `Dans tes Téléchargements${saved !== fileName(item.path ?? "") ? ` : ${saved}` : ""}` : undefined }),
+      ({ saved }) => setRow(item.key, { busy: false, note: saved ? `In your Downloads${saved !== fileName(item.path ?? "") ? `: ${saved}` : ""}` : undefined }),
       (e: unknown) => {
         const message = ipcError(e);
         const agent = nameOf(item.by) ?? name;
         // L'ordinateur de l'agent a été nettoyé : la ligne passe en gris.
-        if (/n'existe plus/.test(message)) setRow(item.key, { busy: false, gone: true, error: true, note: `Ce fichier n'existe plus sur l'ordinateur ${agent ? ofName(agent) : "de l'agent"}.` });
+        if (/no longer exists|not found/i.test(message)) setRow(item.key, { busy: false, gone: true, error: true, note: `This file no longer exists on ${agent ? ofName(agent) : "the agent's"} computer.` });
         else setRow(item.key, { busy: false, error: true, note: message });
       },
     );
@@ -206,7 +206,7 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
   /** Le geste principal : télécharger, ouvrir, voir, ou l'image en grand. */
   const main = (item: LibraryItem) => {
     if (item.kind === "view") return openAt(item);
-    if (item.kind === "document") return item.documentId && documents.list.some((d) => d.id === item.documentId) ? setViewing(item) : setRow(item.key, { error: true, note: "Ce document n'est plus dans tes documents." });
+    if (item.kind === "document") return item.documentId && documents.list.some((d) => d.id === item.documentId) ? setViewing(item) : setRow(item.key, { error: true, note: "This document is no longer in your documents." });
     if (item.kind === "image" && item.url) return setBig(item);
     if (item.kind === "link" && item.url) return void window.open(item.url, "_blank", "noopener");
     download(item);
@@ -225,32 +225,32 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
     setMenu(null);
     if (!item.url) return;
     void window.orion.copy(item.url).then(() => {
-      setRow(item.key, { note: "Lien copié", error: false });
+      setRow(item.key, { note: "Link copied", error: false });
       window.setTimeout(() => setRow(item.key, { note: undefined }), 2000);
     });
   };
 
   /** Sous le nom : le genre, qui l'a donné (dans un groupe), la conversation, la date. */
   const subtitle = (item: LibraryItem): string => {
-    const by = group && item.by ? `par ${nameOf(item.by) ?? "un agent"}` : undefined;
+    const by = group && item.by ? `by ${nameOf(item.by) ?? "an agent"}` : undefined;
     // Dans un groupe, tout vient de la même conversation : son titre n'apprend rien.
-    const where = item.conversationTitle && !group ? `« ${item.conversationTitle} »` : undefined;
+    const where = item.conversationTitle && !group ? `“${item.conversationTitle}”` : undefined;
     // Une adresse donnée nue a pour nom son site : il n'est pas répété dessous.
     const site = item.site && item.site !== item.title ? item.site : undefined;
     const when = dayLabel(item.at);
     switch (item.kind) {
       case "file": {
         const label = kindOf(item.path ?? item.title).label;
-        return [label === "Document PDF" ? "PDF" : label, by, where, when].filter(Boolean).join(" · ");
+        return [label === "PDF document" ? "PDF" : label, by, where, when].filter(Boolean).join(" · ");
       }
       case "image":
         return [site ?? "Image", by, where, when].filter(Boolean).join(" · ");
       case "link":
-        return [site ?? "Lien", item.count > 1 ? `${item.count} fois` : undefined, by, when].filter(Boolean).join(" · ");
+        return [site ?? "Link", item.count > 1 ? `${item.count} times` : undefined, by, when].filter(Boolean).join(" · ");
       case "document":
-        return [item.by ? (group ? `Document · ${by}` : "Document") : "Envoyé par toi", where, when].filter(Boolean).join(" · ");
+        return [item.by ? (group ? `Document · ${by}` : "Document") : "Sent by you", where, when].filter(Boolean).join(" · ");
       case "view":
-        return [VIEWS[item.viewType ?? ""]?.label ?? "Vue", where ? `épinglée dans ${where}` : "épinglée dans la conversation", by].filter(Boolean).join(" · ");
+        return [VIEWS[item.viewType ?? ""]?.label ?? "View", where ? `pinned in ${where}` : "pinned in the conversation", by].filter(Boolean).join(" · ");
     }
   };
 
@@ -262,13 +262,13 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
   const rest = shown.filter((i) => i.kind !== "view" && !pins.has(i.key));
   const visible = rest.slice(0, limit);
   const sections: [string, LibraryItem[]][] = [
-    ["Épinglés", top],
-    ["Cette semaine", visible.filter((i) => i.at >= week)],
-    ["Ce mois-ci", visible.filter((i) => i.at >= month && i.at < week)],
-    ["Avant", visible.filter((i) => i.at < Math.min(week, month))],
+    ["Pinned", top],
+    ["This week", visible.filter((i) => i.at >= week)],
+    ["This month", visible.filter((i) => i.at >= month && i.at < week)],
+    ["Earlier", visible.filter((i) => i.at < Math.min(week, month))],
   ];
   const viewed = viewing?.documentId ? documents.list.find((d) => d.id === viewing.documentId) : undefined;
-  const who = name ?? "Le groupe";
+  const who = name ?? "The group";
 
   return (
     <div className="mt-3">
@@ -281,18 +281,18 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
               setQuery(e.target.value);
               setLimit(PAGE);
             }}
-            placeholder="Chercher un fichier, un lien, un document…"
-            aria-label="Chercher dans la bibliothèque"
+            placeholder="Search for a file, a link, a document…"
+            aria-label="Search the library"
             className="selectable w-full rounded-xl border border-border bg-surface py-2 pr-8 pl-8 text-[13px] outline-none placeholder:text-faint focus:border-accent phone:text-[16px]"
           />
           {query && (
-            <button onClick={() => setQuery("")} className="touch-target absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-1 text-faint hover:text-text" aria-label="Effacer la recherche">
+            <button onClick={() => setQuery("")} className="touch-target absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full p-1 text-faint hover:text-text" aria-label="Clear search">
               <X size={13} />
             </button>
           )}
         </div>
         {items.length > 0 && (
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Filtrer">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Filter">
             {FILTERS.filter((f) => f.id === "all" || counts[f.id]).map((f) => (
               <button
                 key={f.id}
@@ -316,14 +316,14 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
 
       {!library ? (
         <p className="flex items-center gap-2 py-8 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> Un instant…
+          <Loader2 size={14} className="animate-spin" /> One moment…
         </p>
       ) : items.length === 0 ? (
         <p className="py-8 text-center text-[13px] leading-relaxed text-muted">
-          {who} ne t'a encore donné ni fichier, ni lien. Tout ce qui te sera donné dans {group ? "cette conversation" : "vos conversations"} se rangera ici.
+          {who} hasn't given you any file or link yet. Everything you're given in {group ? "this conversation" : "your conversations"} will be filed here.
         </p>
       ) : shown.length === 0 ? (
-        <p className="py-8 text-center text-[13px] text-muted">{needle ? `Rien ne correspond à « ${query.trim()} ».` : "Rien ici pour l'instant."}</p>
+        <p className="py-8 text-center text-[13px] text-muted">{needle ? `Nothing matches “${query.trim()}”.` : "Nothing here yet."}</p>
       ) : (
         <>
           {sections.map(([label, list]) =>
@@ -353,7 +353,7 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
           )}
           {rest.length > limit && (
             <button onClick={() => setLimit((l) => l + PAGE)} className="mt-3 w-full rounded-full border border-border py-2 text-[13px] font-medium text-muted hover:bg-hover hover:text-text">
-              Afficher la suite
+              Show more
             </button>
           )}
         </>
@@ -361,7 +361,7 @@ export function LibraryPanel({ owner, name, onOpenAt }: Props) {
 
       {big?.url &&
         createPortal(
-          <button type="button" onClick={() => setBig(null)} className="no-drag fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" aria-label="Fermer l'image">
+          <button type="button" onClick={() => setBig(null)} className="no-drag fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" aria-label="Close the image">
             <img src={big.url} alt={shownTitle(big)} referrerPolicy="no-referrer" className="max-h-full max-w-full rounded-xl object-contain" />
           </button>,
           document.body,
@@ -402,11 +402,11 @@ function Row({ item, title, subtitle, state, pinned, menuOpen, onMain, onMenu, o
   const Icon: LucideIcon =
     item.kind === "link" ? Globe : item.kind === "view" ? (VIEWS[item.viewType ?? ""]?.icon ?? LayoutGrid) : item.kind === "image" ? FileImage : kindOf(item.path ?? item.title).icon;
   const action =
-    item.kind === "document" ? "Ouvrir" : item.kind === "link" ? "Voir" : item.kind === "view" ? "Ouvrir la conversation" : item.kind === "image" && item.url ? "Voir en grand" : "Télécharger";
+    item.kind === "document" ? "Open" : item.kind === "link" ? "View" : item.kind === "view" ? "Open the conversation" : item.kind === "image" && item.url ? "View full size" : "Download";
   const ActionIcon = item.kind === "document" ? FolderOpen : item.kind === "link" ? ArrowUpRight : item.kind === "view" ? MessageSquareText : item.kind === "image" && item.url ? ArrowUpRight : Download;
   return (
     <li className={`group/row relative flex items-center gap-1 pr-1.5 first:rounded-t-2xl last:rounded-b-2xl hover:bg-hover ${state?.gone ? "opacity-50" : ""}`}>
-      <button onClick={onMain} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left" aria-label={`${action} : ${title}`} title={action}>
+      <button onClick={onMain} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left" aria-label={`${action}: ${title}`} title={action}>
         {item.kind === "image" && item.url && !thumbFailed ? (
           <img src={item.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setThumbFailed(true)} className="size-10 shrink-0 rounded-xl border border-border bg-field object-cover" />
         ) : (
@@ -426,8 +426,8 @@ function Row({ item, title, subtitle, state, pinned, menuOpen, onMain, onMenu, o
         <button
           onClick={() => onPin(!pinned)}
           className={`touch-target shrink-0 rounded-full p-1.5 hover:bg-hover hover:text-text focus:opacity-100 ios:hidden ${pinned ? "text-accent" : "text-faint opacity-0 group-hover/row:opacity-100"}`}
-          aria-label={pinned ? `Désépingler ${title}` : `Épingler ${title}`}
-          title={pinned ? "Désépingler" : "Épingler"}
+          aria-label={pinned ? `Unpin ${title}` : `Pin ${title}`}
+          title={pinned ? "Unpin" : "Pin"}
         >
           <Pin size={15} className={pinned ? "fill-current" : ""} />
         </button>
@@ -437,16 +437,16 @@ function Row({ item, title, subtitle, state, pinned, menuOpen, onMain, onMenu, o
         onMouseDown={(e) => menuOpen && e.stopPropagation()}
         onClick={() => onMenu(!menuOpen)}
         className={`touch-target touch-show shrink-0 rounded-full p-1.5 text-faint hover:bg-hover hover:text-text focus:opacity-100 ${menuOpen ? "opacity-100" : "opacity-0 group-hover/row:opacity-100"}`}
-        aria-label={`Plus d'actions : ${title}`}
+        aria-label={`More actions: ${title}`}
         aria-expanded={menuOpen}
       >
         <Ellipsis size={16} />
       </button>
       {menuOpen && (
         <Menu onClose={() => onMenu(false)} className="top-11 right-1.5" label={title}>
-          {onOpenAt && <MenuItem icon={MessageSquareText} label="Ouvrir la conversation à cet endroit" onClick={onOpenAt} />}
-          {onPin && <MenuItem icon={pinned ? PinOff : Pin} label={pinned ? "Désépingler" : "Épingler"} onClick={() => onPin(!pinned)} />}
-          {onCopy && <MenuItem icon={Copy} label="Copier le lien" onClick={onCopy} />}
+          {onOpenAt && <MenuItem icon={MessageSquareText} label="Open the conversation at this point" onClick={onOpenAt} />}
+          {onPin && <MenuItem icon={pinned ? PinOff : Pin} label={pinned ? "Unpin" : "Pin"} onClick={() => onPin(!pinned)} />}
+          {onCopy && <MenuItem icon={Copy} label="Copy the link" onClick={onCopy} />}
           {isIOS && <MenuItem icon={ActionIcon} label={action} onClick={() => (onMenu(false), onMain())} />}
         </Menu>
       )}

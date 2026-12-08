@@ -15,9 +15,9 @@ describe("la bande pendant que l'agent navigue", () => {
     const view = bandView(input({ last: lea(2_000) }), NOW);
     assert.equal(view.band, true);
     assert.equal(view.tray, true);
-    assert.equal(view.title, "Léa utilise Dia");
+    assert.equal(view.title, "Léa is using Dia");
     assert.equal(view.site, "leboncoin.fr");
-    assert.equal(view.status, "Léa utilise Dia · leboncoin.fr");
+    assert.equal(view.status, "Léa is using Dia · leboncoin.fr");
     assert.equal(view.held, false);
     assert.equal(view.canTake, true);
     assert.equal(view.canStop, true);
@@ -31,7 +31,7 @@ describe("la bande pendant que l'agent navigue", () => {
     assert.equal(view.band, false);
     assert.equal(view.tray, true);
     // La réponse court encore : on peut toujours prendre la main ou l'arrêter, depuis l'icône.
-    assert.equal(view.status, "Léa utilise Dia · leboncoin.fr");
+    assert.equal(view.status, "Léa is using Dia · leboncoin.fr");
     assert.equal(view.canTake, true);
     assert.equal(view.canStop, true);
     assert.equal(view.next, NOW - (BAND_MS + 1) + TRAY_MS);
@@ -41,8 +41,8 @@ describe("la bande pendant que l'agent navigue", () => {
     const view = bandView(input({ last: lea(1_000, { running: false }) }), NOW);
     assert.equal(view.band, false);
     assert.equal(view.tray, true);
-    assert.equal(view.title, "Léa a utilisé Dia");
-    assert.equal(view.status, "Léa a utilisé Dia · à l'instant");
+    assert.equal(view.title, "Léa used Dia");
+    assert.equal(view.status, "Léa used Dia · just now");
     assert.equal(view.canTake, false);
     assert.equal(view.canStop, false);
     // Ouvrir la conversation reste possible.
@@ -56,14 +56,14 @@ describe("la bande pendant que l'agent navigue", () => {
   it("dit « Autorise Orion dans Dia » quand le navigateur attend son clic", () => {
     const view = bandView(input({ waitingAllow: true, last: lea(500) }), NOW);
     assert.equal(view.band, true);
-    assert.equal(view.title, "Autorise Orion dans Dia");
+    assert.equal(view.title, "Allow Orion in Dia");
   });
 
   it("parle de « ton navigateur » quand il n'a pas de nom", () => {
     const view = bandView(input({ browser: undefined, last: lea(500, { site: undefined }) }), NOW);
-    assert.equal(view.title, "Léa utilise ton navigateur");
+    assert.equal(view.title, "Léa is using your browser");
     assert.equal(view.site, undefined);
-    assert.equal(view.status, "Léa utilise ton navigateur");
+    assert.equal(view.status, "Léa is using your browser");
   });
 });
 
@@ -72,7 +72,7 @@ describe("l'icône de la barre des menus", () => {
     const view = bandView(input({ last: lea(3 * 60_000 + 5_000, { running: false }) }), NOW);
     assert.equal(view.band, false);
     assert.equal(view.tray, true);
-    assert.equal(view.status, "Léa a utilisé Dia · il y a 3 min");
+    assert.equal(view.status, "Léa used Dia · 3 min ago");
     assert.equal(view.next, NOW - (3 * 60_000 + 5_000) + TRAY_MS);
   });
 
@@ -92,13 +92,13 @@ describe("l'icône de la barre des menus", () => {
 });
 
 describe("quand l'utilisateur a la main", () => {
-  it("la bande reste, « Tu as la main », jusqu'à ce qu'il la rende", () => {
+  it("la bande reste, « You have control », jusqu'à ce qu'il la rende", () => {
     const view = bandView(input({ userControl: true, last: lea(5 * 60_000) }), NOW);
     assert.equal(view.band, true);
     assert.equal(view.tray, true);
-    assert.equal(view.title, "Tu as la main");
+    assert.equal(view.title, "You have control");
     assert.equal(view.site, undefined);
-    assert.equal(view.status, "Tu as la main dans Dia");
+    assert.equal(view.status, "You have control in Dia");
     assert.equal(view.held, true);
     assert.equal(view.canTake, false);
     // La réponse court encore : on peut l'arrêter.
@@ -113,7 +113,7 @@ describe("quand l'utilisateur a la main", () => {
     assert.equal(ended.canStop, false);
     const none = bandView(input({ userControl: true }), NOW);
     assert.equal(none.band, true);
-    assert.equal(none.title, "Tu as la main");
+    assert.equal(none.title, "You have control");
     assert.equal(none.conversationId, undefined);
   });
 });

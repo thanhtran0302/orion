@@ -48,7 +48,7 @@ export function startCrons(next: Deps): void {
   if (!cronsAvailable()) return;
   const tick = () => {
     void poll()
-      .catch((e: unknown) => console.error("Tâches planifiées :", e))
+      .catch((e: unknown) => console.error("Scheduled tasks:", e))
       .finally(() => setTimeout(tick, POLL_MS).unref());
   };
   setTimeout(tick, Math.min(POLL_MS, 5000)).unref();
@@ -101,7 +101,7 @@ export async function linkCrons(source: CronSource): Promise<void> {
         conversationId: source.conversationId,
         agentId: source.agentId ?? null,
         agentName: source.agentName ?? null,
-        name: job.name || name || "Tâche planifiée",
+        name: job.name || name || "Scheduled task",
         linkedAt: Date.now(),
         lastRunAt: null,
       });
@@ -112,7 +112,7 @@ export async function linkCrons(source: CronSource): Promise<void> {
     }
     if (source.messageId && changes.length && routinesAvailable()) await noteAgentChanges(source.conversationId, source.messageId, changes);
   } catch (e) {
-    console.error(`Tâches planifiées de la conversation ${source.conversationId} :`, e);
+    console.error(`Scheduled tasks of conversation ${source.conversationId}:`, e);
   }
 }
 
@@ -177,7 +177,7 @@ async function poll(): Promise<void> {
       await check(
         link,
         jobs.find((j) => j.id === link.jobId),
-      ).catch((e: unknown) => console.error(`Tâche planifiée ${link.jobId} :`, e));
+      ).catch((e: unknown) => console.error(`Scheduled task ${link.jobId}:`, e));
     }
   }
 }
@@ -263,9 +263,9 @@ async function passed(link: CronLink, conversation: Record<string, unknown>, run
   const outcome = answer === null ? "quiet" : "failed" in answer ? "failed" : "done";
   const { previous, manual } = routinesAvailable() ? await noteOutcome(link.profile, link.jobId, lastRunAt, outcome) : { previous: null, manual: false };
   if (answer && "text" in answer) return postReminder(link, conversation, { id, text: answer.text, notify: true });
-  if (answer) return postReminder(link, conversation, { id, text: `Je n'ai pas pu faire « ${name} » comme prévu. Dis-moi si tu veux que je regarde pourquoi.`, outcome: "failed", notify: true });
-  if (previous === "failed") return postReminder(link, conversation, { id, text: `« ${name} » est rétabli : le dernier passage s'est bien passé.`, outcome: "recovered", notify: false });
-  if (manual) return postReminder(link, conversation, { id, text: `« ${name} » : rien à signaler pour l'instant.`, outcome: "quiet", notify: false });
+  if (answer) return postReminder(link, conversation, { id, text: `I couldn't do “${name}” as planned. Tell me if you want me to look into why.`, outcome: "failed", notify: true });
+  if (previous === "failed") return postReminder(link, conversation, { id, text: `“${name}” is back to normal: the last run went fine.`, outcome: "recovered", notify: false });
+  if (manual) return postReminder(link, conversation, { id, text: `“${name}”: nothing to report for now.`, outcome: "quiet", notify: false });
 }
 
 /**
@@ -315,7 +315,7 @@ export async function postReminder(
   if (!post.notify) return;
   const agent = link.agentId ? ((await record("agent", link.agentId))?.data as { name?: string } | null | undefined) : undefined;
   const subtitle = conversation.kind === "group" && typeof conversation.title === "string" ? conversation.title : undefined;
-  const body = post.outcome === "failed" ? `« ${name} » n'a pas pu se faire` : plain(text);
+  const body = post.outcome === "failed" ? `“${name}” couldn't be done` : plain(text);
   // Un rappel arrive avec « Fait » et « Plus tard » (reminders.ts, tickets 31 et 8).
   const buttons = post.outcome ? undefined : reminderButtons(key, id);
   void notify({ id, conversationId: link.conversationId, title: agent?.name ?? link.agentName ?? "Orion", subtitle, body, ...buttons });

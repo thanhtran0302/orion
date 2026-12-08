@@ -92,8 +92,8 @@ export function listGrants(): Grant[] {
 
 /** « Toujours autoriser exactement cette commande pour {Agent} » : la même déjà là est rendue telle quelle. */
 export function allowCommand(agentId: string, command: string): Grant {
-  if (!trustAvailable()) throw new Error("Ton serveur ne sait pas encore garder cette autorisation.");
-  if (!agentId || !command) throw new Error("Cette demande ne se retient pas.");
+  if (!trustAvailable()) throw new Error("Your server can't keep this permission yet.");
+  if (!agentId || !command) throw new Error("This request can't be remembered.");
   const existing = listGrants().find((g) => g.type === "agent_command" && g.agentId === agentId && g.command === command);
   if (existing) return existing;
   const id = `g_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
@@ -184,7 +184,7 @@ export async function answerRequest(id: string, choice: AccessChoice): Promise<A
     signal: AbortSignal.timeout(60_000),
   });
   const data = (await res.json().catch(() => ({}))) as { access?: Omit<AccessRequest, "id">; error?: { message?: string } };
-  if (!res.ok || !data.access) throw new Error(data.error?.message ?? "Ta réponse n'est pas arrivée au serveur. Réessaie.");
+  if (!res.ok || !data.access) throw new Error(data.error?.message ?? "Your answer didn't reach the server. Try again.");
   const request = { ...data.access, id };
   putRequest(request);
   return request;
@@ -214,7 +214,7 @@ export async function exportJournal(from: number, to: number): Promise<{ saved: 
   const res = await fetchService(`/journal.csv?from=${Math.floor(from)}&to=${Math.floor(to)}`);
   if (!res.ok) {
     const message = ((await res.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message;
-    throw new Error(message ?? `Le serveur a répondu ${res.status}.`);
+    throw new Error(message ?? `The server responded ${res.status}.`);
   }
   // Les jours choisis, à l'heure de l'appareil (localDates.ts) : en UTC, le nom reculait ou avançait d'un jour.
   return { saved: await saveDownload(journalFileName(from, to), new Uint8Array(await res.arrayBuffer())) };
@@ -222,5 +222,5 @@ export async function exportJournal(from: number, to: number): Promise<{ saved: 
 
 export async function clearJournal(): Promise<void> {
   const res = await fetchService("/journal", { method: "DELETE" });
-  if (!res.ok && res.status !== 204) throw new Error(`Le serveur a répondu ${res.status}.`);
+  if (!res.ok && res.status !== 204) throw new Error(`The server responded ${res.status}.`);
 }

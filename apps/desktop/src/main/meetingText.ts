@@ -22,7 +22,7 @@ export function newlyReminded(before: Brief | undefined, after: Brief): BriefMee
 /** « 9 h 30 », à l'heure de l'appareil (comme la page Aujourd'hui), en espaces insécables. */
 function hourOf(at: number): string {
   const d = new Date(at);
-  return d.getMinutes() ? `${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, "0")}` : `${d.getHours()}\u00a0h`;
+  return new Intl.DateTimeFormat("en-US", { hour: "numeric", ...(d.getMinutes() ? { minute: "2-digit" } : {}) }).format(d);
 }
 
 /**
@@ -32,6 +32,6 @@ function hourOf(at: number): string {
 export function meetingAlert(m: BriefMeeting, now: number): { title: string; body: string } | null {
   if (typeof m.remindedAt !== "number" || m.allDay || m.start <= now || now - m.remindedAt > LEAD_MS) return null;
   const minutes = Math.min(LEAD_MS / 60_000, Math.max(1, Math.round((m.start - now) / 60_000)));
-  const body = [`${hourOf(m.start)} – ${hourOf(m.end)}`, m.where ?? (m.join ? "en visio" : "")].filter(Boolean).join(" · ");
-  return { title: `Dans ${minutes}\u00a0min : ${m.title}`, body };
+  const body = [`${hourOf(m.start)} – ${hourOf(m.end)}`, m.where ?? (m.join ? "video call" : "")].filter(Boolean).join(" · ");
+  return { title: `In ${minutes}\u00a0min: ${m.title}`, body };
 }

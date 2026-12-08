@@ -103,7 +103,7 @@ export function ConnectionsProvider({
       void window.orion.apps
         .resuming(w.accountId)
         .then((mine) => mine && send(w.conversationId, w.app, w.request, account))
-        .catch((e) => console.error("Reprise après la connexion :", ipcError(e))),
+        .catch((e) => console.error("Resuming after connecting:", ipcError(e))),
     [send],
   );
 

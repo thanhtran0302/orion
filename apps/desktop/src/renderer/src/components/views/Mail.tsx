@@ -17,8 +17,8 @@ type MailState = { read?: boolean; asked?: "reply" | "archive" | "read"; at?: nu
 const fromName = personName;
 /** Le fil dans Gmail : son identifiant de fil, à défaut une recherche par sujet. */
 const gmailLink = (m: Mail) => m.url ?? (m.thread ? `https://mail.google.com/mail/u/0/#all/${encodeURIComponent(m.thread)}` : m.subject ? `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(`subject:(${m.subject})`)}` : undefined);
-const who = (m: Mail) => `${fromName(m.from)} « ${m.subject} »${m.account ? ` (compte ${m.account})` : ""}`;
-const READ_ASK = (m: Mail) => `Lis-moi en entier le mail de ${who(m)}, et dis-moi ce qu'il demande.`;
+const who = (m: Mail) => `${fromName(m.from)} “${m.subject}”${m.account ? ` (account ${m.account})` : ""}`;
+const READ_ASK = (m: Mail) => `Read me the whole email from ${who(m)}, and tell me what it asks.`;
 
 /** Le serveur lit et range les mails lui-même (fonction « mail-direct ») ; relu à chaque vue. */
 function useMailDirect(): boolean {
@@ -173,8 +173,8 @@ function MailRow({
         setUndo(null);
         if (!r.fallback) onError(r.error);
         else if (stop.cancelled) return null;
-        else if (kind === "archive") ask("archive", `Archive le mail de ${who(m)}.`);
-        else ask("read", `Marque comme lu le mail de ${who(m)}.`);
+        else if (kind === "archive") ask("archive", `Archive the email from ${who(m)}.`);
+        else ask("read", `Mark the email from ${who(m)} as read.`);
         return null;
       })
       .catch((e: unknown) => {
@@ -196,7 +196,7 @@ function MailRow({
     if (!done) return setUndo(null);
     const r = await window.orion.mail.undo(done.id, direct ?? undefined).catch((e: unknown) => ({ ok: false as const, error: ipcError(e), fallback: false }));
     setUndo(null);
-    if (!r.ok) return onError(`Ça n'a pas pu être annulé : ${r.error}`);
+    if (!r.ok) return onError(`It couldn't be undone: ${r.error}`);
     const back: MailState = current.kind === "archive" ? { archived: false } : { gmailRead: false, read: false };
     setOverlay((o) => ({ ...o, ...back }));
     mark({ ...back, at: Date.now() });
@@ -227,7 +227,7 @@ function MailRow({
             {m.at && <span className="ml-auto shrink-0 text-[12px] text-faint">{whenLabel(m.at)}</span>}
           </span>
           <span className="block truncate text-[13px]">{m.subject}</span>
-          {m.preview && !threadShown && <span className={`block text-[13px] text-muted ${expanded ? "" : "line-clamp-1"}`}>« {m.preview} »</span>}
+          {m.preview && !threadShown && <span className={`block text-[13px] text-muted ${expanded ? "" : "line-clamp-1"}`}>“{m.preview}”</span>}
           {m.why && <span className="mt-0.5 block text-[12px] font-medium text-warm">{m.why}</span>}
         </span>
         {expanded ? <ChevronUp size={14} className="mt-1 text-faint" /> : <ChevronDown size={14} className="mt-1 text-faint" />}
@@ -237,7 +237,7 @@ function MailRow({
           <Check size={12} /> {status}
           {undo && (
             <button type="button" disabled={undo.busy} onClick={() => void cancel()} className="font-medium text-accent hover:underline disabled:opacity-50">
-              {undo.busy ? "Annulation…" : "Annuler"}
+              {undo.busy ? "Undoing…" : "Undo"}
             </button>
           )}
         </p>
@@ -255,31 +255,31 @@ function MailRow({
             </p>
           )}
           <div className="flex flex-wrap gap-1.5">
-            <Action icon={Reply} onClick={() => ask("reply", `Prépare une réponse au mail de ${who(m)}. Montre-la-moi en brouillon avant de l'envoyer.`)}>
-              Répondre avec Orion
+            <Action icon={Reply} onClick={() => ask("reply", `Prepare a reply to the email from ${who(m)}. Show it to me as a draft before sending it.`)}>
+              Reply with Orion
             </Action>
             <Action icon={showThread ? ChevronUp : MailOpen} onClick={readAll}>
-              {showThread ? "Replier le fil" : "Lire en entier"}
+              {showThread ? "Collapse the thread" : "Read in full"}
             </Action>
             {direct && unread && !archived && (
               <Action icon={MailCheck} disabled={!!undo?.busy} onClick={() => act("read")}>
-                Marquer comme lu
+                Mark as read
               </Action>
             )}
             {!archived && (
-              <Action icon={Archive} disabled={!!undo?.busy} onClick={() => (direct ? act("archive") : ask("archive", `Archive le mail de ${who(m)}.`))}>
-                Archiver
+              <Action icon={Archive} disabled={!!undo?.busy} onClick={() => (direct ? act("archive") : ask("archive", `Archive the email from ${who(m)}.`))}>
+                Archive
               </Action>
             )}
             {gmailLink(m) && (
               <Action icon={ArrowUpRight} onClick={() => openLink(gmailLink(m))}>
-                Ouvrir dans Gmail
+                Open in Gmail
               </Action>
             )}
           </div>
           {s.asked && (
             <p className="flex items-center gap-1 text-[12px] text-muted">
-              <Check size={12} /> {s.asked === "reply" ? "Orion prépare la réponse." : s.asked === "archive" ? "Archivage demandé à Orion." : "Orion le lit pour toi."}
+              <Check size={12} /> {s.asked === "reply" ? "Orion is preparing the reply." : s.asked === "archive" ? "Asked Orion to archive it." : "Orion is reading it for you."}
             </p>
           )}
         </div>
@@ -293,16 +293,16 @@ function ThreadPanel({ state, onAsk }: { state: ThreadState; onAsk: () => void }
   if (state.loading) {
     return (
       <p className="flex items-center gap-1.5 text-[13px] text-muted">
-        <Loader2 size={13} className="animate-spin" /> Lecture du fil dans Gmail…
+        <Loader2 size={13} className="animate-spin" /> Reading the thread in Gmail…
       </p>
     );
   }
   if (state.error || !state.value) {
     return (
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="text-danger">{state.error ?? "Ce fil ne se lit pas pour le moment."}</span>
+        <span className="text-danger">{state.error ?? "This thread can't be read for now."}</span>
         <Action icon={MailOpen} onClick={onAsk}>
-          Demander à Orion
+          Ask Orion
         </Action>
       </div>
     );
@@ -312,7 +312,7 @@ function ThreadPanel({ state, onAsk }: { state: ThreadState; onAsk: () => void }
     <div className="flex flex-col rounded-xl bg-field px-3 py-1">
       {t.more > 0 && (
         <p className="pt-2 text-[12px] text-faint">
-          {t.more} message{t.more > 1 ? "s" : ""} plus ancien{t.more > 1 ? "s" : ""}, dans Gmail.
+          {t.more} older message{t.more > 1 ? "s" : ""}, in Gmail.
         </p>
       )}
       {t.messages.map((x, i) => (
@@ -342,13 +342,13 @@ function ThreadMessage({ message: x, last }: { message: MailThreadMessage; last:
       </button>
       {open && (
         <>
-          {to.length > 0 && <p className="truncate text-[12px] text-faint">À {to.join(", ")}</p>}
+          {to.length > 0 && <p className="truncate text-[12px] text-faint">To {to.join(", ")}</p>}
           <Paragraphs list={x.parts} />
-          {x.truncated && <p className="text-[12px] text-faint">La suite est dans Gmail.</p>}
+          {x.truncated && <p className="text-[12px] text-faint">The rest is in Gmail.</p>}
           {x.quote.length > 0 && (
             <>
               <button type="button" onClick={() => setQuote(!quote)} className="self-start text-[12px] font-medium text-muted hover:text-text">
-                {quote ? "Masquer le texte cité" : "Voir le texte cité"}
+                {quote ? "Hide the quoted text" : "Show the quoted text"}
               </button>
               {quote && (
                 <div className="border-l-2 border-border pl-3 text-muted">
@@ -449,7 +449,7 @@ export function DraftBody({ view, items, live, conversationId }: Body) {
     },
     [view.id],
   );
-  const asText = () => `À : ${draft.to}${draft.cc ? `\nCc : ${draft.cc}` : ""}\nObjet : ${draft.subject}\n\n${draft.body}`;
+  const asText = () => `To: ${draft.to}${draft.cc ? `\nCc: ${draft.cc}` : ""}\nSubject: ${draft.subject}\n\n${draft.body}`;
   const run = async (task: () => Promise<void>) => {
     setBusy(true);
     setError(null);
@@ -464,18 +464,18 @@ export function DraftBody({ view, items, live, conversationId }: Body) {
   const send = () =>
     run(async () => {
       await keep({ sentAt: Date.now() });
-      await say(conversationId, `Envoie ce mail tel quel, sans rien y changer${s.account ? ` (depuis ${String(s.account)})` : ""}${s.replyTo ? ", en réponse au mail d'origine" : ""} :\n\n${asText()}`);
+      await say(conversationId, `Send this email as is, without changing anything${s.account ? ` (from ${String(s.account)})` : ""}${s.replyTo ? ", as a reply to the original email" : ""}:\n\n${asText()}`);
       setTouched(false);
     });
   const save = () =>
     run(async () => {
       await keep({ savedAt: Date.now() });
-      await say(conversationId, `Enregistre ce mail en brouillon dans Gmail, tel quel, sans l'envoyer :\n\n${asText()}`);
+      await say(conversationId, `Save this email as a draft in Gmail, as is, without sending it:\n\n${asText()}`);
     });
   const rewrite = () =>
     run(async () => {
       await keep();
-      await say(conversationId, `Retouche le brouillon « ${draft.subject} » (key ${view.key}) : ${retouch.trim()}. Voici sa version actuelle :\n\n${asText()}`);
+      await say(conversationId, `Revise the draft “${draft.subject}” (key ${view.key}): ${retouch.trim()}. Here is its current version:\n\n${asText()}`);
       setRetouch("");
       setTouched(false);
     });
@@ -485,42 +485,42 @@ export function DraftBody({ view, items, live, conversationId }: Body) {
     <div className="flex flex-col">
       {typeof s.from === "string" && (
         <p className="flex gap-3 border-b border-border py-1.5 text-[13px]">
-          <span className="w-12 shrink-0 text-muted">De</span>
+          <span className="w-12 shrink-0 text-muted">From</span>
           {s.from}
         </p>
       )}
       <label className="flex items-center gap-3 border-b border-border text-[13px]">
-        <span className="w-12 shrink-0 text-muted">À</span>
-        <input value={draft.to} onChange={(e) => change({ to: e.target.value })} className={field} aria-label="Destinataires" />
+        <span className="w-12 shrink-0 text-muted">To</span>
+        <input value={draft.to} onChange={(e) => change({ to: e.target.value })} className={field} aria-label="Recipients" />
       </label>
       {(draft.cc || touched) && (
         <label className="flex items-center gap-3 border-b border-border text-[13px]">
           <span className="w-12 shrink-0 text-muted">Cc</span>
-          <input value={draft.cc} onChange={(e) => change({ cc: e.target.value })} className={field} aria-label="Copie" />
+          <input value={draft.cc} onChange={(e) => change({ cc: e.target.value })} className={field} aria-label="Cc" />
         </label>
       )}
       <label className="flex items-center gap-3 border-b border-border text-[13px]">
-        <span className="w-12 shrink-0 text-muted">Objet</span>
-        <input value={draft.subject} onChange={(e) => change({ subject: e.target.value })} className={`${field} font-medium`} aria-label="Objet" />
+        <span className="w-12 shrink-0 text-muted">Subject</span>
+        <input value={draft.subject} onChange={(e) => change({ subject: e.target.value })} className={`${field} font-medium`} aria-label="Subject" />
       </label>
       <textarea
         value={draft.body}
         onChange={(e) => change({ body: e.target.value })}
         onBlur={() => touched && void keep()}
         rows={Math.min(16, Math.max(5, draft.body.split("\n").length + 1))}
-        aria-label="Texte du mail"
+        aria-label="Email text"
         className="mt-2 w-full resize-y rounded-xl bg-field p-3 text-[14px] leading-relaxed outline-none focus:ring-1 focus:ring-accent"
       />
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <Action icon={Send} primary disabled={busy || !draft.to.trim() || !conversationId} onClick={() => void send()}>
-          Envoyer
+          Send
         </Action>
         <Action icon={Save} disabled={busy || !conversationId} onClick={() => void save()}>
-          Enregistrer dans Gmail
+          Save in Gmail
         </Action>
         <span className="flex min-w-[200px] flex-1 items-center gap-1.5 rounded-full border border-border px-3 py-1">
           <Sparkles size={13} className="shrink-0 text-accent" />
-          <input value={retouch} onChange={(e) => setRetouch(e.target.value)} onKeyDown={(e) => e.key === "Enter" && retouch.trim() && void rewrite()} placeholder="Plus court, plus poli…" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none" aria-label="Retoucher avec Orion" />
+          <input value={retouch} onChange={(e) => setRetouch(e.target.value)} onKeyDown={(e) => e.key === "Enter" && retouch.trim() && void rewrite()} placeholder="Shorter, more polite…" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none" aria-label="Revise with Orion" />
           {retouch.trim() && (
             <button type="button" onClick={() => void rewrite()} className="shrink-0 text-[12px] font-medium text-accent">
               <PenLine size={13} />
@@ -528,7 +528,7 @@ export function DraftBody({ view, items, live, conversationId }: Body) {
           )}
         </span>
       </div>
-      {sentAt && <p className="mt-2 text-[12px] text-muted">Envoi demandé à {new Date(sentAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} : rien ne part sans ton feu vert.</p>}
+      {sentAt && <p className="mt-2 text-[12px] text-muted">Send requested at {new Date(sentAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}: nothing goes out without your go-ahead.</p>}
       {error && <p className="mt-1 text-[12px] text-danger">{error}</p>}
     </div>
   );

@@ -74,7 +74,7 @@ export const app = {
   focus: (_options?: { steal?: boolean }) => void closeBrowser(),
   quit: () => {},
   /** Le navigateur par défaut : jamais demandé sur iOS (main/browserControl.ts y est remplacé, vite.config.ts). */
-  getApplicationInfoForProtocol: (_url: string): Promise<{ name: string; path: string }> => Promise.reject(new Error("Pas de navigateur à piloter sur iOS.")),
+  getApplicationInfoForProtocol: (_url: string): Promise<{ name: string; path: string }> => Promise.reject(new Error("No browser to control on iOS.")),
   /** Les liens orion:// : déclarés dans Info.plist, jamais demandés sur iOS (main/talkNative.ts y est remplacé). */
   isDefaultProtocolClient: (_protocol: string) => true,
   setAsDefaultProtocolClient: (_protocol: string) => true,
@@ -330,7 +330,7 @@ export const safeStorage = {
     return Buffer.concat([Buffer.from([VERSION]), Buffer.from(nonce), Buffer.from(sealed)]);
   },
   decryptString(data: Uint8Array): string {
-    if (data[0] !== VERSION || data.length < 13 + 16) throw new Error("Données chiffrées illisibles.");
+    if (data[0] !== VERSION || data.length < 13 + 16) throw new Error("Unreadable encrypted data.");
     const plain = gcm(key(), data.subarray(1, 13)).decrypt(data.subarray(13));
     return new TextDecoder().decode(plain);
   },
@@ -372,7 +372,7 @@ export class Notification extends Emitter {
         let permission = (await LocalNotifications.checkPermissions()).display;
         if (permission === "prompt" || permission === "prompt-with-rationale") permission = (await LocalNotifications.requestPermissions()).display;
         if (permission !== "granted") {
-          this.emit("failed", null, "Notifications désactivées pour Orion dans les Réglages d'iOS.");
+          this.emit("failed", null, "Notifications are turned off for Orion in iOS Settings.");
           return;
         }
         const id = nextId++;
@@ -394,10 +394,10 @@ export class Notification extends Emitter {
  */
 export const nativeImage = {
   createFromBuffer(_data: Uint8Array): Electron.NativeImage {
-    throw new Error("nativeImage n'existe pas sur iOS.");
+    throw new Error("nativeImage doesn't exist on iOS.");
   },
   createEmpty(): Electron.NativeImage {
-    throw new Error("nativeImage n'existe pas sur iOS.");
+    throw new Error("nativeImage doesn't exist on iOS.");
   },
 };
 
@@ -419,7 +419,7 @@ export class Menu {
 export class Tray extends Emitter {
   constructor(_image: Electron.NativeImage) {
     super();
-    throw new Error("Pas de barre des menus sur iOS.");
+    throw new Error("No menu bar on iOS.");
   }
   setToolTip(_text: string): void {}
   popUpContextMenu(_menu?: Menu): void {}

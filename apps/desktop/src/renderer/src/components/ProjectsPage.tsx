@@ -49,19 +49,19 @@ export function ProjectsPage({ focus, onClose, onBack, onOpenAgent }: Props) {
     <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
       <header className="drag safe-top flex h-[64px] shrink-0 items-center gap-2 px-6 phone:h-[52px] phone:gap-1 phone:px-2">
         {onBack && <BackButton onClick={onBack} />}
-        <h1 className="display text-[17px] font-semibold">Projets</h1>
-        {loading && <Loader2 size={14} className="animate-spin text-faint" aria-label="Lecture en cours" />}
+        <h1 className="display text-[17px] font-semibold">Projects</h1>
+        {loading && <Loader2 size={14} className="animate-spin text-faint" aria-label="Loading" />}
         <button
           onClick={() => void refreshProjects()}
           disabled={loading}
           className={`no-drag ml-auto rounded-full p-2 text-muted hover:bg-hover hover:text-text disabled:opacity-40 ${onBack ? "touch-target" : ""}`}
-          aria-label="Relire"
-          title="Relire l'état des projets"
+          aria-label="Reload"
+          title="Reload the projects' state"
         >
           <RefreshCw size={16} />
         </button>
         {!onBack && (
-          <button onClick={onClose} className="touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Fermer" title="Fermer (Échap)">
+          <button onClick={onClose} className="touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text" aria-label="Close" title="Close (Esc)">
             <X size={18} />
           </button>
         )}
@@ -70,32 +70,32 @@ export function ProjectsPage({ focus, onClose, onBack, onOpenAgent }: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[760px] px-6 pb-12 phone:px-4">
           <p className="mt-1 px-1 text-[13px] leading-relaxed text-muted">
-            Tes projets de code, sur ton serveur : le site en ligne, et la copie de travail où code ton agent Dev. Tu relis ses changements, tu les committes et tu les mets en ligne d'ici.
+            Your code projects, on your server: the live site, and the working copy where your Dev agent codes. You review its changes, commit them and put them live from here.
           </p>
           {!state ? (
             error ? (
               <div className="mt-6 rounded-2xl border border-border bg-surface px-4 py-6 text-center text-[13px] text-muted">
                 <p>{error}</p>
                 <button onClick={() => void refreshProjects()} className="mt-3 rounded-full border border-border px-4 py-1.5 text-[13px] font-medium text-text hover:bg-hover">
-                  Réessayer
+                  Retry
                 </button>
               </div>
             ) : (
               <p className="mt-6 flex items-center justify-center gap-2 text-[13px] text-muted">
-                <Loader2 size={14} className="animate-spin" /> Lecture de tes projets…
+                <Loader2 size={14} className="animate-spin" /> Reading your projects…
               </p>
             )
           ) : (
             <>
-              {error && <p className="mt-3 px-1 text-[12px] text-danger">{error} Ce qui suit date de la dernière lecture.</p>}
-              {state.prodError && <ReadError what="Tes sites en ligne n'ont pas pu être lus : leur état est inconnu pour l'instant." raw={state.prodError} />}
-              {state.devError && <ReadError what="Les copies de travail n'ont pas pu être lues." raw={state.devError} />}
+              {error && <p className="mt-3 px-1 text-[12px] text-danger">{error} What follows is from the last read.</p>}
+              {state.prodError && <ReadError what="Your live sites couldn't be read: their state is unknown for now." raw={state.prodError} />}
+              {state.devError && <ReadError what="The working copies couldn't be read." raw={state.devError} />}
               {dev ? <DevLine agent={dev} onOpen={() => onOpenAgent(dev)} /> : <DevAgentCard profile={state.profile} onOpenAgent={onOpenAgent} />}
               {state.projects.length === 0 ? (
                 <div className="mt-10 flex flex-col items-center px-6 text-center">
                   <FolderGit2 size={28} className="text-faint" />
-                  <p className="mt-3 text-[14px] font-medium">Aucun projet sur ton serveur pour l'instant</p>
-                  <p className="mt-1 max-w-[420px] text-[13px] text-muted">Un projet apparaît ici dès que son dépôt est installé sur ton serveur, avec sa copie de travail.</p>
+                  <p className="mt-3 text-[14px] font-medium">No projects on your server yet</p>
+                  <p className="mt-1 max-w-[420px] text-[13px] text-muted">A project shows up here as soon as its repository is installed on your server, with its working copy.</p>
                 </div>
               ) : (
                 <div className="mt-5 space-y-4">
@@ -106,7 +106,7 @@ export function ProjectsPage({ focus, onClose, onBack, onOpenAgent }: Props) {
               )}
               {loose.length > 0 && (
                 <section className="mt-6">
-                  <h3 className="mb-2 px-1 section-label">Autres copies qui tournent</h3>
+                  <h3 className="mb-2 px-1 section-label">Other running copies</h3>
                   <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
                     {loose.map((p) => (
                       <ProcessRow key={p.name} process={p} />
@@ -142,11 +142,11 @@ function DevLine({ agent, onOpen }: { agent: Agent; onOpen: () => void }) {
     <button onClick={onOpen} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-left hover:bg-hover">
       <AgentAvatar agent={agent} size={32} />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-medium">{agent.name} code sur ces projets</span>
-        <span className="block truncate text-[12px] text-muted">Demande-lui une correction ou une fonction : il te montre ses changements avant tout envoi.</span>
+        <span className="block text-[14px] font-medium">{agent.name} codes on these projects</span>
+        <span className="block truncate text-[12px] text-muted">Ask it for a fix or a feature: it shows you its changes before anything is sent.</span>
       </span>
       <span className="flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-accent">
-        Lui parler <ChevronRight size={14} />
+        Talk to it <ChevronRight size={14} />
       </span>
     </button>
   );
@@ -177,15 +177,15 @@ function DevAgentCard({ profile, onOpenAgent }: { profile: string; onOpenAgent: 
       <div className="flex items-start gap-3">
         <AgentAvatar agent={preview} size={40} />
         <div className="min-w-0 flex-1">
-          <p className="display text-[15px] font-semibold">Crée ton agent {input.name}</p>
+          <p className="display text-[15px] font-semibold">Create your {input.name} agent</p>
           <p className="mt-0.5 text-[13px] text-muted">
-            Il code sur ces projets comme un développeur : il lit le code, fait ses changements, lance les tests, puis te les montre ici et dans la conversation. Il ne pousse et ne met en ligne que si tu le lui demandes.
+            It codes on these projects like a developer: it reads the code, makes its changes, runs the tests, then shows them to you here and in the conversation. It only pushes and puts things live if you ask it to.
           </p>
         </div>
       </div>
       <div className="mt-3 flex items-center gap-3">
         <button onClick={() => void create()} disabled={busy} className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50">
-          {busy ? "Un instant…" : `Créer ${input.name}`}
+          {busy ? "One moment…" : `Create ${input.name}`}
         </button>
         {error && <span className="text-[13px] text-danger">{error}</span>}
       </div>
@@ -210,13 +210,13 @@ function ProjectCard({ project, copies, devUnread, focused }: { project: Project
         )}
       </div>
 
-      <Section title="En ligne">
+      <Section title="Live">
         {!project.prod ? (
-          <p className="text-[13px] text-muted">Pas de site en ligne pour ce projet.</p>
+          <p className="text-[13px] text-muted">No live site for this project.</p>
         ) : (
           <>
             {project.prod.processes.length === 0 ? (
-              <p className="text-[13px] text-muted">Rien ne tourne en ligne pour l'instant.</p>
+              <p className="text-[13px] text-muted">Nothing is running live for now.</p>
             ) : (
               <div className="-mx-1 divide-y divide-border">
                 {project.prod.processes.map((p) => (
@@ -229,9 +229,9 @@ function ProjectCard({ project, copies, devUnread, focused }: { project: Project
         )}
       </Section>
 
-      <Section title="Copie de travail">
+      <Section title="Working copy">
         {!project.dev ? (
-          <p className="text-[13px] text-muted">{devUnread ? "Illisible pour l'instant : elle se relit toute seule." : "Pas de copie de travail pour ce projet."}</p>
+          <p className="text-[13px] text-muted">{devUnread ? "Unreadable for now: it rereads itself on its own." : "No working copy for this project."}</p>
         ) : (
           <>
             <p className="text-[13px]">
@@ -239,11 +239,11 @@ function ProjectCard({ project, copies, devUnread, focused }: { project: Project
               <span className={project.dev.ahead > 0 ? "text-warm" : "text-muted"}> · {copyWords(project.dev)}</span>
             </p>
             {project.dev.files.length === 0 ? (
-              <p className="mt-1 text-[13px] text-muted">Rien de changé depuis le dernier commit.</p>
+              <p className="mt-1 text-[13px] text-muted">Nothing changed since the last commit.</p>
             ) : (
               <button onClick={() => setDiffOpen(true)} className="mt-2 flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2 text-left text-[13px] hover:bg-hover">
                 <span className="min-w-0 flex-1 font-medium">{filesWords(project.dev.files)}</span>
-                <span className="text-accent">Voir</span>
+                <span className="text-accent">Show</span>
                 <ChevronRight size={14} className="text-faint" />
               </button>
             )}
@@ -260,7 +260,7 @@ function ProjectCard({ project, copies, devUnread, focused }: { project: Project
       </Section>
 
       {diffOpen && project.dev && (
-        <Modal title={`Changements · ${project.name}`} subtitle={`${project.dev.branch} · ${filesWords(project.dev.files)}`} onClose={() => setDiffOpen(false)} width="max-w-3xl">
+        <Modal title={`Changes · ${project.name}`} subtitle={`${project.dev.branch} · ${filesWords(project.dev.files)}`} onClose={() => setDiffOpen(false)} width="max-w-3xl">
           <div className="mt-4">
             <DiffViewer projectId={project.id} version={project.dev.files.map((f) => `${f.path}:${f.added}:${f.removed}`).join("|")} />
           </div>
@@ -302,10 +302,10 @@ function CopyActions({ project }: { project: Project }) {
       if (what === "commit") {
         const { subject } = await orion.projects.commit(project.id, message);
         setMessage("");
-        setNotice(`Committé : ${subject}`);
+        setNotice(`Committed: ${subject}`);
       } else {
         const { branch } = await orion.projects.push(project.id);
-        setNotice(`Poussé sur ${branch || dev.branch}`);
+        setNotice(`Pushed to ${branch || dev.branch}`);
       }
       await refreshProjects();
     } catch (e) {
@@ -324,19 +324,19 @@ function CopyActions({ project }: { project: Project }) {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && message.trim() && busy === null && void act("commit")}
-              placeholder="Message du commit : ce que ça change"
+              placeholder="Commit message: what this changes"
               maxLength={500}
-              aria-label={`Message du commit pour ${project.name}`}
+              aria-label={`Commit message for ${project.name}`}
               className="selectable min-w-[180px] flex-1 rounded-xl border border-transparent bg-field px-3 py-1.5 text-[13px] outline-none placeholder:text-faint focus:border-accent focus:bg-surface"
             />
             <button onClick={() => void act("commit")} disabled={!message.trim() || busy !== null} className="send-button rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-50">
-              {busy === "commit" ? "Un instant…" : "Committer"}
+              {busy === "commit" ? "One moment…" : "Commit"}
             </button>
           </>
         )}
         {dev.ahead > 0 && (
           <button onClick={() => void act("push")} disabled={busy !== null} className="rounded-xl border border-border px-3 py-1.5 text-[13px] font-medium hover:bg-hover disabled:opacity-50">
-            {busy === "push" ? "Envoi…" : "Pousser"}
+            {busy === "push" ? "Pushing…" : "Push"}
           </button>
         )}
       </div>
@@ -358,8 +358,8 @@ const DOT: Record<ProjectProcess["status"], string> = {
 /** « 0,4 % · 82 Mo ». */
 function usage(p: ProjectProcess): string {
   if (p.status !== "online") return "";
-  const cpu = `${p.cpu.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
-  const memory = `${Math.round(p.memory / 1_048_576)} Mo`;
+  const cpu = `${p.cpu.toLocaleString("en-US", { maximumFractionDigits: 1 })}%`;
+  const memory = `${Math.round(p.memory / 1_048_576)} MB`;
   return `${cpu} · ${memory}`;
 }
 
@@ -374,7 +374,7 @@ function ProcessRow({ process: p, projectId, port, siteName }: { process: Projec
   const [logs, setLogs] = useState(false);
   const act = async (action: "start" | "stop" | "restart") => {
     if (!projectId) return;
-    if (action === "stop" && !confirm(siteName ? `Arrêter ${p.name} ? ${siteName} ne répondra plus en ligne tant que tu ne le redémarres pas.` : `Arrêter ${p.name} ?`)) return;
+    if (action === "stop" && !confirm(siteName ? `Stop ${p.name}? ${siteName} won't respond online until you restart it.` : `Stop ${p.name}?`)) return;
     setBusy(action);
     setError(null);
     try {
@@ -408,15 +408,15 @@ function ProcessRow({ process: p, projectId, port, siteName }: { process: Projec
         {projectId && (
           <span className="ml-auto flex shrink-0 items-center">
             <button onClick={() => setLogs(true)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text">
-              <ScrollText size={12} /> Journal
+              <ScrollText size={12} /> Log
             </button>
             {running ? (
               <>
-                {button("restart", "Redémarrer", <RotateCw size={12} />)}
-                {button("stop", "Arrêter", <Square size={11} />)}
+                {button("restart", "Restart", <RotateCw size={12} />)}
+                {button("stop", "Stop", <Square size={11} />)}
               </>
             ) : (
-              button("start", "Démarrer", <Play size={12} />)
+              button("start", "Start", <Play size={12} />)
             )}
           </span>
         )}
@@ -449,7 +449,7 @@ function LogsDialog({ projectId, name, onClose }: { projectId: string; name: str
   }, [projectId, name]);
   const text = logs ? (tab === "out" ? logs.out : logs.err) : "";
   return (
-    <Modal title={`Journal de ${name}`} subtitle="Ses 200 dernières lignes." onClose={onClose} width="max-w-3xl">
+    <Modal title={`${name}'s log`} subtitle="Its last 200 lines." onClose={onClose} width="max-w-3xl">
       <div className="mt-4 flex items-center gap-1 border-b border-border" role="tablist">
         {(["out", "err"] as const).map((t) => (
           <button
@@ -459,7 +459,7 @@ function LogsDialog({ projectId, name, onClose }: { projectId: string; name: str
             onClick={() => setTab(t)}
             className={`-mb-px border-b-2 px-3 py-2 text-[13px] font-medium ${tab === t ? "border-text text-text" : "border-transparent text-muted hover:text-text"}`}
           >
-            {t === "out" ? "Sortie" : "Erreurs"}
+            {t === "out" ? "Output" : "Errors"}
           </button>
         ))}
         <button onClick={() => void load()} disabled={busy} className="ml-auto flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-40">
@@ -469,7 +469,7 @@ function LogsDialog({ projectId, name, onClose }: { projectId: string; name: str
       {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
       {logs && (
         <pre className="selectable mt-3 max-h-[60vh] overflow-auto rounded-xl border border-border bg-code px-3 py-2 font-mono text-[12px] leading-[1.55] whitespace-pre">
-          {text.trim() ? text : tab === "out" ? "Rien dans la sortie." : "Aucune erreur."}
+          {text.trim() ? text : tab === "out" ? "Nothing in the output." : "No errors."}
         </pre>
       )}
     </Modal>
@@ -497,8 +497,8 @@ function Deploy({ project }: { project: Project }) {
     };
   }, [running]);
   const go = async () => {
-    const unpushed = project.dev && project.dev.ahead > 0 ? ` Attention : ${copyWords(project.dev)}, ils ne partiront pas.` : "";
-    if (!confirm(`Mettre ${project.name} en ligne ? Le serveur récupère ce qui est poussé, installe et construit le site, puis le redémarre : il peut être coupé quelques secondes. Ça peut prendre jusqu'à 10 minutes.${unpushed}`)) return;
+    const unpushed = project.dev && project.dev.ahead > 0 ? ` Note: ${copyWords(project.dev)}, they won't go out.` : "";
+    if (!confirm(`Put ${project.name} live? The server fetches what's pushed, installs and builds the site, then restarts it: it may be down for a few seconds. This can take up to 10 minutes.${unpushed}`)) return;
     setStarting(true);
     setError(null);
     try {
@@ -519,7 +519,7 @@ function Deploy({ project }: { project: Project }) {
     <div className="mt-2">
       <button onClick={() => void go()} disabled={running || starting} className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-[13px] font-medium hover:bg-hover disabled:opacity-50">
         {running || starting ? <Loader2 size={13} className="animate-spin" /> : <Rocket size={13} />}
-        {running ? `Mise en ligne… ${seconds >= 60 ? `${Math.floor(seconds / 60)} min ` : ""}${seconds % 60} s` : starting ? "Un instant…" : "Mettre en ligne"}
+        {running ? `Deploying… ${seconds >= 60 ? `${Math.floor(seconds / 60)} min ` : ""}${seconds % 60} s` : starting ? "One moment…" : "Put live"}
       </button>
       {error && <p className="mt-1.5 text-[12px] text-danger">{error}</p>}
       {deploy && (
@@ -529,7 +529,7 @@ function Deploy({ project }: { project: Project }) {
             <span className="min-w-0 flex-1">{deployWords(project.name, deploy)}</span>
             {!running && deploy.startedAt > 0 && <span className="shrink-0 text-[12px] font-normal text-faint">{relativeTime(deploy.startedAt)}</span>}
           </p>
-          {running && <p className="px-3 py-1.5 text-[12px] text-muted">Le serveur récupère, construit et redémarre le site. Tu peux quitter cette page : il continue.</p>}
+          {running && <p className="px-3 py-1.5 text-[12px] text-muted">The server is fetching, building and restarting the site. You can leave this page: it keeps going.</p>}
           {reason && <p className="px-3 py-1.5 text-[12px] text-muted">{reason}</p>}
           {deploy.steps?.map((s, i) => (
             <details key={i} open={!running && s.code !== 0} className="px-3 py-1.5">
@@ -538,7 +538,7 @@ function Deploy({ project }: { project: Project }) {
                 <span className="min-w-0 flex-1 truncate font-mono">{s.command}</span>
                 {s.code !== 0 && <span className="shrink-0 text-danger">code {s.code}</span>}
               </summary>
-              <pre className="selectable mt-1.5 max-h-64 overflow-auto rounded-lg bg-code px-2.5 py-1.5 font-mono text-[11px] leading-[1.5] whitespace-pre">{s.output.trim() || "Rien d'écrit."}</pre>
+              <pre className="selectable mt-1.5 max-h-64 overflow-auto rounded-lg bg-code px-2.5 py-1.5 font-mono text-[11px] leading-[1.5] whitespace-pre">{s.output.trim() || "Nothing written."}</pre>
             </details>
           ))}
         </div>

@@ -64,7 +64,7 @@ export function ListBody({ view, items, live, large, conversationId }: Body) {
   };
   const remindChoices = (entry: ListEntry) => {
     const due = dueReminderAt(entry.due);
-    return [...(due ? [{ label: `À l'échéance, ${whenText(due.getTime(), null)}`, at: due }] : []), ...laterChoices()];
+    return [...(due ? [{ label: `When it's due, ${whenText(due.getTime(), null)}`, at: due }] : []), ...laterChoices()];
   };
   /** Le rappel d'une chose, s'il n'est pas encore passé. */
   const reminderOf = (entry: ListEntry) => {
@@ -154,7 +154,7 @@ export function ListBody({ view, items, live, large, conversationId }: Body) {
             type="button"
             disabled={readonly}
             onClick={() => toggle(entry)}
-            aria-label={entry.done ? `Décocher ${entry.text}` : `Cocher ${entry.text}`}
+            aria-label={entry.done ? `Uncheck ${entry.text}` : `Check ${entry.text}`}
             className="-m-0.5 flex size-[22px] shrink-0 items-center justify-center rounded-full text-faint enabled:hover:text-accent"
           >
             <StarCheck done={entry.done} />
@@ -195,31 +195,31 @@ export function ListBody({ view, items, live, large, conversationId }: Body) {
             {entry.note && open === entry.id && <p className="mt-1 rounded-lg bg-field px-2 py-1 text-[13px] text-muted">{entry.note}</p>}
           </div>
           {entry.note && (
-            <button type="button" onClick={() => setOpen(open === entry.id ? null : entry.id)} aria-label="Voir la note" className="rounded-md p-1 text-faint hover:bg-hover">
+            <button type="button" onClick={() => setOpen(open === entry.id ? null : entry.id)} aria-label="Show the note" className="rounded-md p-1 text-faint hover:bg-hover">
               <StickyNote size={13} />
             </button>
           )}
           {!readonly && (
             <span className={`flex shrink-0 gap-0.5 ${large || reminding === entry.id ? "" : "opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100"} ios:opacity-100`}>
-              <button type="button" onClick={() => move(entry, -1)} aria-label="Monter" className="rounded-md p-1 text-faint hover:bg-hover">
+              <button type="button" onClick={() => move(entry, -1)} aria-label="Move up" className="rounded-md p-1 text-faint hover:bg-hover">
                 <ArrowUp size={13} />
               </button>
-              <button type="button" onClick={() => move(entry, 1)} aria-label="Descendre" className="rounded-md p-1 text-faint hover:bg-hover">
+              <button type="button" onClick={() => move(entry, 1)} aria-label="Move down" className="rounded-md p-1 text-faint hover:bg-hover">
                 <ArrowDown size={13} />
               </button>
               {routines.available && !entry.done && (
                 <button
                   type="button"
                   onClick={() => setReminding(reminding === entry.id ? null : entry.id)}
-                  aria-label="Me le rappeler"
+                  aria-label="Remind me"
                   aria-expanded={reminding === entry.id}
-                  title="Me le rappeler"
+                  title="Remind me"
                   className={`rounded-md p-1 hover:bg-hover ${reminding === entry.id ? "text-accent" : "text-faint"}`}
                 >
                   <AlarmClock size={13} />
                 </button>
               )}
-              <button type="button" onClick={() => remove(entry)} aria-label={`Retirer ${entry.text}`} className="rounded-md p-1 text-faint hover:bg-hover hover:text-danger">
+              <button type="button" onClick={() => remove(entry)} aria-label={`Remove ${entry.text}`} className="rounded-md p-1 text-faint hover:bg-hover hover:text-danger">
                 <Trash2 size={13} />
               </button>
             </span>
@@ -227,14 +227,14 @@ export function ListBody({ view, items, live, large, conversationId }: Body) {
         </div>
         {/* Les choix sous la ligne, pas dans un menu flottant : le cadre de la vue le couperait en bas de liste. */}
         {reminding === entry.id && (
-          <div className="mt-1.5 mb-0.5 ml-8 flex flex-wrap items-center gap-1.5 text-[12px]" role="group" aria-label="Me le rappeler">
-            <span className="text-muted">Me le rappeler :</span>
+          <div className="mt-1.5 mb-0.5 ml-8 flex flex-wrap items-center gap-1.5 text-[12px]" role="group" aria-label="Remind me">
+            <span className="text-muted">Remind me:</span>
             {remindChoices(entry).map((c) => (
               <button key={c.label} type="button" onClick={() => remind(entry, c.at)} className="rounded-full border border-border px-2.5 py-0.5 hover:bg-hover">
                 {c.label}
               </button>
             ))}
-            <button type="button" onClick={() => setReminding(null)} aria-label="Fermer" className="rounded-md p-0.5 text-faint hover:bg-hover">
+            <button type="button" onClick={() => setReminding(null)} aria-label="Close" className="rounded-md p-0.5 text-faint hover:bg-hover">
               <X size={13} />
             </button>
           </div>
@@ -265,13 +265,13 @@ export function ListBody({ view, items, live, large, conversationId }: Body) {
             value={adding}
             onChange={(e) => setAdding(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && add()}
-            placeholder="Ajouter"
-            aria-label="Ajouter à la liste"
+            placeholder="Add"
+            aria-label="Add to the list"
             className="min-w-0 flex-1 bg-transparent py-1 text-[14px] outline-none placeholder:text-faint"
           />
           {adding.trim() && (
             <button type="button" onClick={() => add()} className="text-[13px] font-medium text-accent">
-              Ajouter
+              Add
             </button>
           )}
         </div>
@@ -279,16 +279,16 @@ export function ListBody({ view, items, live, large, conversationId }: Body) {
       <div className="mt-1 flex items-center gap-3 px-1.5 text-[12px] text-muted">
         {done > 0 && done < entries.length && (
           <button type="button" onClick={() => setHideDone(!hideDone)} className="hover:text-text">
-            {hideDone ? `Montrer les faites (${done})` : "Masquer les faites"}
+            {hideDone ? `Show done items (${done})` : "Hide done items"}
           </button>
         )}
-        {entries.length > 0 && done === entries.length && <span className="font-medium text-ok">Tout est fait ✓</span>}
+        {entries.length > 0 && done === entries.length && <span className="font-medium text-ok">All done ✓</span>}
         {undo && (
           <button type="button" onClick={restore} className="flex items-center gap-1 font-medium text-accent">
-            <Undo2 size={12} /> Annuler le retrait de « {undo.text} »
+            <Undo2 size={12} /> Undo removing “{undo.text}”
           </button>
         )}
-        {!live && <span className="text-faint">Les coches seront gardées dès que la vue sera prête.</span>}
+        {!live && <span className="text-faint">Checks will be saved as soon as the view is ready.</span>}
       </div>
       {error && <p className="px-1.5 text-[12px] text-danger">{error}</p>}
     </div>

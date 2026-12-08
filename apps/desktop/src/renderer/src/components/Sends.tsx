@@ -35,7 +35,7 @@ export function SendsPrompt({ sends, onClose }: { sends: HeldSend[]; onClose: ()
   }, [sends.length, onClose]);
   if (sends.length === 0) return null;
   return (
-    <Modal title={sends.length > 1 ? `${sends.length} envois à valider` : "Avant que ça parte"} subtitle="Rien ne part sans ton feu vert : voici exactement ce qui partirait." onClose={onClose} width="max-w-lg">
+    <Modal title={sends.length > 1 ? `${sends.length} messages to approve` : "Before it goes out"} subtitle="Nothing goes out without your go-ahead: here is exactly what would be sent." onClose={onClose} width="max-w-lg">
       <div className="mt-4 space-y-4">
         {sends.map((s) => (
           <SendCard key={s.id} send={s} />
@@ -46,12 +46,12 @@ export function SendsPrompt({ sends, onClose }: { sends: HeldSend[]; onClose: ()
 }
 
 const ACTIONS: Record<SendPreview["action"], string> = {
-  mail: "un mail",
-  reply: "une réponse",
-  forward: "un mail transféré",
-  message: "un message",
-  post: "une publication",
-  other: "quelque chose",
+  mail: "an email",
+  reply: "a reply",
+  forward: "a forwarded email",
+  message: "a message",
+  post: "a post",
+  other: "something",
 };
 
 function SendCard({ send }: { send: HeldSend }) {
@@ -98,7 +98,7 @@ function SendCard({ send }: { send: HeldSend }) {
     <div className="rounded-2xl border border-border bg-surface p-4">
       <p className="flex items-center gap-2 text-[14px] font-medium">
         {first?.action === "message" ? <MessageSquare size={16} className="text-accent" /> : <Mail size={16} className="text-accent" />}
-        {send.agentName ?? "Ton agent"} veut envoyer {ACTIONS[first?.action ?? "other"]}
+        {send.agentName ?? "Your agent"} wants to send {ACTIONS[first?.action ?? "other"]}
       </p>
       {send.previews.map((p, i) => (
         <PreviewBlock key={i} preview={p} />
@@ -106,36 +106,36 @@ function SendCard({ send }: { send: HeldSend }) {
       <p className="mt-3 text-[12px] text-muted">
         {send.state === "pending"
           ? left > 0
-            ? `Ton agent attend ta réponse encore ${left} min.`
-            : "Ton agent attend ta réponse, moins d'une minute encore."
-          : "Rien n'est parti : tu n'as pas répondu à temps. Tu peux encore l'envoyer, tel quel."}
+            ? `Your agent is waiting for your answer for ${left} more min.`
+            : "Your agent is waiting for your answer, less than a minute left."
+          : "Nothing went out: you didn't answer in time. You can still send it, as is."}
       </p>
       {reason && <p className="mt-2 text-[13px] font-medium text-warn-text">{reason}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => void decide("send")} disabled={busy !== null} className="send-button flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-50">
-          <Send size={14} /> {busy === "send" ? "Envoi…" : send.state === "late" ? "Envoyer quand même" : "Envoyer"}
+          <Send size={14} /> {busy === "send" ? "Sending…" : send.state === "late" ? "Send anyway" : "Send"}
         </button>
         <button onClick={() => void decide("cancel")} disabled={busy !== null} className="rounded-full bg-field px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-50">
-          Ne pas envoyer
+          Don't send
         </button>
       </div>
       {offer && (
         <div className="mt-3 rounded-xl bg-field px-3 py-2.5 text-[13px]">
-          <p>La prochaine fois, laisser partir sans demander ce que tu as écrit toi-même ?</p>
-          <p className="mt-0.5 text-[12px] text-muted">Tu auras 10 secondes pour l'annuler. Jamais pour une routine, un autre agent, ou un texte venu d'un mail.</p>
+          <p>Next time, let what you wrote yourself go out without asking?</p>
+          <p className="mt-0.5 text-[12px] text-muted">You'll have 10 seconds to cancel it. Never for a routine, another agent, or text that came from an email.</p>
           <div className="mt-2 flex gap-2">
             <button onClick={() => void answerOffer(true)} className="send-button rounded-full px-3 py-1 text-[12px] font-medium">
-              Oui
+              Yes
             </button>
             <button onClick={() => void answerOffer(false)} className="rounded-full bg-surface px-3 py-1 text-[12px] font-medium hover:bg-hover">
-              Non merci
+              No thanks
             </button>
           </div>
         </div>
       )}
       {ruleDraft && ruling === "closed" && (
         <button onClick={() => setRuling("open")} className="mt-2 text-left text-[12px] text-accent hover:underline">
-          Toujours laisser partir ce genre de message à {personOf(first?.to[0] ?? "")}…
+          Always let this kind of message go out to {personOf(first?.to[0] ?? "")}…
         </button>
       )}
       {ruleDraft && ruling === "open" && (
@@ -143,7 +143,7 @@ function SendCard({ send }: { send: HeldSend }) {
           <RuleEditor initial={ruleDraft} onDone={() => setRuling("done")} onCancel={() => setRuling("closed")} />
         </div>
       )}
-      {ruling === "done" && <p className="mt-2 text-[12px] text-ok">Règle ajoutée : elle se voit et se retire dans Réglages.</p>}
+      {ruling === "done" && <p className="mt-2 text-[12px] text-ok">Rule added: you can see and remove it in Settings.</p>}
       {error && <p className="mt-2 text-[12px] text-danger">{error}</p>}
     </div>
   );
@@ -159,11 +159,11 @@ function PreviewBlock({ preview: p }: { preview: SendPreview }) {
     ) : null;
   return (
     <div className="mt-3 space-y-1">
-      {line("De", p.account)}
+      {line("From", p.account)}
       {/* Un message de Messages part à une personne ; un message Slack ou une publication, dans un canal. */}
-      {line(p.app !== "messages" && (p.action === "message" || p.action === "post") ? "Où" : "À", p.to.join(", ") || undefined)}
-      {line("Copie", p.cc.join(", ") || undefined)}
-      {line("Sujet", p.subject)}
+      {line(p.app !== "messages" && (p.action === "message" || p.action === "post") ? "Where" : "To", p.to.join(", ") || undefined)}
+      {line("Cc", p.cc.join(", ") || undefined)}
+      {line("Subject", p.subject)}
       {p.body && <div className="selectable mt-2 max-h-64 overflow-y-auto rounded-xl bg-field px-3 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap">{p.body}</div>}
       {p.attachments.map((a) => (
         <p key={a} className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">

@@ -12,7 +12,7 @@ const orion = window.orion;
 /** « 3 nov. », l'année si ce n'est pas celle-ci. */
 const day = (ms: number) => {
   const d = new Date(ms);
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+  return d.toLocaleDateString("en-US", { day: "numeric", month: "short", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
 };
 
 /**
@@ -74,17 +74,17 @@ function CreatePanel({ agent }: { agent: Agent }) {
   return (
     <div className="mt-5">
       <p className="flex items-center gap-2 text-[14px] font-medium">
-        <AtSign size={15} className="text-accent" /> Une adresse pour {agent.name}
+        <AtSign size={15} className="text-accent" /> An address for {agent.name}
       </p>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-        {agent.name} recevra tes codes d'inscription, tes factures et tes confirmations de réservation à{" "}
-        {preview ? <span className="selectable font-medium text-text">{preview}</span> : `sa propre adresse en @${domain}`}. Ta boîte reste à toi.
+        {agent.name} will receive your sign-up codes, your invoices and your booking confirmations at{" "}
+        {preview ? <span className="selectable font-medium text-text">{preview}</span> : `its own address at @${domain}`}. Your inbox stays yours.
       </p>
 
       {handle !== null && (
         <div className="mt-4 rounded-2xl border border-border bg-surface px-4 py-3">
           <label htmlFor="mail-handle" className="text-[13px] font-medium">
-            Choisis la fin des adresses de tes agents
+            Choose the ending of your agents' addresses
           </label>
           <div className="mt-2 flex items-center gap-1 rounded-xl bg-field px-3 py-2 text-[14px] focus-within:ring-1 focus-within:ring-accent">
             <span className="shrink-0 text-faint">…</span>
@@ -93,7 +93,7 @@ function CreatePanel({ agent }: { agent: Agent }) {
               value={handle}
               onChange={(e) => (setHandle(cleanHandle(e.target.value)), setError(null))}
               onKeyDown={(e) => e.key === "Enter" && validHandle(handle) && !busy && void create()}
-              placeholder="exemple"
+              placeholder="example"
               maxLength={30}
               autoFocus
               spellCheck={false}
@@ -103,7 +103,7 @@ function CreatePanel({ agent }: { agent: Agent }) {
             />
             <span className="shrink-0 text-faint">@{domain}</span>
           </div>
-          <p className="mt-1.5 text-[12px] text-muted">La même pour tous tes agents. Elle ne changera plus.</p>
+          <p className="mt-1.5 text-[12px] text-muted">The same for all your agents. It won't change anymore.</p>
         </div>
       )}
 
@@ -114,7 +114,7 @@ function CreatePanel({ agent }: { agent: Agent }) {
         className="send-button mt-4 flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40"
       >
         {busy && <Loader2 size={14} className="animate-spin" />}
-        Créer son adresse
+        Create its address
       </button>
     </div>
   );
@@ -166,24 +166,24 @@ function AddressPanel({ agent, address }: { agent: Agent; address: MailAddress }
 
   return (
     <div className="mt-5">
-      <p className="text-[13px] font-medium">{closed ? "Son adresse, coupée" : "Son adresse"}</p>
+      <p className="text-[13px] font-medium">{closed ? "Its address, closed" : "Its address"}</p>
       <div className="mt-1.5 flex items-center gap-2 rounded-xl bg-field px-3 py-2">
         <span className={`selectable min-w-0 flex-1 truncate text-[14px] font-medium ${closed ? "text-muted line-through decoration-faint" : ""}`}>{address.email}</span>
         <button
           onClick={() => void copy(address.email).then((ok) => ok && (setCopied(true), setTimeout(() => setCopied(false), 1500)))}
           className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium text-accent hover:bg-hover"
         >
-          {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copiée" : "Copier"}
+          {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copied" : "Copy"}
         </button>
       </div>
       <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
         {closed
-          ? `Coupée${address.closedAt ? ` le ${day(address.closedAt)}` : ""} : plus aucun mail n'y arrive. Ce ${thatName(agent.name)} a reçu reste dans sa boîte, et cette adresse ne sera jamais donnée à quelqu'un d'autre.`
-          : "Pour tes inscriptions, tes factures et tes réservations. Ce qui arrive ici reste sur ton serveur, et rien ne part de cette adresse."}
+          ? `Closed${address.closedAt ? ` on ${day(address.closedAt)}` : ""}: no more emails arrive there. What ${agent.name} received stays in its inbox, and this address will never be given to anyone else.`
+          : "For your sign-ups, your invoices and your bookings. What arrives here stays on your server, and nothing goes out from this address."}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => openAgentMail(agent.id)} className="send-button flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium">
-          <Inbox size={14} /> Ouvrir sa boîte
+          <Inbox size={14} /> Open its inbox
         </button>
         {closed && (
           <button onClick={() => void setState("open")} disabled={busy !== null} className="flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40">
@@ -194,25 +194,25 @@ function AddressPanel({ agent, address }: { agent: Agent; address: MailAddress }
 
       <div className="mt-5 divide-y divide-border rounded-2xl border border-border bg-surface text-[13px]">
         <div className="px-4 py-2.5">
-          <span className="text-muted">Étiquettes : </span>
+          <span className="text-muted">Labels: </span>
           {address.tags.length ? (
             <>
               <span className="selectable">{address.tags.map((t) => taggedShort(address.address, t)).join(" · ")}</span>
-              <span className="text-faint"> (elles se créent toutes seules)</span>
+              <span className="text-faint"> (they're created automatically)</span>
             </>
           ) : (
             <span className="text-muted">
-              ajoute <span className="selectable font-medium text-text">+devis</span> ou <span className="selectable font-medium text-text">+factures</span> avant le @ ({taggedShort(address.address, "devis")}) pour classer ce{" "}
-              {thatName(agent.name)} reçoit. Elles se créent toutes seules.
+              add <span className="selectable font-medium text-text">+quotes</span> or <span className="selectable font-medium text-text">+invoices</span> before the @ ({taggedShort(address.address, "quotes")}) to sort what{" "}
+              {agent.name} receives. They're created automatically.
             </span>
           )}
         </div>
         <div className="px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-muted">Expéditeurs bloqués : {address.blocked.length}</span>
+            <span className="text-muted">Blocked senders: {address.blocked.length}</span>
             {address.blocked.length > 0 && (
               <button onClick={() => setManaging((m) => !m)} className="font-medium text-accent hover:underline">
-                {managing ? "Fermer" : "Gérer"}
+                {managing ? "Close" : "Manage"}
               </button>
             )}
           </div>
@@ -226,12 +226,12 @@ function AddressPanel({ agent, address }: { agent: Agent; address: MailAddress }
                   disabled={busy !== null}
                   className="shrink-0 font-medium text-accent hover:underline disabled:opacity-40"
                 >
-                  {busy === `unblock:${sender}` ? "…" : "Débloquer"}
+                  {busy === `unblock:${sender}` ? "…" : "Unblock"}
                 </button>
               </div>
             ))}
         </div>
-        {received !== null && <p className="px-4 py-2.5 text-muted">Ce mois-ci : {received === 0 ? "aucun mail reçu" : `${received} mail${received > 1 ? "s" : ""} reçu${received > 1 ? "s" : ""}`}</p>}
+        {received !== null && <p className="px-4 py-2.5 text-muted">This month: {received === 0 ? "no email received" : `${received} email${received > 1 ? "s" : ""} received`}</p>}
       </div>
 
       {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
@@ -240,20 +240,20 @@ function AddressPanel({ agent, address }: { agent: Agent; address: MailAddress }
         (confirming ? (
           <div className="mt-4 rounded-2xl border border-warn-border bg-warn-bg px-4 py-3">
             <p className="text-[13px] leading-relaxed text-warn-text">
-              Plus aucun mail n'arrivera à {address.email}. Les sites où {agent.name} a ouvert un compte ne pourront plus lui écrire, même pour un mot de passe oublié. Ce {thatName(agent.name)} a reçu reste dans sa boîte.
+              No more emails will arrive at {address.email}. The sites where {agent.name} opened an account won't be able to write to it anymore, not even for a forgotten password. What {agent.name} received stays in its inbox.
             </p>
             <div className="mt-3 flex gap-2">
               <button onClick={() => void setState("closed")} disabled={busy !== null} className="flex items-center gap-1.5 rounded-full border border-danger px-4 py-1.5 text-[13px] font-medium text-danger hover:bg-hover disabled:opacity-40">
-                {busy === "closed" && <Loader2 size={14} className="animate-spin" />} Couper
+                {busy === "closed" && <Loader2 size={14} className="animate-spin" />} Close
               </button>
               <button onClick={() => setConfirming(false)} className="rounded-full border border-border px-4 py-1.5 text-[13px] font-medium hover:bg-hover">
-                Garder
+                Keep
               </button>
             </div>
           </div>
         ) : (
           <button onClick={() => setConfirming(true)} className="mt-4 rounded-full px-3 py-2 text-[13px] font-medium text-danger hover:bg-hover">
-            Couper l'adresse
+            Close the address
           </button>
         ))}
     </div>

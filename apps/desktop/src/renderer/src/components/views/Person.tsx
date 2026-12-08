@@ -71,13 +71,13 @@ export function PersonBody({ view, conversationId }: Body) {
         )}
         {birthday && (
           <p className="flex items-center gap-2">
-            <Cake size={14} className="text-faint" /> Anniversaire {birthday.days === 0 ? "aujourd'hui 🎉" : `${dayLabel(`${birthday.date.getFullYear()}-${String(birthday.date.getMonth() + 1).padStart(2, "0")}-${String(birthday.date.getDate()).padStart(2, "0")}`)} (dans ${birthday.days} j)`}
+            <Cake size={14} className="text-faint" /> Birthday {birthday.days === 0 ? "today 🎉" : `${dayLabel(`${birthday.date.getFullYear()}-${String(birthday.date.getMonth() + 1).padStart(2, "0")}-${String(birthday.date.getDate()).padStart(2, "0")}`)} (in ${birthday.days} d)`}
           </p>
         )}
       </div>
       {notes.length > 0 && (
         <div className="rounded-xl bg-field px-3 py-2">
-          <p className="mb-0.5 section-label">À retenir</p>
+          <p className="mb-0.5 section-label">Worth remembering</p>
           {notes.map((n, i) => (
             <p key={i} className="text-[13px]">
               {n}
@@ -88,7 +88,7 @@ export function PersonBody({ view, conversationId }: Body) {
       <div className="flex flex-wrap gap-1.5">
         {phones[0] && (
           <Action icon={Phone} primary onClick={() => openContact("tel", phones[0])}>
-            Appeler
+            Call
           </Action>
         )}
         {phones[0] && (
@@ -97,20 +97,20 @@ export function PersonBody({ view, conversationId }: Body) {
           </Action>
         )}
         {emails[0] && (
-          <Action icon={Mail} onClick={() => ask(`Prépare un mail pour ${name} (${emails[0]}) et montre-le-moi en brouillon.`)}>
-            Écrire un mail
+          <Action icon={Mail} onClick={() => ask(`Prepare an email for ${name} (${emails[0]}) and show it to me as a draft.`)}>
+            Write an email
           </Action>
         )}
-        <Action icon={Sparkles} onClick={() => ask(`Qu'est-ce que je me suis dit avec ${name} dernièrement ? Retrouve nos derniers échanges.`)}>
-          Nos derniers échanges
+        <Action icon={Sparkles} onClick={() => ask(`What have ${name} and I talked about lately? Find our latest exchanges.`)}>
+          Our latest exchanges
         </Action>
         {birthday && birthday.days > 0 && (
-          <Action icon={Cake} onClick={() => ask(`Rappelle-moi l'anniversaire de ${name} la veille, chaque année.`)}>
-            Me le rappeler
+          <Action icon={Cake} onClick={() => ask(`Remind me of ${name}'s birthday the day before, every year.`)}>
+            Remind me
           </Action>
         )}
         {typeof s.url === "string" && (
-          <Action onClick={() => openLink(String(s.url))}>Sa page</Action>
+          <Action onClick={() => openLink(String(s.url))}>Their page</Action>
         )}
       </div>
       {error && <p className="text-[12px] text-danger">{error}</p>}

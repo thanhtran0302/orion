@@ -7,7 +7,6 @@ import { useAgents } from "../lib/agents";
 import { useTrust } from "../lib/trust";
 import { Menu } from "./Menu";
 import { ipcError, Modal } from "./Modal";
-import { thatName } from "@shared/text";
 
 /**
  * Les niveaux de confiance (ticket 7) : ce qu'un agent peut faire sans te demander. Les quatre choix et leur phrase
@@ -46,10 +45,10 @@ export function TrustChoices({ value, name, inherit, working, onChange }: { valu
   const options: Choice[] = inherit ? ["inherit", ...TRUST_LEVELS] : [...TRUST_LEVELS];
   return (
     <div className={busy ? "pointer-events-none opacity-60" : undefined}>
-      <div className="space-y-1" role="radiogroup" aria-label={`Ce ${thatName(name)} peut faire sans te demander`}>
+      <div className="space-y-1" role="radiogroup" aria-label={`What ${name} can do without asking you`}>
         {options.map((option) => {
           const checked = option === value;
-          const title = option === "inherit" ? "Comme dans sa fiche" : TRUST[option].name;
+          const title = option === "inherit" ? "Same as in its profile" : TRUST[option].name;
           const phrase = option === "inherit" ? `${TRUST[inherit!].name}.` : TRUST[option].phrase;
           return (
             <button
@@ -77,7 +76,7 @@ export function TrustChoices({ value, name, inherit, working, onChange }: { valu
               {confirm.yes}
             </button>
             <button onClick={() => setConfirming(false)} className="rounded-full bg-surface px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover">
-              Annuler
+              Cancel
             </button>
           </div>
         </div>
@@ -93,7 +92,7 @@ function useConversationTrust(conversation: Conversation) {
   const agents = useAgents();
   const agent = agents.find((a) => a.id === (conversation.agentIds[0] ?? MASTER_ID)) ?? agents.find((a) => a.master);
   const own = trustValue(conversation.trust);
-  const name = conversation.kind === "group" ? "le groupe" : (agent?.name ?? "Orion");
+  const name = conversation.kind === "group" ? "the group" : (agent?.name ?? "Orion");
   return { own, agent, name, level: effectiveTrust(conversation, conversation.kind === "group" ? undefined : agent), inherit: agentTrust(conversation.kind === "group" ? undefined : agent) };
 }
 
@@ -112,16 +111,16 @@ export function TrustPill({ conversation, working }: { conversation: Conversatio
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        title="Ce qu'il peut faire sans te demander"
+        title="What it can do without asking you"
         className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium hover:bg-hover hover:text-text ${open ? "bg-selected text-text" : "text-muted"}`}
       >
         <ShieldCheck size={15} /> {TRUST[t.level].short}
       </button>
       {open && (
-        <Menu onClose={() => setOpen(false)} className="top-10 right-0 w-[360px] p-2.5" label="Ce qu'il peut faire seul">
-          <p className="px-1 pb-2 text-[13px] font-medium">{conversation.kind === "group" ? "Ce que les membres peuvent faire seuls, ici" : `Ce ${thatName(t.name)} peut faire seul, ici`}</p>
+        <Menu onClose={() => setOpen(false)} className="top-10 right-0 w-[360px] p-2.5" label="What it can do on its own">
+          <p className="px-1 pb-2 text-[13px] font-medium">{conversation.kind === "group" ? "What members can do on their own, here" : `What ${t.name} can do on its own, here`}</p>
           <TrustChoices value={t.own ?? "inherit"} inherit={t.inherit} name={t.name} working={working} onChange={(c) => setConversation(conversation, c)} />
-          <p className="mt-2 px-1 text-[11px] text-faint">Ce choix ne vaut que pour cette conversation.</p>
+          <p className="mt-2 px-1 text-[11px] text-faint">This choice only applies to this conversation.</p>
         </Menu>
       )}
     </div>
@@ -132,7 +131,7 @@ export function TrustPill({ conversation, working }: { conversation: Conversatio
 export function TrustDialog({ conversation, working, onClose }: { conversation: Conversation; working: boolean; onClose: () => void }) {
   const t = useConversationTrust(conversation);
   return (
-    <Modal title="Ce qu'il peut faire seul" subtitle="Ce choix ne vaut que pour cette conversation." onClose={onClose}>
+    <Modal title="What it can do on its own" subtitle="This choice only applies to this conversation." onClose={onClose}>
       <div className="mt-3">
         <TrustChoices value={t.own ?? "inherit"} inherit={t.inherit} name={t.name} working={working} onChange={(c) => setConversation(conversation, c)} />
       </div>
@@ -146,8 +145,8 @@ export function AgentTrust({ agent, working }: { agent: Agent; working: boolean 
   const current = agents.find((a) => a.id === agent.id) ?? agent;
   return (
     <>
-      <p className="mt-4 text-[13px] font-medium">Ce {thatName(current.name)} peut faire sans te demander</p>
-      <p className="mt-0.5 mb-2 text-[12px] text-muted">Partout, sauf dans une conversation où tu as choisi autre chose.</p>
+      <p className="mt-4 text-[13px] font-medium">What {current.name} can do without asking you</p>
+      <p className="mt-0.5 mb-2 text-[12px] text-muted">Everywhere, except in a conversation where you chose something else.</p>
       <TrustChoices value={agentTrust(current)} name={current.name} working={working} onChange={async (c) => void (c !== "inherit" && (await window.orion.trust.setAgent(current.id, c)))} />
     </>
   );

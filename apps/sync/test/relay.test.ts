@@ -79,7 +79,7 @@ describe("les clés du relais", () => {
     const list = relayKey("list");
     assert.match(list, /^client-a\t/m);
     assert.ok(!list.includes(key));
-    assert.throws(() => relayKey("add", "client-a"), /existe déjà/);
+    assert.throws(() => relayKey("add", "client-a"), /already exists/);
   });
 
   it("refuse sans clé, avec une autre clé, ou la clé de Hermes", async () => {
@@ -149,11 +149,11 @@ describe("par le relais", () => {
   });
 
   it("une clé retirée ne passe plus ; le client le dit dans son journal", async () => {
-    assert.match(relayKey("revoke", "client-a"), /retirée/);
+    assert.match(relayKey("revoke", "client-a"), /revoked/);
     assert.equal((await relayPush({ token: TOKEN, payload: { aps: {} }, id: "x" })).status, 401);
     const c = group();
     await turn(client, c, userMessage("Tu as un conseil ?"));
-    await until(() => client.logs().includes("le relais a répondu 401"), 15_000, () => client.logs());
+    await until(() => client.logs().includes("the relay answered 401"), 15_000, () => client.logs());
     assert.equal(pushedFor(c.id).length, 0);
   });
 });

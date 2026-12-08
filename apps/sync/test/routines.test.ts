@@ -186,8 +186,8 @@ describe("les horaires", () => {
     assert.equal(scheduleText({ kind: "cron", expr: "0  8 * * 1-5" }), "0 8 * * 1-5");
     assert.equal(scheduleText({ kind: "interval", minutes: 90 }), "every 90m");
     assert.equal(scheduleText({ kind: "once", at: "2026-11-01T09:00" }), "2026-11-01T09:00");
-    assert.throws(() => scheduleText({ kind: "cron", expr: "0 8 * *" }), /pas valable/);
-    assert.throws(() => scheduleText({ kind: "cron", expr: "99 8 * * *" }), /pas valable/);
+    assert.throws(() => scheduleText({ kind: "cron", expr: "0 8 * *" }), /This schedule isn't valid\./);
+    assert.throws(() => scheduleText({ kind: "cron", expr: "99 8 * * *" }), /This schedule isn't valid\./);
     assert.throws(() => scheduleText({ kind: "interval", minutes: 2 }), /5 minutes/);
   });
 
@@ -207,7 +207,7 @@ describe("les horaires", () => {
     const from = Date.parse("2026-10-27T08:00:00+01:00");
     const times = occurrences({ kind: "cron", expr: "0 8 * * *" }, "Europe/Paris", from, Date.parse("2026-10-28T10:00:00+01:00"));
     assert.equal(times.length, 2);
-    assert.equal(missedText("Point du matin", times, "Europe/Paris"), "« Point du matin » n'a pas eu lieu mardi 27 oct. et mercredi 28 oct. (ton agent était à l'arrêt).");
+    assert.equal(missedText("Point du matin", times, "Europe/Paris"), "“Point du matin” didn't run Tuesday, Oct 27 and Wednesday, Oct 28 (your agent was stopped).");
     assert.equal(occurrences({ kind: "interval", minutes: 60 }, null, 0, 3 * 3_600_000).length, 4);
   });
 });
@@ -246,7 +246,7 @@ describe("les routines, par le service", () => {
     assert.equal((await b.call("/routines", { name: "", prompt: "x", schedule: { kind: "cron", expr: "0 9 * * *" }, conversationId: "c-refus" })).status, 400);
     const bad = await b.call<{ error: { message: string } }>("/routines", { name: "x", prompt: "x", schedule: { kind: "cron", expr: "0 25 * * *" }, conversationId: "c-refus" });
     assert.equal(bad.status, 400);
-    assert.match(bad.data.error.message, /pas valable/);
+    assert.match(bad.data.error.message, /This schedule isn't valid\./);
   });
 
   it("modifier, mettre en pause, reprendre, lancer maintenant (une fois par minute), supprimer", async () => {
@@ -283,7 +283,7 @@ describe("les routines, par le service", () => {
     assert.equal(switched.data.routine.prompt, "Note les dates.");
     assert.equal(switched.data.routine.conversationId, "c-bascule");
     assert.equal(switched.data.routine.schedule, null);
-    assert.equal(switched.data.routine.trigger.text, "Quand Karim t'écrit sur iMessage");
+    assert.equal(switched.data.routine.trigger.text, "When Karim writes to you on iMessage");
     assert.ok(!jobs.has(job.id), "la tâche de Hermes est supprimée");
     await until(async () => (await routines()).has(key) && !(await routines()).has(fixed), 5000);
     const back = await b.request<{ routine: any }>("PATCH", `/orion/v1/routines/${encodeURIComponent(key)}`, { schedule: { kind: "cron", expr: "0 8 * * *" } });
@@ -331,7 +331,7 @@ describe("les routines, par le service", () => {
     await until(async () => (await missed()).length === 1, 5000);
     await new Promise((resolve) => setTimeout(resolve, 900));
     assert.equal((await missed()).length, 1);
-    assert.match((await missed())[0].data.text, /n'a pas eu lieu/);
+    assert.match((await missed())[0].data.text, /“Point du matin” didn't run .* \(your agent was stopped\)\./);
     await until(async () => (await routines()).get(`default:${j.id}`)?.missed?.count >= 1, 5000);
   });
 });
@@ -394,7 +394,7 @@ describe("le rêve de nuit : des idées de routines, « Oui » et « Non merci �
     assert.equal(lesson.conversationId, "c-reve");
     assert.equal(lesson.state, "proposed");
     assert.equal(lesson.rule, "Pour un devis, je donne d'abord le HT.");
-    assert.ok(b.hermes.runs.some((r: any) => r.session.startsWith("orion-carnet-") && /Utilisateur : Non, je facture en HT !/.test(r.input)));
+    assert.ok(b.hermes.runs.some((r: any) => r.session.startsWith("orion-carnet-") && /User: Non, je facture en HT !/.test(r.input)));
   });
 
   it("« Oui » la range dans le carnet de l'agent", async () => {

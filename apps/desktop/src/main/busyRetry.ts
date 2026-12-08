@@ -87,7 +87,7 @@ export function noteStarted(_conversation: Conversation, reply: ChatMessage): vo
     writeFileSync(tmp, JSON.stringify(started), { mode: 0o600 });
     renameSync(tmp, startedFile());
   } catch (e) {
-    console.warn("Moteurs saturés :", (e as Error).message);
+    console.warn("Engines overloaded:", (e as Error).message);
   }
 }
 
@@ -225,7 +225,7 @@ async function fire(): Promise<void> {
       try {
         await deps.retry(conversation, reply);
       } catch (e) {
-        console.warn("Moteurs saturés, nouvel essai :", (e as Error).message);
+        console.warn("Engines overloaded, trying again:", (e as Error).message);
         later.set(reply.id, t + LATER_MS);
         continue;
       }

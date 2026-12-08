@@ -8,7 +8,7 @@ const TERMINAL = new Set(["completed", "failed", "cancelled", "interrupted"]);
 const POLL_MS = 2500;
 
 /** Hermes ne connaît plus le run : il a redémarré sans le garder, ou le run est fini depuis plus d'une heure. */
-export const FORGOTTEN = "Interrompu : l'agent de ton serveur a redémarré et a perdu cette réponse. Réessaie.";
+export const FORGOTTEN = "Interrupted: your server's agent restarted and lost this reply. Try again.";
 
 /**
  * Suit un run jusqu'à sa fin, ou jusqu'à `signal` : le flux d'événements en direct, et l'état toutes les 2,5 s (`onState`),

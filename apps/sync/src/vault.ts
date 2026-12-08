@@ -62,7 +62,7 @@ export function startVault(): void {
 
 /** Les éléments rangés dans le coffre de Hermes lui-même, d'une sorte, le plus récent d'abord. */
 async function localItems(kind: "login" | "address"): Promise<VaultItem[]> {
-  const items = await call("la liste", () => vaultItems());
+  const items = await call("the list", () => vaultItems());
   return items.filter((i) => i.kind === kind && (i.backend ?? "local") === "local" && i.id && i.origin).sort((a, b) => addedAt(b) - addedAt(a));
 }
 
@@ -85,23 +85,23 @@ export async function addVaultLogin(input: unknown): Promise<VaultLogin> {
  */
 export async function replaceVaultPassword(id: string, input: unknown): Promise<VaultLogin> {
   const password = (input as { password?: unknown } | null)?.password;
-  if (!validText(password)) throw new HttpError(400, "Écris le nouveau mot de passe.");
+  if (!validText(password)) throw new HttpError(400, "Write the new password.");
   const old = (await vaultLogins()).find((l) => l.id === id);
-  if (!old) throw new HttpError(404, "Cette connexion n'est plus dans ton coffre.");
+  if (!old) throw new HttpError(404, "This sign-in is no longer in your vault.");
   const login = await add(old.origin, old.label, old.username, password);
-  await remove(id, "connexion");
+  await remove(id, "sign-in");
   return login;
 }
 
 export async function removeVaultLogin(id: string): Promise<void> {
-  if (!(await remove(id, "connexion"))) throw new HttpError(404, "Cette connexion n'est plus dans ton coffre.");
+  if (!(await remove(id, "sign-in"))) throw new HttpError(404, "This sign-in is no longer in your vault.");
 }
 
 async function add(origin: string, label: string, username: string, password: string): Promise<VaultLogin> {
   throttle();
   const secret = { identifier_type: identifierType(username), identifier: username, password };
-  const id = await call("l'ajout", () => vaultAddLogin(label, origin, secret), { secret: true });
-  console.log(`Coffre : connexion rangée (${new URL(origin).host}).`);
+  const id = await call("the addition", () => vaultAddLogin(label, origin, secret), { secret: true });
+  console.log(`Vault: sign-in stored (${new URL(origin).host}).`);
   return { id, label, origin, username, addedAt: Date.now() };
 }
 
@@ -124,37 +124,37 @@ export async function addVaultAddress(input: unknown): Promise<VaultAddress> {
  */
 export async function replaceVaultAddress(id: string, input: unknown): Promise<VaultAddress> {
   const address = validAddress(input);
-  if (!(await vaultAddresses()).some((a) => a.id === id)) throw new HttpError(404, "Cette adresse n'est plus dans ton coffre.");
+  if (!(await vaultAddresses()).some((a) => a.id === id)) throw new HttpError(404, "This address is no longer in your vault.");
   const saved = await addAddress(address);
-  await remove(id, "adresse");
+  await remove(id, "address");
   return saved;
 }
 
 export async function removeVaultAddress(id: string): Promise<void> {
   // Seulement une adresse : un identifiant de connexion envoyé ici par erreur ne la retire pas.
-  if (!(await vaultAddresses()).some((a) => a.id === id) || !(await remove(id, "adresse"))) throw new HttpError(404, "Cette adresse n'est plus dans ton coffre.");
+  if (!(await vaultAddresses()).some((a) => a.id === id) || !(await remove(id, "address"))) throw new HttpError(404, "This address is no longer in your vault.");
 }
 
 async function addAddress({ origin, label, secret }: AddressInput): Promise<VaultAddress> {
   throttle();
-  const id = await call("l'ajout", () => vaultAddAddress(label, origin, secret), { secret: true, missing: "Ton serveur ne sait pas encore garder tes adresses." });
-  console.log(`Coffre : adresse rangée (${new URL(origin).host}).`);
+  const id = await call("the addition", () => vaultAddAddress(label, origin, secret), { secret: true, missing: "Your server can't keep your addresses yet." });
+  console.log(`Vault: address stored (${new URL(origin).host}).`);
   return { id, label, origin, addedAt: Date.now() };
 }
 
 // ---------------------------------------------------------------- Commun
 
-async function remove(id: string, what: "connexion" | "adresse"): Promise<boolean> {
+async function remove(id: string, what: "sign-in" | "address"): Promise<boolean> {
   throttle();
-  const removed = await call("le retrait", () => vaultRemove(id));
-  if (removed) console.log(`Coffre : ${what} retirée.`);
+  const removed = await call("the removal", () => vaultRemove(id));
+  if (removed) console.log(`Vault: ${what} removed.`);
   return removed;
 }
 
 function throttle(): void {
   const now = Date.now();
   writes = writes.filter((t) => now - t < 60_000);
-  if (writes.length >= WRITES_PER_MINUTE) throw new HttpError(429, "Trop de changements dans ton coffre : réessaie dans une minute.");
+  if (writes.length >= WRITES_PER_MINUTE) throw new HttpError(429, "Too many changes in your vault: try again in a minute.");
   writes.push(now);
 }
 
@@ -164,10 +164,10 @@ type LoginInput = { origin: string; label: string; username: string; password: s
 
 function validLogin(input: unknown): LoginInput {
   const raw = (input ?? {}) as { kind?: unknown; origin?: unknown; label?: unknown; username?: unknown; password?: unknown };
-  if (raw.kind !== undefined && raw.kind !== "login") throw new HttpError(400, "Ici, ton coffre ne range que des connexions.");
+  if (raw.kind !== undefined && raw.kind !== "login") throw new HttpError(400, "Here, your vault only stores sign-ins.");
   const origin = originOf(raw.origin);
-  if (!validText(raw.username)) throw new HttpError(400, "Écris ton identifiant.");
-  if (!validText(raw.password)) throw new HttpError(400, "Écris ton mot de passe.");
+  if (!validText(raw.username)) throw new HttpError(400, "Write your username.");
+  if (!validText(raw.password)) throw new HttpError(400, "Write your password.");
   const label = typeof raw.label === "string" && raw.label.trim() ? raw.label.trim().slice(0, 80) : new URL(origin).host.replace(/^www\./, "");
   return { origin, label, username: raw.username.trim(), password: raw.password };
 }
@@ -181,22 +181,22 @@ type AddressInput = { origin: string; label: string; secret: Record<string, stri
  */
 export function validAddress(input: unknown): AddressInput {
   const raw = (input ?? {}) as Record<string, unknown>;
-  const origin = originOf(raw.origin, "ton adresse");
+  const origin = originOf(raw.origin, "your address");
   const field = (key: string, missing: string | null): string => {
     const value = raw[key];
     if (value === undefined || value === null || (typeof value === "string" && !value.trim())) {
       if (missing) throw new HttpError(400, missing);
       return "";
     }
-    if (typeof value !== "string" || value.length > MAX_ADDRESS_FIELD) throw new HttpError(400, "Une ligne de ton adresse a trop de caractères.");
+    if (typeof value !== "string" || value.length > MAX_ADDRESS_FIELD) throw new HttpError(400, "A line of your address has too many characters.");
     return value.trim().replace(/\s+/g, " ");
   };
-  const line1 = field("line1", "Écris le numéro et la rue.");
+  const line1 = field("line1", "Write the number and street.");
   const line2 = field("line2", null);
-  const postalCode = field("postalCode", "Écris le code postal.");
-  const city = field("city", "Écris la ville.");
-  const country = field("country", "Écris le pays.");
-  const label = typeof raw.label === "string" && raw.label.trim() ? raw.label.trim().replace(/\s+/g, " ").slice(0, 80) : "Mon adresse";
+  const postalCode = field("postalCode", "Write the postal code.");
+  const city = field("city", "Write the city.");
+  const country = field("country", "Write the country.");
+  const label = typeof raw.label === "string" && raw.label.trim() ? raw.label.trim().replace(/\s+/g, " ").slice(0, 80) : "My address";
   return { origin, label, secret: { address_line1: line1, ...(line2 ? { address_line2: line2 } : {}), postal_code: postalCode, city, country } };
 }
 
@@ -204,17 +204,17 @@ export function validAddress(input: unknown): AddressInput {
  * L'origine exacte d'un site (`https://cfspart.impots.gouv.fr`) : Hermes ne remplit un mot de passe ou une adresse que
  * sur celle-là. Une adresse sans `https://` (« edf.fr ») est prise en https ; une page en http n'en reçoit pas.
  */
-export function originOf(value: unknown, what = "de mot de passe"): string {
-  if (typeof value !== "string" || !value.trim() || value.length > 2000) throw new HttpError(400, "Écris l'adresse du site.");
+export function originOf(value: unknown, what = "a password"): string {
+  if (typeof value !== "string" || !value.trim() || value.length > 2000) throw new HttpError(400, "Write the site's address.");
   const text = value.trim();
   let url: URL;
   try {
     url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`);
   } catch {
-    throw new HttpError(400, "Cette adresse de site n'est pas valide.");
+    throw new HttpError(400, "This site address isn't valid.");
   }
-  if (url.protocol !== "https:") throw new HttpError(400, `Ce site n'est pas sécurisé (pas de cadenas dans ton navigateur) : Orion n'y range pas ${what}.`);
-  if (!url.hostname.includes(".") || url.username || url.password) throw new HttpError(400, "Cette adresse de site n'est pas valide.");
+  if (url.protocol !== "https:") throw new HttpError(400, `This site isn't secure (no padlock in your browser): Orion doesn't store ${what} for it.`);
+  if (!url.hostname.includes(".") || url.username || url.password) throw new HttpError(400, "This site address isn't valid.");
   return url.origin;
 }
 
@@ -237,22 +237,22 @@ function shownLogin(i: VaultItem): VaultLogin {
 }
 
 function shownAddress(i: VaultItem): VaultAddress {
-  return { id: i.id!, label: i.label || "Mon adresse", origin: i.origin!, addedAt: addedAt(i) };
+  return { id: i.id!, label: i.label || "My address", origin: i.origin!, addedAt: addedAt(i) };
 }
 
 /**
  * Le coffre de Hermes, avec des erreurs prêtes à afficher. Celles de Hermes ne contiennent jamais de secret (il les
  * nettoie). `what` : ce qui est demandé, pour le journal.
  */
-async function call<T>(what: string, task: () => Promise<T>, { secret = false, missing = "Ton serveur ne sait pas encore garder tes mots de passe." } = {}): Promise<T> {
+async function call<T>(what: string, task: () => Promise<T>, { secret = false, missing = "Your server can't keep your passwords yet." } = {}): Promise<T> {
   if (!available) throw new HttpError(404, missing);
   try {
     return await task();
   } catch (e) {
     if (!(e instanceof RpcError)) throw e;
-    if (e.kind !== "refused") throw new HttpError(503, "Ton coffre ne répond pas pour le moment. Réessaie dans un instant.");
+    if (e.kind !== "refused") throw new HttpError(503, "Your vault isn't responding right now. Try again in a moment.");
     // Le texte de Hermes aide à comprendre, sauf pour un ajout (`secret`) : par prudence, rien de ce qui y touche.
-    console.error(`Coffre : Hermes a refusé ${what} (code ${e.code ?? "?"}${secret ? "" : `, ${e.message.slice(0, 200)}`}).`);
-    throw new HttpError(502, "Ton coffre n'a pas pu faire ce changement. Réessaie, ou vérifie l'adresse du site.");
+    console.error(`Vault: Hermes refused ${what} (code ${e.code ?? "?"}${secret ? "" : `, ${e.message.slice(0, 200)}`}).`);
+    throw new HttpError(502, "Your vault couldn't make this change. Try again, or check the site's address.");
   }
 }

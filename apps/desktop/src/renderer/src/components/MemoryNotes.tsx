@@ -39,16 +39,16 @@ export function MemoryNotes({ message, agent, className = "" }: { message: ChatM
       <p className="flex items-start gap-1.5 text-[12px] text-muted">
         <Brain size={13} className="mt-0.5 shrink-0 text-accent" />
         <span>
-          {name} voulait oublier {many.length + struck.length} choses d'un coup : {struck.length <= 1 ? `${struck.length === 0 ? "aucune" : "1 seule"} l'a été` : `${struck.length} l'ont été`}.{" "}
+          {name} wanted to forget {many.length + struck.length} things at once: {struck.length <= 1 ? `${struck.length === 0 ? "none" : "only 1"} was` : `${struck.length} were`}.{" "}
           <button onClick={() => setOthers((o) => !o)} className="font-medium text-text hover:underline" aria-expanded={others}>
-            {others ? "Masquer les autres" : "Voir les autres"}
+            {others ? "Hide the others" : "Show the others"}
           </button>
         </span>
       </p>
       {others && (
         <ul className="mt-1 space-y-0.5 pl-[19px] text-[12px] text-faint">
           {many.map((n, i) => (
-            <li key={i}>Gardé : {n.text}</li>
+            <li key={i}>Kept: {n.text}</li>
           ))}
         </ul>
       )}
@@ -109,15 +109,15 @@ function NoteLine({ note, agent, message, undone, onUndone }: { note: MemoryNote
         {busy ? <Loader2 size={13} className="mt-0.5 shrink-0 animate-spin" /> : <Brain size={13} className={`mt-0.5 shrink-0 ${undone ? "" : "text-accent"}`} />}
         <span className="min-w-0">
           <NoteText note={note} name={agent.name} stopped={message.status} />
-          {undone && <span> · Annulé</span>}
+          {undone && <span> · Undone</span>}
         </span>
       </button>
       {menu && (
-        <Menu onClose={() => setMenu(false)} className="top-6 left-0" label="Mémoire">
-          {undoable && <MenuItem icon={Undo2} label="Annuler" onClick={() => void undo()} />}
+        <Menu onClose={() => setMenu(false)} className="top-6 left-0" label="Memory">
+          {undoable && <MenuItem icon={Undo2} label="Undo" onClick={() => void undo()} />}
           <MenuItem
             icon={Eye}
-            label="Voir sa mémoire"
+            label="See its memory"
             onClick={() => {
               setMenu(false);
               openAgentMemory(agent.id);
@@ -134,32 +134,32 @@ function NoteLine({ note, agent, message, undone, onUndone }: { note: MemoryNote
 function NoteText({ note, name, stopped }: { note: MemoryNoteItem; name: string; stopped: ChatMessage["status"] }) {
   switch (note.action) {
     case "added":
-      return <>Retenu : {note.text}</>;
+      return <>Remembered: {note.text}</>;
     case "struck":
       return (
         <>
-          Oublié : <s>{note.text}</s>
+          Forgotten: <s>{note.text}</s>
         </>
       );
     case "updated":
       return (
         <>
-          Mis à jour : <s>{note.before}</s> → {note.text}
+          Updated: <s>{note.before}</s> → {note.text}
         </>
       );
     case "denied":
-      return <span title={note.text}>{name} ne retient plus ça : tu l'avais retiré.</span>;
+      return <span title={note.text}>{name} no longer keeps this: you had removed it.</span>;
     case "stopped":
       return note.reason === "kept" ? (
-        <>La tâche a été arrêtée, mais une autre tournait en même temps : ce qui a été retenu reste.</>
+        <>The task was stopped, but another one was running at the same time: what was kept stays.</>
       ) : (
-        <>Rien n'a été retenu : la tâche {stopped === "error" ? "n'a pas abouti" : "a été arrêtée"}.</>
+        <>Nothing was kept: the task {stopped === "error" ? "didn't go through" : "was stopped"}.</>
       );
     case "refused":
-      if (note.reason === "secret") return <>Rien de retenu : {name} ne garde jamais un mot de passe, un code ou un numéro de carte.</>;
-      if (note.reason === "pinned") return <>{name} voulait oublier « {note.text} » : tu l'as punaisé, il reste.</>;
-      if (note.reason === "full") return <>{name} n'a pas pu retenir « {note.text} » : sa mémoire est pleine.</>;
-      return <>Gardé : {note.text}</>;
+      if (note.reason === "secret") return <>Nothing kept: {name} never keeps a password, a code or a card number.</>;
+      if (note.reason === "pinned") return <>{name} wanted to forget “{note.text}”: you pinned it, so it stays.</>;
+      if (note.reason === "full") return <>{name} couldn't keep “{note.text}”: its memory is full.</>;
+      return <>Kept: {note.text}</>;
     default:
       return null;
   }

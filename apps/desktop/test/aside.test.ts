@@ -62,7 +62,7 @@ describe("ce que l'agent voit de la conversation", () => {
   it("groupe : les autres lui parviennent précédés de leur nom, à la suite dans un seul message", () => {
     const group = conversation([user("Un avis ?"), reply("lea", "Prends Free."), reply("orion", "D'accord avec Léa.")], { kind: "group", agentIds: ["orion", "lea"] });
     assert.deepEqual(historyOf(group, agents, orion), [
-      { role: "user", content: "L'utilisateur : Un avis ?\n\nLéa : Prends Free." },
+      { role: "user", content: "The user: Un avis ?\n\nLéa: Prends Free." },
       { role: "assistant", content: "D'accord avec Léa." },
     ]);
   });
@@ -75,7 +75,7 @@ describe("ce que l'agent voit de la conversation", () => {
     );
     assert.deepEqual(history, [
       { role: "user", content: "Cherche" },
-      { role: "assistant", content: "Je regarde\n(réponse en cours d'écriture)" },
+      { role: "assistant", content: "Je regarde\n(reply still being written)" },
     ]);
   });
 
@@ -93,13 +93,13 @@ describe("le message de la question à côté", () => {
     assert.equal(message.rewrite, false);
     assert.equal(message.question, "C'est quoi FTTH ?");
     assert.equal(message.history.length, 2);
-    assert.match(message.text, /^\(Question à côté de l'utilisateur, hors de la conversation[^)]*\)\n\nC'est quoi FTTH \?$/);
+    assert.match(message.text, /^\(The user's side question, outside the conversation: they won't see it in the thread\.\)\n\nC'est quoi FTTH \?/);
   });
 
   it("la conversation finit par l'utilisateur : son dernier message part avec la question", () => {
     const message = asideMessage(conversation([user("Bonjour"), reply("orion", "Salut"), user("Compare les box")]), agents, [], orion, { question: "FTTH ?" });
     assert.equal(message.history.at(-1)?.role, "assistant");
-    assert.match(message.text, /^Compare les box\n\n\(Question à côté/);
+    assert.match(message.text, /^Compare les box\n\n\(The user's side question, outside the conversation: they won't see it in the thread\.\)\n\nFTTH \?/);
   });
 
   it("l'historique coupé commence par l'agent : une ligne le dit, côté utilisateur", () => {
@@ -107,7 +107,7 @@ describe("le message de la question à côté", () => {
     const many = Array.from({ length: 31 }, (_, i) => (i % 2 ? reply("orion", `R${i}`) : user(`Q${i}`)));
     const message = asideMessage(conversation(many), agents, [], orion, { question: "Et donc ?" });
     assert.deepEqual(message.history.slice(0, 2), [
-      { role: "user", content: "(Les messages plus anciens ne sont pas repris.)" },
+      { role: "user", content: "(Older messages aren't included.)" },
       { role: "assistant", content: "R1" },
     ]);
   });
@@ -118,7 +118,7 @@ describe("le message de la question à côté", () => {
     assert.deepEqual(message.history, [
       { role: "user", content: "Box" },
       { role: "assistant", content: "Free" },
-      { role: "user", content: "(Question à côté) C'est quoi FTTH ?" },
+      { role: "user", content: "(Side question) C'est quoi FTTH ?" },
       { role: "assistant", content: "La fibre jusqu'à chez toi." },
     ]);
   });
@@ -134,9 +134,9 @@ describe("le message de la question à côté", () => {
     const convo = conversation([user("Box"), reply("orion", "Free")]);
     const shorter = asideMessage(convo, agents, [], orion, { selection: { text: "Un long brouillon", action: "shorten" } });
     assert.deepEqual([shorter.rewrite, shorter.history], [true, []]);
-    assert.equal(shorter.text, "Raccourcis ce texte en gardant le sens et le ton.\n\nUn long brouillon");
+    assert.equal(shorter.text, "Shorten this text, keeping its meaning and tone.\n\nUn long brouillon");
     const polite = asideMessage(convo, agents, [], orion, { selection: { text: "Envoie.", action: "tone", tone: "polite" } });
-    assert.equal(polite.text, "Réécris ce texte sur un ton plus poli.\n\nEnvoie.");
+    assert.equal(polite.text, "Rewrite this text in a more polite tone.\n\nEnvoie.");
   });
 });
 

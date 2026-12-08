@@ -54,7 +54,7 @@ export class AgentError extends Error {
   readonly status: number;
   readonly detail: string;
   constructor(status: number, detail: string) {
-    super(status === 429 ? "Ton agent a déjà trop de tâches en cours. Réessaie dans un instant." : `Ton agent n'a pas pu répondre (erreur ${status}). Réessaie dans un instant.`);
+    super(status === 429 ? "Your agent already has too many tasks in progress. Try again in a moment." : `Your agent couldn't answer (error ${status}). Try again in a moment.`);
     this.status = status;
     this.detail = detail.slice(0, 200);
   }

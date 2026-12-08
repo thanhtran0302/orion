@@ -180,7 +180,7 @@ let status: ConnectionStatus = { state: "checking" };
  */
 function client(profile?: string): HermesClient {
   const { url, token } = resolveSettings();
-  if (!url || !token) throw new Error("Connecte-toi d'abord à ton compte Orion.");
+  if (!url || !token) throw new Error("Sign in to your Orion account first.");
   return new HermesClient(url, token, profile);
 }
 
@@ -271,7 +271,7 @@ async function deliver(
     for (const member of agents.filter((a) => conversation.agentIds.includes(a.id))) client(member.engine?.profile);
   } else if (conversation.agentIds.length > 0) {
     const agent = getAgent(conversation.agentIds[0]);
-    if (!agent) throw new Error("Cet agent a été supprimé.");
+    if (!agent) throw new Error("This agent was deleted.");
     client(agent.engine?.profile);
   } else {
     client();
@@ -301,7 +301,7 @@ async function stop(conversation: Conversation): Promise<void> {
     try {
       if (await stopGroup(conversation)) return;
     } catch (e) {
-      console.error("Arrêt du groupe :", (e as Error).message);
+      console.error("Stopping the group:", (e as Error).message);
     }
   }
   await stopConversation(client, conversation, publish);
@@ -313,14 +313,14 @@ async function stop(conversation: Conversation): Promise<void> {
  */
 async function retry(conversation: Conversation, messageId: string): Promise<void> {
   const reply = retryable(conversation.messages);
-  if (!reply || reply.id !== messageId) throw new Error("Cette réponse ne peut plus être relancée.");
+  if (!reply || reply.id !== messageId) throw new Error("This reply can no longer be retried.");
   const agents = listAgents();
   if (conversation.kind === "group") {
     for (const member of agents.filter((a) => conversation.agentIds.includes(a.id))) client(member.engine?.profile);
     if (groupsOnServer()) return retryInGroup(conversation, reply, agents, publish);
   }
   const agent = reply.agentId ? getAgent(reply.agentId) : undefined;
-  if (reply.agentId && !agent) throw new Error("Cet agent a été supprimé.");
+  if (reply.agentId && !agent) throw new Error("This agent was deleted.");
   client(agent?.engine?.profile);
   retryReply(client, conversation, reply, agents, publish);
 }
@@ -339,7 +339,7 @@ function respond(conversation: Conversation, messageId: string, questionId: stri
 
 /** La question à côté (aside.ts) : sa réponse part à l'interface au fil de l'écriture, jamais dans la conversation. */
 function ask(conversation: Conversation, input: AsideInput): Promise<{ id: string }> {
-  if (conversation.kind === "direct" && conversation.agentIds.length > 0 && !getAgent(conversation.agentIds[0])) throw new Error("Cet agent a été supprimé.");
+  if (conversation.kind === "direct" && conversation.agentIds.length > 0 && !getAgent(conversation.agentIds[0])) throw new Error("This agent was deleted.");
   return askAside(client, conversation, listAgents(), input, (update) => send("orion:aside", update));
 }
 
@@ -355,26 +355,26 @@ function asideInput(raw: unknown): AsideInput {
   } else if (typeof question === "string" && question.trim()) {
     return { ...who, question: question.trim().slice(0, 4000) };
   }
-  throw new Error("Question vide.");
+  throw new Error("Empty question.");
 }
 
 /** Une connexion à ranger : seulement les champs attendus, en texte (le service vérifie l'adresse et le reste). */
 function vaultInput(raw: unknown): VaultLoginInput {
   const { origin, username, password, label } = (raw ?? {}) as Record<string, unknown>;
-  if (typeof origin !== "string" || typeof username !== "string" || typeof password !== "string") throw new Error("Remplis le site, l'identifiant et le mot de passe.");
+  if (typeof origin !== "string" || typeof username !== "string" || typeof password !== "string") throw new Error("Fill in the site, the username and the password.");
   return { origin, username, password, ...(typeof label === "string" && label.trim() ? { label: label.slice(0, 80) } : {}) };
 }
 
-function vaultId(raw: unknown, what = "Cette connexion n'est plus dans ton coffre."): string {
+function vaultId(raw: unknown, what = "This login is no longer in your vault."): string {
   if (typeof raw !== "string" || !/^vault_[a-f0-9]{1,64}$/.test(raw)) throw new Error(what);
   return raw;
 }
 
-const GONE_ADDRESS = "Cette adresse n'est plus dans ton coffre.";
+const GONE_ADDRESS = "This address is no longer in your vault.";
 
 /** La clé d'une routine (`<profil>:<tâche>`, ou `@trigger:<id>` pour une routine sur événement), telle que le service la donne. */
 function routineKeyOf(raw: unknown): string {
-  if (typeof raw !== "string" || !/^(@trigger|[A-Za-z0-9_-]{1,64}):[A-Za-z0-9_-]{1,100}$/.test(raw)) throw new Error("Cette routine n'existe plus.");
+  if (typeof raw !== "string" || !/^(@trigger|[A-Za-z0-9_-]{1,64}):[A-Za-z0-9_-]{1,100}$/.test(raw)) throw new Error("This routine no longer exists.");
   return raw;
 }
 
@@ -415,18 +415,18 @@ function focusWindow(): void {
 /** Ton serveur et la clé de cet appareil, pour les applications connectées. */
 function serverAccess() {
   const access = resolveSettings();
-  if (!access.url || !access.token) throw new Error("Connecte-toi d'abord à ton compte Orion.");
+  if (!access.url || !access.token) throw new Error("Sign in to your Orion account first.");
   return { url: access.url, token: access.token };
 }
 
 /** Un identifiant d'application (`gmail`, `googlecalendar`…) ou de compte (`ca_…`), tel que le serveur les donne. */
 const appId = (value: unknown, what: string): string => {
-  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(value)) throw new Error(`${what} inconnu.`);
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(value)) throw new Error(`Unknown ${what}.`);
   return value;
 };
 const aliasOf = (value: unknown): string => {
   const alias = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
-  if (!alias || [...alias].length > ALIAS_MAX) throw new Error(`Un nom de 1 à ${ALIAS_MAX} caractères.`);
+  if (!alias || [...alias].length > ALIAS_MAX) throw new Error(`A name of 1 to ${ALIAS_MAX} characters.`);
   return alias;
 };
 
@@ -498,7 +498,7 @@ function questionAnswer(raw: unknown): QuestionAnswer {
     const picked = raw.map(clean).filter(Boolean);
     if (picked.length > 0 && picked.length <= 4) return picked;
   } else if (clean(raw)) return clean(raw);
-  throw new Error("Réponse vide.");
+  throw new Error("Empty reply.");
 }
 
 /** La durée d'un message vocal, si elle est plausible (au plus une heure). */
@@ -525,24 +525,24 @@ function registerIpc(): void {
   ipcMain.handle("settings:get", () => publicSettings());
   // Se connecter avec son compte (l'e-mail, puis le code reçu), et les appareils connectés au serveur (signin.ts).
   const email = (value: unknown): string => {
-    if (typeof value !== "string" || !value.trim() || value.length > 254) throw new Error("Vérifie ton adresse e-mail.");
+    if (typeof value !== "string" || !value.trim() || value.length > 254) throw new Error("Check your email address.");
     return value.trim();
   };
   ipcMain.handle("account:send-code", (_e, address: unknown) => sendCode(email(address)));
   ipcMain.handle("account:sign-in", (_e, address: unknown, code: unknown) => {
-    if (typeof code !== "string" || !/^\d{6}$/.test(code)) throw new Error("Le code a 6 chiffres.");
+    if (typeof code !== "string" || !/^\d{6}$/.test(code)) throw new Error("The code has 6 digits.");
     return signInWith(email(address), code);
   });
   // Ou son propre serveur, sans compte : l'adresse et la clé de Hermes.
   ipcMain.handle("account:sign-in-key", (_e, url: unknown, key: unknown) => {
-    if (typeof url !== "string" || !url.trim() || url.length > 500) throw new Error("Donne l'adresse de ton serveur.");
-    if (typeof key !== "string" || !key.trim() || key.length > 1000) throw new Error("Donne la clé de l'API Hermes.");
+    if (typeof url !== "string" || !url.trim() || url.length > 500) throw new Error("Enter your server's address.");
+    if (typeof key !== "string" || !key.trim() || key.length > 1000) throw new Error("Enter the Hermes API key.");
     return signInWithServerKey(url, key);
   });
   ipcMain.handle("account:sign-out", () => signOut());
   ipcMain.handle("devices:list", () => devices());
   ipcMain.handle("devices:remove", (_e, id: unknown) => {
-    if (typeof id !== "string" || !id || id.length > 200) throw new Error("Cet appareil n'existe pas.");
+    if (typeof id !== "string" || !id || id.length > 200) throw new Error("This device doesn't exist.");
     return disconnect(id);
   });
   ipcMain.handle("status:get", () => status);
@@ -627,7 +627,7 @@ function registerIpc(): void {
   // profils dédiés) par le service, qui en tient l'historique (memory.ts, fonction « memory-journal »).
   const ownMemory = (id: string) => {
     const agent = agentOrThrow(id);
-    if (memoryKind(agent) !== "agent") throw new Error("Cette mémoire est celle du serveur : ses souvenirs ne se punaisent, ne se datent ni ne se corrigent ici.");
+    if (memoryKind(agent) !== "agent") throw new Error("This memory belongs to the server: its memories can't be pinned, dated or corrected here.");
     return id;
   };
   ipcMain.handle("agents:memory-undo", (_e, id: string, journalId: string) => {
@@ -658,13 +658,13 @@ function registerIpc(): void {
   ipcMain.handle("agents:test-profile", async (_e, input: ProfileTestInput): Promise<TestResult> => {
     const profile = input.profile.trim();
     const { url, token } = resolveSettings();
-    if (!url || !token) return { ok: false, error: "Connecte-toi d'abord à ton compte Orion." };
+    if (!url || !token) return { ok: false, error: "Sign in to your Orion account first." };
     const invalid = profileNameError(profile);
     if (invalid) return { ok: false, error: invalid };
     // Le serveur garde la clé du profil : lui seul peut l'essayer auprès de Hermes, et il la garde si elle marche.
     try {
       if (input.key?.trim()) await saveProfileKey(profile, input.key.trim());
-      else if (!(await hasProfileKey(profile))) return { ok: false, error: `Donne la clé du profil « ${profile} ».` };
+      else if (!(await hasProfileKey(profile))) return { ok: false, error: `Enter the key for profile “${profile}”.` };
     } catch (e) {
       return { ok: false, error: networkErrorMessage(e) };
     }
@@ -684,7 +684,7 @@ function registerIpc(): void {
   // Les pauses des groupes (ticket 16) : le bandeau, « Arrêter Léa » et « Reprendre ».
   ipcMain.handle("groups:holds", () => groupHolds());
   ipcMain.handle("groups:hold", (_e, conversationId: string, agentId: unknown, held: unknown) => {
-    if (typeof agentId !== "string" || !agentId || typeof held !== "boolean") throw new Error("Ce membre ne se met pas en pause.");
+    if (typeof agentId !== "string" || !agentId || typeof held !== "boolean") throw new Error("This member can't be paused.");
     return holdInGroup(conversationOrThrow(conversationId), agentId, held);
   });
 
@@ -735,21 +735,21 @@ function registerIpc(): void {
     if (typeof messageId === "string") cancelBusy(conversationOrThrow(conversationId).id, messageId);
   });
   ipcMain.handle("chat:retry", (_e, conversationId: string, messageId: unknown) => {
-    if (typeof messageId !== "string") throw new Error("Cette réponse ne peut plus être relancée.");
+    if (typeof messageId !== "string") throw new Error("This reply can no longer be retried.");
     return retry(conversationOrThrow(conversationId), messageId);
   });
   ipcMain.handle("files:download", (_e, path: unknown, profile: unknown) => {
-    if (typeof path !== "string" || !path.startsWith("/") || path.length > 2000) throw new Error("Fichier introuvable.");
+    if (typeof path !== "string" || !path.startsWith("/") || path.length > 2000) throw new Error("File not found.");
     return downloadFile(path, typeof profile === "string" && profile.length <= 100 ? profile : undefined);
   });
   // Les documents de l'utilisateur, gardés sur le serveur (documents.ts).
   const documentId = (id: unknown): string => {
-    if (typeof id !== "string" || !/^[0-9a-f]{16}$/.test(id)) throw new Error("Ce document n'existe pas.");
+    if (typeof id !== "string" || !/^[0-9a-f]{16}$/.test(id)) throw new Error("This document doesn't exist.");
     return id;
   };
   // Les savoir-faire de la bibliothèque du serveur (skills.ts), et qui les a (agents.ts).
   const skillName = (name: unknown): string => {
-    if (typeof name !== "string" || !name || name.length > 200) throw new Error("Ce savoir-faire n'existe pas.");
+    if (typeof name !== "string" || !name || name.length > 200) throw new Error("This skill doesn't exist.");
     return name;
   };
   const agentIds = (ids: unknown): string[] => (Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string" && Boolean(getAgent(id))) : []);
@@ -784,36 +784,36 @@ function registerIpc(): void {
   // Les projets du serveur et l'agent Dev (projects.ts) : l'identifiant, le nom d'un processus et le chemin d'un fichier
   // sont vérifiés ici, le service vérifie le reste.
   const projectId = (id: unknown): string => {
-    if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) throw new Error("Ce projet n'est plus sur ton serveur.");
+    if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) throw new Error("This project is no longer on your server.");
     return id;
   };
   const processName = (name: unknown): string => {
-    if (typeof name !== "string" || !name || name.length > 100 || /[/\\\s]/.test(name)) throw new Error("Ce processus n'existe plus.");
+    if (typeof name !== "string" || !name || name.length > 100 || /[/\\\s]/.test(name)) throw new Error("This process no longer exists.");
     return name;
   };
   ipcMain.handle("projects:available", () => projectsAvailable());
   ipcMain.handle("projects:list", () => listProjects());
   ipcMain.handle("projects:diff", (_e, id: unknown) => projectDiff(projectId(id)));
   ipcMain.handle("projects:revert", (_e, id: unknown, path: unknown) => {
-    if (typeof path !== "string" || !path || path.length > 1000 || path.startsWith("/") || path.includes("\0") || path.split("/").includes("..")) throw new Error("Ce fichier n'est plus dans le projet.");
+    if (typeof path !== "string" || !path || path.length > 1000 || path.startsWith("/") || path.includes("\0") || path.split("/").includes("..")) throw new Error("This file is no longer in the project.");
     return revertFile(projectId(id), path);
   });
   ipcMain.handle("projects:commit", (_e, id: unknown, message: unknown) => {
-    if (typeof message !== "string" || !message.trim()) throw new Error("Écris un message pour ce commit.");
-    if (message.length > 5000) throw new Error("Ce message est trop long.");
+    if (typeof message !== "string" || !message.trim()) throw new Error("Write a message for this commit.");
+    if (message.length > 5000) throw new Error("This message is too long.");
     return commitProject(projectId(id), message.trim());
   });
   ipcMain.handle("projects:push", (_e, id: unknown) => pushProject(projectId(id)));
   ipcMain.handle("projects:deploy", (_e, id: unknown) => deployProject(projectId(id)));
   ipcMain.handle("projects:process", (_e, id: unknown, name: unknown, action: unknown) => {
-    if (action !== "start" && action !== "stop" && action !== "restart") throw new Error("Action inconnue.");
+    if (action !== "start" && action !== "stop" && action !== "restart") throw new Error("Unknown action.");
     return processAction(projectId(id), processName(name), action);
   });
   ipcMain.handle("projects:logs", (_e, id: unknown, name: unknown) => processLogs(projectId(id), processName(name)));
 
   // Le carnet d'erreurs des agents (lessons.ts).
   const lessonId = (id: unknown): string => {
-    if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error("Cette leçon n'existe pas.");
+    if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error("This lesson doesn't exist.");
     return id;
   };
   ipcMain.handle("lessons:list", () => listLessons());
@@ -821,7 +821,7 @@ function registerIpc(): void {
   ipcMain.handle("lessons:create", (_e, draft: unknown) => {
     const { agentId, mistake, why, rule, skill, conversationId } = (draft ?? {}) as Record<string, unknown>;
     const text = (v: unknown) => (typeof v === "string" ? v : undefined);
-    if (typeof agentId !== "string" || !getAgent(agentId)) throw new Error("Cet agent n'existe plus.");
+    if (typeof agentId !== "string" || !getAgent(agentId)) throw new Error("This agent no longer exists.");
     return createLesson({ agentId, mistake: text(mistake) ?? "", why: text(why) ?? "", rule: text(rule) ?? "", skill: text(skill), conversationId: text(conversationId) });
   });
   ipcMain.handle("lessons:keep", (_e, id: unknown) => keepLesson(lessonId(id)));
@@ -829,19 +829,19 @@ function registerIpc(): void {
 
   // Le cerveau d'Orion (brain.ts, ticket #25).
   const brainPageId = (id: unknown): string => {
-    if (typeof id !== "string" || !/^brp_[0-9a-f]{10}$/.test(id)) throw new Error("Cette page n'est plus dans le cerveau.");
+    if (typeof id !== "string" || !/^brp_[0-9a-f]{10}$/.test(id)) throw new Error("This page is no longer in the brain.");
     return id;
   };
   ipcMain.handle("brain:list", () => listBrain());
   ipcMain.handle("brain:available", () => brainAvailable());
   ipcMain.handle("brain:mail-available", () => brainMailAvailable());
   ipcMain.handle("brain:summary", (_e, id: unknown, summary: unknown) => {
-    if (typeof summary !== "string" || summary.length > 2000) throw new Error("Ce résumé est trop long.");
+    if (typeof summary !== "string" || summary.length > 2000) throw new Error("This summary is too long.");
     return editBrainSummary(brainPageId(id), summary);
   });
   ipcMain.handle("brain:entry", (_e, id: unknown, entryId: unknown, action: unknown) => {
-    if (typeof entryId !== "string" || !/^bre_[0-9a-f]{10}$/.test(entryId)) throw new Error("Cette ligne n'est plus sur la page.");
-    if (action !== "strike" && action !== "restore" && action !== "done" && action !== "undone") throw new Error("Action inconnue.");
+    if (typeof entryId !== "string" || !/^bre_[0-9a-f]{10}$/.test(entryId)) throw new Error("This line is no longer on the page.");
+    if (action !== "strike" && action !== "restore" && action !== "done" && action !== "undone") throw new Error("Unknown action.");
     return brainEntry(brainPageId(id), entryId, action);
   });
   ipcMain.handle("brain:remove", (_e, id: unknown) => removeBrainPage(brainPageId(id)));
@@ -850,19 +850,19 @@ function registerIpc(): void {
   // Le courrier des agents (agentMail.ts, ticket #50) : la réception seule.
   const mailAgent = (id: unknown) => {
     const agent = typeof id === "string" ? getAgent(id) : undefined;
-    if (!agent) throw new Error("Cet agent n'existe plus.");
+    if (!agent) throw new Error("This agent no longer exists.");
     return agent;
   };
   const agentMailId = (id: unknown): string => {
-    if (typeof id !== "string" || !MAIL_ID.test(id)) throw new Error("Ce mail n'est plus dans la boîte.");
+    if (typeof id !== "string" || !MAIL_ID.test(id)) throw new Error("This email is no longer in the inbox.");
     return id;
   };
   const mailAddressArg = (address: unknown): string => {
-    if (typeof address !== "string" || !MAIL_ADDRESS.test(address)) throw new Error("Cette adresse n'existe pas.");
+    if (typeof address !== "string" || !MAIL_ADDRESS.test(address)) throw new Error("This address doesn't exist.");
     return address;
   };
   const mailSender = (sender: unknown): string => {
-    if (typeof sender !== "string" || sender.length > 254 || !MAIL_SENDER.test(sender)) throw new Error("Cet expéditeur n'a pas d'adresse lisible.");
+    if (typeof sender !== "string" || sender.length > 254 || !MAIL_SENDER.test(sender)) throw new Error("This sender doesn't have a readable address.");
     return sender.toLowerCase();
   };
   ipcMain.handle("agentMail:available", () => agentMailAvailable());
@@ -871,24 +871,24 @@ function registerIpc(): void {
   ipcMain.handle("agentMail:account", () => mailAccount());
   ipcMain.handle("agentMail:create", (_e, agentId: unknown, handle: unknown) => {
     if (handle !== undefined && handle !== null && (typeof handle !== "string" || !validHandle(cleanHandle(handle)))) {
-      return { ok: false, code: "invalid", error: "Cette fin d'adresse n'est pas valable : des lettres, des chiffres et des tirets, de 2 à 30." };
+      return { ok: false, code: "invalid", error: "This address ending isn't valid: letters, digits and hyphens, from 2 to 30." };
     }
     return createMailAddress(mailAgent(agentId), typeof handle === "string" ? cleanHandle(handle) : undefined);
   });
   ipcMain.handle("agentMail:set-state", (_e, agentId: unknown, state: unknown) => {
-    if (state !== "open" && state !== "closed") throw new Error("Couper, ou rouvrir.");
+    if (state !== "open" && state !== "closed") throw new Error("Close, or reopen.");
     return setMailAddressState(mailAgent(agentId).id, state);
   });
   ipcMain.handle("agentMail:read", (_e, id: unknown) => readAgentMail(agentMailId(id)));
   ipcMain.handle("agentMail:mark", (_e, id: unknown, patch: unknown) => {
     const { read, pinned } = (patch ?? {}) as { read?: unknown; pinned?: unknown };
-    if ((read !== undefined && typeof read !== "boolean") || (pinned !== undefined && typeof pinned !== "boolean") || (read === undefined && pinned === undefined)) throw new Error("Lu, ou épinglé.");
+    if ((read !== undefined && typeof read !== "boolean") || (pinned !== undefined && typeof pinned !== "boolean") || (read === undefined && pinned === undefined)) throw new Error("Read, or pinned.");
     return markAgentMail(agentMailId(id), { ...(read !== undefined ? { read } : {}), ...(pinned !== undefined ? { pinned } : {}) });
   });
   ipcMain.handle("agentMail:remove", (_e, id: unknown) => removeAgentMail(agentMailId(id)));
   ipcMain.handle("agentMail:undo-remove", (_e, id: unknown) => undoRemoveAgentMail(agentMailId(id)));
   ipcMain.handle("agentMail:file", (_e, id: unknown, n: unknown) => {
-    if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > 1000) throw new Error("Cette pièce jointe n'existe pas.");
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > 1000) throw new Error("This attachment doesn't exist.");
     return fileAttachment(agentMailId(id), n);
   });
   ipcMain.handle("agentMail:block", (_e, address: unknown, sender: unknown) => blockSender(mailAddressArg(address), mailSender(sender)));
@@ -901,7 +901,7 @@ function registerIpc(): void {
   ipcMain.handle("documents:replace", (_e, id: unknown, upload: AttachmentUpload) => replaceDocument(documentId(id), upload));
   ipcMain.handle("documents:uploads", () => currentUploads());
   ipcMain.handle("documents:rename", (_e, id: unknown, name: unknown) => {
-    if (typeof name !== "string" || !name.trim() || name.length > 200) throw new Error("Donne un nom au document.");
+    if (typeof name !== "string" || !name.trim() || name.length > 200) throw new Error("Give the document a name.");
     return renameDocument(documentId(id), name);
   });
   ipcMain.handle("documents:remove", (_e, id: unknown) => deleteDocument(documentId(id)));
@@ -911,7 +911,7 @@ function registerIpc(): void {
   // L'écran « En cours » (ongoing.ts), et l'arrêt des sous-tâches d'une réponse (delegations.ts).
   ipcMain.handle("ongoing:list", () => ongoing());
   ipcMain.handle("ongoing:stop-tasks", (_e, conversationId: string, messageId: string, delegationId: string) => {
-    if (![conversationId, messageId, delegationId].every((v) => typeof v === "string" && v.length <= 200)) throw new Error("Sous-tâches introuvables.");
+    if (![conversationId, messageId, delegationId].every((v) => typeof v === "string" && v.length <= 200)) throw new Error("Subtasks not found.");
     return stopTasks(conversationId, messageId, delegationId);
   });
   // Le terminal du Mac pour les agents (mac.ts).
@@ -921,7 +921,7 @@ function registerIpc(): void {
   ipcMain.handle("mac:answer", (_e, id: string, choice: "once" | "always" | "deny") => answerMac(id, choice));
   // Ce que les agents peuvent lire sur cet appareil (deviceAccess.ts), sur le Mac comme sur iOS.
   const kindOf = (kind: unknown): DeviceKind => {
-    if (!(DEVICE_KINDS as readonly unknown[]).includes(kind)) throw new Error("Donnée inconnue.");
+    if (!(DEVICE_KINDS as readonly unknown[]).includes(kind)) throw new Error("Unknown data.");
     return kind as DeviceKind;
   };
   ipcMain.handle("device-access:state", () => deviceAccessState());
@@ -963,7 +963,7 @@ function registerIpc(): void {
   // Les envois en ton nom retenus par le serveur (sends.ts).
   ipcMain.handle("sends:list", () => listSends());
   ipcMain.handle("sends:decide", (_e, id: unknown, decision: unknown) => {
-    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id) || (decision !== "send" && decision !== "cancel")) throw new Error("Cet envoi n'existe plus.");
+    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id) || (decision !== "send" && decision !== "cancel")) throw new Error("This send no longer exists.");
     return decideSend(id, decision);
   });
   // Le feu vert intelligent (ticket 42) : les lignes sous les réponses, et les règles des envois (sendRules.ts).
@@ -972,7 +972,7 @@ function registerIpc(): void {
   ipcMain.handle("sendRules:list", () => listRules());
   ipcMain.handle("sendRules:add", (_e, input: unknown) => addRule(input));
   ipcMain.handle("sendRules:remove", (_e, id: unknown) => {
-    if (typeof id !== "string" || !/^sr_[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error("Cette règle n'existe plus.");
+    if (typeof id !== "string" || !/^sr_[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error("This rule no longer exists.");
     removeRule(id);
   });
   // Les niveaux de confiance (trust.ts, ticket 7) : les niveaux, les cartes de lecture et de modification, les
@@ -980,29 +980,29 @@ function registerIpc(): void {
   ipcMain.handle("trust:available", () => trustAvailable());
   ipcMain.handle("trust:set-agent", (_e, agentId: unknown, level: unknown) => {
     const value = trustValue(level);
-    if (typeof agentId !== "string" || !value) throw new Error("Ce niveau n'existe pas.");
+    if (typeof agentId !== "string" || !value) throw new Error("This level doesn't exist.");
     const agent = setAgentTrust(agentId, value);
     agentsChanged();
     return agent;
   });
   ipcMain.handle("trust:set-conversation", (_e, conversationId: unknown, level: unknown) => {
     const value = level === null ? null : trustValue(level);
-    if (typeof conversationId !== "string" || value === undefined) throw new Error("Ce niveau n'existe pas.");
+    if (typeof conversationId !== "string" || value === undefined) throw new Error("This level doesn't exist.");
     setConversationTrust(conversationId, value);
     send("orion:conversations", summaries());
   });
   ipcMain.handle("trust:requests", () => listRequests());
   ipcMain.handle("trust:answer", (_e, id: unknown, choice: unknown) => {
-    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id) || !["once", "conversation", "always", "deny"].includes(choice as string)) throw new Error("Cette demande n'existe plus.");
+    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id) || !["once", "conversation", "always", "deny"].includes(choice as string)) throw new Error("This request no longer exists.");
     return answerRequest(id, choice as AccessChoice);
   });
   ipcMain.handle("trust:grants", () => listGrants());
   ipcMain.handle("trust:allow-command", (_e, agentId: unknown, command: unknown) => {
-    if (typeof agentId !== "string" || typeof command !== "string") throw new Error("Cette demande ne se retient pas.");
+    if (typeof agentId !== "string" || typeof command !== "string") throw new Error("This request can't be remembered.");
     return allowCommand(agentId, command);
   });
   ipcMain.handle("trust:remove-grant", (_e, id: unknown) => {
-    if (typeof id !== "string" || !/^g_[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error("Cette autorisation n'existe plus.");
+    if (typeof id !== "string" || !/^g_[A-Za-z0-9_-]{1,64}$/.test(id)) throw new Error("This permission no longer exists.");
     removeGrant(id);
   });
   ipcMain.handle("trust:journal", (_e, options: unknown) => {
@@ -1015,19 +1015,19 @@ function registerIpc(): void {
     });
   });
   ipcMain.handle("trust:export", (_e, from: unknown, to: unknown) => {
-    if (typeof from !== "number" || typeof to !== "number" || from >= to) throw new Error("Choisis des dates dans l'ordre.");
+    if (typeof from !== "number" || typeof to !== "number" || from >= to) throw new Error("Choose dates in order.");
     return exportJournal(from, to);
   });
   ipcMain.handle("trust:clear-journal", () => clearJournal());
   // Les missions entre agents (missions.ts) : les arrêter depuis leur carte.
   ipcMain.handle("missions:stop", (_e, messageId: unknown, missionId: unknown) => {
-    if (typeof messageId !== "string" || typeof missionId !== "string" || !messageId || !missionId) throw new Error("Cette mission n'existe plus.");
+    if (typeof messageId !== "string" || typeof missionId !== "string" || !messageId || !missionId) throw new Error("This mission no longer exists.");
     return stopMission(messageId, missionId);
   });
   // La réponse à la question d'une mission, depuis sa carte (missions.ts).
   ipcMain.handle("missions:answer", (_e, messageId: unknown, missionId: unknown, text: unknown) => {
-    if (typeof messageId !== "string" || typeof missionId !== "string" || !messageId || !missionId) throw new Error("Cette mission n'existe plus.");
-    if (typeof text !== "string" || text.length > 8000) throw new Error("Cette réponse est trop longue.");
+    if (typeof messageId !== "string" || typeof missionId !== "string" || !messageId || !missionId) throw new Error("This mission no longer exists.");
+    if (typeof text !== "string" || text.length > 8000) throw new Error("This reply is too long.");
     return answerMission(messageId, missionId, text, publish, requester);
   });
   // Les équipes (teams.ts) : la galerie et les fichiers .orion.md, relus avant d'installer ; le partage d'un groupe.
@@ -1051,7 +1051,7 @@ function registerIpc(): void {
   ipcMain.handle("vault:list", () => listVault());
   ipcMain.handle("vault:add", (_e, raw: unknown) => addToVault(vaultInput(raw)));
   ipcMain.handle("vault:replace", (_e, id: unknown, password: unknown) => {
-    if (typeof password !== "string") throw new Error("Écris le nouveau mot de passe.");
+    if (typeof password !== "string") throw new Error("Write the new password.");
     return replaceInVault(vaultId(id), password);
   });
   ipcMain.handle("vault:remove", (_e, id: unknown) => removeFromVault(vaultId(id)));
@@ -1063,11 +1063,11 @@ function registerIpc(): void {
   ipcMain.handle("vault:remove-address", (_e, id: unknown) => removeAddress(vaultId(id, GONE_ADDRESS)));
   ipcMain.handle("chat:cancel-wait", (_e, waitId: unknown, conversationId: unknown) => {
     // `<réponse>:0` pour un bloc de l'agent, `<réponse>:p-1a2b3c4d` pour une promesse suivie depuis le brief.
-    if (typeof waitId !== "string" || !/^[A-Za-z0-9-]{1,64}:(\d{1,2}|p-[0-9a-f]{8})$/.test(waitId)) throw new Error("Cette attente n'existe plus.");
+    if (typeof waitId !== "string" || !/^[A-Za-z0-9-]{1,64}:(\d{1,2}|p-[0-9a-f]{8})$/.test(waitId)) throw new Error("This wait no longer exists.");
     const messageId = waitId.split(":")[0];
     // Depuis le brief, la conversation est connue même si la réponse n'est plus sur cet appareil.
     const conversation = allConversations().find((c) => c.messages.some((m) => m.id === messageId)) ?? (typeof conversationId === "string" ? getConversation(conversationId) : undefined);
-    if (!conversation) throw new Error("Cette attente n'existe plus.");
+    if (!conversation) throw new Error("This wait no longer exists.");
     return cancelWait(conversation, waitId, publish);
   });
   // « C'est plutôt pour Gabrielle · Lui demander » (jev.ts) : le message part dans sa dernière conversation directe (ou
@@ -1076,7 +1076,7 @@ function registerIpc(): void {
     const conversation = conversationOrThrow(conversationId);
     const message = conversation.messages.find((m) => m.id === messageId && m.role === "user");
     const agent = message?.hint && getAgent(message.hint.agentId);
-    if (!message?.hint || !agent) throw new Error("Cet agent n'existe plus.");
+    if (!message?.hint || !agent) throw new Error("This agent no longer exists.");
     const target =
       allConversations()
         .filter((c) => c.kind === "direct" && c.agentIds[0] === agent.id && !c.mission && !c.parent)
@@ -1090,15 +1090,15 @@ function registerIpc(): void {
   // Les réactions (reactions.ts) : la tienne sur une réponse, sans rien envoyer à l'agent ; et « Lui faire répondre »
   // quand l'agent a réagi à ton message au lieu d'y répondre.
   ipcMain.handle("chat:react", (_e, conversationId: string, messageId: unknown, emoji: unknown) => {
-    if (typeof messageId !== "string") throw new Error("Cette réponse n'existe plus.");
+    if (typeof messageId !== "string") throw new Error("This reply no longer exists.");
     react(conversationOrThrow(conversationId), messageId, typeof emoji === "string" ? emoji : null, publish);
   });
   ipcMain.handle("chat:answer-anyway", (_e, conversationId: string, messageId: unknown) => {
     const conversation = conversationOrThrow(conversationId);
-    if (typeof messageId !== "string") throw new Error("Ce message n'existe plus.");
-    if (conversation.kind === "group") throw new Error("Mentionne le membre qui doit répondre.");
+    if (typeof messageId !== "string") throw new Error("This message no longer exists.");
+    if (conversation.kind === "group") throw new Error("Mention the member who should reply.");
     const agent = conversation.agentIds[0] ? getAgent(conversation.agentIds[0]) : undefined;
-    if (conversation.agentIds[0] && !agent) throw new Error("Cet agent a été supprimé.");
+    if (conversation.agentIds[0] && !agent) throw new Error("This agent was deleted.");
     client(agent?.engine?.profile);
     answerAnyway(client, conversation, messageId, listAgents(), publish);
   });
@@ -1106,16 +1106,16 @@ function registerIpc(): void {
   // Les vues dans la conversation (views.ts) : les gestes de l'utilisateur.
   ipcMain.handle("views:list", () => viewsSnapshot());
   ipcMain.handle("views:put-item", (_e, viewId: unknown, id: unknown, data: unknown) => {
-    if (typeof viewId !== "string" || typeof id !== "string") throw new Error("Vue invalide.");
-    if (data !== null && (typeof data !== "object" || Array.isArray(data))) throw new Error("Élément invalide.");
+    if (typeof viewId !== "string" || typeof id !== "string") throw new Error("Invalid view.");
+    if (data !== null && (typeof data !== "object" || Array.isArray(data))) throw new Error("Invalid item.");
     putItem(viewId, id, data as Record<string, unknown> | null);
   });
   ipcMain.handle("views:pin", (_e, viewId: unknown, pinned: unknown) => {
-    if (typeof viewId !== "string") throw new Error("Vue invalide.");
+    if (typeof viewId !== "string") throw new Error("Invalid view.");
     pinView(viewId, pinned === true);
   });
   ipcMain.handle("views:undo", (_e, viewId: unknown) => {
-    if (typeof viewId !== "string") throw new Error("Vue invalide.");
+    if (typeof viewId !== "string") throw new Error("Invalid view.");
     undoView(viewId);
   });
 
@@ -1124,19 +1124,19 @@ function registerIpc(): void {
     const o = (raw ?? {}) as Record<string, unknown>;
     const text = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <= 300 ? v : undefined);
     const ref = { account: text(o.account), thread: text(o.thread), message: text(o.message) };
-    if (!ref.thread && !ref.message) throw new Error("Quel mail ?");
+    if (!ref.thread && !ref.message) throw new Error("Which email?");
     return Object.fromEntries(Object.entries(ref).filter(([, v]) => v)) as MailRef;
   };
   ipcMain.handle("mail:available", () => mailDirectAvailable());
   ipcMain.handle("mail:thread", (_e, ref: unknown, fresh: unknown) => readMailThread(mailRefOf(ref), fresh === true));
   ipcMain.handle("mail:action", (_e, kind: unknown, ref: unknown, context: unknown) => {
-    if (kind !== "archive" && kind !== "read") throw new Error("Archiver, ou marquer comme lu.");
+    if (kind !== "archive" && kind !== "read") throw new Error("Archive, or mark as read.");
     const c = (context ?? {}) as Record<string, unknown>;
     const text = (v: unknown, max: number) => (typeof v === "string" && v ? v.slice(0, max) : undefined);
     return mailAction(kind, mailRefOf(ref), { from: text(c.from, 300), subject: text(c.subject, 300), conversationId: text(c.conversationId, 200) });
   });
   ipcMain.handle("mail:undo", (_e, id: unknown, ref: unknown) => {
-    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) throw new Error("Rien à annuler.");
+    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) throw new Error("Nothing to undo.");
     return undoMailAction(id, ref ? mailRefOf(ref) : undefined);
   });
 
@@ -1144,7 +1144,7 @@ function registerIpc(): void {
   ipcMain.handle("agenda:available", () => agendaWeekAvailable());
   ipcMain.handle("agenda:week", (_e, from: unknown, to: unknown) => {
     const day = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
-    if (!day(from) || !day(to)) throw new Error("Choisis des jours.");
+    if (!day(from) || !day(to)) throw new Error("Choose days.");
     return readAgendaWeek(from as string, to as string);
   });
 
@@ -1153,11 +1153,11 @@ function registerIpc(): void {
     const { agentId, groupId } = (raw ?? {}) as { agentId?: unknown; groupId?: unknown };
     if (typeof agentId === "string" && getAgent(agentId)) return { agentId };
     if (typeof groupId === "string" && getConversation(groupId)?.kind === "group") return { groupId };
-    throw new Error("Cette bibliothèque n'existe plus.");
+    throw new Error("This library no longer exists.");
   };
   ipcMain.handle("library:list", (_e, owner: unknown) => libraryFor(libraryOwner(owner)));
   ipcMain.handle("library:pin", (_e, owner: unknown, key: unknown, pinned: unknown) => {
-    if (typeof key !== "string" || !/^[a-z0-9]{1,20}$/.test(key)) throw new Error("Cet élément n'est plus dans la bibliothèque.");
+    if (typeof key !== "string" || !/^[a-z0-9]{1,20}$/.test(key)) throw new Error("This item is no longer in the library.");
     pinItem(libraryOwner(owner), key, pinned === true);
   });
 
@@ -1172,18 +1172,18 @@ function registerIpc(): void {
   ipcMain.handle("routines:run", (_e, key: unknown) => runRoutine(routineKeyOf(key)));
   ipcMain.handle("routines:remove", (_e, key: unknown) => removeRoutine(routineKeyOf(key)));
   ipcMain.handle("routines:undo", (_e, key: unknown, messageId: unknown) => {
-    if (typeof messageId !== "string" || !messageId) throw new Error("Réponse inconnue.");
+    if (typeof messageId !== "string" || !messageId) throw new Error("Unknown reply.");
     return undoRoutine(routineKeyOf(key), messageId);
   });
   // « Fait » et « Plus tard » d'un rappel, depuis la vue Rappels ou son message (tickets 31 et 8).
   const reminderMessageOf = (raw: unknown): string | undefined => {
     if (raw === undefined || raw === null) return undefined;
-    if (typeof raw !== "string" || !raw || raw.length > 200) throw new Error("Ce rappel n'existe plus.");
+    if (typeof raw !== "string" || !raw || raw.length > 200) throw new Error("This reminder no longer exists.");
     return raw;
   };
   ipcMain.handle("routines:done", (_e, key: unknown, done: unknown, messageId: unknown) => reminderDone(routineKeyOf(key), done !== false, reminderMessageOf(messageId)));
   ipcMain.handle("routines:later", (_e, key: unknown, at: unknown, messageId: unknown) => {
-    if (typeof at !== "number" || !Number.isFinite(at)) throw new Error("Choisis une heure à venir.");
+    if (typeof at !== "number" || !Number.isFinite(at)) throw new Error("Choose a time in the future.");
     return remindLater(routineKeyOf(key), Math.round(at), reminderMessageOf(messageId));
   });
   // Les routines sur événement (ticket 49) : l'adresse web, et les contacts pour « Quand un message arrive ».
@@ -1193,7 +1193,7 @@ function registerIpc(): void {
   ipcMain.handle("routines:sources", () => routineSources());
   // Les idées du rêve de nuit (apps/sync/src/ideas.ts).
   const ideaId = (id: unknown): string => {
-    if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error("Cette idée n'est plus proposée.");
+    if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error("This idea is no longer suggested.");
     return id;
   };
   // Le brief du matin (apps/sync/src/brief.ts).
@@ -1201,16 +1201,16 @@ function registerIpc(): void {
   ipcMain.handle("brief:today", () => todayBrief());
   ipcMain.handle("brief:refresh", () => refreshBrief());
   ipcMain.handle("brief:dismiss", (_e, item: unknown) => {
-    if (typeof item !== "string" || !item || item.length > 300) throw new Error("Ce mail n'est plus dans le brief.");
+    if (typeof item !== "string" || !item || item.length > 300) throw new Error("This email is no longer in the brief.");
     return dismissBriefMail(item);
   });
   // « Préparer une réponse » : Orion écrit un brouillon, dans une conversation à lui. Le fil du mail lui arrive en note.
   // « Répondre avec ce brouillon » (ticket #10) : le texte relu par l'utilisateur, qu'Orion envoie après le feu vert.
   ipcMain.handle("brief:reply", async (_e, item: unknown, draft: unknown) => {
     const mail = todayBrief()?.mail.find((m) => m.id === item);
-    if (!mail) throw new Error("Ce mail n'est plus dans le brief.");
+    if (!mail) throw new Error("This email is no longer in the brief.");
     const reply = draft == null ? null : replyText(draft);
-    if (draft != null && !reply) throw new Error("Le brouillon est vide.");
+    if (draft != null && !reply) throw new Error("The draft is empty.");
     const conversation = createConversation(MASTER_ID);
     send("orion:conversations", summaries());
     const { text, note } = replyRequest(mail, reply);
@@ -1221,9 +1221,9 @@ function registerIpc(): void {
   // conversation ; l'app donne de quoi relancer l'agent, comme pour un bloc ```orion-wait```.
   ipcMain.handle("brief:follow", (_e, id: unknown) => {
     const promise = todayBrief()?.promises?.find((p) => p.id === id);
-    if (!promise) throw new Error("Cette promesse n'est plus dans le brief.");
+    if (!promise) throw new Error("This promise is no longer in the brief.");
     const conversation = getConversation(promise.conversationId);
-    if (!conversation) throw new Error("Cette conversation n'est plus sur cet appareil.");
+    if (!conversation) throw new Error("This conversation is no longer on this device.");
     const agents = listAgents();
     const speaker = promise.agentId ? agents.find((a) => a.id === promise.agentId) : undefined;
     return followPromise(promise.id, {
@@ -1240,17 +1240,17 @@ function registerIpc(): void {
     });
   });
   ipcMain.handle("brief:decline", (_e, id: unknown) => {
-    if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error("Cette promesse n'est plus dans le brief.");
+    if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error("This promise is no longer in the brief.");
     return declinePromise(id);
   });
   ipcMain.handle("brief:drafts", () => draftsAvailable());
   ipcMain.handle("brief:discardDraft", (_e, item: unknown) => {
-    if (typeof item !== "string" || !item || item.length > 300) throw new Error("Ce brouillon n'est plus dans le brief.");
+    if (typeof item !== "string" || !item || item.length > 300) throw new Error("This draft is no longer in the brief.");
     return discardBriefDraft(item);
   });
   ipcMain.handle("brief:learns", () => learnsAvailable());
   ipcMain.handle("brief:undoLearned", (_e, id: unknown) => {
-    if (typeof id !== "string" || !/^nf_[0-9a-f]{12}$/.test(id)) throw new Error("Ce souvenir n'est plus dans le brief.");
+    if (typeof id !== "string" || !/^nf_[0-9a-f]{12}$/.test(id)) throw new Error("This memory is no longer in the brief.");
     return undoLearned(id);
   });
   ipcMain.handle("routines:ideas", () => listIdeas());
@@ -1266,8 +1266,8 @@ function registerIpc(): void {
     const { alias, replace, resume } = (options ?? {}) as { alias?: unknown; replace?: unknown; resume?: unknown };
     const access = serverAccess();
     // Reconnecter : l'ancien compte part, et le nouveau reprend son nom.
-    if (replace !== undefined) await removeApp(access, appId(replace, "Compte"));
-    const link = await linkApp(access, appId(toolkit, "Application"), alias === undefined ? undefined : aliasOf(alias), linkResume(resume));
+    if (replace !== undefined) await removeApp(access, appId(replace, "account"));
+    const link = await linkApp(access, appId(toolkit, "app"), alias === undefined ? undefined : aliasOf(alias), linkResume(resume));
     appsChanged();
     await shell.openExternal(link.url);
     return { id: link.id, expiresAt: link.expiresAt };
@@ -1275,7 +1275,7 @@ function registerIpc(): void {
   // La reprise après « Connecter » (ticket 4) : l'app ne relance l'agent que si le serveur ne l'a pas déjà fait.
   ipcMain.handle("apps:resuming", async (_e, id: unknown) => {
     if (!serviceHas("apps-resume")) return true;
-    const linkId = appId(id, "Compte");
+    const linkId = appId(id, "account");
     // Une réponse perdue se redemande : le serveur rend la même réponse à l'app qui a pris la reprise.
     for (let attempt = 1; ; attempt++) {
       try {
@@ -1287,15 +1287,15 @@ function registerIpc(): void {
     }
   });
   ipcMain.handle("apps:forget", async (_e, id: unknown) => {
-    if (serviceHas("apps-resume")) await forgetResume(serverAccess(), appId(id, "Compte"));
+    if (serviceHas("apps-resume")) await forgetResume(serverAccess(), appId(id, "account"));
   });
   ipcMain.handle("apps:rename", async (_e, id: unknown, alias: unknown) => {
-    const renamed = await renameApp(serverAccess(), appId(id, "Compte"), aliasOf(alias));
+    const renamed = await renameApp(serverAccess(), appId(id, "account"), aliasOf(alias));
     appsChanged();
     return renamed;
   });
   ipcMain.handle("apps:remove", async (_e, id: unknown) => {
-    await removeApp(serverAccess(), appId(id, "Compte"));
+    await removeApp(serverAccess(), appId(id, "account"));
     appsChanged();
   });
 }
@@ -1336,7 +1336,7 @@ function askOnMac(request: { command: string; agent?: { name: string } }): void 
   if (window?.isFocused()) return;
   app.dock?.bounce("critical");
   if (!Notification.isSupported()) return;
-  const notice = new Notification({ title: `${request.agent?.name ?? "Un agent"} attend ton feu vert sur ce Mac`, body: request.command.slice(0, 200) });
+  const notice = new Notification({ title: `${request.agent?.name ?? "An agent"} is waiting for your go-ahead on this Mac`, body: request.command.slice(0, 200) });
   notice.on("click", () => focusWindow());
   notice.show();
 }
@@ -1579,7 +1579,7 @@ app.whenReady().then(() => {
     // « Rendre la main » : comme après l'écran des agents, l'agent apprend qu'il peut continuer.
     resume: (conversationId) => {
       const conversation = getConversation(conversationId);
-      if (conversation) void deliver(conversation, "C'est fait, tu peux continuer.").catch((e: Error) => console.error(e.message));
+      if (conversation) void deliver(conversation, "Done, you can continue.").catch((e: Error) => console.error(e.message));
     },
   });
   onPushTap((conversationId) => {

@@ -60,7 +60,7 @@ sudo -u postgres psql -c "create role orion login password '$PASS'"
 sudo -u postgres createdb -O orion orion
 ```
 
-PostgreSQL only listens on the machine: don't open its port. If port 5432 is already taken, run PostgreSQL in Docker on another port instead (the [Orion Sync README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#installer-sur-le-serveur) shows how).
+PostgreSQL only listens on the machine: don't open its port. If port 5432 is already taken, run PostgreSQL in Docker on another port instead (the [Orion Sync README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#installing-on-the-server) shows how).
 
 ## 3. Orion Sync
 
@@ -187,7 +187,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://orion.example.com/v1/toolsets
 
 ## 6. Sign in
 
-Built from this repository, Orion opens on **Your own server** (« Ton propre serveur »): there is no account to sign in with. In the OrionSpace apps (the signed Mac app, TestFlight, app.orionspace.app), choose **Use your own server** first. Then enter:
+Built from this repository, Orion opens on **Your own server**: there is no account to sign in with. In the OrionSpace apps (the signed Mac app, TestFlight, app.orionspace.app), choose **Use your own server** first. Then enter:
 
 1. **Server address**: `https://orion.example.com` (`https://` is added if you leave it out). The address of Orion Sync, not Hermes's port 8642.
 2. **Hermes API key**: the `API_SERVER_KEY` from `~/.hermes/.env`.
@@ -213,11 +213,11 @@ Each of these is announced in `/orion/v1/health` once set up. The Orion Sync REA
 
 | Feature | What it needs |
 |---|---|
-| **Documents**: files you send are kept on the server and reused by the agents | `DOCUMENTS_DIR=/srv/orion-documents`, the folder owned by `orion-sync` and readable by the Hermes user's group ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#les-documents)) |
-| **The Mac terminal and browser**: agents run commands on your Mac, with your go-ahead | `ORION_MCP_TOKEN`, shared with Hermes as the `orion-mac` MCP server ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#le-terminal-du-mac)) |
-| **Agents' files, memory, scheduled tasks, live screen** | `hermes serve` running, with `HERMES_SERVE_URL` and `HERMES_SERVE_TOKEN` ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#lécran-des-agents)) |
-| **Notifications on iPhone and iPad** | an Apple Push key: `APNS_KEY_FILE`, `APNS_KEY_ID`, `APNS_TEAM_ID` ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#installer-la-clé-apns)) |
-| **Nightly backups** | `deploy/orion-backup.sh` and its systemd timer, 14 days kept ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#sauvegarder)) |
+| **Documents**: files you send are kept on the server and reused by the agents | `DOCUMENTS_DIR=/srv/orion-documents`, the folder owned by `orion-sync` and readable by the Hermes user's group ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#documents)) |
+| **The Mac terminal and browser**: agents run commands on your Mac, with your go-ahead | `ORION_MCP_TOKEN`, shared with Hermes as the `orion-mac` MCP server ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#the-macs-terminal)) |
+| **Agents' files, memory, scheduled tasks, live screen** | `hermes serve` running, with `HERMES_SERVE_URL` and `HERMES_SERVE_TOKEN` ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#the-agents-screen)) |
+| **Notifications on iPhone and iPad** | an Apple Push key: `APNS_KEY_FILE`, `APNS_KEY_ID`, `APNS_TEAM_ID` ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#installing-the-apns-key)) |
+| **Nightly backups** | `deploy/orion-backup.sh` and its systemd timer, 14 days kept ([README](https://github.com/thanhtran0302/orion/blob/main/apps/sync/README.md#backing-up)) |
 | **The sandbox and lock-down** | `deploy/verrou.sh`: the agent's terminal in a rootless container without network, and more ([Security](security.md)) |
 
 Connected apps (Gmail, Slack…), the agents' own mail addresses and e-mail sign-in need an OrionSpace account: see [Architecture](architecture.md#optional-orionspace-services).

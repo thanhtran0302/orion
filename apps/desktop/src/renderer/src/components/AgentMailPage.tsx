@@ -67,7 +67,7 @@ export function AgentMailPage({ agentId, onClose, onBack, onManage }: Props) {
   const [removed, setRemoved] = useState<Removed[]>([]);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const name = agent?.name ?? "ton agent";
+  const name = agent?.name ?? "your agent";
 
   // « Annuler » disparaît après quelques secondes : la suppression part alors au serveur (main/agentMail.ts).
   useEffect(() => {
@@ -89,14 +89,14 @@ export function AgentMailPage({ agentId, onClose, onBack, onManage }: Props) {
   const remove = (mail: AgentMail) => {
     setError(null);
     void orion.agentMail.remove(mail.id).then(
-      () => setRemoved((r) => [...r, { id: mail.id, label: `Mail de ${senderName(mail)} supprimé.`, until: Date.now() + AGENT_MAIL_UNDO_MS }]),
+      () => setRemoved((r) => [...r, { id: mail.id, label: `Email from ${senderName(mail)} deleted.`, until: Date.now() + AGENT_MAIL_UNDO_MS }]),
       (e: unknown) => setError(ipcError(e)),
     );
   };
   const undo = async (r: Removed) => {
     setRemoved((list) => list.filter((x) => x.id !== r.id));
     const back = await orion.agentMail.undoRemove(r.id).catch(() => false);
-    if (!back) setError("Trop tard : ce mail est déjà supprimé.");
+    if (!back) setError("Too late: this email is already deleted.");
   };
 
   return (
@@ -104,22 +104,22 @@ export function AgentMailPage({ agentId, onClose, onBack, onManage }: Props) {
       <header className="drag safe-top flex h-[64px] shrink-0 items-center gap-2 px-6 phone:h-[52px] phone:gap-1 phone:px-2">
         {onBack && <BackButton onClick={onBack} />}
         {agent && <AgentAvatar agent={agent} size={24} />}
-        <h1 className="display min-w-0 truncate text-[17px] font-semibold">Courrier {ofName(name)}</h1>
+        <h1 className="display min-w-0 truncate text-[17px] font-semibold">{ofName(name)} mail</h1>
         {agent && address && (
           <button
             onClick={() => onManage(agent)}
             className="no-drag ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-hover hover:text-text"
-            title={`L'onglet Courrier de la fiche ${ofName(name)}`}
+            title={`The Mail tab of ${ofName(name)} profile`}
           >
-            <Settings2 size={14} /> <span className="phone:hidden">Son adresse</span>
+            <Settings2 size={14} /> <span className="phone:hidden">Its address</span>
           </button>
         )}
         {!onBack && (
           <button
             onClick={onClose}
             className={`touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text ${agent && address ? "" : "ml-auto"}`}
-            aria-label="Fermer"
-            title="Fermer (Échap)"
+            aria-label="Close"
+            title="Close (Esc)"
           >
             <X size={18} />
           </button>
@@ -130,16 +130,16 @@ export function AgentMailPage({ agentId, onClose, onBack, onManage }: Props) {
         <div className="mx-auto w-full max-w-[680px] px-6 pb-12 phone:px-4">
           {!ready ? null : !available ? (
             <p className="mt-6 rounded-2xl border border-border bg-surface px-4 py-6 text-center text-[13px] text-muted">
-              Ton serveur ne donne pas encore d'adresse aux agents. Il faut mettre à jour son service Orion.
+              Your server doesn't give agents an address yet. Its Orion service needs to be updated.
             </p>
           ) : !address || !agent ? (
             <div className="mt-10 flex flex-col items-center px-6 text-center">
               <Mail size={28} className="text-faint" />
-              <p className="mt-3 text-[14px] font-medium">{name} n'a pas encore d'adresse</p>
-              <p className="mt-1 max-w-[420px] text-[13px] text-muted">Avec la sienne, {name} s'inscrit sur les sites et reçoit les codes, les devis et les factures sans passer par ta boîte.</p>
+              <p className="mt-3 text-[14px] font-medium">{name} doesn't have an address yet</p>
+              <p className="mt-1 max-w-[420px] text-[13px] text-muted">With its own, {name} signs up on sites and receives codes, quotes and invoices without going through your inbox.</p>
               {agent && (
                 <button onClick={() => onManage(agent)} className="send-button mt-4 rounded-full px-4 py-2 text-[13px] font-medium">
-                  Créer son adresse
+                  Create its address
                 </button>
               )}
             </div>
@@ -151,19 +151,19 @@ export function AgentMailPage({ agentId, onClose, onBack, onManage }: Props) {
                   onClick={() => void copy(address.email).then((ok) => ok && (setCopied(true), setTimeout(() => setCopied(false), 1500)))}
                   className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[12px] font-medium text-accent hover:bg-hover"
                 >
-                  {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copiée" : "Copier"}
+                  {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Copied" : "Copy"}
                 </button>
               </div>
               {address.state === "closed" && (
                 <p className="mt-3 rounded-xl border border-warn-border bg-warn-bg px-3.5 py-2.5 text-[13px] text-warn-text">
-                  Cette adresse est coupée : plus aucun mail n'y arrive. Tu peux la rouvrir dans la fiche {ofName(name)}.
+                  This address is closed: no more emails arrive there. You can reopen it in {ofName(name)} profile.
                 </p>
               )}
 
               {list.length > 0 && (
-                <div className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto" role="toolbar" aria-label="Filtres">
+                <div className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto" role="toolbar" aria-label="Filters">
                   <Chip on={!unreadOnly && !tag} onClick={() => (setUnreadOnly(false), setTag(null))}>
-                    Tout
+                    All
                   </Chip>
                   <Chip on={unreadOnly} onClick={() => setUnreadOnly((u) => !u)}>
                     Non lus{unread ? <span className="tabular-nums opacity-70"> {unread}</span> : null}
@@ -183,22 +183,22 @@ export function AgentMailPage({ agentId, onClose, onBack, onManage }: Props) {
                   <p key={r.id} className="flex items-center gap-1.5 border-b border-border px-4 py-2.5 text-[13px] text-muted last:border-0" role="status">
                     <Check size={13} /> {r.label}
                     <button onClick={() => void undo(r)} className="font-medium text-accent hover:underline">
-                      Annuler
+                      Undo
                     </button>
                   </p>
                 ))}
                 {mails === null ? (
                   <p className="flex items-center justify-center gap-1.5 px-4 py-6 text-[13px] text-muted">
-                    <Loader2 size={13} className="animate-spin" /> Ouverture de la boîte…
+                    <Loader2 size={13} className="animate-spin" /> Opening the inbox…
                   </p>
                 ) : shown.length === 0 ? (
                   removed.length ? null : (
                     <p className="px-4 py-8 text-center text-[13px] text-muted">
                       {list.length === 0
-                        ? `Rien pour l'instant. ${name} reçoit ici ce qu'on envoie à ${address.email}.`
+                        ? `Nothing yet. ${name} receives here what is sent to ${address.email}.`
                         : unreadOnly && !tag
-                          ? "Tout est lu."
-                          : `Aucun mail${unreadOnly ? " non lu" : ""}${tag ? ` avec l'étiquette +${tag}` : ""}.`}
+                          ? "Everything is read."
+                          : `No${unreadOnly ? " unread" : ""} emails${tag ? ` with the label +${tag}` : ""}.`}
                     </p>
                   )
                 ) : (
@@ -294,20 +294,20 @@ function MailRow({
     run(`block:${who}`, async () => {
       await orion.agentMail.block(address.address, who);
       setBlocking(false);
-      setNotice(`Les mails ${who.startsWith("@") ? `de ${who.slice(1)}` : ofName(senderName(m))} n'arriveront plus chez ${agentName}.`);
+      setNotice(`Emails from ${who.startsWith("@") ? who.slice(1) : senderName(m)} will no longer reach ${agentName}.`);
     });
 
   return (
     <div className="flex flex-col gap-1 border-b border-border px-4 py-3 last:border-0">
       <button type="button" onClick={onToggle} className="flex items-start gap-2.5 text-left" aria-expanded={expanded}>
-        <span className={`mt-1.5 size-2 shrink-0 rounded-full ${m.read ? "bg-transparent" : "bg-accent"}`} aria-label={m.read ? undefined : "Non lu"} />
+        <span className={`mt-1.5 size-2 shrink-0 rounded-full ${m.read ? "bg-transparent" : "bg-accent"}`} aria-label={m.read ? undefined : "Unread"} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
             <span className={`truncate text-[14px] ${m.read ? "font-medium" : "font-semibold"}`}>{senderName(m)}</span>
-            {m.pinned && <Pin size={12} className="shrink-0 self-center text-faint" aria-label="Épinglé" />}
+            {m.pinned && <Pin size={12} className="shrink-0 self-center text-faint" aria-label="Pinned" />}
             <span className="ml-auto shrink-0 text-[12px] text-faint">{receivedLabel(m.at)}</span>
           </span>
-          <span className="block truncate text-[13px]">{m.subject || "(sans objet)"}</span>
+          <span className="block truncate text-[13px]">{m.subject || "(no subject)"}</span>
           {m.preview && !(showRead && read?.value) && <span className={`text-[13px] text-muted ${expanded ? "block" : "line-clamp-1"}`}>{m.preview}</span>}
           {(m.tag || m.attachments.length > 0 || !m.verified) && (
             <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
@@ -319,7 +319,7 @@ function MailRow({
               ))}
               {!m.verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-warm-soft px-2 py-0.5 font-medium text-warm">
-                  <ShieldAlert size={11} /> Expéditeur non vérifié
+                  <ShieldAlert size={11} /> Unverified sender
                 </span>
               )}
             </span>
@@ -332,14 +332,14 @@ function MailRow({
       {m.verified && m.code && (
         <p className="flex flex-wrap items-center gap-2 pl-[18px] text-[13px]">
           <KeyRound size={13} className="text-accent" />
-          <span className="text-muted">Code :</span>
+          <span className="text-muted">Code:</span>
           <span className="selectable font-mono text-[14px] font-semibold">{m.code}</span>
           <button
             type="button"
             onClick={() => void copy(m.code!.replace(/[\s-]/g, "")).then((ok) => ok && (setCodeCopied(true), setTimeout(() => setCodeCopied(false), 1500)))}
             className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-[12px] font-medium hover:bg-hover"
           >
-            {codeCopied ? <Check size={12} /> : <Copy size={12} />} {codeCopied ? "Code copié" : "Copier le code"}
+            {codeCopied ? <Check size={12} /> : <Copy size={12} />} {codeCopied ? "Code copied" : "Copy the code"}
           </button>
         </p>
       )}
@@ -356,7 +356,7 @@ function MailRow({
           {blocking ? (
             <div className="rounded-xl border border-warn-border bg-warn-bg px-3 py-2.5">
               <p className="text-[13px] text-warn-text">
-                Les mails {ofName(senderName(m))} n'arriveront plus chez {agentName}.
+                Emails from {senderName(m)} will no longer reach {agentName}.
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {sender.includes("@") && (
@@ -366,38 +366,38 @@ function MailRow({
                 )}
                 {domain && (
                   <Action icon={Ban} disabled={busy !== null} onClick={() => void block(`@${domain}`)}>
-                    Tout {domain}
+                    All of {domain}
                   </Action>
                 )}
-                <Action onClick={() => setBlocking(false)}>Garder</Action>
+                <Action onClick={() => setBlocking(false)}>Keep</Action>
               </div>
             </div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               <Action icon={showRead ? ChevronUp : MailOpen} onClick={toggleRead}>
-                {showRead ? "Replier" : "Lire"}
+                {showRead ? "Collapse" : "Read"}
               </Action>
               {!m.read && (
                 <Action icon={MailCheck} disabled={busy !== null} onClick={() => void run("read", () => orion.agentMail.mark(m.id, { read: true }))}>
-                  Marquer comme lu
+                  Mark as read
                 </Action>
               )}
               <Action icon={m.pinned ? PinOff : Pin} disabled={busy !== null} onClick={() => void run("pin", () => orion.agentMail.mark(m.id, { pinned: !m.pinned }))}>
-                {m.pinned ? "Désépingler" : "Épingler"}
+                {m.pinned ? "Unpin" : "Pin"}
               </Action>
               {blocked ? (
                 <Action icon={Ban} disabled={busy !== null} onClick={() => void run("unblock", () => orion.agentMail.unblock(address.address, blocked))}>
-                  Débloquer l'expéditeur
+                  Unblock the sender
                 </Action>
               ) : (
                 (sender.includes("@") || domain) && (
                   <Action icon={Ban} onClick={() => setBlocking(true)}>
-                    Bloquer l'expéditeur
+                    Block the sender
                   </Action>
                 )
               )}
               <Action icon={Trash2} onClick={onRemove}>
-                Supprimer
+                Delete
               </Action>
             </div>
           )}
@@ -412,11 +412,11 @@ function ReadPanel({ state, mail }: { state: ReadState; mail: AgentMail }) {
   if (state.loading) {
     return (
       <p className="flex items-center gap-1.5 text-[13px] text-muted">
-        <Loader2 size={13} className="animate-spin" /> Lecture du mail…
+        <Loader2 size={13} className="animate-spin" /> Reading the email…
       </p>
     );
   }
-  if (state.error || !state.value) return <p className="text-[13px] text-danger">{state.error ?? "Ce mail ne se lit pas pour le moment."}</p>;
+  if (state.error || !state.value) return <p className="text-[13px] text-danger">{state.error ?? "This email can't be read right now."}</p>;
   const r = state.value;
   const paragraphs = r.text
     .split(/\n\s*\n/)
@@ -426,26 +426,26 @@ function ReadPanel({ state, mail }: { state: ReadState; mail: AgentMail }) {
     <div className="flex flex-col gap-2 rounded-xl bg-field px-3 py-2.5">
       <div className="flex flex-col gap-0.5 text-[12px] text-muted">
         <p className="selectable truncate">
-          De <span className="font-medium text-text">{r.fromName ? `${r.fromName} <${r.from}>` : r.from}</span>
+          From <span className="font-medium text-text">{r.fromName ? `${r.fromName} <${r.from}>` : r.from}</span>
         </p>
-        {r.to && <p className="selectable truncate">À {r.to}</p>}
+        {r.to && <p className="selectable truncate">To {r.to}</p>}
         {r.at > 0 && <p>{mailTime(r.at)}</p>}
         {r.verified ? (
           <p className="flex items-center gap-1 text-ok">
-            <ShieldCheck size={12} /> Expéditeur vérifié
+            <ShieldCheck size={12} /> Verified sender
           </p>
         ) : (
           <p className="flex items-start gap-1 text-warm">
-            <ShieldAlert size={12} className="mt-0.5 shrink-0" /> Expéditeur non vérifié : son adresse a pu être imitée. Méfie-toi de ses liens.
+            <ShieldAlert size={12} className="mt-0.5 shrink-0" /> Unverified sender: their address may have been spoofed. Be careful with their links.
           </p>
         )}
       </div>
       <div className="selectable flex flex-col gap-1.5 text-[14px] leading-relaxed break-words whitespace-pre-line">
-        {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p className="text-muted">Ce mail n'a pas de texte.</p>}
+        {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p className="text-muted">This email has no text.</p>}
       </div>
       {r.links.length > 0 && (
         <div className="flex flex-col gap-1 border-t border-border pt-2">
-          <p className="section-label">Liens</p>
+          <p className="section-label">Links</p>
           {r.links.map((l, i) => (
             <LinkLine key={`${l.url}-${i}`} url={l.url} text={l.text} foreign={l.foreign} />
           ))}
@@ -453,7 +453,7 @@ function ReadPanel({ state, mail }: { state: ReadState; mail: AgentMail }) {
       )}
       {(r.attachments.length ? r.attachments : mail.attachments).length > 0 && (
         <div className="flex flex-col gap-1 border-t border-border pt-2">
-          <p className="section-label">Pièces jointes</p>
+          <p className="section-label">Attachments</p>
           {(r.attachments.length ? r.attachments : mail.attachments).map((a) => (
             <AttachmentLine key={a.n} mailId={mail.id} attachment={mail.attachments.find((x) => x.n === a.n) ?? a} />
           ))}
@@ -470,7 +470,7 @@ function LinkLine({ url, text, foreign }: { url: string; text: string; foreign: 
       <ArrowUpRight size={13} className={`shrink-0 ${foreign ? "text-warm" : "text-accent"}`} />
       <span className={`min-w-0 truncate ${foreign ? "" : "text-accent"}`}>{text.trim() || host}</span>
       <span className="shrink-0 text-[12px] text-faint">{host}</span>
-      {foreign && <span className="shrink-0 rounded-full bg-warm-soft px-1.5 py-px text-[11px] font-medium text-warm">autre domaine que l'expéditeur</span>}
+      {foreign && <span className="shrink-0 rounded-full bg-warm-soft px-1.5 py-px text-[11px] font-medium text-warm">different domain from the sender</span>}
     </button>
   );
 }
@@ -500,11 +500,11 @@ function AttachmentLine({ mailId, attachment: a }: { mailId: string; attachment:
       {a.size > 0 && <span className="shrink-0 text-[12px] text-faint">{fileSize(a.size)}</span>}
       {id ? (
         <button type="button" onClick={() => documents.open(id)} className="inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline">
-          <FileText size={12} /> Ouvrir
+          <FileText size={12} /> Open
         </button>
       ) : (
         <button type="button" onClick={() => void file()} disabled={busy} className="inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline disabled:opacity-50">
-          {busy ? <Loader2 size={12} className="animate-spin" /> : <FolderInput size={12} />} Ranger dans Documents
+          {busy ? <Loader2 size={12} className="animate-spin" /> : <FolderInput size={12} />} File in Documents
         </button>
       )}
       {error && <span className="basis-full text-[12px] text-danger">{error}</span>}

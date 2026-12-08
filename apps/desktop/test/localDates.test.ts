@@ -16,11 +16,11 @@ describe("le nom du journal exporté", () => {
     // Comme la fenêtre « Exporter » : minuit du premier jour, minuit qui suit le dernier.
     const from = new Date(2026, 9, 13).getTime();
     const to = new Date(2026, 10, 12).getTime() + 24 * H;
-    assert.equal(journalFileName(from, to), "Journal d'Orion 2026-10-13 au 2026-11-12.csv");
+    assert.equal(journalFileName(from, to), "Orion log 2026-10-13 to 2026-11-12.csv");
     // Minuit à Paris est encore la veille en UTC.
     assert.equal(localDay(at("2026-10-13T00:00:00+02:00")), "2026-10-13");
     // Un dernier jour au changement d'heure (25 heures) reste ce jour-là.
-    assert.equal(journalFileName(from, new Date(2026, 9, 25).getTime() + 24 * H), "Journal d'Orion 2026-10-13 au 2026-10-25.csv");
+    assert.equal(journalFileName(from, new Date(2026, 9, 25).getTime() + 24 * H), "Orion log 2026-10-13 to 2026-10-25.csv");
   });
 });
 

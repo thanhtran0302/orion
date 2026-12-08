@@ -1,7 +1,7 @@
 {
   "name": "orion-sync",
   "version": "0.50.0",
-  "description": "Synchronisation d'Orion entre tes appareils, sur ton serveur (Postgres)",
+  "description": "Orion's sync between your devices, on your server (Postgres)",
   "author": "Thanh Tran",
   "license": "MIT",
   "private": true,

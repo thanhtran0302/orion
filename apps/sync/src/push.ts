@@ -43,13 +43,13 @@ const key = loadKey();
 function loadKey(): KeyObject | null {
   if (!KEY_FILE && !KEY_ID && !TEAM_ID) return null;
   if (!KEY_FILE || !KEY_ID || !TEAM_ID) {
-    console.error("Notifications : APNS_KEY_FILE, APNS_KEY_ID et APNS_TEAM_ID vont ensemble. Notifications désactivées.");
+    console.error("Notifications: APNS_KEY_FILE, APNS_KEY_ID and APNS_TEAM_ID go together. Notifications turned off.");
     return null;
   }
   try {
     return createPrivateKey(readFileSync(KEY_FILE, "utf8"));
   } catch (e) {
-    console.error(`Notifications : clé APNs illisible (${KEY_FILE}) : ${(e as Error).message}. Notifications désactivées.`);
+    console.error(`Notifications: unreadable APNs key (${KEY_FILE}): ${(e as Error).message}. Notifications turned off.`);
     return null;
   }
 }
@@ -142,14 +142,14 @@ export async function notify(alert: Alert): Promise<void> {
       if (delivery.ok && alert.action) reachedBy(alert.id).add(device.device);
     }
   } catch (e) {
-    console.error("Notifications :", (e as Error).message);
+    console.error("Notifications:", (e as Error).message);
   }
 }
 
 function payloadOf(alert: Alert) {
   return {
     aps: {
-      alert: { title: alert.title, ...(alert.subtitle ? { subtitle: alert.subtitle } : {}), body: alert.body || "Ouvre la conversation pour voir." },
+      alert: { title: alert.title, ...(alert.subtitle ? { subtitle: alert.subtitle } : {}), body: alert.body || "Open the conversation to see." },
       ...(alert.passive ? { "interruption-level": "passive" } : { sound: "default" }),
       "thread-id": alert.conversationId ?? alert.open ?? "orion",
       ...(alert.category ? { category: alert.category } : {}),
@@ -183,7 +183,7 @@ export async function notifySettled(alert: Pick<Alert, "id" | "conversationId" |
   try {
     for (const device of await pushDevices()) if (devices.has(device.device) && device.device !== except) await deliver(device, payload, alert.id);
   } catch (e) {
-    console.error("Notifications :", (e as Error).message);
+    console.error("Notifications:", (e as Error).message);
   }
 }
 
@@ -197,7 +197,7 @@ export async function announce(alert: { id: string; title: string; body: string 
   try {
     for (const device of await pushDevices()) if (device.device !== except) await deliver(device, payload, alert.id);
   } catch (e) {
-    console.error("Notifications :", (e as Error).message);
+    console.error("Notifications:", (e as Error).message);
   }
 }
 
@@ -206,8 +206,8 @@ export type Delivery = { device: string; ok: boolean; environment?: Environment;
 
 /** Une notification d'essai à chaque appareil inscrit, même si Orion est au premier plan (scripts/push-test.ts). */
 export async function pushTest(): Promise<Delivery[]> {
-  if (!pushAvailable()) throw new Error("Pas de clé APNs (APNS_KEY_FILE, APNS_KEY_ID, APNS_TEAM_ID) ni de relais (PUSH_RELAY_URL, PUSH_RELAY_KEY).");
-  const payload = { aps: { alert: { title: "Orion", body: "Les notifications du serveur marchent." }, sound: "default" } };
+  if (!pushAvailable()) throw new Error("No APNs key (APNS_KEY_FILE, APNS_KEY_ID, APNS_TEAM_ID) and no relay (PUSH_RELAY_URL, PUSH_RELAY_KEY).");
+  const payload = { aps: { alert: { title: "Orion", body: "The server's notifications work." }, sound: "default" } };
   const results: Delivery[] = [];
   for (const device of await pushDevices()) results.push(await deliver(device, payload, `essai-${Date.now()}`));
   return results;
@@ -218,7 +218,7 @@ async function deliver(device: PushDevice, payload: unknown, id: string): Promis
   const sent = relayed() ? await viaRelay(device.token, device.environment, payload, id) : await sendApns(device.token, device.environment, payload, id);
   if (sent.ok && sent.environment && !device.environment) await setPushEnvironment(device.device, sent.environment);
   if (sent.gone) await dropPushToken(device.token);
-  if (!sent.ok && !sent.gone) console.error(`Notifications : ${sent.reason} pour l'appareil ${device.device}.`);
+  if (!sent.ok && !sent.gone) console.error(`Notifications: ${sent.reason} for device ${device.device}.`);
   return { device: device.device, ok: sent.ok, environment: sent.environment, reason: sent.reason };
 }
 
@@ -240,13 +240,13 @@ export async function sendApns(token: string, known: Environment | null, payload
     }
     if (res.status === 200) return { ok: true, environment };
     if (res.status === 410 || (res.status === 400 && res.reason === "Unregistered")) {
-      return { ok: false, environment, gone: true, reason: "jeton oublié par Apple (app supprimée)" };
+      return { ok: false, environment, gone: true, reason: "token forgotten by Apple (app deleted)" };
     }
     // Jeton inconnu de cet environnement : on essaie l'autre ; inconnu des deux, il ne sert plus.
     if (res.status === 400 && res.reason === "BadDeviceToken") continue;
-    return { ok: false, environment, reason: `Apple a répondu ${res.status}${res.reason ? ` (${res.reason})` : ""}` };
+    return { ok: false, environment, reason: `Apple answered ${res.status}${res.reason ? ` (${res.reason})` : ""}` };
   }
-  return { ok: false, gone: true, reason: "jeton inconnu d'Apple en production comme en sandbox" };
+  return { ok: false, gone: true, reason: "token unknown to Apple in production and in sandbox" };
 }
 
 /** Envoie par le relais : il répond ce qu'Apple a répondu. */
@@ -259,10 +259,10 @@ async function viaRelay(token: string, environment: Environment | null, payload:
       signal: AbortSignal.timeout(20_000),
     });
     const data = (await res.json().catch(() => ({}))) as Partial<Sent> & { error?: { message?: string } };
-    if (!res.ok) return { ok: false, reason: `le relais a répondu ${res.status}${data.error?.message ? ` : ${data.error.message}` : ""}` };
+    if (!res.ok) return { ok: false, reason: `the relay answered ${res.status}${data.error?.message ? `: ${data.error.message}` : ""}` };
     return { ok: data.ok === true, environment: data.environment, gone: data.gone === true, reason: data.reason };
   } catch (e) {
-    return { ok: false, reason: `relais injoignable : ${(e as Error).message}` };
+    return { ok: false, reason: `relay unreachable: ${(e as Error).message}` };
   }
 }
 
@@ -301,7 +301,7 @@ function session(environment: Environment): ClientHttp2Session {
 }
 
 function post(environment: Environment, token: string, payload: unknown, id: string): Promise<{ status: number; reason?: string }> {
-  if (!key) return Promise.resolve({ status: 0, reason: "pas de clé APNs" });
+  if (!key) return Promise.resolve({ status: 0, reason: "no APNs key" });
   return new Promise((resolve) => {
     let req: ClientHttp2Stream;
     try {

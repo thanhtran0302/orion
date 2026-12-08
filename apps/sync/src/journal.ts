@@ -72,7 +72,7 @@ export async function log(entry: Entry): Promise<void> {
       detail: entry.detail ?? null,
     });
   } catch (e) {
-    console.error("Journal : ligne perdue.", e instanceof Error ? e.message : e);
+    console.error("Activity log: line lost.", e instanceof Error ? e.message : e);
   }
 }
 
@@ -110,16 +110,16 @@ export async function clearJournal(): Promise<number> {
 
 // ---------------------------------------------------------------- L'export
 
-const AREA_WORDS: Record<string, string> = { apps: "Applications", agent: "Son ordinateur", mac: "Ton Mac", device: "Ton appareil", vault: "Coffre", settings: "Réglages", projects: "Projets" };
-const ACTION_WORDS: Record<string, string> = { read: "Lecture", write: "Modification", send: "Envoi", command: "Commande", level: "Niveau", grant: "Autorisation" };
+const AREA_WORDS: Record<string, string> = { apps: "Apps", agent: "Its computer", mac: "Your Mac", device: "Your device", vault: "Vault", settings: "Settings", projects: "Projects" };
+const ACTION_WORDS: Record<string, string> = { read: "Read", write: "Change", send: "Send", command: "Command", level: "Level", grant: "Permission" };
 export const DECISION_WORDS: Record<string, string> = {
-  auto: "Seul",
-  approved: "Avec ton feu vert",
-  denied: "Refusé",
-  expired: "Sans réponse",
-  cancelled: "Annulé",
-  failed: "Échec",
-  changed: "Changé",
+  auto: "On its own",
+  approved: "With your go-ahead",
+  denied: "Declined",
+  expired: "No answer",
+  cancelled: "Cancelled",
+  failed: "Failed",
+  changed: "Changed",
 };
 
 /** La règle qui a décidé, en mots simples. */
@@ -129,19 +129,19 @@ export function ruleWords(rule: string | null | undefined, detail?: Record<strin
     const level = levelValue(rule.slice(6));
     return level ? LEVEL_NAMES[level] : "";
   }
-  if (rule.startsWith("grant:")) return typeof detail?.ruleLabel === "string" ? `Ton autorisation « ${detail.ruleLabel} »` : "Ton autorisation";
-  if (rule.startsWith("rule:")) return typeof detail?.ruleLabel === "string" ? `Ta règle « ${detail.ruleLabel} »` : "Ta règle des envois";
-  if (rule === "jev") return "Ce que tu as demandé";
-  if (rule === "card") return "Ta réponse";
-  if (rule === "mac") return "Le réglage du Mac";
-  if (rule === "unknown") return "Auteur inconnu";
+  if (rule.startsWith("grant:")) return typeof detail?.ruleLabel === "string" ? `Your permission “${detail.ruleLabel}”` : "Your permission";
+  if (rule.startsWith("rule:")) return typeof detail?.ruleLabel === "string" ? `Your rule “${detail.ruleLabel}”` : "Your sending rule";
+  if (rule === "jev") return "What you asked for";
+  if (rule === "card") return "Your answer";
+  if (rule === "mac") return "The Mac setting";
+  if (rule === "unknown") return "Unknown author";
   return "";
 }
 
 /** Une cellule : entre guillemets si elle contient le séparateur, un guillemet ou un saut de ligne. */
 function cell(value: string): string {
   const v = value.replace(/\r?\n/g, " ");
-  return /[;"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  return /[,"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
 /** Les détails utiles d'une ligne, sur une ligne (« compte : Perso, à : syndic@… »). */
@@ -149,9 +149,9 @@ function detailWords(detail: Record<string, unknown> | null): string {
   if (!detail) return "";
   const parts: string[] = [];
   if (typeof detail.app === "string") parts.push(detail.app);
-  if (typeof detail.account === "string" && detail.account) parts.push(`compte : ${detail.account}`);
-  if (Array.isArray(detail.to) && detail.to.length) parts.push(`à : ${detail.to.join(", ")}`);
-  if (typeof detail.title === "string" && detail.title) parts.push(`« ${detail.title} »`);
+  if (typeof detail.account === "string" && detail.account) parts.push(`account: ${detail.account}`);
+  if (Array.isArray(detail.to) && detail.to.length) parts.push(`to: ${detail.to.join(", ")}`);
+  if (typeof detail.title === "string" && detail.title) parts.push(`“${detail.title}”`);
   if (typeof detail.tool === "string") parts.push(detail.tool);
   return parts.join(", ");
 }
@@ -163,25 +163,25 @@ function detailWords(detail: Record<string, unknown> | null): string {
  */
 export async function journalCsv(from: number, to: number): Promise<string> {
   const zone = zoneOf((await record("profile", "me"))?.data) ?? "Europe/Paris";
-  const format = new Intl.DateTimeFormat("fr-FR", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const format = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   const rows = (await journalPage({ limit: EXPORT_MAX, from, to })).reverse();
-  const lines = [["Date", "Agent", "Conversation", "Domaine", "Action", "Décision", "Règle", "Appareil", "Détail"].join(";")];
+  const lines = [["Date", "Agent", "Conversation", "Area", "Action", "Decision", "Rule", "Device", "Detail"].join(",")];
   for (const r of rows) {
-    const who = r.agentName ?? (r.agentId ? "" : "Toi");
+    const who = r.agentName ?? (r.agentId ? "" : "You");
     lines.push(
       [
         format.format(r.at).replace(",", ""),
         who,
         r.conversationTitle ?? "",
         AREA_WORDS[r.area] ?? r.area,
-        `${ACTION_WORDS[r.action] ?? r.action} : ${r.summary}`,
+        `${ACTION_WORDS[r.action] ?? r.action}: ${r.summary}`,
         DECISION_WORDS[r.decision] ?? r.decision,
         ruleWords(r.rule, r.detail),
         r.device ?? "",
         detailWords(r.detail),
       ]
         .map(cell)
-        .join(";"),
+        .join(","),
     );
   }
   return `﻿${lines.join("\r\n")}\r\n`;
@@ -192,8 +192,8 @@ export async function journalCsv(from: number, to: number): Promise<string> {
 export function startJournal(): void {
   const tick = () => {
     void dropJournal(Date.now() - DAYS * 24 * 3600_000)
-      .then((n) => n > 0 && console.log(`Journal : ${n} ligne(s) de plus de ${DAYS} jours retirée(s).`))
-      .catch((e: unknown) => console.error("Journal :", e))
+      .then((n) => n > 0 && console.log(`Activity log: ${n} line(s) older than ${DAYS} days removed.`))
+      .catch((e: unknown) => console.error("Activity log:", e))
       .finally(() => setTimeout(tick, 24 * 3600_000).unref());
   };
   setTimeout(tick, 5 * 60_000).unref();

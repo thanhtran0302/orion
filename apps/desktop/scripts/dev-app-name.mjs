@@ -9,17 +9,17 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 
 const NAME = "Orion";
-const AGENTS = "Tes agents lisent les fichiers des dossiers que tu partages avec eux.";
+const AGENTS = "Your agents read the files in the folders you share with them.";
 const KEYS = {
   CFBundleName: NAME,
   CFBundleDisplayName: NAME,
-  NSAppleEventsUsageDescription: "Orion ouvre le réglage de ton navigateur pour tes agents, lit tes notes et envoie tes messages quand tu le leur permets.",
-  NSContactsUsageDescription: "Tes agents retrouvent un numéro, une adresse ou un anniversaire dans tes contacts.",
-  NSCalendarsUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées.",
-  NSCalendarsFullAccessUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées.",
-  NSRemindersUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels.",
-  NSRemindersFullAccessUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels.",
-  NSPhotoLibraryUsageDescription: "Tes agents retrouvent une photo pour toi : un ticket, un document, un souvenir.",
+  NSAppleEventsUsageDescription: "Orion opens your browser's setting for your agents, reads your notes and sends your messages when you let them.",
+  NSContactsUsageDescription: "Your agents find a number, an address or a birthday in your contacts.",
+  NSCalendarsUsageDescription: "Your agents read your calendar to organize your days.",
+  NSCalendarsFullAccessUsageDescription: "Your agents read your calendar to organize your days.",
+  NSRemindersUsageDescription: "Your agents see what you still have to do in Reminders.",
+  NSRemindersFullAccessUsageDescription: "Your agents see what you still have to do in Reminders.",
+  NSPhotoLibraryUsageDescription: "Your agents find a photo for you: a receipt, a document, a memory.",
   NSDocumentsFolderUsageDescription: AGENTS,
   NSDesktopFolderUsageDescription: AGENTS,
   NSDownloadsFolderUsageDescription: AGENTS,
@@ -51,4 +51,4 @@ try {
 } catch {
   /* le nouveau nom sera pris au prochain lancement */
 }
-console.log(`Electron.app s'appelle maintenant « ${NAME} » dans le Dock, avec les phrases d'autorisation d'Orion (mode développement).`);
+console.log(`Electron.app is now called “${NAME}” in the Dock, with Orion's permission sentences (development mode).`);

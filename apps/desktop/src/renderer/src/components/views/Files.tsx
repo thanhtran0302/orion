@@ -16,7 +16,7 @@ export function useAgentFile(): (path: string) => Promise<{ saved: string | null
   return (path: string) => window.orion.files.download(path, message?.profile);
 }
 
-const nameOf = (f: FileSpec) => f.name ?? f.path?.split("/").pop() ?? hostOf(f.url) ?? "Fichier";
+const nameOf = (f: FileSpec) => f.name ?? f.path?.split("/").pop() ?? hostOf(f.url) ?? "File";
 const isPdf = (n: string) => /\.pdf$/i.test(n);
 
 /**
@@ -36,7 +36,7 @@ export function FilesBody({ view, conversationId }: Body) {
     if (!f.path) return;
     setState((s) => ({ ...s, [i]: "…" }));
     download(f.path).then(
-      ({ saved }) => setState((s) => ({ ...s, [i]: saved ? "Dans tes Téléchargements" : "Prêt" })),
+      ({ saved }) => setState((s) => ({ ...s, [i]: saved ? "In your Downloads" : "Ready" })),
       (e: unknown) => (setState((s) => ({ ...s, [i]: "" })), setError(ipcError(e))),
     );
   };
@@ -52,12 +52,12 @@ export function FilesBody({ view, conversationId }: Body) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-medium">{doc?.name ?? name}</p>
-              <p className="truncate text-[12px] text-muted">{[f.source ?? (f.document ? "Documents" : f.url ? hostOf(f.url) : "Préparé par l'agent"), f.size, f.note].filter(Boolean).join(" · ")}</p>
+              <p className="truncate text-[12px] text-muted">{[f.source ?? (f.document ? "Documents" : f.url ? hostOf(f.url) : "Prepared by the agent"), f.size, f.note].filter(Boolean).join(" · ")}</p>
             </div>
             {state[i] && <span className="shrink-0 text-[12px] text-ok">{state[i]}</span>}
-            <button type="button" onClick={() => get(i, f)} aria-label={`Ouvrir ${name}`} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[12px] font-medium hover:bg-hover">
+            <button type="button" onClick={() => get(i, f)} aria-label={`Open ${name}`} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[12px] font-medium hover:bg-hover">
               {f.document ? <FolderOpen size={12} /> : f.url ? <ArrowUpRight size={12} /> : <Download size={12} />}
-              {f.document ? "Ouvrir" : f.url ? "Voir" : "Télécharger"}
+              {f.document ? "Open" : f.url ? "Show" : "Download"}
             </button>
           </div>
         );
@@ -68,15 +68,15 @@ export function FilesBody({ view, conversationId }: Body) {
             <TriangleAlert size={16} />
           </span>
           <p className="min-w-0 flex-1 text-[14px]">
-            {m} <span className="text-[12px] text-warm">· manque</span>
+            {m} <span className="text-[12px] text-warm">· missing</span>
           </p>
-          <span className="text-[12px] text-muted">Glisse-le dans la conversation</span>
+          <span className="text-[12px] text-muted">Drag it into the conversation</span>
         </div>
       ))}
       {files.some((f) => f.path) && (
         <div className="pt-1">
-          <Action icon={FolderOpen} onClick={() => void say(conversationId, `Range ces fichiers dans mes Documents : ${files.map(nameOf).join(", ")}.`).catch((e) => setError(ipcError(e)))}>
-            Ranger dans mes Documents
+          <Action icon={FolderOpen} onClick={() => void say(conversationId, `Save these files in my Documents: ${files.map(nameOf).join(", ")}.`).catch((e) => setError(ipcError(e)))}>
+            Save in my Documents
           </Action>
         </div>
       )}
@@ -125,7 +125,7 @@ export function ImagesBody({ view, items, live, large, conversationId }: Body) {
               )}
               {generated && live && (
                 <button type="button" onClick={() => void putItem(view.id, `${view.id}_g${i}`, { image: keyOf(im, i), kept: !kept.has(keyOf(im, i)) }).catch((e) => setError(ipcError(e)))} className="ml-auto shrink-0 font-medium text-accent">
-                  {kept.has(keyOf(im, i)) ? "Gardée" : "Garder"}
+                  {kept.has(keyOf(im, i)) ? "Kept" : "Keep"}
                 </button>
               )}
             </figcaption>
@@ -140,19 +140,19 @@ export function ImagesBody({ view, items, live, large, conversationId }: Body) {
             onChange={(e) => setAgain(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && again.trim()) {
-                void say(conversationId, `Refais les images « ${view.title} » : ${again.trim()}.`).catch((er) => setError(ipcError(er)));
+                void say(conversationId, `Redo the images “${view.title}”: ${again.trim()}.`).catch((er) => setError(ipcError(er)));
                 setAgain("");
               }
             }}
-            placeholder="Refaire plus lumineux, en aquarelle…"
+            placeholder="Redo it brighter, in watercolor…"
             className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
-            aria-label="Refaire les images"
+            aria-label="Redo the images"
           />
           <RefreshCw size={13} className="text-faint" />
         </div>
       )}
       {big !== null && images[big]?.src && (
-        <button type="button" onClick={() => setBig(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" aria-label="Fermer l'image">
+        <button type="button" onClick={() => setBig(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" aria-label="Close the image">
           <img src={images[big].src} alt={images[big].alt ?? ""} referrerPolicy="no-referrer" className="max-h-full max-w-full rounded-xl object-contain" />
         </button>
       )}

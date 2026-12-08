@@ -24,7 +24,7 @@ describe("la réponse en Markdown", () => {
         "",
         "**Les mutuelles**",
         "",
-        "- **Harmonie Mutuelle** — 42 €/mois · Dentaire bien remboursé · Sans délai · [Voir sur harmonie-mutuelle.fr](https://www.harmonie-mutuelle.fr/offres)",
+        "- **Harmonie Mutuelle** — 42 €/mois · Dentaire bien remboursé · Sans délai · [See on harmonie-mutuelle.fr](https://www.harmonie-mutuelle.fr/offres)",
         "- **MAAF** — Formule Équilibre",
         "  - Optique : 150 €",
         "  - Moins bien pour les lunettes",
@@ -36,9 +36,9 @@ describe("la réponse en Markdown", () => {
 
   it("un fichier donne son nom, jamais son emplacement", () => {
     const out = copyMarkdown(`C'est prêt.\n${fence("orion-file", { path: "/workspace/out/Comparatif mutuelles.pdf", name: "Comparatif mutuelles.pdf" })}`);
-    assert.equal(out, "C'est prêt.\n\nFichier dans Orion : Comparatif mutuelles.pdf");
+    assert.equal(out, "C'est prêt.\n\nFile in Orion: Comparatif mutuelles.pdf");
     assert.doesNotMatch(out, /workspace/);
-    assert.equal(copyMarkdown(fence("orion-file", { path: "/srv/orion-travail/CV.pdf" })), "Fichier dans Orion : CV.pdf");
+    assert.equal(copyMarkdown(fence("orion-file", { path: "/srv/orion-travail/CV.pdf" })), "File in Orion: CV.pdf");
   });
 
   it("les cartes d'action disparaissent, et un bloc orion-… inconnu aussi", () => {
@@ -102,9 +102,9 @@ describe("les vues dans la copie", () => {
 
   it("un brouillon : À, Objet, puis le texte, retouché s'il l'a été", () => {
     const spec = { to: ["paul@exemple.fr"], subject: "Facture", body: "Bonjour Paul,\n\nVoici la facture.\nBien à toi,\nThanh" };
-    assert.equal(viewMarkdown({ type: "draft", title: "Brouillon", spec, updatedAt: 1 }, []), "À : paul@exemple.fr\\\nObjet : Facture\n\nBonjour Paul,\n\nVoici la facture.\\\nBien à toi,\\\nThanh");
+    assert.equal(viewMarkdown({ type: "draft", title: "Brouillon", spec, updatedAt: 1 }, []), "To: paul@exemple.fr\\\nSubject: Facture\n\nBonjour Paul,\n\nVoici la facture.\\\nBien à toi,\\\nThanh");
     const edited = [{ id: "v_draft", data: { viewId: "v", by: "user", at: 5, draft: { to: "marie@exemple.fr", cc: "", subject: "Re", body: "- Merci" } } }];
-    assert.equal(viewMarkdown({ type: "draft", title: "", spec, updatedAt: 1 }, edited), "À : marie@exemple.fr\\\nObjet : Re\n\n\\- Merci");
+    assert.equal(viewMarkdown({ type: "draft", title: "", spec, updatedAt: 1 }, edited), "To: marie@exemple.fr\\\nSubject: Re\n\n\\- Merci");
   });
 
   it("une vue composée : ses chiffres, son texte et son tableau", () => {
@@ -123,20 +123,20 @@ describe("les vues dans la copie", () => {
     };
     assert.equal(
       viewMarkdown({ type: "ui", title: "Météo", spec }, []),
-      "**Météo**\n\n- Maxi : **18 °C**\n- Pluie : **10 %**\n\nPrends **une veste** le soir.\n\n| Jour | Temp. |\n| --- | ---: |\n| Lundi | 18 |\n| Mardi | 16 |\n\n[Météo-France](https://meteofrance.com)",
+      "**Météo**\n\n- Maxi: **18 °C**\n- Pluie: **10 %**\n\nPrends **une veste** le soir.\n\n| Jour | Temp. |\n| --- | ---: |\n| Lundi | 18 |\n| Mardi | 16 |\n\n[Météo-France](https://meteofrance.com)",
     );
   });
 
   it("une recherche : son résumé et ses sources en liens", () => {
     const spec = { summary: "Le délai est de 3 mois [1].", points: [], sources: [{ n: 1, url: "https://www.service-public.fr/x", title: "Service public" }] };
-    assert.equal(viewMarkdown({ type: "research", title: "Délai", spec }, []), "**Délai**\n\nLe délai est de 3 mois \\[1\\].\n\nSources :\n\n1. [Service public](https://www.service-public.fr/x)");
+    assert.equal(viewMarkdown({ type: "research", title: "Délai", spec }, []), "**Délai**\n\nLe délai est de 3 mois \\[1\\].\n\nSources:\n\n1. [Service public](https://www.service-public.fr/x)");
   });
 
   it("un créneau, une date : en toutes lettres", () => {
     const now = new Date(2026, 10, 6);
-    assert.equal(dateText("2026-11-13T14:30", now), "vendredi 13 novembre, 14 h 30");
-    assert.equal(dateText("2027-01-01", now), "vendredi 1er janvier 2027");
-    assert.match(viewMarkdown({ type: "agenda", title: "", spec: { proposals: [{ start: "2026-11-13T14:00", end: "2026-11-13T15:00", title: "Dentiste" }] } }, []), /^- vendredi 13 novembre, 14 h – 15 h : \*\*Dentiste\*\*$/);
+    assert.equal(dateText("2026-11-13T14:30", now), "Friday, November 13, 2:30 PM");
+    assert.equal(dateText("2027-01-01", now), "Friday, January 1, 2027");
+    assert.match(viewMarkdown({ type: "agenda", title: "", spec: { proposals: [{ start: "2026-11-13T14:00", end: "2026-11-13T15:00", title: "Dentiste" }] } }, []), /^- Friday, November 13, 2 PM – 3 PM: \*\*Dentiste\*\*/);
   });
 });
 

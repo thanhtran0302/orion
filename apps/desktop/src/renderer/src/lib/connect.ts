@@ -102,7 +102,7 @@ export function accountLabel(account: ConnectedApp): string {
 /** Ce que l'app répond à l'agent quand le compte est connecté : il reprend la tâche. */
 export function continueText(app: CatalogApp, account?: ConnectedApp): string {
   const label = account ? accountLabel(account) : "";
-  return `C'est connecté : ${app.name}${label ? ` (${label})` : ""}. Tu peux continuer.`;
+  return `Connected: ${app.name}${label ? ` (${label})` : ""}. You can continue.`;
 }
 
 /** Une application connectée qu'on peut @mentionner (« @Replicate ») : son slug, son nom, son logo et ses comptes. */
@@ -126,5 +126,5 @@ export function mentionApps(accounts: readonly ConnectedApp[] | null, catalog: r
     const app = catalog.find((c) => c.toolkit === account.toolkit);
     byToolkit.set(account.toolkit, { toolkit: account.toolkit, name: app?.name ?? account.toolkit, logo: app?.logo || undefined, accounts: [account] });
   }
-  return [...byToolkit.values()].sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  return [...byToolkit.values()].sort((a, b) => a.name.localeCompare(b.name, "en"));
 }

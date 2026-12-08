@@ -31,7 +31,7 @@ function json(text: string): Json | unknown[] | null {
 const str = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
 /** « 3 fiches », en lettres jusqu'à dix. */
-const NUMBERS = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
+const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const count = (n: number) => NUMBERS[n] ?? String(n);
 
 /** Fiches : leur nombre, puis les deux premières (titre et prix), et ce qui reste. */
@@ -42,59 +42,59 @@ function cardsSpoken(body: string): string {
   if (!cards.length) return "";
   const named = cards.slice(0, 2).map((c) => [str(c.title), str(c.price)].filter(Boolean).join(", "));
   const rest = cards.length - named.length;
-  const tail = rest === 1 ? "et une autre" : rest > 1 ? `et ${count(rest)} autres` : "";
-  const what = cards.length === 1 ? "une fiche" : `${count(cards.length)} fiches`;
-  return `J'ai mis ${what} dans la conversation : ${[...named, tail].filter(Boolean).join(" ; ")}.`;
+  const tail = rest === 1 ? "and one more" : rest > 1 ? `and ${count(rest)} more` : "";
+  const what = cards.length === 1 ? "a card" : `${count(cards.length)} cards`;
+  return `I put ${what} in the conversation: ${[...named, tail].filter(Boolean).join("; ")}.`;
 }
 
 /** Ce que dit un bloc de code : les blocs d'Orion en une phrase, les autres en une mention. */
 function blockSpoken(language: string, body: string): string {
-  if (!language.startsWith("orion-")) return "Je t'ai mis un passage à copier.";
+  if (!language.startsWith("orion-")) return "I put a passage for you to copy.";
   const data = json(body) as Json | null;
   const name = str(data?.name);
   switch (language) {
     case "orion-cards":
       return cardsSpoken(body);
     case "orion-file":
-      return name ? `Le document « ${name.replace(/\.[a-z0-9]{1,8}$/i, "")} » est prêt.` : data ? "Le document est prêt." : "";
+      return name ? `The document “${name.replace(/\.[a-z0-9]{1,8}$/i, "")}” is ready.` : data ? "The document is ready." : "";
     case "orion-screen":
-      return data ? `À toi de jouer : ${str(data.task) || "une étape t'attend sur l'écran de l'agent."}` : "";
+      return data ? `Your turn: ${str(data.task) || "a step is waiting for you on the agent's screen."}` : "";
     case "orion-agent":
-      return name ? `Je te propose un nouvel agent, ${name}.` : "";
+      return name ? `I suggest a new agent, ${name}.` : "";
     case "orion-group":
-      return name ? `Je te propose un groupe, ${name}.` : "";
+      return name ? `I suggest a group, ${name}.` : "";
     case "orion-agent-remove":
-      return name ? `Je te propose de supprimer l'agent ${name}.` : "";
+      return name ? `I suggest deleting the agent ${name}.` : "";
     case "orion-connect": {
       const app = str(data?.app) || str(data?.toolkit);
-      return app ? `Il faut connecter ${app}.` : "";
+      return app ? `${app} needs to be connected.` : "";
     }
     case "orion-lesson": {
       const rule = str(data?.lecon);
-      return rule ? `Je te propose de retenir une leçon : ${rule.replace(/[.!]+$/, "")}.` : "";
+      return rule ? `I suggest remembering a lesson: ${rule.replace(/[.!]+$/, "")}.` : "";
     }
     case "orion-wait": {
       const what = str(data?.what);
-      return what ? `J'attends : ${what}.` : "";
+      return what ? `I'm waiting for: ${what}.` : "";
     }
     case "orion-changes":
       // Les changements de l'agent Dev (shared/projects.ts) : la carte sous la réponse les montre, fichier par fichier.
-      return data ? "Mes changements sont juste en dessous, pour que tu les relises." : "";
+      return data ? "My changes are just below, for you to review." : "";
     case "orion-trigger":
       // Une routine sur événement (ticket 49) : la carte sous la réponse la dit.
-      return name ? `C'est noté : ${name}.` : "";
+      return name ? `Noted: ${name}.` : "";
     case "orion-mission": {
       const to = str(data?.to).replace(/^@/, "");
-      return to ? `Je confie une mission à ${to}.` : "";
+      return to ? `I'm giving a mission to ${to}.` : "";
     }
     case "orion-secret": {
       const label = str(data?.label);
-      const of = label ? ` ${/^[aeiouyéèêh]/i.test(label) ? "d'" : "de "}${label}` : "";
+      const of = label ? ` for ${label}` : "";
       if (!data) return "";
       // Une adresse (shared/vault.ts) : « pour » le site. Une clé ou une carte : le coffre ne les garde pas, la carte le dit.
-      if (str(data.kind) === "address") return `Range ton adresse${label ? ` pour ${label}` : ""} dans ton coffre, juste en dessous.`;
+      if (str(data.kind) === "address") return `Save your address${label ? ` for ${label}` : ""} in your vault, just below.`;
       if (str(data.kind) !== "login") return "";
-      return `Range tes identifiants${of} dans ton coffre, juste en dessous.`;
+      return `Save your sign-in details${of} in your vault, just below.`;
     }
     default:
       // Une vue (ticket 27) : sa phrase. orion-memory, orion-document… : une ligne discrète à l'écran, rien à dire.
@@ -124,7 +124,7 @@ function tableSpoken(rows: string[]): string[] {
   for (const line of lines.length ? lines : head && !headed ? [head] : []) {
     const [first, ...rest] = line;
     const others = rest.filter(Boolean);
-    if (first && others.length) out.push(`${first} : ${others.join(", ")}.`);
+    if (first && others.length) out.push(`${first}: ${others.join(", ")}.`);
     else if (first || others.length) out.push(`${[first, ...others].filter(Boolean).join(", ")}.`);
   }
   return out;
@@ -138,11 +138,11 @@ function inline(text: string): string {
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/<\/?[a-z][^>]*>/gi, "")
-    .replace(/\bhttps?:\/\/\S+|\bwww\.\S+\.\S+/gi, "un lien")
+    .replace(/\bhttps?:\/\/\S+|\bwww\.\S+\.\S+/gi, "a link")
     .replace(/`([^`]*)`/g, "$1")
     .replace(/(\*\*|__|\*|~~)(\S(?:[^]*?\S)?)\1/g, "$2")
     .replace(/(^|[\s(])@([\p{L}][\p{L}\p{N}'’-]*)/gu, "$1$2")
-    .replace(/(€|euros?)\s*\/\s*/gi, "$1 par ")
+    .replace(/(€|euros?|\$|dollars?)\s*\/\s*/gi, "$1 per ")
     .replace(EMOJI, "")
     .replace(/[*_`~#|\\]/g, "")
     .replace(/\s+/g, " ")
@@ -191,7 +191,7 @@ export function spokenText(markdown: string): string {
 }
 
 /** Mots suivis d'un point qui ne finissent pas une phrase. */
-const ABBREVIATIONS = /(?:^|\s)(?:M|Mme|Mlle|Dr|Pr|St|Ste|av|bd|cf|env|etc|ex|p|tél|janv|févr|oct|nov|déc)\.$/i;
+const ABBREVIATIONS = /(?:^|\s)(?:M|Mme|Mlle|Mr|Mrs|Ms|Dr|Pr|Prof|St|Ste|Jr|Sr|av|bd|cf|env|etc|ex|e\.g|i\.e|vs|p|tél|janv|févr|oct|nov|déc|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)\.$/i;
 
 /**
  * Les morceaux à dire, un par un : une phrase chacun (une phrase de moins de `min` caractères va avec la suivante).
@@ -241,13 +241,13 @@ export const SPEECH_RATES: Record<SpeechRate, number> = { slow: 0.85, normal: 1,
 
 export const speechRateOf = (rate: SpeechRate | undefined): number => SPEECH_RATES[rate ?? "normal"] ?? 1;
 
-const isFrench = (language: string) => /^fr([-_]|$)/i.test(language);
+const isEnglish = (language: string) => /^en([-_]|$)/i.test(language);
 const regionOf = (language: string) => (language.replace("_", "-").split("-")[1] ?? "").toUpperCase();
 const sameLanguage = (a: string, b: string) => a.replace("_", "-").toLowerCase() === b.replace("_", "-").toLowerCase();
-const COUNTRIES: Record<string, string> = { CA: "Canada", BE: "Belgique", CH: "Suisse", LU: "Luxembourg" };
+const COUNTRIES: Record<string, string> = { GB: "UK", AU: "Australia", IE: "Ireland", IN: "India", ZA: "South Africa", CA: "Canada", NZ: "New Zealand", SG: "Singapore" };
 
 /** Les voix de fantaisie d'Apple (« Grandma », « Rocko »…), aussi rangées en français : jamais par défaut, en fin de liste. */
-const NOVELTY = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)$/i;
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|good news|grandma|grandpa|jester|organ|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)$/i;
 
 /** La qualité d'une voix d'après son nom, quand l'appareil ne la donne pas (la fenêtre du Mac) : « Audrey (Enhanced) ». */
 export function voiceQuality(name: string): SpeechVoice["quality"] {
@@ -265,8 +265,8 @@ export function voiceFirstName(name: string): string {
 export function voiceLabel(voice: SpeechVoice): string {
   const region = regionOf(voice.language);
   const notes = [
-    region && region !== "FR" ? (COUNTRIES[region] ?? region) : "",
-    voice.quality === "premium" ? "premium" : voice.quality === "enhanced" ? "améliorée" : "",
+    region && region !== "US" ? (COUNTRIES[region] ?? region) : "",
+    voice.quality === "premium" ? "premium" : voice.quality === "enhanced" ? "enhanced" : "",
   ].filter(Boolean);
   const first = voiceFirstName(voice.name);
   return notes.length ? `${first} (${notes.join(", ")})` : first;
@@ -282,18 +282,18 @@ const best = (voices: SpeechVoice[]): SpeechVoice | undefined =>
  * Les voix françaises de l'appareil, pour la liste de la fiche : la France d'abord, les plus belles en tête, les voix de
  * fantaisie à la fin ; une voix en double (même nom, même langue) une seule fois.
  */
-export function frenchVoices(voices: SpeechVoice[]): SpeechVoice[] {
+export function listedVoices(voices: SpeechVoice[]): SpeechVoice[] {
   const seen = new Set<string>();
-  const french = voices.filter((v) => {
+  const english = voices.filter((v) => {
     const key = `${v.name}|${v.language.replace("_", "-").toLowerCase()}`;
-    if (!isFrench(v.language) || seen.has(key)) return false;
+    if (!isEnglish(v.language) || seen.has(key)) return false;
     seen.add(key);
     return true;
   });
-  const order = (v: SpeechVoice) => [regionOf(v.language) === "FR" ? 0 : 1, NOVELTY.test(voiceFirstName(v.name)) ? 1 : 0, -RANK[v.quality]];
-  return french
+  const order = (v: SpeechVoice) => [regionOf(v.language) === "US" ? 0 : 1, NOVELTY.test(voiceFirstName(v.name)) ? 1 : 0, -RANK[v.quality]];
+  return english
     .map((v, i) => ({ v, i, key: order(v) }))
-    .sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2] || voiceLabel(a.v).localeCompare(voiceLabel(b.v), "fr") || a.i - b.i)
+    .sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2] || voiceLabel(a.v).localeCompare(voiceLabel(b.v), "en") || a.i - b.i)
     .map(({ v }) => v);
 }
 
@@ -305,12 +305,12 @@ export function frenchVoices(voices: SpeechVoice[]): SpeechVoice[] {
 export function matchVoice(voices: SpeechVoice[], wanted: Pick<AgentVoice, "name" | "language"> | undefined): SpeechVoice | undefined {
   const name = wanted?.name;
   if (!name) return undefined;
-  const french = voices.filter((v) => isFrench(v.language));
+  const english = voices.filter((v) => isEnglish(v.language));
   const inLanguage = (list: SpeechVoice[]) => (wanted.language ? list.filter((v) => sameLanguage(v.language, wanted.language!)) : list);
-  const exact = french.filter((v) => v.name === name);
+  const exact = english.filter((v) => v.name === name);
   if (exact.length) return inLanguage(exact)[0] ?? exact[0];
-  const first = voiceFirstName(name).toLocaleLowerCase("fr");
-  const kin = french.filter((v) => voiceFirstName(v.name).toLocaleLowerCase("fr") === first);
+  const first = voiceFirstName(name).toLocaleLowerCase("en");
+  const kin = english.filter((v) => voiceFirstName(v.name).toLocaleLowerCase("en") === first);
   const near = inLanguage(kin);
   return best(near.length ? near : kin);
 }
@@ -320,9 +320,9 @@ export function matchVoice(voices: SpeechVoice[], wanted: Pick<AgentVoice, "name
  * ordinaire (Thomas), jamais une voix de fantaisie s'il y a mieux.
  */
 export function defaultVoice(voices: SpeechVoice[]): SpeechVoice | undefined {
-  const french = voices.filter((v) => isFrench(v.language));
-  const france = french.filter((v) => regionOf(v.language) === "FR");
-  const pool = france.length ? france : french;
+  const english = voices.filter((v) => isEnglish(v.language));
+  const us = english.filter((v) => regionOf(v.language) === "US");
+  const pool = us.length ? us : english;
   const serious = pool.filter((v) => !NOVELTY.test(voiceFirstName(v.name)));
   const list = serious.length ? serious : pool;
   return best(list.filter((v) => v.quality !== "default")) ?? list.find((v) => !v.name.includes("(")) ?? list[0];

@@ -34,7 +34,7 @@ describe("les équipes prêtes à l'emploi", () => {
   it("cinq équipes, chacune avec son identifiant", () => {
     assert.equal(TEAMS.length, 5);
     assert.equal(new Set(TEAMS.map((t) => t.id)).size, TEAMS.length);
-    assert.equal(teamById("recherche-emploi")?.name, "Recherche d'emploi");
+    assert.equal(teamById("recherche-emploi")?.name, "Job search");
   });
 
   for (const team of TEAMS) {
@@ -66,9 +66,9 @@ describe("les équipes prêtes à l'emploi", () => {
         for (const r of team.routines) {
           assert.ok(keys.includes(r.agent), r.name);
           assert.ok(r.name.length <= 80 && r.prompt.length <= 2000, r.name);
-          assert.doesNotMatch(scheduleText({ kind: "cron", expr: r.cron }, "Europe/Paris"), /Selon le réglage/, r.name);
+          assert.doesNotMatch(scheduleText({ kind: "cron", expr: r.cron }, "Europe/Paris"), /As set by your agent/, r.name);
           const agent = team.agents.find((a) => a.key === r.agent)!;
-          assert.ok(r.prompt.startsWith(`Tu es ${agent.name},`), `${r.name} : la consigne part seule, elle dit qui la fait`);
+          assert.ok(r.prompt.startsWith(`You are ${agent.name},`), `${r.name} : la consigne part seule, elle dit qui la fait`);
         }
       });
 
@@ -136,7 +136,7 @@ function fakeDeps(options: { taken?: string[]; groups?: string[]; routines?: boo
     routinesAvailable: () => options.routines !== false,
     beforeRoutines: async () => {},
     createRoutine: async (input) => {
-      if (created.routines.length + 1 === options.failRoutine) throw new Error("Le serveur ne répond pas.");
+      if (created.routines.length + 1 === options.failRoutine) throw new Error("The server isn't responding.");
       const key = `default:${++n}`;
       created.routines.push({ ...input, key, paused: false });
       return { key } as Routine;
@@ -152,9 +152,9 @@ function fakeDeps(options: { taken?: string[]; groups?: string[]; routines?: boo
 describe("installer une équipe", () => {
   const job = teamFileOf(teamById("recherche-emploi")!);
 
-  it("un prénom ou un nom de groupe déjà pris : « Nina 2 », « Ma recherche d'emploi 2 »", () => {
+  it("un prénom ou un nom de groupe déjà pris : « Nina 2 », « My job search »", () => {
     const { deps } = fakeDeps({ taken: ["Nina"], groups: ["Ma recherche d'emploi"] });
-    assert.deepEqual(teamNames(job, deps), { agents: { nina: "Nina 2", paul: "Paul", lou: "Lou" }, group: "Ma recherche d'emploi 2" });
+    assert.deepEqual(teamNames(job, deps), { agents: { nina: "Nina 2", paul: "Paul", lou: "Lou" }, group: "My job search" });
   });
 
   it("de la galerie : les agents sans profil dédié, le groupe avec Orion et ses consignes, les routines en pause, rien de connecté", async () => {
@@ -172,8 +172,8 @@ describe("installer une équipe", () => {
     assert.equal(group.brief, job.brief);
     assert.ok(created.routines.every((r) => r.paused && r.conversationId === group.id));
     assert.deepEqual(created.routines.map((r) => [r.name, r.agentId, r.schedule]), [
-      ["Les offres du matin", created.agents[0].id, { kind: "cron", expr: "30 8 * * 1-5" }],
-      ["Les relances du vendredi", created.agents[2].id, { kind: "cron", expr: "0 17 * * 5" }],
+      ["Morning openings", created.agents[0].id, { kind: "cron", expr: "30 8 * * 1-5" }],
+      ["Friday follow-ups", created.agents[2].id, { kind: "cron", expr: "0 17 * * 5" }],
     ]);
   });
 
@@ -193,7 +193,7 @@ describe("installer une équipe", () => {
 
   it("une étape qui échoue au milieu : tout ce qui a été créé est retiré", async () => {
     const { deps, created, removed } = fakeDeps({ failRoutine: 2 });
-    await assert.rejects(installTeamFile(job, false, deps), /^Error: L'équipe n'a pas pu être installée, rien n'a été gardé : Le serveur ne répond pas\.$/);
+    await assert.rejects(installTeamFile(job, false, deps), /The team couldn't be installed, nothing was kept: The server isn't responding\./);
     assert.deepEqual(removed.routines, created.routines.map((r) => r.key));
     assert.deepEqual(removed.conversations, created.conversations.map((c) => c.id));
     assert.deepEqual(removed.agents, created.agents.map((a) => a.id));

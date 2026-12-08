@@ -107,7 +107,7 @@ export type HoldOptions = {
  * qui est gardé pour lui s'écrit ensuite. Un message qui attendait déjà (renvoi raté) garde sa date de premier essai.
  */
 export function hold(conversation: Conversation, message: ChatMessage, options: HoldOptions): void {
-  if (!deps) throw new Error("La boîte d'envoi n'est pas prête.");
+  if (!deps) throw new Error("The outbox isn't ready.");
   if (options.reply && conversation.messages.includes(options.reply)) deps.remove(conversation, options.reply);
   const before = entries.find((e) => e.id === message.id);
   const entry: OutboxEntry = {
@@ -145,14 +145,14 @@ function keep(id: string, options: HoldOptions): void {
       try {
         files.push({ attachmentId: attachment.id, name: upload.name, mime: upload.mime, size: upload.size, data: Buffer.from(await read()).toString("base64") });
       } catch (e) {
-        console.warn(`Boîte d'envoi : « ${upload.name} » n'a pas pu être gardé :`, (e as Error).message);
+        console.warn(`Outbox: “${upload.name}” couldn't be kept:`, (e as Error).message);
       }
     }
     if (files.length) held.files = files;
     // Envoyé ou annulé pendant la lecture : plus rien à écrire.
     if (!entries.some((e) => e.id === id)) return;
     write(heldFile(id), held);
-  })().catch((e: Error) => console.error("Boîte d'envoi :", e.message));
+  })().catch((e: Error) => console.error("Outbox:", e.message));
   writing.set(id, task);
   void task.finally(() => writing.get(id) === task && writing.delete(id));
 }
@@ -227,7 +227,7 @@ export function flushOutbox(): Promise<void> {
   }
   clearTimeout(timer);
   const pass = flushAll()
-    .catch((e: Error) => console.error("Boîte d'envoi :", e.message))
+    .catch((e: Error) => console.error("Outbox:", e.message))
     .finally(() => {
       flushing = null;
       if (again) {

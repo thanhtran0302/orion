@@ -45,7 +45,7 @@ def config():
         with open(CONFIG, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError):
-        raise Refus("La liste des projets est illisible sur le serveur.")
+        raise Refus("The project list can't be read on the server.")
     projects = [p for p in data.get("projects", []) if isinstance(p, dict) and WORD.match(str(p.get("id", "")))]
     return data, projects
 
@@ -54,7 +54,7 @@ def project(projects, pid):
     for p in projects:
         if p["id"] == pid:
             return p
-    raise Refus(f"Projet inconnu : {pid}.")
+    raise Refus(f"Unknown project: {pid}.")
 
 
 def run(argv, cwd=None, timeout=60, stdin=None, env=None):
@@ -63,9 +63,9 @@ def run(argv, cwd=None, timeout=60, stdin=None, env=None):
         return subprocess.run(argv, cwd=cwd, input=stdin, capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=timeout, env=full_env)
     except subprocess.TimeoutExpired:
-        raise Refus(f"Trop long : {' '.join(argv[:3])} a dépassé {timeout} s.")
+        raise Refus(f"Too long: {' '.join(argv[:3])} took more than {timeout} s.")
     except FileNotFoundError:
-        raise Refus(f"Commande introuvable sur le serveur : {argv[0]}.")
+        raise Refus(f"Command not found on the server: {argv[0]}.")
 
 
 def tail(text, size=STEP_TAIL):
@@ -80,9 +80,9 @@ def read_stdin():
     try:
         data = json.loads(raw)
     except ValueError:
-        raise Refus("Demande illisible.")
+        raise Refus("Unreadable request.")
     if not isinstance(data, dict):
-        raise Refus("Demande illisible.")
+        raise Refus("Unreadable request.")
     return data
 
 
@@ -93,11 +93,11 @@ def pm2_list():
     text = res.stdout
     start = text.find("[")
     if res.returncode != 0 or start < 0:
-        raise Refus("PM2 ne répond pas sur le serveur.")
+        raise Refus("PM2 isn't responding on the server.")
     try:
         return json.loads(text[start:])
     except ValueError:
-        raise Refus("PM2 a répondu quelque chose d'illisible.")
+        raise Refus("PM2 answered something unreadable.")
 
 
 STATUS = {"online": "online", "stopped": "stopped", "errored": "errored", "launching": "launching",
@@ -126,7 +126,7 @@ def pm2_action(action, name, owner_of):
     verb = {"demarrer": "start", "arreter": "stop", "redemarrer": "restart"}[action]
     res = run(["pm2", verb, name], timeout=90)
     if res.returncode != 0:
-        raise Refus(f"PM2 n'a pas pu {action.replace('demarrer', 'démarrer').replace('arreter', 'arrêter').replace('redemarrer', 'redémarrer')} {name} : {tail(res.stderr or res.stdout, 300)}")
+        raise Refus(f"PM2 couldn't {action.replace('redemarrer', 'restart').replace('demarrer', 'start').replace('arreter', 'stop')} {name}: {tail(res.stderr or res.stdout, 300)}")
     proc = pm2_find(name)
     return {"ok": True, "process": pm2_shape(proc, owner_of) if proc else None}
 
@@ -146,7 +146,7 @@ def last_lines(path, lines):
 def pm2_journal(name, lines):
     proc = pm2_find(name)
     if not proc:
-        raise Refus(f"Processus inconnu : {name}.")
+        raise Refus(f"Unknown process: {name}.")
     env = proc.get("pm2_env", {}) or {}
     return {"ok": True, "out": last_lines(env.get("pm_out_log_path"), lines),
             "err": last_lines(env.get("pm_err_log_path"), lines)}
@@ -156,7 +156,7 @@ def lines_arg(args, index):
     try:
         n = int(args[index]) if len(args) > index else 200
     except ValueError:
-        raise Refus("Nombre de lignes invalide.")
+        raise Refus("Invalid number of lines.")
     return max(1, min(n, 500))
 
 
@@ -181,7 +181,7 @@ def prod(action, args):
 
     if action in ("demarrer", "arreter", "redemarrer", "journal"):
         if not args or args[0] not in allowed:
-            raise Refus(f"Processus inconnu : {args[0] if args else '?'}.")
+            raise Refus(f"Unknown process: {args[0] if args else '?'}.")
         if action == "journal":
             return pm2_journal(args[0], lines_arg(args, 1))
         return pm2_action(action, args[0], owner_of)
@@ -192,21 +192,21 @@ def prod(action, args):
         steps = live.get("deploy") or []
         directory = live.get("dir")
         if not steps or not directory or not os.path.isdir(directory):
-            raise Refus(f"{p.get('name', p['id'])} ne sait pas encore se mettre en ligne tout seul.")
+            raise Refus(f"{p.get('name', p['id'])} can't deploy on its own yet.")
         done = []
         for step in steps:
             res = run(["bash", "-lc", step], cwd=directory, timeout=STEP_TIMEOUT)
             done.append({"command": step, "code": res.returncode, "output": tail(res.stdout + res.stderr)})
             if res.returncode != 0:
-                return {"ok": False, "error": f"L'étape « {step} » a échoué : rien n'a été redémarré.", "steps": done}
+                return {"ok": False, "error": f"The step “{step}” failed: nothing was restarted.", "steps": done}
         for name in live.get("processes", []) or []:
             res = run(["pm2", "restart", name], timeout=90)
             done.append({"command": f"pm2 restart {name}", "code": res.returncode, "output": tail(res.stdout + res.stderr, 600)})
             if res.returncode != 0:
-                return {"ok": False, "error": f"Le redémarrage de {name} a échoué.", "steps": done}
+                return {"ok": False, "error": f"Restarting {name} failed.", "steps": done}
         return {"ok": True, "steps": done}
 
-    raise Refus(f"Action inconnue : {action}.")
+    raise Refus(f"Unknown action: {action}.")
 
 
 # ---------------------------------------------------------------- dev (git)
@@ -218,7 +218,7 @@ def git(directory, *argv, timeout=60, stdin=None):
 def copy_dir(p):
     directory = (p.get("dev") or {}).get("dir")
     if not directory or not os.path.isdir(os.path.join(directory, ".git")):
-        raise Refus(f"La copie de {p.get('name', p['id'])} n'existe pas encore.")
+        raise Refus(f"The copy of {p.get('name', p['id'])} doesn't exist yet.")
     return directory
 
 
@@ -226,7 +226,7 @@ def status_entries(directory):
     """`git status --porcelain=v2 -z` : la branche et chaque fichier changé (staged ou non, nouveaux compris)."""
     res = git(directory, "status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all")
     if res.returncode != 0:
-        raise Refus(f"git status a échoué : {tail(res.stderr, 300)}")
+        raise Refus(f"git status failed: {tail(res.stderr, 300)}")
     parts = res.stdout.split("\0")
     branch = {"branch": None, "ahead": 0, "behind": 0}
     files = []
@@ -323,15 +323,15 @@ def public(f):
 
 def safe_path(directory, path):
     if not isinstance(path, str) or not path or "\0" in path or len(path) > 1000:
-        raise Refus("Chemin de fichier invalide.")
+        raise Refus("Invalid file path.")
     if path.startswith("/") or any(part == ".." for part in path.split("/")):
-        raise Refus("Chemin de fichier invalide.")
+        raise Refus("Invalid file path.")
     root = os.path.realpath(directory)
     parent = os.path.realpath(os.path.dirname(os.path.join(directory, path)) or directory)
     if parent != root and not parent.startswith(root + os.sep):
-        raise Refus("Ce fichier n'est pas dans le projet.")
+        raise Refus("This file isn't in the project.")
     if path == ".git" or path.startswith(".git/"):
-        raise Refus("Ce fichier n'est pas dans le projet.")
+        raise Refus("This file isn't in the project.")
     return path
 
 
@@ -370,7 +370,7 @@ def dev(action, args):
     if action in ("demarrer", "arreter", "redemarrer", "journal"):
         name = args[0] if args else ""
         if not pm2_find(name):
-            raise Refus(f"Processus inconnu : {name or '?'}.")
+            raise Refus(f"Unknown process: {name or '?'}.")
         if action == "journal":
             return pm2_journal(name, lines_arg(args, 1))
         ids = [p["id"] for p in projects]
@@ -405,7 +405,7 @@ def dev(action, args):
         _, files = status_entries(directory)
         entry = next((f for f in files if f["path"] == path), None)
         if not entry:
-            raise Refus("Ce fichier n'a pas de changement à annuler.")
+            raise Refus("This file has no change to undo.")
         targets = [entry]
         if entry.get("orig"):
             targets = [{"path": entry["orig"], "status": "M", "orig": None}, {"path": entry["path"], "status": "A", "orig": None}]
@@ -414,7 +414,7 @@ def dev(action, args):
             if in_head:
                 res = git(directory, "restore", "--source=HEAD", "--staged", "--worktree", "--", f["path"])
                 if res.returncode != 0:
-                    raise Refus(f"Impossible de remettre {f['path']} : {tail(res.stderr, 300)}")
+                    raise Refus(f"Couldn't restore {f['path']}: {tail(res.stderr, 300)}")
             else:
                 git(directory, "rm", "--cached", "-q", "--ignore-unmatch", "--", f["path"])
                 full = os.path.join(directory, f["path"])
@@ -425,13 +425,13 @@ def dev(action, args):
     if action == "committer":
         message = read_stdin().get("message")
         if not isinstance(message, str) or not message.strip() or len(message) > 5000:
-            raise Refus("Il faut un message de commit (5 000 caractères au plus).")
+            raise Refus("A commit message is needed (5,000 characters at most).")
         res = git(directory, "add", "-A")
         if res.returncode != 0:
-            raise Refus(f"git add a échoué : {tail(res.stderr, 300)}")
+            raise Refus(f"git add failed: {tail(res.stderr, 300)}")
         res = git(directory, "commit", "-q", "-F", "-", stdin=message.strip() + "\n", timeout=120)
         if res.returncode != 0:
-            raise Refus(f"Le commit a échoué : {tail(res.stderr or res.stdout, 500)}")
+            raise Refus(f"The commit failed: {tail(res.stderr or res.stdout, 500)}")
         sha = git(directory, "log", "-1", "--format=%h").stdout.strip()
         subject = git(directory, "log", "-1", "--format=%s").stdout.strip()
         return {"ok": True, "commit": sha, "subject": subject}
@@ -439,20 +439,20 @@ def dev(action, args):
     if action == "pousser":
         branch, _ = status_entries(directory)
         if not branch["branch"]:
-            raise Refus("La copie n'est sur aucune branche : rien à pousser.")
+            raise Refus("The copy isn't on any branch: nothing to push.")
         res = git(directory, "push", "-u", "origin", "HEAD", timeout=180)
         if res.returncode != 0:
-            raise Refus(f"git push a échoué : {tail(res.stderr or res.stdout, 800)}")
+            raise Refus(f"git push failed: {tail(res.stderr or res.stdout, 800)}")
         return {"ok": True, "branch": branch["branch"], "output": tail(res.stderr + res.stdout, 1500)}
 
-    raise Refus(f"Action inconnue : {action}.")
+    raise Refus(f"Unknown action: {action}.")
 
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     words = (os.environ.get("SSH_ORIGINAL_COMMAND") or " ".join(sys.argv[2:])).split()
     if mode not in ("prod", "dev") or not words or len(words) > 4 or not all(WORD.match(w) for w in words):
-        reply({"ok": False, "error": "Demande refusée."})
+        reply({"ok": False, "error": "Request refused."})
     try:
         reply((prod if mode == "prod" else dev)(words[0], words[1:]))
     except Refus as e:

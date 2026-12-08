@@ -111,7 +111,7 @@ export function heldIntro(texts: string[]): string {
   if (texts.length === 0) return "";
   const lines = texts.map((t) => {
     const text = t.trim().replace(/\s+/g, " ");
-    return `- « ${text.length > HELD_TEXT ? `${text.slice(0, HELD_TEXT)}…` : text} »`;
+    return `- “${text.length > HELD_TEXT ? `${text.slice(0, HELD_TEXT)}…` : text}”`;
   });
-  return `(Tu étais en pause, arrêté par l'utilisateur. Pendant ta pause, ces messages t'étaient adressés :)\n${lines.join("\n")}`;
+  return `(You were paused, stopped by the user. During your pause, these messages were addressed to you:)\n${lines.join("\n")}`;
 }

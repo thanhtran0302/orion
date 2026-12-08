@@ -202,18 +202,18 @@ function serviceRefusal(body: string): string | undefined {
 function describeError(status: number, body: string, profile?: string): string {
   const refused = serviceRefusal(body);
   if (refused) return refused;
-  if (profile && (status === 401 || status === 403)) return `Clé du profil « ${profile} » refusée par le serveur.`;
-  if (status === 401 || status === 403) return "Clé refusée par le serveur.";
-  if (profile && status === 404 && /profile/i.test(body)) return `Profil « ${profile} » inconnu du serveur, ou sans clé d'accès.`;
-  if (status === 429) return "Orion a déjà trop de tâches en cours. Réessaie dans un instant.";
+  if (profile && (status === 401 || status === 403)) return `Key for profile “${profile}” refused by the server.`;
+  if (status === 401 || status === 403) return "Key refused by the server.";
+  if (profile && status === 404 && /profile/i.test(body)) return `Profile “${profile}” unknown to the server, or without an access key.`;
+  if (status === 429) return "Orion already has too many tasks running. Try again in a moment.";
   try {
     const json = JSON.parse(body) as { error?: { message?: string } | string; detail?: string };
     const message = typeof json.error === "string" ? json.error : (json.error?.message ?? json.detail);
-    if (message) return `Le serveur a répondu ${status} : ${message}`;
+    if (message) return `The server responded ${status}: ${message}`;
   } catch {
     /* corps non JSON */
   }
-  return `Le serveur a répondu ${status}.`;
+  return `The server responded ${status}.`;
 }
 
 /** Message lisible pour une erreur réseau ou TLS. */
@@ -221,9 +221,9 @@ export function networkErrorMessage(e: unknown): string {
   if (e instanceof HermesError) return e.message;
   const cause = (e as { cause?: { code?: string; message?: string } })?.cause;
   const code = cause?.code ?? "";
-  if (code === "ENOTFOUND") return "Adresse introuvable. Vérifie l'adresse du serveur.";
-  if (code === "ECONNREFUSED") return "Connexion refusée par le serveur.";
-  if (code.startsWith("UND_ERR_CONNECT_TIMEOUT") || (e as Error)?.name === "TimeoutError") return "Le serveur ne répond pas.";
-  if (code.includes("CERT") || code.includes("SSL")) return `Certificat TLS refusé (${code}).`;
+  if (code === "ENOTFOUND") return "Address not found. Check the server address.";
+  if (code === "ECONNREFUSED") return "Connection refused by the server.";
+  if (code.startsWith("UND_ERR_CONNECT_TIMEOUT") || (e as Error)?.name === "TimeoutError") return "The server isn't responding.";
+  if (code.includes("CERT") || code.includes("SSL")) return `TLS certificate refused (${code}).`;
   return cause?.message ?? (e as Error)?.message ?? String(e);
 }

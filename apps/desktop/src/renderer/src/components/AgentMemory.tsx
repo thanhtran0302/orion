@@ -11,15 +11,15 @@ import { DURATION, EASE, animated, rubber, useLongPress, useSwipe } from "../lib
 import { thatName } from "@shared/text";
 
 const SECTIONS: { target: MemoryTarget; title: string; hint: string; placeholder: string }[] = [
-  { target: "user", title: "Ce qu'il sait de toi", hint: "Tes préférences, ta situation, ce qui compte pour toi.", placeholder: "J'habite à Lyon et je préfère qu'on me tutoie" },
-  { target: "memory", title: "Ses notes", hint: "Ce qu'il a appris en travaillant pour toi.", placeholder: "Pour les impôts, toujours vérifier sur impots.gouv.fr" },
+  { target: "user", title: "What it knows about you", hint: "Your preferences, your situation, what matters to you.", placeholder: "I live in Lyon and prefer to be addressed informally" },
+  { target: "memory", title: "Its notes", hint: "What it learned working for you.", placeholder: "For taxes, always check on the official tax website" },
 ];
 
 /** Ce que dit l'encadré, selon la mémoire affichée. */
 const ORIGIN = {
-  general: { icon: Lock, text: () => "La mémoire générale : tout ce qu'Orion sait de toi. Tes agents peuvent s'en servir comme contexte, mais elle ne s'affiche qu'ici." },
-  profile: { icon: Server, text: () => "Sa propre mémoire, séparée de celle d'Orion." },
-  agent: { icon: Brain, text: (name: string) => `Ce ${thatName(name)} retient pour son rôle. Il connaît aussi le contexte général d'Orion, qui ne s'affiche pas ici.` },
+  general: { icon: Lock, text: () => "The general memory: everything Orion knows about you. Your agents can use it as context, but it only shows here." },
+  profile: { icon: Server, text: () => "Its own memory, separate from Orion's." },
+  agent: { icon: Brain, text: (name: string) => `What ${name} remembers for its role. It also knows Orion's general context, which isn't shown here.` },
 };
 
 /**
@@ -101,7 +101,7 @@ export function AgentMemoryPanel({ agent }: { agent: Agent }) {
   if (loading && !memory) {
     return (
       <p className="mt-6 flex items-center justify-center gap-2 py-10 text-[13px] text-muted">
-        <Loader2 size={15} className="animate-spin" /> {agent.name} ouvre sa mémoire…
+        <Loader2 size={15} className="animate-spin" /> {agent.name} is opening its memory…
       </p>
     );
   }
@@ -125,7 +125,7 @@ export function AgentMemoryPanel({ agent }: { agent: Agent }) {
       )}
       {memory?.kind === "general" && (
         <button onClick={() => openMemoryImport("memory")} className="mt-2 rounded-full px-1 text-[12px] font-medium text-accent hover:underline">
-          Importer depuis ChatGPT, Claude ou Grok…
+          Import from ChatGPT, Claude or Grok…
         </button>
       )}
 
@@ -141,7 +141,7 @@ export function AgentMemoryPanel({ agent }: { agent: Agent }) {
               <div className="flex items-baseline gap-2">
                 <h3 className="text-[13px] font-semibold">{title}</h3>
                 {/* La mémoire de Hermes a un plafond par fichier ; la mémoire propre, l'essentiel (la jauge du haut). */}
-                {memory.kind !== "agent" && <span className="ml-auto text-[11px] text-faint">{Math.min(100, Math.round(full * 100))} % plein</span>}
+                {memory.kind !== "agent" && <span className="ml-auto text-[11px] text-faint">{Math.min(100, Math.round(full * 100))}% full</span>}
               </div>
               <p className="text-[12px] text-muted">{hint}</p>
               {memory.kind !== "agent" && (
@@ -153,7 +153,7 @@ export function AgentMemoryPanel({ agent }: { agent: Agent }) {
               {rich ? (
                 <EntryList memory={memory} agent={agent} target={target} busy={busy} act={act} />
               ) : items.length === 0 ? (
-                <p className="mt-2 text-[13px] text-faint">Rien pour l'instant.</p>
+                <p className="mt-2 text-[13px] text-faint">Nothing yet.</p>
               ) : (
                 <ul className="mt-2 space-y-1.5">
                   {items.map((text) => {
@@ -165,8 +165,8 @@ export function AgentMemoryPanel({ agent }: { agent: Agent }) {
                           onClick={() => void change(key, "remove", target, text)}
                           disabled={busy !== null}
                           className="touch-show touch-target shrink-0 rounded-lg p-1 text-faint opacity-0 group-hover:opacity-100 hover:bg-hover hover:text-danger focus:opacity-100 disabled:opacity-40 ios:-my-2 ios:-mr-2"
-                          aria-label="Oublier ce souvenir"
-                          title="Oublier ce souvenir"
+                          aria-label="Forget this memory"
+                          title="Forget this memory"
                         >
                           {busy === key ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                         </button>
@@ -189,14 +189,14 @@ export function AgentMemoryPanel({ agent }: { agent: Agent }) {
                   placeholder={placeholder}
                   maxLength={memory.kind === "agent" ? MAX_ENTRY : memory.limits[target]}
                   className={fieldClass("mt-0")}
-                  aria-label={`Ajouter à « ${title} »`}
+                  aria-label={`Add to “${title}”`}
                 />
                 <button
                   disabled={!drafts[target].trim() || busy !== null}
                   className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40"
                 >
                   {busy === `add:${target}` ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
-                  Ajouter
+                  Add
                 </button>
               </form>
             </section>
@@ -209,13 +209,13 @@ export function AgentMemoryPanel({ agent }: { agent: Agent }) {
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
 
       <div className="mt-4 flex items-center gap-2 text-[12px] text-faint">
-        <span>{memory?.kind === "agent" ? "Les changements comptent dès son prochain message." : "Les changements comptent dès la prochaine conversation."}</span>
+        <span>{memory?.kind === "agent" ? "Changes count from its next message." : "Changes count from the next conversation."}</span>
         <button
           onClick={() => void load()}
           disabled={loading || busy !== null}
           className="ml-auto flex items-center gap-1.5 rounded-full px-2.5 py-1 hover:bg-hover hover:text-text disabled:opacity-40"
         >
-          <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> {loading ? "Mise à jour…" : "Actualiser"}
+          <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> {loading ? "Updating…" : "Refresh"}
         </button>
       </div>
     </div>
@@ -230,13 +230,13 @@ function EssentialGauge({ essential }: { essential: NonNullable<AgentMemory["ess
   return (
     <section className="mt-5">
       <div className="flex items-baseline gap-2">
-        <h3 className="text-[13px] font-semibold">L'essentiel : {percent} % de la place</h3>
+        <h3 className="text-[13px] font-semibold">The essentials: {percent}% of the room</h3>
       </div>
       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-field">
         <div className={`h-full rounded-full ${percent >= 80 ? "bg-warm" : "bg-accent"}`} style={{ width: `${percent}%` }} />
       </div>
       <p className="mt-1 text-[12px] text-muted">
-        {essential.search ? "Ce qu'il relit à chaque message. Le reste, il le retrouve quand il en a besoin." : "Ce qu'il relit à chaque message."}
+        {essential.search ? "What it rereads with every message. The rest, it finds when it needs it." : "What it rereads with every message."}
       </p>
     </section>
   );
@@ -248,7 +248,7 @@ function EntryList({ memory, agent, target, busy, act }: { memory: AgentMemory; 
   const items = (memory.entries ?? [])
     .filter((e) => isLive(e) && e.target === target && (!ids || ids.has(e.id)))
     .toSorted((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || (b.updatedAt ?? b.createdAt) - (a.updatedAt ?? a.createdAt));
-  if (!items.length) return <p className="mt-2 text-[13px] text-faint">Rien pour l'instant.</p>;
+  if (!items.length) return <p className="mt-2 text-[13px] text-faint">Nothing yet.</p>;
   return (
     <ul className="mt-2 space-y-1.5">
       {items.map((entry) => (
@@ -258,13 +258,13 @@ function EntryList({ memory, agent, target, busy, act }: { memory: AgentMemory; 
   );
 }
 
-const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** « 27 oct. », « 1er déc. » ; l'année si ce n'est pas celle-ci. */
 function shortDate(at: number | string): string {
   const d = typeof at === "string" ? new Date(`${at}T12:00:00`) : new Date(at);
   const year = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : "";
-  return `${d.getDate() === 1 ? "1er" : d.getDate()} ${MONTHS[d.getMonth()]}${year}`;
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}${year ? `,${year}` : ""}`;
 }
 
 /** « Aujourd'hui, 09:12 », « Hier, 14:05 », « 27 oct., 14:05 ». */
@@ -272,22 +272,22 @@ function when(at: number): string {
   const d = new Date(at);
   const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const day = dayOf(at);
-  if (day === dayOf(Date.now())) return `Aujourd'hui, ${hm}`;
-  if (day === dayOf(Date.now() - 24 * 3600_000)) return `Hier, ${hm}`;
+  if (day === dayOf(Date.now())) return `Today, ${hm}`;
+  if (day === dayOf(Date.now() - 24 * 3600_000)) return `Yesterday, ${hm}`;
   return `${shortDate(at)}, ${hm}`;
 }
 
 /** Qui a ajouté ce souvenir : « Retenu par Léa », « Ajouté par toi », « Importé »… */
 function provenance(entry: MemoryEntry, agent: Agent, agents: Agent[]): string {
   const by = entry.by;
-  if (by.legacy) return "Retenu avant l'historique";
-  if (by.kind === "import") return "Importé";
-  if (by.kind === "user") return by.elsewhere ? "Ajouté par toi, sur un autre appareil" : "Ajouté par toi";
+  if (by.legacy) return "Remembered before the history";
+  if (by.kind === "import") return "Imported";
+  if (by.kind === "user") return by.elsewhere ? "Added by you, on another device" : "Added by you";
   // Le rêve de nuit (ticket #11) : vu dans plusieurs conversations.
-  if (by.night) return "Appris la nuit";
+  if (by.night) return "Learned overnight";
   if (by.kind === "agent") {
-    if (!by.agentId || by.agentId === agent.id) return `Retenu par ${agent.name}`;
-    return `Ajouté par ${agents.find((a) => a.id === by.agentId)?.name ?? "un agent supprimé"}`;
+    if (!by.agentId || by.agentId === agent.id) return `Remembered by ${agent.name}`;
+    return `Added by ${agents.find((a) => a.id === by.agentId)?.name ?? "a deleted agent"}`;
   }
   return "";
 }
@@ -312,7 +312,7 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
     close();
     void act(key, () => window.orion.agents.memoryRemove(agent.id, entry.id, true));
   };
-  const retire = () => void act(key, () => window.orion.agents.memoryRemove(agent.id, entry.id, true), "Tes agents ne le retiendront plus.");
+  const retire = () => void act(key, () => window.orion.agents.memoryRemove(agent.id, entry.id, true), "Your agents won't remember it anymore.");
 
   // iPhone : glisser vers la gauche sort « Oublier », comme dans Mail.
   const slider = useRef<HTMLDivElement>(null);
@@ -357,7 +357,7 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
   useLongPress(slider, phone && editing === null && dating === null ? () => (close(), setMenu(true)) : null);
 
   const dated = !entry.by.legacy && (entry.updatedAt ?? entry.createdAt) > 0;
-  const meta = [dated ? shortDate(entry.updatedAt ?? entry.createdAt) : "", provenance(entry, agent, agents), entry.until ? `jusqu'au ${shortDate(entry.until)}` : ""].filter(Boolean).join(" · ");
+  const meta = [dated ? shortDate(entry.updatedAt ?? entry.createdAt) : "", provenance(entry, agent, agents), entry.until ? `until ${shortDate(entry.until)}` : ""].filter(Boolean).join(" · ");
 
   return (
     <li className="group relative phone:overflow-hidden phone:rounded-xl">
@@ -370,7 +370,7 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
           style={{ width }}
         >
           <Trash2 size={16} />
-          Oublier
+          Forget
         </button>
       )}
       <div ref={slider} className="no-callout relative flex items-start gap-2 rounded-xl border border-border bg-surface px-3 py-2">
@@ -384,13 +384,13 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
                 void act(key, () => window.orion.agents.memoryEdit(agent.id, entry.id, text));
               }}
             >
-              <textarea value={editing} onChange={(e) => setEditing(e.target.value)} maxLength={MAX_ENTRY} rows={3} className={fieldClass("mt-0 resize-none")} aria-label="Modifier le souvenir" autoFocus />
+              <textarea value={editing} onChange={(e) => setEditing(e.target.value)} maxLength={MAX_ENTRY} rows={3} className={fieldClass("mt-0 resize-none")} aria-label="Edit the memory" autoFocus />
               <div className="mt-1.5 flex gap-2">
                 <button disabled={!editing.trim()} className="rounded-full bg-text px-3 py-1 text-[12px] font-medium text-surface disabled:opacity-40">
-                  Enregistrer
+                  Save
                 </button>
                 <button type="button" onClick={() => setEditing(null)} className="rounded-full px-3 py-1 text-[12px] text-muted hover:bg-hover">
-                  Annuler
+                  Cancel
                 </button>
               </div>
             </form>
@@ -405,7 +405,7 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
               <>
                 {" · "}
                 <button onClick={retire} disabled={busy !== null} className="font-medium text-muted hover:text-danger disabled:opacity-40">
-                  Retirer
+                  Remove
                 </button>
               </>
             )}
@@ -420,12 +420,12 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
                 void act(key, () => window.orion.agents.memoryUntil(agent.id, entry.id, until));
               }}
             >
-              <input type="date" value={dating} min={dayOf(Date.now())} onChange={(e) => setDating(e.target.value)} className={fieldClass("mt-0 w-auto")} aria-label="Date de fin" autoFocus />
+              <input type="date" value={dating} min={dayOf(Date.now())} onChange={(e) => setDating(e.target.value)} className={fieldClass("mt-0 w-auto")} aria-label="End date" autoFocus />
               <button disabled={!dating} className="rounded-full bg-text px-3 py-1 text-[12px] font-medium text-surface disabled:opacity-40">
                 OK
               </button>
               <button type="button" onClick={() => setDating(null)} className="rounded-full px-3 py-1 text-[12px] text-muted hover:bg-hover">
-                Annuler
+                Cancel
               </button>
             </form>
           )}
@@ -437,8 +437,8 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
             disabled={busy !== null}
             className={`touch-target shrink-0 rounded-lg p-1 hover:bg-hover disabled:opacity-40 ios:-my-2 ${entry.pinned ? "text-accent" : "touch-show text-faint opacity-0 group-hover:opacity-100 focus:opacity-100"}`}
             aria-pressed={!!entry.pinned}
-            aria-label="Toujours s'en souvenir"
-            title={entry.pinned ? "Toujours s'en souvenir : il reste dans l'essentiel, et l'agent ne peut pas l'enlever" : "Toujours s'en souvenir"}
+            aria-label="Always remember it"
+            title={entry.pinned ? "Always remember it: it stays in the essentials, and the agent can't remove it" : "Always remember it"}
           >
             <Pin size={14} className={entry.pinned ? "fill-current" : ""} />
           </button>
@@ -448,18 +448,18 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
             onClick={() => setMenu((m) => !m)}
             disabled={busy !== null}
             className={`touch-target shrink-0 rounded-lg p-1 text-faint hover:bg-hover hover:text-text disabled:opacity-40 ios:-my-2 ios:-mr-2 ${menu ? "" : "touch-show opacity-0 group-hover:opacity-100 focus:opacity-100"}`}
-            aria-label="Plus d'actions"
+            aria-label="More actions"
           >
             <MoreHorizontal size={14} />
           </button>
         )}
       </div>
       {menu && (
-        <Menu onClose={() => setMenu(false)} className="top-9 right-0" label="Souvenir">
+        <Menu onClose={() => setMenu(false)} className="top-9 right-0" label="Memory">
           {own && (
             <MenuItem
               icon={Pencil}
-              label="Modifier"
+              label="Edit"
               onClick={() => {
                 setMenu(false);
                 setEditing(entry.text);
@@ -469,7 +469,7 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
           {own && (
             <MenuItem
               icon={CalendarClock}
-              label={entry.until ? "Changer la date de fin" : "Ajouter une date de fin"}
+              label={entry.until ? "Change the end date" : "Add an end date"}
               onClick={() => {
                 setMenu(false);
                 setDating(entry.until ?? dayOf(Date.now() + 30 * 24 * 3600_000));
@@ -479,7 +479,7 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
           {own && entry.until && (
             <MenuItem
               icon={X}
-              label="Retirer la date de fin"
+              label="Remove the end date"
               onClick={() => {
                 setMenu(false);
                 void act(key, () => window.orion.agents.memoryUntil(agent.id, entry.id, null));
@@ -489,7 +489,7 @@ function EntryRow({ entry, memory, agent, busy, act }: { entry: MemoryEntry; mem
           {own && <MenuSeparator />}
           <MenuItem
             icon={Trash2}
-            label="Oublier"
+            label="Forget"
             danger
             onClick={() => {
               setMenu(false);
@@ -535,14 +535,14 @@ function Folded({ memory, agent, busy, act }: { memory: AgentMemory; agent: Agen
     void window.orion.conversations.list().then((list) => setTitles(new Map(list.filter((c) => c.title).map((c) => [c.id, c.title]))));
   }, []);
 
-  const nameOf = (id?: string) => (!id || id === agent.id ? agent.name : (agents.find((a) => a.id === id)?.name ?? "Un agent supprimé"));
+  const nameOf = (id?: string) => (!id || id === agent.id ? agent.name : (agents.find((a) => a.id === id)?.name ?? "A deleted agent"));
   const textOf = (row: MemoryJournalRow) => row.after ?? row.before ?? entries.find((e) => e.id === row.entryId)?.text ?? "";
 
   return (
     <>
       {own && rest.length > 0 && (
-        <Fold title={`${rest.length} autre${rest.length > 1 ? "s" : ""} souvenir${rest.length > 1 ? "s" : ""}, ${memory.essential?.search ? "qu'il retrouve quand il en a besoin" : "qu'il ne relit pas pour l'instant"}`}>
-          {!memory.essential?.search && <p className="mb-2 text-[12px] text-muted">Mets Orion à jour sur ton serveur : il pourra les chercher quand il en a besoin.</p>}
+        <Fold title={`${rest.length} other memor${rest.length > 1 ? "ies" : "y"}, ${memory.essential?.search ? "which it finds when it needs them" : "which it doesn't reread for now"}`}>
+          {!memory.essential?.search && <p className="mb-2 text-[12px] text-muted">Update Orion on your server: it will be able to search them when it needs them.</p>}
           <ul className="space-y-1.5">
             {rest.map((entry) => (
               <EntryRow key={entry.id} entry={entry} memory={memory} agent={agent} busy={busy} act={act} />
@@ -551,18 +551,18 @@ function Folded({ memory, agent, busy, act }: { memory: AgentMemory; agent: Agen
         </Fold>
       )}
       {own && struck.length > 0 && (
-        <Fold title="Oubliés" count={struck.length}>
+        <Fold title="Forgotten" count={struck.length}>
           <ul className="space-y-1.5">
             {struck.map((e) => {
               const by = e.struckBy;
               const who =
-                by?.kind === "expiry" ? "fin de validité" : by?.kind === "agent" ? `par ${nameOf(by.agentId)}` : by?.elsewhere ? "retiré sur un autre appareil" : e.denied ? "retiré par toi" : "par toi";
+                by?.kind === "expiry" ? "expired" : by?.kind === "agent" ? `by ${nameOf(by.agentId)}` : by?.elsewhere ? "removed on another device" : e.denied ? "removed by you" : "by you";
               return (
                 <li key={e.id} className="flex items-start gap-2 rounded-xl border border-border px-3 py-2">
                   <div className="min-w-0 flex-1">
                     <s className="block text-[13px] leading-relaxed text-muted">{e.text}</s>
                     <p className="mt-0.5 text-[11px] text-faint">
-                      Oublié le {shortDate(e.struckAt ?? e.createdAt)} · {who}
+                      Forgotten on {shortDate(e.struckAt ?? e.createdAt)} · {who}
                     </p>
                   </div>
                   <button
@@ -579,7 +579,7 @@ function Folded({ memory, agent, busy, act }: { memory: AgentMemory; agent: Agen
         </Fold>
       )}
       {rows.length > 0 && (
-        <Fold title="Historique" count={rows.length}>
+        <Fold title="History" count={rows.length}>
           <ul className="space-y-1">
             {(all ? rows : rows.slice(0, 30)).map((row) => {
               const undone = undoneNow(journal, row.id);
@@ -591,8 +591,8 @@ function Folded({ memory, agent, busy, act }: { memory: AgentMemory; agent: Agen
                     <span className="text-faint">{when(row.at)}</span>
                     {" · "}
                     {describe(row, nameOf, textOf(row), entries)}
-                    {where && <span className="text-faint"> · dans « {where} »</span>}
-                    {undone && <span className="text-faint"> · Annulé</span>}
+                    {where && <span className="text-faint"> · in “{where}”</span>}
+                    {undone && <span className="text-faint"> · Undone</span>}
                   </p>
                   {undoable && (
                     <button
@@ -600,7 +600,7 @@ function Folded({ memory, agent, busy, act }: { memory: AgentMemory; agent: Agen
                       disabled={busy !== null}
                       className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-medium hover:bg-hover hover:text-text disabled:opacity-40"
                     >
-                      {busy === `row:${row.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />} Annuler
+                      {busy === `row:${row.id}` ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />} Undo
                     </button>
                   )}
                 </li>
@@ -609,7 +609,7 @@ function Folded({ memory, agent, busy, act }: { memory: AgentMemory; agent: Agen
           </ul>
           {!all && rows.length > 30 && (
             <button onClick={() => setAll(true)} className="mt-1 rounded-full px-2 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text">
-              Voir les {rows.length - 30} plus anciennes
+              See the {rows.length - 30} older ones
             </button>
           )}
         </Fold>
@@ -621,46 +621,46 @@ function Folded({ memory, agent, busy, act }: { memory: AgentMemory; agent: Agen
 /** Une ligne de l'historique, en mots : qui a fait quoi. */
 function describe(row: MemoryJournalRow, nameOf: (id?: string) => string, text: string, entries: MemoryEntry[]): string {
   const by = row.by;
-  const quoted = `« ${text} »`;
-  if (by.kind === "expiry") return `Fin de validité : ${quoted}`;
-  if (row.action === "reverted") return `Défait, la tâche a été arrêtée : ${quoted}`;
-  if (by.night && row.action === "added") return `Appris la nuit : ${quoted}`;
-  if (by.night && row.action === "updated") return `Corrigé la nuit : « ${row.before ?? ""} » → « ${row.after ?? ""} »`;
+  const quoted = `“${text}”`;
+  if (by.kind === "expiry") return `Expired: ${quoted}`;
+  if (row.action === "reverted") return `Undone, the task was stopped: ${quoted}`;
+  if (by.night && row.action === "added") return `Learned overnight: ${quoted}`;
+  if (by.night && row.action === "updated") return `Corrected overnight: “${row.before ?? ""}” → “${row.after ?? ""}”`;
   if (by.kind === "agent") {
     const name = nameOf(by.agentId);
-    if (row.action === "added") return `${name} a retenu ${quoted}`;
-    if (row.action === "struck") return `${name} a oublié ${quoted}`;
-    if (row.action === "updated") return `${name} a mis à jour « ${row.before ?? ""} » → « ${row.after ?? ""} »`;
+    if (row.action === "added") return `${name} remembered ${quoted}`;
+    if (row.action === "struck") return `${name} forgot ${quoted}`;
+    if (row.action === "updated") return `${name} updated “${row.before ?? ""}” → “${row.after ?? ""}”`;
   }
-  if (by.kind === "import") return `Importé : ${quoted}`;
+  if (by.kind === "import") return `Imported: ${quoted}`;
   // « Annuler » : ce que l'annulation a remis en place.
   if (row.undoOf) {
-    if (row.action === "struck") return `Toi : annulé, ${quoted} est oublié`;
-    if (row.action === "restored") return `Toi : annulé, ${quoted} est remis`;
-    if (row.action === "updated" || row.action === "edited") return `Toi : annulé, « ${row.before ?? ""} » redevient « ${row.after ?? ""} »`;
-    if (row.action === "pinned") return `Toi : annulé, ${quoted} est punaisé`;
-    if (row.action === "unpinned") return `Toi : annulé, ${quoted} n'est plus punaisé`;
-    if (row.action === "dated") return `Toi : annulé, la date de fin de « ${entries.find((e) => e.id === row.entryId)?.text ?? ""} » est remise`;
+    if (row.action === "struck") return `You: undone, ${quoted} is forgotten`;
+    if (row.action === "restored") return `You: undone, ${quoted} is back`;
+    if (row.action === "updated" || row.action === "edited") return `You: undone, “${row.before ?? ""}” becomes “${row.after ?? ""}” again`;
+    if (row.action === "pinned") return `You: undone, ${quoted} is pinned`;
+    if (row.action === "unpinned") return `You: undone, ${quoted} is no longer pinned`;
+    if (row.action === "dated") return `You: undone, the end date of “${entries.find((e) => e.id === row.entryId)?.text ?? ""}” is restored`;
   }
-  const where = by.elsewhere ? " (sur un autre appareil)" : "";
+  const where = by.elsewhere ? " (on another device)" : "";
   switch (row.action) {
     case "added":
-      return `Toi, depuis la fiche${where} : ajouté ${quoted}`;
+      return `You, from the profile${where}: added ${quoted}`;
     case "struck":
-      return `Toi${where} : oublié ${quoted}`;
+      return `You${where}: forgot ${quoted}`;
     case "restored":
-      return `Toi : remis ${quoted}`;
+      return `You: restored ${quoted}`;
     case "updated":
-      return `Toi : « ${row.before ?? ""} » → « ${row.after ?? ""} »`;
+      return `You: “${row.before ?? ""}” → “${row.after ?? ""}”`;
     case "edited":
-      return `Toi, depuis la fiche : corrigé « ${row.before ?? ""} » → « ${row.after ?? ""} »`;
+      return `You, from the profile: corrected “${row.before ?? ""}” → “${row.after ?? ""}”`;
     case "pinned":
-      return `Toi : punaisé ${quoted}`;
+      return `You: pinned ${quoted}`;
     case "unpinned":
-      return `Toi : punaise retirée de ${quoted}`;
+      return `You: unpinned ${quoted}`;
     case "dated": {
-      const subject = `« ${entries.find((e) => e.id === row.entryId)?.text ?? ""} »`;
-      return row.after ? `Toi : date de fin le ${shortDate(row.after)} pour ${subject}` : `Toi : date de fin retirée de ${subject}`;
+      const subject = `“${entries.find((e) => e.id === row.entryId)?.text ?? ""}”`;
+      return row.after ? `You: end date ${shortDate(row.after)} for ${subject}` : `You: end date removed from ${subject}`;
     }
     default:
       return `${quoted}`;

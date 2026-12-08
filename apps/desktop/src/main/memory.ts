@@ -40,7 +40,7 @@ const BEGIN = "ORION_MEMORY_BEGIN";
 const END = "ORION_MEMORY_END";
 const READ_COMMAND = `python -c "import os,json; h=os.environ.get('HERMES_HOME') or os.path.expanduser('~/.hermes'); d=os.path.join(h,'memories'); r=lambda f: open(os.path.join(d,f),encoding='utf-8-sig').read() if os.path.exists(os.path.join(d,f)) else ''; print('${BEGIN}'+json.dumps({'memory': r('MEMORY.md'), 'user': r('USER.md')})+'${END}')"`;
 
-const READ_STEP = `Lance exactement cette commande avec ton terminal, une seule fois, sans rien changer :\n\n${READ_COMMAND}`;
+const READ_STEP = `Run exactly this command with your terminal, only once, without changing anything:\n\n${READ_COMMAND}`;
 
 export function readMemory(client: HermesClient, kind: AgentMemory["kind"]): Promise<AgentMemory> {
   const key = client.profile ?? "";
@@ -60,10 +60,10 @@ async function fromService(profile?: string): Promise<RawMemory> {
     const query = [...(profile ? [`profile=${encodeURIComponent(profile)}`] : []), ...(serviceHas("memory-journal") ? ["journal=1"] : [])];
     res = await fetchService(`/memory${query.length ? `?${query.join("&")}` : ""}`, { signal: AbortSignal.timeout(20_000) });
   } catch {
-    throw new Error("La mémoire n'a pas pu être lue. Vérifie ta connexion à Internet.");
+    throw new Error("The memory couldn't be read. Check your internet connection.");
   }
   const data = (await res.json().catch(() => null)) as ServiceMemory | null;
-  if (!res.ok || !data) throw new Error(data?.error?.message ?? "La mémoire n'a pas pu être lue. Réessaie dans un instant.");
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? "The memory couldn't be read. Try again in a moment.");
   return rawOf(data);
 }
 
@@ -76,27 +76,27 @@ function remember(key: string, memory: AgentMemory): AgentMemory {
 export async function changeMemory(client: HermesClient, change: MemoryChange, kind: AgentMemory["kind"]): Promise<AgentMemory> {
   const target = change.target === "user" ? "user" : "memory";
   const text = change.text.trim();
-  if (!text) throw new Error("Écris d'abord le souvenir.");
-  if (text.length > LIMITS[target]) throw new Error("Ce souvenir est trop long.");
+  if (!text) throw new Error("Write the memory first.");
+  if (text.length > LIMITS[target]) throw new Error("This memory is too long.");
   // Avec l'historique (ticket #19) : le service fait le changement et le note (« Toi, depuis la fiche ») ; ce que tu
   // retires, aucun agent ne le remet.
   if (serviceHas("memory-journal")) {
     const path = change.action === "add" ? "/memory/add" : "/memory/remove";
-    const files = await postMemory(path, { profile: client.profile ?? "", target, text, ...(change.action === "remove" ? { deny: true } : {}) }, "Ce changement n'a pas pu être fait. Réessaie.");
+    const files = await postMemory(path, { profile: client.profile ?? "", target, text, ...(change.action === "remove" ? { deny: true } : {}) }, "This change couldn't be made. Try again.");
     if (change.action === "remove") staleDenied(client.profile ?? "");
     return remember(client.profile ?? "", shaped(files, kind));
   }
   const call =
     change.action === "add" ? { target, action: "add", content: text } : { target, action: "remove", old_text: text };
   const service = serviceHas("memory");
-  const step = `Appelle une seule fois ton outil memory, avec exactement ces paramètres :\n\n${JSON.stringify(call)}`;
-  const messages = await quietTask(client, service ? step : `1. ${step}\n\n2. Ensuite, ${READ_STEP.charAt(0).toLowerCase()}${READ_STEP.slice(1)}`);
+  const step = `Call your memory tool only once, with exactly these parameters:\n\n${JSON.stringify(call)}`;
+  const messages = await quietTask(client, service ? step : `1. ${step}\n\n2. Then, ${READ_STEP.charAt(0).toLowerCase()}${READ_STEP.slice(1)}`);
   const result = messages.findLast((m) => m.role === "tool" && m.tool_name === "memory");
-  if (!result) throw new Error("L'agent n'a pas modifié sa mémoire. Réessaie dans un instant.");
+  if (!result) throw new Error("The agent didn't change its memory. Try again in a moment.");
   const outcome = json(String(result.content ?? "")) as { success?: boolean; error?: string } | null;
   if (outcome?.success === false) {
     const full = /limit|full|exceed|capacity/i.test(outcome.error ?? "");
-    throw new Error(full ? "Sa mémoire est pleine : retire d'abord un souvenir." : "Ce changement n'a pas pu être fait. Réessaie.");
+    throw new Error(full ? "Its memory is full: remove a memory first." : "This change couldn't be made. Try again.");
   }
   const files = service ? await fromService(client.profile) : memoryIn(messages);
   return remember(client.profile ?? "", shaped(files, kind));
@@ -116,7 +116,7 @@ function memoryIn(messages: SessionMessage[]): RawMemory {
     const found = extract(String(message.content ?? ""));
     if (found) return found;
   }
-  throw new Error("L'agent n'a pas réussi à ouvrir sa mémoire. Réessaie dans un instant.");
+  throw new Error("The agent couldn't open its memory. Try again in a moment.");
 }
 
 /** Le contenu des deux fichiers, entre les marqueurs de la commande (la sortie du terminal est elle-même en JSON). */
@@ -194,7 +194,7 @@ export async function fitImport(client: HermesClient, facts: ImportedFact[]): Pr
   const known = cachedMemory();
   const current = importing?.before ?? (known ? { user: known.user, memory: known.memory } : { user: [], memory: [] });
   const fitted = await sortImport(client, facts, current, LIMITS, { today: new Date(), fit: true, spent: spentOnImport });
-  if (!fitted) throw new Error("Orion n'a pas pu raccourcir ces souvenirs. Réessaie, ou décoche quelques lignes.");
+  if (!fitted) throw new Error("Orion couldn't shorten these memories. Try again, or uncheck a few lines.");
   importing?.pasted.push(...fitted.map((f) => f.text));
   return fitted;
 }
@@ -226,10 +226,10 @@ export async function applyImport(client: HermesClient, facts: ImportedFact[], k
   if (keepRest && rest.length && serviceHas("documents")) {
     const doc = restDocument(session?.source ?? "other", rest, new Date());
     try {
-      const kept = await keepNote(doc.name, doc.text, { category: "Autre", description: doc.description });
+      const kept = await keepNote(doc.name, doc.text, { category: "Other", description: doc.description });
       result.document = { id: kept.id, name: kept.name.replace(/\.md$/, "") };
     } catch (e) {
-      console.warn("Import de mémoire : le reste n'a pas été gardé :", (e as Error).message);
+      console.warn("Memory import: the rest wasn't kept:", (e as Error).message);
     }
   }
   if (result.added.length) setPreferences({ memoryImport: { state: "done", at: Date.now(), ...(session ? { source: session.source } : {}) } });
@@ -240,7 +240,7 @@ export async function applyImport(client: HermesClient, facts: ImportedFact[], k
 export async function undoImport(client: HermesClient, result: ImportResult): Promise<void> {
   const after = await undoWrite(client, result.added, writeDeps(client));
   remember(client.profile ?? "", { ...after, kind: "general", limits: LIMITS });
-  if (result.document) await deleteDocument(result.document.id).catch((e: Error) => console.warn("Import de mémoire : document non retiré :", e.message));
+  if (result.document) await deleteDocument(result.document.id).catch((e: Error) => console.warn("Memory import: document not removed:", e.message));
 }
 
 /**
@@ -279,12 +279,12 @@ function rawOf(data: ServiceMemory): RawMemory {
 }
 
 async function postMemory(path: string, body: object, failure: string): Promise<RawMemory> {
-  if (!serviceHas("memory-journal")) throw new Error("Mets Orion à jour sur ton serveur pour annuler un changement de cette mémoire.");
+  if (!serviceHas("memory-journal")) throw new Error("Update Orion on your server to undo a change to this memory.");
   let res: Response;
   try {
     res = await fetchService(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) });
   } catch {
-    throw new Error("Pas de connexion à ton serveur. Réessaie dans un instant.");
+    throw new Error("No connection to your server. Try again in a moment.");
   }
   const data = (await res.json().catch(() => null)) as ServiceMemory | null;
   if (!res.ok || !data) throw new Error(data?.error?.message ?? failure);
@@ -293,15 +293,15 @@ async function postMemory(path: string, body: object, failure: string): Promise<
 
 /** « Annuler » une ligne de l'historique de la mémoire de Hermes : le service fait l'inverse et le note. */
 export async function undoHermesMemory(client: HermesClient, journalId: string, kind: AgentMemory["kind"]): Promise<AgentMemory> {
-  const files = await postMemory(`/memory/journal/${encodeURIComponent(journalId)}/undo`, { profile: client.profile ?? "" }, "Ce changement n'a pas pu être annulé. Réessaie.");
+  const files = await postMemory(`/memory/journal/${encodeURIComponent(journalId)}/undo`, { profile: client.profile ?? "" }, "This change couldn't be undone. Try again.");
   return remember(client.profile ?? "", shaped(files, kind));
 }
 
 /** « Retirer » (ou « Oublier ») un souvenir de la mémoire de Hermes ; `deny` : aucun agent ne le remettra. */
 export async function removeHermesMemory(client: HermesClient, entryId: string, deny: boolean, kind: AgentMemory["kind"]): Promise<AgentMemory> {
   const entry = cachedMemory(client.profile)?.entries?.find((e) => e.id === entryId);
-  if (!entry) throw new Error("Ce souvenir n'est plus là. Actualise sa mémoire.");
-  const files = await postMemory("/memory/remove", { profile: client.profile ?? "", target: entry.target, text: entry.text, deny }, "Ce souvenir n'a pas pu être retiré. Réessaie.");
+  if (!entry) throw new Error("This memory is no longer there. Refresh its memory.");
+  const files = await postMemory("/memory/remove", { profile: client.profile ?? "", target: entry.target, text: entry.text, deny }, "This memory couldn't be removed. Try again.");
   const memory = remember(client.profile ?? "", shaped(files, kind));
   if (deny) staleDenied(client.profile ?? "");
   return memory;
@@ -336,7 +336,7 @@ export function deniedNotes(profile?: string): string {
       .catch(() => {});
   }
   const texts = known?.texts ?? [];
-  return texts.length ? `Ne retiens plus ces informations, l'utilisateur les a retirées de ta mémoire : ${texts.map((t) => `« ${t} »`).join(" ; ")}.` : "";
+  return texts.length ? `Stop remembering this information, the user removed it from your memory: ${texts.map((t) => `“${t}”`).join("; ")}.` : "";
 }
 
 /** Les lignes d'une réponse, écrites par le service (fiches `memoryNote`), gardées sur l'appareil : les 500 dernières. */

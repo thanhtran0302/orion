@@ -51,7 +51,7 @@ describe("les secrets, toujours retirés", () => {
     assert.deepEqual(kinds("IBAN BE68 5390 0754 7034 2024"), [["iban", "BE68 5390 0754 7034"]]);
     assert.deepEqual(kinds("IBAN BE68539007547034 2024"), [["iban", "BE68539007547034"]]);
     const text = "Carte : 4111 1111 1111 1111 12/27 cvv 123";
-    assert.equal(redactText(text, findSensitive(text)), "Carte : [retiré] 12/27 cvv 123");
+    assert.equal(redactText(text, findSensitive(text)), "Carte : [removed] 12/27 cvv 123");
   });
 
   it("pas une carte : un téléphone, une date, un montant, une série qui ne passe pas la clé", () => {
@@ -93,8 +93,8 @@ describe("les données personnelles, retirées sauf « Garder »", () => {
   it("retirer : « [retiré] » ; garder une donnée personnelle, jamais un secret", () => {
     const text = "Mail : sami@exemple.fr, mdp : Soleil2026";
     const found = findSensitive(text);
-    assert.equal(redactText(text, found), "Mail : [retiré], mdp : [retiré]");
-    assert.equal(redactText(text, found, () => true), "Mail : sami@exemple.fr, mdp : [retiré]");
+    assert.equal(redactText(text, found), "Mail : [removed], mdp : [removed]");
+    assert.equal(redactText(text, found, () => true), "Mail : sami@exemple.fr, mdp : [removed]");
     assert.equal(excerptOf(found[0]), "sami…@…");
     assert.equal(excerptOf(found[1]), "");
   });

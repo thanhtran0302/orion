@@ -140,7 +140,7 @@ export function startSkills(next: Deps): void {
         checked = Date.now();
         await checkUpdates();
       })
-      .catch((e: unknown) => console.error("Savoir-faire :", e instanceof DashboardError ? `${e.message} ${e.detail}` : e))
+      .catch((e: unknown) => console.error("Skills:", e instanceof DashboardError ? `${e.message} ${e.detail}` : e))
       .finally(() => setTimeout(tick, REFRESH_MS).unref());
   };
   setTimeout(tick, 2000).unref();
@@ -174,7 +174,7 @@ async function library(): Promise<Map<string, SkillData>> {
 /** Relit les savoir-faire de Hermes et met les fiches à jour. Renvoie la bibliothèque. */
 export async function refresh(): Promise<SkillData[]> {
   const listed = await listSkills();
-  if (!Array.isArray(listed)) throw new Error("Le tableau de bord de Hermes a renvoyé une liste de savoir-faire illisible.");
+  if (!Array.isArray(listed)) throw new Error("The Hermes dashboard returned an unreadable list of skills.");
   const known = await library();
   const first = known.size === 0;
   const now = Date.now();
@@ -214,7 +214,7 @@ export async function refreshSkills(): Promise<number> {
   if (Date.now() - lastAsked < 30_000) return (await library()).size;
   lastAsked = Date.now();
   const list = await guard(() => refresh());
-  void translate().catch((e: unknown) => console.error("Savoir-faire, titres :", e));
+  void translate().catch((e: unknown) => console.error("Skills, titles:", e));
   return list.length;
 }
 
@@ -225,21 +225,21 @@ const tried = new Set<string>();
 let translating = false;
 
 const INSTRUCTIONS =
-  "Tu écris des titres de fiches en français. Tu n'utilises aucun outil et tu ne réponds rien d'autre : " +
-  "tu renvoies seulement l'objet JSON demandé, sur une ligne, sans texte autour.";
+  "You write titles for cards in plain English. You don't use any tool and you don't answer anything else: " +
+  "you only return the requested JSON object, on one line, with no text around it.";
 
 export function translatePrompt(batch: SkillData[]): string {
   return [
-    "Voici des savoir-faire d'un assistant (nom technique : description, souvent en anglais).",
-    "Pour chacun, écris en français, pour quelqu'un qui n'est pas informaticien :",
-    "- title : un titre court, 2 à 5 mots, qui commence par un verbe à l'infinitif ou un nom, sans point (« Réserver un train », « Suivre un colis ») ;",
-    "- summary : une phrase de 15 mots au plus qui dit à quoi il sert, finie par un point.",
-    "Tutoie toujours la personne : jamais « vous », « votre » ni « vos » (« Range tes factures par mois. », pas « Rangez vos factures par mois. »).",
-    "Pas de nom de logiciel, de commande ni de jargon, sauf le nom d'un service connu (Gmail, Amazon, Notion).",
+    "Here are an assistant's skills (technical name: description).",
+    "For each one, write in plain English, for someone who isn't technical:",
+    "- title: a short title, 2 to 5 words, that starts with a verb or a noun, without a period (“Book a train”, “Track a package”);",
+    "- summary: a sentence of 15 words at most that says what it's for, ending with a period.",
+    "Address the person directly with “you” and “your” (“Sort your invoices by month.”).",
+    "No software names, commands or jargon, except the name of a well-known service (Gmail, Amazon, Notion).",
     "",
-    ...batch.map((s) => `- ${s.name} : ${s.description || "(sans description)"}`),
+    ...batch.map((s) => `- ${s.name}: ${s.description || "(no description)"}`),
     "",
-    'Réponds uniquement : {"nom-technique": {"title": "…", "summary": "…"}, …}',
+    'Answer only: {"technical-name": {"title": "…", "summary": "…"}, …}',
   ].join("\n");
 }
 
@@ -327,19 +327,19 @@ async function runOnce(text: string): Promise<unknown> {
 // ---------------------------------------------------------------- Les catalogues
 
 /** Ce que l'app dit quand Hermes refuse un savoir-faire écrit pour l'utilisateur (sa forme, pas une panne). */
-const REFUSED = "Ton serveur a refusé ce savoir-faire tel qu'il est écrit. Demande à Orion de le reformuler, plus court.";
+const REFUSED = "Your server refused this skill as written. Ask Orion to rephrase it, shorter.";
 
 /** Une erreur du tableau de bord devient une erreur que l'app sait dire. `refused` : pour un refus de Hermes (400). */
-async function guard<T>(task: () => Promise<T>, missing = "Ce savoir-faire n'est plus dans la bibliothèque.", refused?: string): Promise<T> {
+async function guard<T>(task: () => Promise<T>, missing = "This skill is no longer in the library.", refused?: string): Promise<T> {
   try {
     return await task();
   } catch (e) {
     if (e instanceof HttpError) throw e;
     if (e instanceof DashboardError && e.status === 404) throw new HttpError(404, missing, "not_found");
-    console.error("Savoir-faire :", e instanceof DashboardError ? `${e.message} ${e.detail}` : e);
+    console.error("Skills:", e instanceof DashboardError ? `${e.message} ${e.detail}` : e);
     // Un refus n'est pas une panne : dire « ne répond pas » ferait réessayer pour rien.
     if (refused && e instanceof DashboardError && (e.status === 400 || e.status === 422)) throw new HttpError(422, refused, "refused");
-    throw new HttpError(502, "La bibliothèque de savoir-faire ne répond pas. Réessaie dans un instant.");
+    throw new HttpError(502, "The skills library isn't responding. Try again in a moment.");
   }
 }
 
@@ -388,7 +388,7 @@ async function scanOf(id: string): Promise<SkillScan | null> {
 }
 
 export async function previewSkill(id: string): Promise<SkillPreview> {
-  if (!id || id.length > 300) throw new HttpError(400, "Savoir-faire invalide.");
+  if (!id || id.length > 300) throw new HttpError(400, "Invalid skill.");
   return guard(async () => {
     const [preview, scan] = await Promise.all([
       hubPreview(id),
@@ -423,28 +423,28 @@ async function waitAction(name: string, failure: string, wait = ACTION_WAIT_MS):
     const state = await actionStatus(name);
     if (!state.running) {
       if (state.exit_code === 0) return;
-      console.error(`Savoir-faire, ${name} (code ${state.exit_code}) :\n${(state.lines ?? []).slice(-15).join("\n")}`);
+      console.error(`Skills, ${name} (code ${state.exit_code}):\n${(state.lines ?? []).slice(-15).join("\n")}`);
       throw new HttpError(502, failure);
     }
-    if (Date.now() > deadline) throw new HttpError(504, `${failure} Il a mis trop de temps.`);
+    if (Date.now() > deadline) throw new HttpError(504, `${failure} It took too long.`);
   }
 }
 
 /** Installe un savoir-faire d'un catalogue, sauf si la vérification le refuse. Renvoie sa fiche. */
 export async function installSkill(id: string): Promise<SkillData> {
-  if (!id || id.length > 300) throw new HttpError(400, "Savoir-faire invalide.");
+  if (!id || id.length > 300) throw new HttpError(400, "Invalid skill.");
   return guard(async () => {
     const scan = await scanOf(id);
-    if (scan?.policy === "block") throw new HttpError(409, "Ce savoir-faire n'est pas sûr : il ne peut pas être installé.", "unsafe");
+    if (scan?.policy === "block") throw new HttpError(409, "This skill isn't safe: it can't be installed.", "unsafe");
     const before = new Set([...(await library()).keys()]);
     const started = await hubInstall(id);
-    if (!started.name) throw new HttpError(502, "L'installation n'a pas démarré.");
-    await waitAction(started.name, "L'installation n'a pas abouti.");
+    if (!started.name) throw new HttpError(502, "The installation didn't start.");
+    await waitAction(started.name, "The installation didn't go through.");
     const list = await refresh();
     const tail = id.split("/").pop()!.toLowerCase();
     const added = list.find((s) => !before.has(s.name)) ?? list.find((s) => s.name.toLowerCase() === tail);
-    if (!added) throw new HttpError(502, "Le savoir-faire est installé, mais il n'apparaît pas dans la bibliothèque (peut-être coupé sur le serveur).");
-    void translate().catch((e: unknown) => console.error("Savoir-faire, titres :", e));
+    if (!added) throw new HttpError(502, "The skill is installed, but it doesn't appear in the library (maybe turned off on the server).");
+    void translate().catch((e: unknown) => console.error("Skills, titles:", e));
     return added;
   });
 }
@@ -481,7 +481,7 @@ async function compare(entry: HubInstalled): Promise<Comparison | null> {
     return compareVersions({ method, files: entry.files }, { method: latest.skill_md, files });
   } catch (e) {
     if (e instanceof DashboardError && e.status === 404) return "gone";
-    console.error(`Savoir-faire, comparer ${entry.name} :`, e instanceof DashboardError ? `${e.message} ${e.detail}` : e);
+    console.error(`Skills, compare ${entry.name}:`, e instanceof DashboardError ? `${e.message} ${e.detail}` : e);
     return null;
   }
 }
@@ -560,37 +560,37 @@ let updating = false;
  * refus : Hermes les mettrait à jour aussi. Renvoie ce qui a été mis à jour, et ce qui ne l'a pas été.
  */
 export async function applyUpdates(accept: boolean): Promise<{ updated: string[]; left: string[] }> {
-  if (updating) throw new HttpError(409, "La mise à jour est déjà en cours.", "busy");
+  if (updating) throw new HttpError(409, "The update is already in progress.", "busy");
   updating = true;
   try {
     return await guard(async () => {
       const found = await checkUpdates();
       const { entries, known } = await addedEntries();
       const pending = entries.filter((e) => found.get(e.name) === "update");
-      if (!pending.length) throw new HttpError(409, "Tes savoir-faire sont déjà à jour.", "up_to_date");
+      if (!pending.length) throw new HttpError(409, "Your skills are already up to date.", "up_to_date");
       const title = (e: HubInstalled) => known.get(e.name)?.title ?? humanize(e.name);
       let approval = false;
       for (const entry of [...pending, ...entries.filter((e) => found.get(e.name) === "unsure")]) {
         const { check } = verdictOf(await scanOf(entry.identifier));
         if (check === "block") {
-          throw new HttpError(409, `La nouvelle version de « ${title(entry)} » n'est pas sûre : rien n'a été mis à jour. Supprime ce savoir-faire pour mettre à jour les autres.`, "unsafe");
+          throw new HttpError(409, `The new version of “${title(entry)}” isn't safe: nothing was updated. Delete this skill to update the others.`, "unsafe");
         }
         if (found.get(entry.name) !== "update" || approval) continue;
         const { files = [] } = await hubPreview(entry.identifier);
         approval = check !== "ok" || (Array.isArray(files) && files.some((f) => typeof f === "string" && CODE.test(f)));
       }
-      if (approval && !accept) throw new HttpError(409, "Lis ce que la vérification dit de ces mises à jour, puis confirme.", "needs_approval");
+      if (approval && !accept) throw new HttpError(409, "Read what the check says about these updates, then confirm.", "needs_approval");
 
       const started = await hubUpdate();
       let failure: unknown = null;
       try {
-        await waitAction(started.name || "skills-update", "La mise à jour n'a pas abouti.", UPDATE_WAIT_MS);
+        await waitAction(started.name || "skills-update", "The update didn't go through.", UPDATE_WAIT_MS);
       } catch (e) {
         failure = e; // une partie a pu passer : on relit quand même
       }
       await refresh();
       const after = await checkUpdates();
-      void translate().catch((e: unknown) => console.error("Savoir-faire, titres :", e));
+      void translate().catch((e: unknown) => console.error("Skills, titles:", e));
       const updated = pending.filter((e) => after.get(e.name) !== "update").map((e) => e.name);
       if (failure && !updated.length) throw failure;
       return { updated, left: pending.filter((e) => after.get(e.name) === "update").map((e) => e.name) };
@@ -610,14 +610,14 @@ export function validDraft(input: unknown, partial = false): Partial<SkillDraft>
   const text = (v: unknown, max: number, label: string): string | undefined => {
     if (v === undefined && partial) return undefined;
     const s = typeof v === "string" ? v.trim() : "";
-    if (!s) throw new HttpError(400, `Il manque ${label}.`);
-    if (s.length > max) throw new HttpError(400, `${label[0].toUpperCase()}${label.slice(1)} est trop long.`);
+    if (!s) throw new HttpError(400, `${label[0].toUpperCase()}${label.slice(1)} is missing.`);
+    if (s.length > max) throw new HttpError(400, `${label[0].toUpperCase()}${label.slice(1)} is too long.`);
     return s;
   };
   const out: Partial<SkillDraft> = {};
-  const title = text(raw.title, MAX_TITLE, "le titre");
-  const summary = text(raw.summary, MAX_SUMMARY, "la phrase qui dit à quoi il sert");
-  const method = text(raw.method, MAX_METHOD, "la méthode");
+  const title = text(raw.title, MAX_TITLE, "the title");
+  const summary = text(raw.summary, MAX_SUMMARY, "the sentence that says what it's for");
+  const method = text(raw.method, MAX_METHOD, "the method");
   if (title !== undefined) out.title = title.replace(/\s+/g, " ").replace(/\.$/, "");
   if (summary !== undefined) out.summary = summary.replace(/\s+/g, " ");
   if (method !== undefined) out.method = method;
@@ -634,7 +634,7 @@ export function slugOf(title: string, taken: Set<string>): string {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 48)
-      .replace(/-+$/, "") || "savoir-faire";
+      .replace(/-+$/, "") || "skill";
   let name = base;
   for (let i = 2; taken.has(name); i++) name = `${base}-${i}`;
   return name;
@@ -665,7 +665,7 @@ export function hermesDescription(summary: string): string {
   return `${cut.replace(/[\s,;:.!?…'’(«-]+$/u, "")}.`;
 }
 
-const LITTLE = / (?:le|la|les|l'|l’|un|une|des|de|du|d'|d’|et|ou|à|au|aux|en|pour|par|sur|avec|dans|sans|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|qui|que|qu'|qu’)$/i;
+const LITTLE = / (?:the|a|an|of|and|or|to|in|on|for|with|by|at|from|your|my|its|their|that|which|le|la|les|l'|l’|un|une|des|de|du|d'|d’|et|ou|à|au|aux|en|pour|par|sur|avec|dans|sans|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|qui|que|qu'|qu’)$/i;
 
 function skillMarkdown(name: string, draft: SkillDraft): string {
   const description = hermesDescription(draft.summary);
@@ -677,7 +677,7 @@ function skillMarkdown(name: string, draft: SkillDraft): string {
 /** Garde le titre et la phrase en français de l'utilisateur, sur la fiche que Hermes vient de lister. */
 async function label(name: string, draft: Pick<SkillDraft, "title" | "summary">, list: SkillData[]): Promise<SkillData> {
   const listed = list.find((s) => s.name === name);
-  if (!listed) throw new HttpError(502, "Le savoir-faire est enregistré, mais il n'apparaît pas dans la bibliothèque.");
+  if (!listed) throw new HttpError(502, "The skill is saved, but it doesn't appear in the library.");
   const data: SkillData = { ...listed, title: draft.title, summary: draft.summary, french: true };
   await write([{ kind: "skill", id: name, data: data as unknown as Record<string, unknown>, at: Date.now() }]);
   return data;
@@ -696,7 +696,7 @@ export async function createSkill(input: unknown): Promise<SkillData> {
 
 async function skillOf(name: string): Promise<SkillData> {
   const data = (await record("skill", name))?.data as SkillData | null | undefined;
-  if (!data) throw new HttpError(404, "Ce savoir-faire n'est plus dans la bibliothèque.", "not_found");
+  if (!data) throw new HttpError(404, "This skill is no longer in the library.", "not_found");
   return data;
 }
 
@@ -721,7 +721,7 @@ export async function updateSkill(name: string, input: unknown): Promise<SkillDa
   const draft = validDraft(input, true);
   return guard(async () => {
     if (draft.method !== undefined) {
-      if (current.origin !== "learned") throw new HttpError(409, "La méthode d'un savoir-faire de base ou d'un catalogue ne se modifie pas.");
+      if (current.origin !== "learned") throw new HttpError(409, "The method of a base or catalog skill can't be edited.");
       const title = draft.title ?? current.title;
       const summary = draft.summary ?? current.summary;
       await writeSkillContent(name, skillMarkdown(name, { title, summary, method: draft.method }));
@@ -739,16 +739,16 @@ export async function updateSkill(name: string, input: unknown): Promise<SkillDa
  */
 export async function deleteSkill(name: string): Promise<void> {
   const current = await skillOf(name);
-  if (current.origin === "base") throw new HttpError(409, "Un savoir-faire de base ne se supprime pas : retire-le de tes agents.");
+  if (current.origin === "base") throw new HttpError(409, "A base skill can't be deleted: remove it from your agents.");
   await guard(async () => {
     if (current.origin === "added") {
       const started = await hubUninstall(name);
-      if (started.name) await waitAction(started.name, "La suppression n'a pas abouti.");
+      if (started.name) await waitAction(started.name, "The deletion didn't go through.");
     } else {
       const res = await archiveSkill(name);
       if (res.ok === false) {
-        console.error(`Savoir-faire, archiver ${name} : ${res.message ?? ""}`);
-        throw new HttpError(409, "Ce savoir-faire est épinglé sur le serveur : il ne peut pas être supprimé d'ici.");
+        console.error(`Skills, archive ${name}: ${res.message ?? ""}`);
+        throw new HttpError(409, "This skill is pinned on the server: it can't be deleted from here.");
       }
     }
     await refresh();
@@ -759,16 +759,16 @@ export async function deleteSkill(name: string): Promise<void> {
 
 const READ_TOOL = {
   name: "skill_read",
-  title: "Lire un savoir-faire",
+  title: "Read a skill",
   description:
-    "La méthode complète d'un de tes savoir-faire, par son nom (celui entre crochets dans la liste de ta consigne), avec les leçons apprises en s'en servant. Lis-la avant de faire une tâche qui y correspond, et suis-la. " +
-    "Si elle renvoie à un autre de ses fichiers (references/…, templates/…), redemande avec file.",
+    "The full method of one of your skills, by its name (the one in brackets in the list in your instructions), with the lessons learned while using it. Read it before doing a task that matches it, and follow it. " +
+    "If it refers to another of its files (references/…, templates/…), ask again with file.",
   inputSchema: {
     type: "object",
     properties: {
-      name: { type: "string", description: "Le nom du savoir-faire (amazon-fr-shopping…)." },
-      file: { type: "string", description: "Un autre fichier du savoir-faire, cité dans sa méthode (references/exemple.md). Sans : la méthode." },
-      offset: { type: "integer", minimum: 0, description: "Où reprendre la lecture, en caractères (0 par défaut)." },
+      name: { type: "string", description: "The skill's name (amazon-shopping…)." },
+      file: { type: "string", description: "Another file of the skill, cited in its method (references/example.md). Without it: the method." },
+      offset: { type: "integer", minimum: 0, description: "Where to resume reading, in characters (0 by default)." },
     },
     required: ["name"],
   },
@@ -783,15 +783,15 @@ export function safeFile(file: string): string | null {
 
 async function readSkill(args: Record<string, unknown>): Promise<ToolResult> {
   const name = typeof args.name === "string" ? args.name.trim().replace(/^\[|\]$/g, "") : "";
-  if (!name) return toolText("Il faut le nom du savoir-faire (le paramètre « name »).", true);
-  if (!(await record("skill", name))?.data) return toolText(`« ${name} » n'est pas dans la bibliothèque de savoir-faire. Fais sans, ou demande à l'utilisateur.`, true);
+  if (!name) return toolText("It needs the skill's name (the “name” parameter).", true);
+  if (!(await record("skill", name))?.data) return toolText(`“${name}” isn't in the skills library. Do without it, or ask the user.`, true);
   const from = typeof args.offset === "number" && Number.isInteger(args.offset) && args.offset > 0 ? args.offset : 0;
   try {
     const { text: method, dir } = await content(name);
     let text: string;
     if (typeof args.file === "string" && args.file.trim() && args.file.trim() !== "SKILL.md") {
       const file = safeFile(args.file);
-      if (!file || !dir || dir === ".") return toolText("Ce fichier n'existe pas dans ce savoir-faire.", true);
+      if (!file || !dir || dir === ".") return toolText("This file doesn't exist in this skill.", true);
       text = await readText(`${dir}/${file}`);
     } else {
       // Les leçons du carnet d'erreurs rangées avec ce savoir-faire (lessons.ts) suivent sa méthode.
@@ -799,17 +799,17 @@ async function readSkill(args: Record<string, unknown>): Promise<ToolResult> {
     }
     const part = text.slice(from, from + READ_CHARS);
     const rest = text.length - from - part.length;
-    return toolText(`${part}${rest > 0 ? `\n\n[${rest} caractères encore : redemande avec offset ${from + part.length}.]` : ""}`);
+    return toolText(`${part}${rest > 0 ? `\n\n[${rest} more characters: ask again with offset ${from + part.length}.]` : ""}`);
   } catch (e) {
-    if (e instanceof DashboardError && e.status === 404) return toolText("Ce fichier n'existe pas dans ce savoir-faire.", true);
-    console.error("Savoir-faire, lecture :", e instanceof DashboardError ? `${e.message} ${e.detail}` : e);
-    return toolText("La bibliothèque de savoir-faire ne répond pas : fais sans pour cette fois.", true);
+    if (e instanceof DashboardError && e.status === 404) return toolText("This file doesn't exist in this skill.", true);
+    console.error("Skills, reading:", e instanceof DashboardError ? `${e.message} ${e.detail}` : e);
+    return toolText("The skills library isn't responding: do without it this time.", true);
   }
 }
 
 const SERVER: McpServer = {
   name: "orion-skills",
-  title: "Orion : les savoir-faire des agents",
+  title: "Orion: the agents' skills",
   tools: [READ_TOOL],
   call: (_name, args) => readSkill(args),
 };

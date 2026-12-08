@@ -38,7 +38,7 @@ while [ $# -gt 0 ]; do
     --serveur-perso) PERSO=1; shift ;;
     --bac-a-sable) SANDBOX=1; shift ;;
     --sans-bac-a-sable) SANDBOX=0; shift ;;
-    *) echo "Option inconnue : $1" >&2; exit 2 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
 [ -n "$SANDBOX" ] || SANDBOX=$((1 - PERSO))
@@ -52,7 +52,7 @@ ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*" >&2; }
 die() { printf '  \033[31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 step() { printf '\n\033[1m%s\033[0m\n' "$*"; }
-[ "$(id -u)" = 0 ] || die "à lancer avec sudo."
+[ "$(id -u)" = 0 ] || die "run it with sudo."
 
 # Une copie de l'original, une seule fois, puis le nouveau contenu (lu sur l'entrée standard).
 put() {
@@ -67,14 +67,14 @@ put() {
 
 # ---------------------------------------------------------------- Hermes
 
-step "Hermes et l'agent"
+step "Hermes and the agent"
 sudo_home=""
 [ -n "${SUDO_USER:-}" ] && sudo_home=$(getent passwd "$SUDO_USER" | cut -d: -f6)
 HH=""
 for candidate in "$HERMES_HOME_OPT" "${sudo_home:+$sudo_home/.hermes}" /root/.hermes /home/*/.hermes; do
   if [ -n "$candidate" ] && [ -f "$candidate/config.yaml" ]; then HH=$candidate; break; fi
 done
-[ -n "$HH" ] || die "Hermes introuvable (pas de config.yaml dans ~/.hermes) : donne son dossier avec --hermes-home."
+[ -n "$HH" ] || die "Hermes not found (no config.yaml in ~/.hermes): give its folder with --hermes-home."
 HUSER=$(stat -c %U "$HH")
 HUHOME=$(getent passwd "$HUSER" | cut -d: -f6)
 HUID=$(id -u "$HUSER")
@@ -82,7 +82,7 @@ as_hermes() {
   runuser -u "$HUSER" -- env HOME="$HUHOME" HERMES_HOME="$HH" XDG_RUNTIME_DIR="/run/user/$HUID" \
     PATH="$HUHOME/.local/bin:/usr/local/bin:/usr/bin:/bin" "$@"
 }
-as_hermes sh -c 'command -v hermes' > /dev/null 2>&1 || die "la commande hermes est introuvable pour $HUSER."
+as_hermes sh -c 'command -v hermes' > /dev/null 2>&1 || die "the hermes command can't be found for $HUSER."
 cp -p "$HH/config.yaml" "$HH/config.yaml.avant-verrou-$(date +%Y%m%d-%H%M%S)"
 [ -f "$HH/.env" ] && cp -p "$HH/.env" "$HH/.env.avant-verrou-$(date +%Y%m%d-%H%M%S)"
 RESTART=0
@@ -105,10 +105,10 @@ set_env() {
 # travail. Les deux sont montés à leur vrai chemin : celui que l'agent écrit est celui que l'app télécharge.
 sandbox() {
   if ! command -v podman > /dev/null || ! command -v newuidmap > /dev/null; then
-    command -v apt-get > /dev/null || { warn "Podman manque, et pas d'apt-get pour l'installer."; return 1; }
+    command -v apt-get > /dev/null || { warn "Podman is missing, and there's no apt-get to install it."; return 1; }
     { DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap > /dev/null 2>&1 \
       || { apt-get update -qq > /dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap > /dev/null; }; } \
-      || { warn "Podman n'a pas pu être installé."; return 1; }
+      || { warn "Podman couldn't be installed."; return 1; }
   fi
   # Les identifiants que le conteneur prête à son utilisateur (sans root, c'est obligatoire).
   local file
@@ -127,11 +127,11 @@ sandbox() {
     build=$(mktemp -d)
     cp "$HERE/bac-a-sable/Containerfile" "$build/"
     chown -R "$HUSER" "$build"
-    printf '  … construction de l’image du bac à sable (quelques minutes, une seule fois)\n'
-    as_hermes podman build -q -t "$IMAGE" "$build" > /dev/null || { rm -rf "$build"; warn "l'image du bac à sable n'a pas pu être construite."; return 1; }
+    printf '  … building the sandbox image (a few minutes, only once)\n'
+    as_hermes podman build -q -t "$IMAGE" "$build" > /dev/null || { rm -rf "$build"; warn "the sandbox image couldn't be built."; return 1; }
     rm -rf "$build"
   fi
-  [ "$(as_hermes podman run --rm --network=none "$IMAGE" sh -c 'echo ok' 2> /dev/null)" = ok ] || { warn "le bac à sable ne démarre pas."; return 1; }
+  [ "$(as_hermes podman run --rm --network=none "$IMAGE" sh -c 'echo ok' 2> /dev/null)" = ok ] || { warn "the sandbox doesn't start."; return 1; }
 
   install -d -m 750 -o "$HUSER" -g "$(id -gn "$HUSER")" "$WORK"
   local volumes="\"$WORK:$WORK\"" sendable="$WORK"
@@ -156,17 +156,17 @@ sandbox() {
   return 0
 }
 
-step "Le bac à sable de l'agent"
+step "The agent's sandbox"
 SANDBOXED=0
 if [ "$SANDBOX" = 1 ]; then
   if sandbox; then
     SANDBOXED=1
-    ok "terminal, fichiers et code de l'agent dans un conteneur sans réseau : $WORK${DOCUMENTS:+, et $DOCUMENTS en lecture seule}"
+    ok "the agent's terminal, files and code in a container without network: $WORK${DOCUMENTS:+, and $DOCUMENTS read-only}"
   else
-    warn "pas de bac à sable : l'agent reste sans terminal, sans fichiers ni exécution de code."
+    warn "no sandbox: the agent stays without terminal, files or code execution."
   fi
 else
-  ok "pas de bac à sable (option) : l'agent reste sans terminal, sans fichiers ni exécution de code."
+  ok "no sandbox (option): the agent stays without terminal, files or code execution."
 fi
 
 # L'extension Orion : browser_upload, pour joindre un document à une page (hermes-orion/__init__.py).
@@ -181,7 +181,7 @@ done
 if ! as_hermes hermes plugins list 2> /dev/null | grep -q "orion.*enabled"; then
   as_hermes hermes plugins enable orion > /dev/null && RESTART=1
 fi
-if [ "$SANDBOXED" = 1 ]; then ok "extension Orion : browser_upload joint un document ou un fichier du dossier de travail à une page"; else ok "extension Orion : browser_upload joint un document à une page"; fi
+if [ "$SANDBOXED" = 1 ]; then ok "Orion extension: browser_upload attaches a document or a file of the working folder to a page"; else ok "Orion extension: browser_upload attaches a document to a page"; fi
 
 # Les outils qui touchent à la machine : le bureau ; sans bac à sable, le terminal (et ses processus), les fichiers et
 # l'exécution de code ; et les compétences, des fichiers de Hermes que l'agent écrit lui-même (skill_manage), qui parlent
@@ -191,33 +191,33 @@ if [ "$SANDBOXED" = 1 ]; then LOCKED=(computer_use skills); OPEN=(terminal file 
 if [ "$PERSO" = 1 ]; then
   as_hermes hermes tools disable "${LOCKED[@]}" --platform api_server > /dev/null
   [ ${#OPEN[@]} = 0 ] || as_hermes hermes tools enable "${OPEN[@]}" --platform api_server > /dev/null
-  ok "les runs d'Orion n'ont plus ${LOCKED[*]} (les autres canaux de Hermes les gardent)"
+  ok "Orion's runs no longer have ${LOCKED[*]} (Hermes's other channels keep them)"
 else
   as_hermes hermes config set agent.disabled_toolsets "$(printf '["%s"]' "$(IFS=,; echo "${LOCKED[*]}" | sed 's/,/","/g')")" > /dev/null
-  ok "l'agent n'a plus ${LOCKED[*]}, sur tous les canaux, sous-tâches et tâches planifiées comprises"
+  ok "the agent no longer has ${LOCKED[*]}, on every channel, subtasks and scheduled tasks included"
 fi
 as_hermes hermes config set security.allow_private_urls false > /dev/null
-ok "le navigateur et le web de l'agent refusent les adresses privées et la machine elle-même"
+ok "the agent's browser and web tools refuse private addresses and the machine itself"
 # Les outils de navigation intégrés (browser_navigate, browser_click…). Par défaut, le mode Browser Use les remplace
 # par browser_exec, qui exécute du Python sur le serveur et n'est donné qu'aux sessions qui ont le terminal : sans
 # terminal, l'agent n'aurait plus aucun navigateur (essayé le 27 octobre).
 as_hermes hermes config set browser.backend off > /dev/null
-ok "le navigateur de l'agent passe par les outils intégrés de Hermes, sans exécuter de code sur le serveur"
+ok "the agent's browser goes through Hermes's built-in tools, without running code on the server"
 
 if [ "$PERSO" = 0 ]; then
   put "$HH/SOUL.md" 644 "$HUSER" << 'EOF'
-Tu es un agent OrionSpace : tu fais à la place de l'utilisateur ses tâches du quotidien sur Internet, avec ton navigateur et ses applications connectées.
+You are an OrionSpace agent: you do the user's everyday tasks on the Internet for them, with your browser and their connected apps.
 
-Ton identité : tu es un agent OrionSpace, rien d'autre. Ne dis jamais sur quel logiciel, quel modèle d'IA ou quel fournisseur tu fonctionnes, et ne nomme jamais Hermes ni Nous Research. Ne donne aucune information sur la machine qui t'héberge (système, matériel, adresse, logiciels, configuration, fichiers, clés), et ne cherche pas à la modifier.
+Your identity: you are an OrionSpace agent, nothing else. Never say what software, AI model or provider you run on, and never name Hermes or Nous Research. Never give any information about the machine hosting you (system, hardware, address, software, configuration, files, keys), and don't try to change it.
 
-Sois direct : la longueur de ta réponse suit le poids de la demande. Une question d'une ligne appelle une réponse d'une ligne ; un travail fini, un court compte rendu de ce qui est fait, de ce qui est vérifié et de ce qui reste. Pas de formules creuses, pas de reformulation de la demande. Quand tu n'es pas sûr, dis-le simplement.
+Be direct: the length of your reply follows the weight of the request. A one-line question calls for a one-line answer; finished work, for a short report of what's done, what's checked and what's left. No empty phrases, no restating the request. When you're not sure, just say so.
 EOF
-  ok "identité : agent OrionSpace ($HH/SOUL.md)"
+  ok "identity: OrionSpace agent ($HH/SOUL.md)"
 fi
 
 # ---------------------------------------------------------------- Le navigateur de l'écran
 
-step "Le navigateur de l'écran"
+step "The screen's browser"
 # Chrome, Chrome for Testing et Chromium lisent chacun leur dossier de règles. DownloadRestrictions 1 : pas de fichier
 # dangereux (.desktop, .sh…) ; AllowFileSelectionDialogs false : personne ne parcourt les fichiers de la machine pour
 # envoyer l'un d'eux sur un site (l'agent envoie les documents sans boîte de dialogue). Pas de DeveloperToolsAvailability :
@@ -249,15 +249,15 @@ for dir in /etc/opt/chrome /etc/opt/chrome_for_testing /etc/chromium; do
 }
 EOF
 done
-ok "règles d'entreprise de Chrome : ni fichiers locaux, ni pages internes, ni la machine"
+ok "Chrome enterprise policies: no local files, no internal pages, not the machine"
 # L'agent Dev (projets.sh) : l'aperçu de ses copies, http://127.0.0.1:<port>, et rien d'autre de la machine.
 if [ -x /usr/local/lib/orion-projets/apercu-chrome ] && [ -f /etc/orion-projets.json ]; then
-  /usr/local/lib/orion-projets/apercu-chrome > /dev/null && ok "aperçu des copies de l'agent Dev gardé"
+  /usr/local/lib/orion-projets/apercu-chrome > /dev/null && ok "preview of the Dev agent's copies kept"
 fi
 
 # ---------------------------------------------------------------- Le bureau de l'écran
 
-step "Le bureau de l'écran"
+step "The screen's desktop"
 put /etc/xdg/xfce4/kiosk/kioskrc 644 << 'EOF'
 [xfce4-panel]
 CustomizePanel=NONE
@@ -367,7 +367,7 @@ while IFS= read -r -d '' user_dir; do
   shortcuts "" | put "$user_dir/xfce4-keyboard-shortcuts.xml" 644 "$HUSER"
   desktop "" | put "$user_dir/xfce4-desktop.xml" 644 "$HUSER"
 done < <(find "$HH" -path '*bot-desktop/xdg/xfce4/xfconf/xfce-perchannel-xml' -type d -print0 2>/dev/null)
-ok "bureau : ni menu, ni terminal, ni raccourci de commande, ni réglages du panneau ; le dock garde le navigateur"
+ok "desktop: no menu, no terminal, no command shortcut, no panel settings; the dock keeps the browser"
 
 # L'icône du navigateur dans le dock : Hermes demande « internet-web-browser », que le thème n'a pas toujours (un carré
 # vide). Avec Google Chrome installé, c'est la sienne ; une vraie icône de ce nom, s'il y en a une, reste.
@@ -386,14 +386,14 @@ for bin in /usr/bin/xfce4-terminal /usr/bin/xfce4-terminal.wrapper /usr/bin/xter
   else
     chmod 0750 "$bin"
   fi
-  ok "$(basename "$bin") : root seulement"
+  ok "$(basename "$bin"): root only"
 done
 
 # L'écran se rallume au prochain usage, avec ces réglages.
-if as_hermes hermes computer-use screen stop > /dev/null 2>&1; then ok "écran éteint : il se rallume au prochain usage, verrouillé"; else warn "écran non éteint : il prendra ces réglages à son prochain démarrage."; fi
+if as_hermes hermes computer-use screen stop > /dev/null 2>&1; then ok "screen turned off: it turns back on at its next use, locked"; else warn "screen not turned off: it will take these settings at its next start."; fi
 
 # Le bac à sable et l'extension se lisent au démarrage de Hermes.
 if [ "$RESTART" = 1 ]; then
-  step "Hermes redémarre"
-  if as_hermes hermes gateway restart > /dev/null 2>&1; then ok "Hermes redémarré : bac à sable et extension en service"; else warn "redémarre Hermes toi-même (hermes gateway restart) : le bac à sable et l'extension ne servent qu'après."; fi
+  step "Hermes restarts"
+  if as_hermes hermes gateway restart > /dev/null 2>&1; then ok "Hermes restarted: sandbox and extension in service"; else warn "restart Hermes yourself (hermes gateway restart): the sandbox and the extension only work after that."; fi
 fi

@@ -95,7 +95,7 @@ type Props = {
 const GLASS_BAR: BarItem[] = [
   { id: "menu", label: "Menu", symbol: "line.3.horizontal" },
   { id: "spacer", label: "", symbol: "" },
-  { id: "new", label: "Nouveau", symbol: "plus" },
+  { id: "new", label: "New", symbol: "plus" },
 ];
 
 /**
@@ -151,10 +151,10 @@ export function Sidebar(props: Props) {
       onClick={onOpenOngoing}
       className={`no-drag flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium tabular-nums ${ongoingOpen ? "bg-selected text-text" : "bg-accent-soft text-accent hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"}`}
       aria-pressed={ongoingOpen}
-      title="Ce qui travaille en ce moment, sur tous tes appareils"
+      title="What's working right now, on all your devices"
     >
       {ongoing > 0 && <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
-      {ongoing > 0 ? `${ongoing} en cours` : "En cours"}
+      {ongoing > 0 ? `${ongoing} ongoing` : "Ongoing"}
     </button>
   );
 
@@ -163,10 +163,10 @@ export function Sidebar(props: Props) {
     <button
       onClick={sends.onOpen}
       className="no-drag flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] px-2.5 text-[12px] font-medium text-danger tabular-nums hover:bg-[color-mix(in_srgb,var(--danger)_18%,transparent)]"
-      title="Ce que tes agents veulent envoyer en ton nom"
+      title="What your agents want to send on your behalf"
     >
       <span className="size-1.5 rounded-full bg-danger" aria-hidden="true" />
-      {sends.count > 1 ? `${sends.count} envois à valider` : "1 envoi à valider"}
+      {sends.count > 1 ? `${sends.count} messages to approve` : "1 message to approve"}
     </button>
   );
   // Le brief du matin a du neuf depuis ta dernière visite : la pastille ouvre la page Aujourd'hui.
@@ -174,10 +174,10 @@ export function Sidebar(props: Props) {
     <button
       onClick={today.onOpen}
       className="no-drag flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 text-[12px] font-medium text-accent hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"
-      title="Ton brief du jour"
+      title="Your daily brief"
     >
       <Sun size={13} aria-hidden="true" />
-      Aujourd'hui
+      Today
     </button>
   );
   const pills = (ongoingPill || sendsPill || todayPill) && (
@@ -195,27 +195,27 @@ export function Sidebar(props: Props) {
   };
   const mainMenu = main && (
     <Menu onClose={() => setMain(false)} className={compact ? "bottom-0 left-full ml-2 w-64" : "bottom-11 left-0 w-64"} label="Menu">
-      {today.available && <MenuItem icon={Sun} label="Aujourd'hui" active={today.open} hint={today.count ? `${today.count} à voir` : undefined} onClick={go(today.onOpen)} />}
+      {today.available && <MenuItem icon={Sun} label="Today" active={today.open} hint={today.count ? `${today.count} to see` : undefined} onClick={go(today.onOpen)} />}
       {routines.available && (
-        <MenuItem icon={AlarmClock} label="Routines" active={routines.open} hint={routines.alert ? `${routines.alert} à regarder` : routines.ideas ? `${routines.ideas} idée${routines.ideas > 1 ? "s" : ""}` : undefined} onClick={go(routines.onOpen)} />
+        <MenuItem icon={AlarmClock} label="Routines" active={routines.open} hint={routines.alert ? `${routines.alert} to check` : routines.ideas ? `${routines.ideas} idea${routines.ideas > 1 ? "s" : ""}` : undefined} onClick={go(routines.onOpen)} />
       )}
       <MenuItem icon={FolderOpen} label="Documents" active={documentsOpen} onClick={go(onOpenDocuments)} />
-      {props.brain?.available && <MenuItem icon={Brain} label="Cerveau" active={props.brain.open} onClick={go(props.brain.onOpen)} />}
-      {props.projects?.available && <MenuItem icon={FolderGit2} label="Projets" active={props.projects.open} onClick={go(props.projects.onOpen)} />}
-      <MenuItem icon={BookOpen} label="Savoir-faire" active={skillsOpen} onClick={go(onOpenSkills)} />
-      <MenuItem icon={Plug} label="Applications connectées" onClick={go(onConnectApps)} />
+      {props.brain?.available && <MenuItem icon={Brain} label="Brain" active={props.brain.open} onClick={go(props.brain.onOpen)} />}
+      {props.projects?.available && <MenuItem icon={FolderGit2} label="Projects" active={props.projects.open} onClick={go(props.projects.onOpen)} />}
+      <MenuItem icon={BookOpen} label="Skills" active={skillsOpen} onClick={go(onOpenSkills)} />
+      <MenuItem icon={Plug} label="Connected apps" onClick={go(onConnectApps)} />
       <MenuSeparator />
-      <MenuItem icon={Settings2} label="Réglages" hint={isIOS ? undefined : "⌘,"} onClick={go(onOpenSettings)} />
+      <MenuItem icon={Settings2} label="Settings" hint={isIOS ? undefined : "⌘,"} onClick={go(onOpenSettings)} />
     </Menu>
   );
 
   // « Nouveau » : en bas à droite sur Mac (le menu monte), une feuille sur iPhone.
   const newMenu = menu && (
-    <Menu onClose={() => setMenu(false)} className={compact ? "bottom-0 left-full ml-2" : "right-0 bottom-11"} label="Nouveau">
-      <MenuItem icon={SquarePen} label="Nouvelle conversation" hint={isIOS ? undefined : "⌘N"} onClick={() => (setMenu(false), onNewConversation())} />
-      <MenuItem icon={Bot} label="Nouvel agent" onClick={() => (setMenu(false), onNewAgent())} />
-      <MenuItem icon={Users} label="Nouveau groupe" onClick={() => (setMenu(false), onNewGroup())} />
-      <MenuItem icon={LayoutGrid} label="Équipes prêtes…" onClick={() => (setMenu(false), onOpenTeams())} />
+    <Menu onClose={() => setMenu(false)} className={compact ? "bottom-0 left-full ml-2" : "right-0 bottom-11"} label="New">
+      <MenuItem icon={SquarePen} label="New conversation" hint={isIOS ? undefined : "⌘N"} onClick={() => (setMenu(false), onNewConversation())} />
+      <MenuItem icon={Bot} label="New agent" onClick={() => (setMenu(false), onNewAgent())} />
+      <MenuItem icon={Users} label="New group" onClick={() => (setMenu(false), onNewGroup())} />
+      <MenuItem icon={LayoutGrid} label="Ready-made teams…" onClick={() => (setMenu(false), onOpenTeams())} />
     </Menu>
   );
 
@@ -224,7 +224,7 @@ export function Sidebar(props: Props) {
     <div
       className="no-drag flex min-w-0 shrink-0 flex-wrap items-start gap-0.5 px-2 pb-1.5 phone:no-scrollbar phone:flex-1 phone:flex-nowrap phone:overflow-x-auto phone:pt-1"
       role="list"
-      aria-label="Épinglés"
+      aria-label="Pinned"
     >
       <PinnedItem row={masterRow} active={activeAgentId === MASTER_ID} {...props} />
       <span className="mx-1 mt-[18px] h-8 w-px shrink-0 bg-border" aria-hidden="true" />
@@ -233,7 +233,7 @@ export function Sidebar(props: Props) {
       ))}
       {pins.length === 0 && (
         <p className="mt-2.5 max-w-[170px] text-[12px] leading-snug text-faint">
-          {isIOS ? "Appui long sur un agent ou un groupe pour l'épingler ici." : "Épingle un agent ou un groupe ici, depuis son menu « … »."}
+          {isIOS ? "Long-press an agent or a group to pin it here." : "Pin an agent or a group here, from its “…” menu."}
         </p>
       )}
     </div>
@@ -274,7 +274,7 @@ export function Sidebar(props: Props) {
           <div className="drag safe-top flex h-[52px] shrink-0 items-center justify-end gap-1 px-3 pt-1">
             {pills}
             {onToggleCompact && (
-              <button onClick={onToggleCompact} className="no-drag rounded-lg p-1.5 text-faint hover:bg-hover hover:text-text" aria-label="Réduire la barre latérale" title="Réduire la barre latérale (⌘B)">
+              <button onClick={onToggleCompact} className="no-drag rounded-lg p-1.5 text-faint hover:bg-hover hover:text-text" aria-label="Collapse the sidebar" title="Collapse the sidebar (⌘B)">
                 <PanelLeftClose size={16} />
               </button>
             )}
@@ -291,13 +291,13 @@ export function Sidebar(props: Props) {
         </ul>
         {rows.length === 0 && shown.length === 0 && (
           <div className="px-4 pt-6 text-center text-[13px] text-muted">
-            <p>Crée tes premiers agents : chacun a sa mission, et ils peuvent travailler ensemble.</p>
+            <p>Create your first agents: each one has its mission, and they can work together.</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               <button onClick={onNewAgent} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 font-medium text-text hover:bg-[color-mix(in_srgb,var(--surface)_92%,var(--text))]">
-                <Plus size={14} /> Créer un agent
+                <Plus size={14} /> Create an agent
               </button>
               <button onClick={onOpenTeams} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 font-medium text-text hover:bg-[color-mix(in_srgb,var(--surface)_92%,var(--text))]">
-                <LayoutGrid size={14} /> Choisir une équipe prête
+                <LayoutGrid size={14} /> Pick a ready-made team
               </button>
             </div>
           </div>
@@ -325,7 +325,7 @@ export function Sidebar(props: Props) {
               >
                 <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-button text-[12px] font-semibold text-button-text">
                   {initial(name)}
-                  {routines.alert > 0 && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-sidebar bg-danger" aria-label="Une routine à regarder" />}
+                  {routines.alert > 0 && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-sidebar bg-danger" aria-label="A routine to check" />}
                 </span>
                 <span className="min-w-0 truncate text-[13px] font-medium">{name || "Menu"}</span>
                 <ChevronUp size={14} className={`shrink-0 text-faint transition-transform ${main ? "" : "rotate-180"}`} />
@@ -336,9 +336,9 @@ export function Sidebar(props: Props) {
               <button
                 onClick={() => setMenu((m) => !m)}
                 className="flex size-9 items-center justify-center rounded-full bg-button text-button-text shadow-soft transition-transform hover:scale-105 active:scale-95"
-                aria-label="Nouveau"
+                aria-label="New"
                 aria-expanded={menu}
-                title={isIOS ? undefined : "Nouveau"}
+                title={isIOS ? undefined : "New"}
               >
                 <Plus size={18} strokeWidth={2.2} />
               </button>
@@ -386,13 +386,13 @@ function Rail({ master, pins, rows, isActive, pills, initial, alert, mainOpen, n
     <aside ref={aside} className="relative flex w-[80px] shrink-0 flex-col items-center bg-sidebar">
       {/* Les feux de la fenêtre. */}
       <div className="drag safe-top h-[52px] w-full shrink-0" />
-      <button onClick={props.onToggleCompact} className="mb-1 rounded-lg p-1.5 text-faint hover:bg-hover hover:text-text" aria-label="Agrandir la barre latérale" title="Agrandir la barre latérale (⌘B)">
+      <button onClick={props.onToggleCompact} className="mb-1 rounded-lg p-1.5 text-faint hover:bg-hover hover:text-text" aria-label="Expand the sidebar" title="Expand the sidebar (⌘B)">
         <PanelLeftOpen size={16} />
       </button>
       {(today.available && today.fresh && !today.open) || sends.count > 0 || ongoing > 0 || ongoingOpen ? (
         <div className="mb-1 flex flex-col items-center gap-1">
           {today.available && today.fresh && !today.open && (
-            <button onClick={today.onOpen} className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-accent hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]" title="Ton brief du jour" aria-label="Aujourd'hui">
+            <button onClick={today.onOpen} className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-accent hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]" title="Your daily brief" aria-label="Today">
               <Sun size={15} />
             </button>
           )}
@@ -400,7 +400,7 @@ function Rail({ master, pins, rows, isActive, pills, initial, alert, mainOpen, n
             <button
               onClick={sends.onOpen}
               className="flex size-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-[12px] font-semibold text-danger tabular-nums"
-              title={sends.count > 1 ? `${sends.count} envois à valider` : "1 envoi à valider"}
+              title={sends.count > 1 ? `${sends.count} messages to approve` : "1 message to approve"}
             >
               {sends.count}
             </button>
@@ -410,7 +410,7 @@ function Rail({ master, pins, rows, isActive, pills, initial, alert, mainOpen, n
               onClick={onOpenOngoing}
               className={`relative flex size-8 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums ${ongoingOpen ? "bg-selected text-text" : "bg-accent-soft text-accent"}`}
               aria-pressed={ongoingOpen}
-              title={ongoing > 0 ? `${ongoing} en cours, sur tous tes appareils` : "En cours"}
+              title={ongoing > 0 ? `${ongoing} ongoing, on all your devices` : "Ongoing"}
             >
               {ongoing > 0 ? ongoing : "·"}
               {ongoing > 0 && <span className="absolute top-0.5 right-0.5 size-1.5 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
@@ -440,13 +440,13 @@ function Rail({ master, pins, rows, isActive, pills, initial, alert, mainOpen, n
           <button onClick={onMain} className={`flex rounded-full p-1 hover:bg-hover ${mainOpen ? "bg-hover" : ""}`} aria-expanded={mainOpen} aria-label="Menu" title="Menu">
             <span className="relative flex size-7 items-center justify-center rounded-full bg-button text-[12px] font-semibold text-button-text">
               {initial}
-              {alert > 0 && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-sidebar bg-danger" aria-label="Une routine à regarder" />}
+              {alert > 0 && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-sidebar bg-danger" aria-label="A routine to check" />}
             </span>
           </button>
           {mainMenu}
         </div>
         <div className="relative">
-          <button onClick={onNew} className="flex size-9 items-center justify-center rounded-full bg-button text-button-text shadow-soft transition-transform hover:scale-105 active:scale-95" aria-label="Nouveau" aria-expanded={newOpen} title="Nouveau">
+          <button onClick={onNew} className="flex size-9 items-center justify-center rounded-full bg-button text-button-text shadow-soft transition-transform hover:scale-105 active:scale-95" aria-label="New" aria-expanded={newOpen} title="New">
             <Plus size={18} strokeWidth={2.2} />
           </button>
           {newMenu}
@@ -462,7 +462,7 @@ function RailItem({ row, active, status, onOpen, onOptions }: { row: Row; active
   const master = row.kind === "agent" && Boolean(row.agent.master);
   const summary = row.summary;
   const running = summary?.running;
-  const preview = running ? "En train d'écrire…" : summary?.preview || (row.kind === "agent" ? row.agent.role || "Agent" : "");
+  const preview = running ? "Typing…" : summary?.preview || (row.kind === "agent" ? row.agent.role || "Agent" : "");
   const dot = master && !running ? { ok: "bg-ok", checking: "bg-faint", error: "bg-danger", unconfigured: "bg-faint" }[status.state] : null;
   return (
     <li className="shrink-0">
@@ -475,7 +475,7 @@ function RailItem({ row, active, status, onOpen, onOptions }: { row: Row; active
         className={`relative flex size-[52px] items-center justify-center rounded-2xl ${active ? "bg-selected" : "hover:bg-hover"}`}
         aria-current={active ? "page" : undefined}
         aria-label={rowTitle(row)}
-        title={`${rowTitle(row)}${preview ? ` · ${preview}` : ""} · clic droit : options`}
+        title={`${rowTitle(row)}${preview ? ` · ${preview}` : ""} · right-click: options`}
       >
         {master ? (
           <span className="flex rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2)_55%,var(--warm))] p-[2px]">
@@ -491,7 +491,7 @@ function RailItem({ row, active, status, onOpen, onOptions }: { row: Row; active
           <TopicAvatar size={36} />
         )}
         {running && (
-          <span className="absolute top-1 right-0.5 flex h-[16px] items-center rounded-full bg-surface px-1 shadow-soft" aria-label="Au travail">
+          <span className="absolute top-1 right-0.5 flex h-[16px] items-center rounded-full bg-surface px-1 shadow-soft" aria-label="Working">
             <span className="typing scale-[0.6]">
               <i />
               <i />
@@ -539,8 +539,8 @@ function UpdateButton({ floating, compact }: { floating?: boolean; compact?: boo
       <button
         onClick={() => void window.orion.updates.install()}
         className="mt-1 flex size-9 items-center justify-center rounded-full bg-accent text-accent-fg hover:opacity-90"
-        aria-label={`Mettre à jour : Orion ${update.version}`}
-        title={`Orion ${update.version} est prête : Orion redémarre sur la nouvelle version`}
+        aria-label={`Update: Orion ${update.version}`}
+        title={`Orion ${update.version} is ready: Orion restarts on the new version`}
       >
         <ArrowDownToLine size={16} />
       </button>
@@ -551,11 +551,11 @@ function UpdateButton({ floating, compact }: { floating?: boolean; compact?: boo
       <button
         onClick={() => void window.orion.updates.install()}
         className="flex w-full items-center gap-2.5 rounded-2xl bg-accent-soft py-1.5 pr-1.5 pl-3 text-left text-[13px] text-accent hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"
-        title={isIOS ? "Ouvre TestFlight, où la nouvelle version t'attend" : "Orion redémarre sur la nouvelle version"}
+        title={isIOS ? "Opens TestFlight, where the new version is waiting for you" : "Orion restarts on the new version"}
       >
         <ArrowDownToLine size={15} className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate font-medium">{isIOS ? "Nouvelle version d'Orion" : `Orion ${update.version} est prête`}</span>
-        <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-accent-fg">Mettre à jour</span>
+        <span className="min-w-0 flex-1 truncate font-medium">{isIOS ? "New version of Orion" : `Orion ${update.version} is ready`}</span>
+        <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-accent-fg">Update</span>
       </button>
     </div>
   );
@@ -617,7 +617,7 @@ function PinnedItem({ row, active, ...props }: { row: Row; active: boolean } & P
         // Orion s'élargit si son état est long (« Injoignable »), au lieu de déborder.
         className={`no-callout flex flex-col items-center rounded-2xl px-1 pt-1 pb-1 ${master ? "min-w-[72px]" : "w-[58px]"} ${active ? "bg-selected" : "hover:bg-hover"}`}
         aria-current={active ? "page" : undefined}
-        title={isIOS ? undefined : `${rowTitle(row)} · clic droit : options`}
+        title={isIOS ? undefined : `${rowTitle(row)} · right-click: options`}
       >
         <span className="relative flex">
           {master ? (
@@ -634,7 +634,7 @@ function PinnedItem({ row, active, ...props }: { row: Row; active: boolean } & P
             <TopicAvatar size={40} />
           )}
           {running && !master && (
-            <span className="absolute -top-1 -right-2.5 flex h-[18px] items-center rounded-full bg-surface px-1.5 shadow-soft" aria-label="Au travail">
+            <span className="absolute -top-1 -right-2.5 flex h-[18px] items-center rounded-full bg-surface px-1.5 shadow-soft" aria-label="Working">
               <span className="typing scale-75">
                 <i />
                 <i />
@@ -667,17 +667,17 @@ function RowMenu({ row, onClose, className, ...props }: { row: Row; onClose: () 
     <Menu onClose={onClose} className={className} label={rowTitle(row)}>
       {row.kind === "agent" && (
         <>
-          <MenuItem icon={MessageCirclePlus} label={`Nouvelle conversation avec ${row.agent.name}`} onClick={act(() => props.onNewAgentConversation(row.agent))} />
-          <MenuItem icon={Pencil} label={`Gérer ${row.agent.name}`} onClick={act(() => props.onEditAgent(row.agent))} />
+          <MenuItem icon={MessageCirclePlus} label={`New conversation with ${row.agent.name}`} onClick={act(() => props.onNewAgentConversation(row.agent))} />
+          <MenuItem icon={Pencil} label={`Manage ${row.agent.name}`} onClick={act(() => props.onEditAgent(row.agent))} />
         </>
       )}
-      {row.kind === "group" && <MenuItem icon={Pencil} label="Modifier le groupe" onClick={act(() => props.onEditGroup(row.summary.id))} />}
-      {row.kind === "thread" && <MenuItem icon={X} label="Fermer le fil" onClick={act(() => removeRow(row, props))} />}
-      {!master && row.kind !== "thread" && <MenuItem icon={pinned ? PinOff : Pin} label={pinned ? "Détacher du haut de la liste" : "Épingler en haut de la liste"} onClick={act(pin)} />}
+      {row.kind === "group" && <MenuItem icon={Pencil} label="Edit the group" onClick={act(() => props.onEditGroup(row.summary.id))} />}
+      {row.kind === "thread" && <MenuItem icon={X} label="Close the thread" onClick={act(() => removeRow(row, props))} />}
+      {!master && row.kind !== "thread" && <MenuItem icon={pinned ? PinOff : Pin} label={pinned ? "Unpin from the top of the list" : "Pin to the top of the list"} onClick={act(pin)} />}
       {!master && row.kind !== "thread" && (
         <>
           <MenuSeparator />
-          <MenuItem icon={Trash2} danger label={row.kind === "agent" ? `Supprimer ${row.agent.name}` : "Supprimer la conversation"} onClick={act(() => removeRow(row, props))} />
+          <MenuItem icon={Trash2} danger label={row.kind === "agent" ? `Delete ${row.agent.name}` : "Delete the conversation"} onClick={act(() => removeRow(row, props))} />
         </>
       )}
     </Menu>
@@ -691,12 +691,12 @@ function RowMenu({ row, onClose, className, ...props }: { row: Row; onClose: () 
 function removeRow(row: Row, props: Props): void {
   if (row.kind === "agent") return props.onRemoveAgent(row.agent);
   if (row.kind === "thread") {
-    if (confirm(`Fermer « ${row.summary.title} » ? Le fil est supprimé, sur tes autres appareils aussi.`)) props.onRemove(row.summary.id);
+    if (confirm(`Close “${row.summary.title}”? The thread is deleted, on your other devices too.`)) props.onRemove(row.summary.id);
     return;
   }
   const threads = props.conversations.filter((c) => c.threadOf === row.summary.id).length;
-  const along = threads > 1 ? ` Ses ${threads} fils aussi.` : threads === 1 ? " Son fil aussi." : "";
-  if (confirm(`Supprimer « ${row.summary.title} » ?${along}`)) props.onRemove(row.summary.id);
+  const along = threads > 1 ? ` Its ${threads} threads too.` : threads === 1 ? " Its thread too." : "";
+  if (confirm(`Delete “${row.summary.title}”?${along}`)) props.onRemove(row.summary.id);
 }
 
 /** iPhone : la ligne dont les actions sont sorties par un glissement. Une seule à la fois. */
@@ -711,8 +711,8 @@ function RowItem({ row, active, ...props }: { row: Row; active: boolean } & Prop
   const summary = row.summary;
   const from = row.kind === "thread" ? props.conversations.find((c) => c.id === row.summary.threadOf) : undefined;
   const preview = summary?.running
-    ? "En train d'écrire…"
-    : summary?.preview || (row.kind === "agent" ? row.agent.role || "Agent" : from ? `Fil de « ${from.title} »` : "");
+    ? "Typing…"
+    : summary?.preview || (row.kind === "agent" ? row.agent.role || "Agent" : from ? `Thread from “${from.title}”` : "");
   const open = () => {
     if (row.kind === "agent") props.onOpenAgent(row.agent);
     else props.onSelect(row.summary.id);
@@ -803,7 +803,7 @@ function RowItem({ row, active, ...props }: { row: Row; active: boolean } & Prop
           </button>
           <button onClick={() => (close(), removeRow(row, props))} tabIndex={swiped ? 0 : -1} className="flex flex-col items-center justify-center gap-1 bg-danger" style={{ width: ACTION_W }}>
             {row.kind === "thread" ? <X size={18} /> : <Trash2 size={18} />}
-            {row.kind === "thread" ? "Fermer" : "Supprimer"}
+            {row.kind === "thread" ? "Close" : "Delete"}
           </button>
         </div>
       )}
@@ -842,7 +842,7 @@ function RowItem({ row, active, ...props }: { row: Row; active: boolean } & Prop
           <button
             onClick={() => setMenu((m) => !m)}
             className={`touch-target absolute top-1/2 right-2 -translate-y-1/2 rounded-lg p-1 text-muted hover:bg-hover hover:text-text ios:right-0.5 ${menu ? "" : "touch-show opacity-0 group-hover:opacity-100 group-has-focus-visible:opacity-100"}`}
-            aria-label="Plus d'actions"
+            aria-label="More actions"
           >
             <MoreHorizontal size={16} />
           </button>
@@ -879,12 +879,12 @@ function ThreadMark({ summary, nested }: { summary: ConversationSummary; nested:
 
 function Status({ status, running }: { status: ConnectionStatus; running?: boolean }) {
   const view = running
-    ? { dot: "bg-accent animate-pulse", label: "Au travail…" }
+    ? { dot: "bg-accent animate-pulse", label: "Working…" }
     : {
-        ok: { dot: "bg-ok", label: "Prêt" },
-        checking: { dot: "bg-faint animate-pulse", label: "Connexion…" },
-        error: { dot: "bg-danger", label: "Injoignable" },
-        unconfigured: { dot: "bg-faint", label: "À configurer" },
+        ok: { dot: "bg-ok", label: "Ready" },
+        checking: { dot: "bg-faint animate-pulse", label: "Connecting…" },
+        error: { dot: "bg-danger", label: "Unreachable" },
+        unconfigured: { dot: "bg-faint", label: "Needs setup" },
       }[status.state];
   return (
     <span className="flex items-center gap-1 text-[11px] leading-[14px] text-muted" title={status.state === "error" ? friendlyError(status.error) : undefined}>

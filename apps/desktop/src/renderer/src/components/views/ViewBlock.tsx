@@ -45,20 +45,20 @@ const ICON: Record<ViewType, LucideIcon> = {
 };
 
 const DEFAULT_TITLE: Record<ViewType, string> = {
-  list: "Liste",
-  form: "Quelques informations",
-  cards: "Fiches",
+  list: "List",
+  form: "A few details",
+  cards: "Cards",
   ui: "",
-  mail: "Tes mails",
-  draft: "Brouillon",
-  agenda: "Agenda",
-  reminders: "Tes rappels",
-  research: "Recherche",
-  places: "Lieux",
-  trip: "Programme",
-  order: "Commande",
+  mail: "Your emails",
+  draft: "Draft",
+  agenda: "Calendar",
+  reminders: "Your reminders",
+  research: "Research",
+  places: "Places",
+  trip: "Itinerary",
+  order: "Order",
   person: "",
-  files: "Fichiers",
+  files: "Files",
   images: "Images",
   app: "",
 };
@@ -106,11 +106,11 @@ export function ViewBlock({ language, json }: { language: string; json: string }
   if (!parsed) {
     return (
       <p className="not-prose my-2 flex items-center gap-2 text-[13px] text-muted">
-        <Loader2 size={14} className="animate-spin" /> Préparation de la vue…
+        <Loader2 size={14} className="animate-spin" /> Preparing the view…
       </p>
     );
   }
-  if (parsed.type === "app" && !live) return <UpdateLine icon={Plug} text="Ce résultat n'est plus disponible." />;
+  if (parsed.type === "app" && !live) return <UpdateLine icon={Plug} text="This result is no longer available." />;
 
   const view: ViewData & { updatedAt?: number } = live
     ? { id: live.id, type: live.type, key: live.key, title: live.title, spec: live.spec, history: live.history, agentId: live.agentId, pinned: live.pinned, updatedAt: live.updatedAt }
@@ -130,7 +130,7 @@ export function ViewBlock({ language, json }: { language: string; json: string }
     return (
       <>
         <div className="not-prose flex flex-wrap items-center gap-x-3">
-          <UpdateLine icon={CheckSquare} text={`Liste mise à jour · ${title}${what ? ` · ${what}` : ""}`} onOpen={live ? () => setOpen(true) : undefined} />
+          <UpdateLine icon={CheckSquare} text={`List updated · ${title}${what ? ` · ${what}` : ""}`} onOpen={live ? () => setOpen(true) : undefined} />
           {live && fromHere && <ChangeUndo viewId={live.id} change={change} />}
         </div>
         {open && live && (
@@ -147,7 +147,7 @@ export function ViewBlock({ language, json }: { language: string; json: string }
     <Frame
       icon={icon}
       title={title}
-      summary={live ? shortSummary(live, liveItems) : view.type === "list" ? `${listEntries(items).length} choses` : undefined}
+      summary={live ? shortSummary(live, liveItems) : view.type === "list" ? `${listEntries(items).length} items` : undefined}
       pinned={view.pinned}
       onPin={live ? (pinned) => void window.orion.views.pin(live.id, pinned) : undefined}
       text={() => (view.type === "list" ? listText(title, items) : textOf(live ?? null, view, items))}
@@ -155,7 +155,7 @@ export function ViewBlock({ language, json }: { language: string; json: string }
       footer={changeBar}
       more={
         live && change?.canUndo
-          ? [{ icon: Undo2, label: `Annuler le changement ${ofName(change.name)}`, onClick: () => void undoView(live.id).catch((e: Error) => console.error("Annuler :", e.message)) }]
+          ? [{ icon: Undo2, label: `Undo ${ofName(change.name)} change`, onClick: () => void undoView(live.id).catch((e: Error) => console.error("Undo:", e.message)) }]
           : undefined
       }
     >

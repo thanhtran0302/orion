@@ -89,17 +89,17 @@ describe("ce que l'agent apprend quand un compte manque", () => {
 
   it("le bloc à écrire est du JSON une fois la raison remplie", () => {
     const hint = hintText([{ toolkit: "gmail", app: "Gmail", account: "Perso", reconnect: true }]);
-    assert.match(hint, /^\[Orion\] Le compte Gmail « Perso » doit être reconnecté : sa connexion a expiré\. Cet appel n'a rien fait/);
+    assert.match(hint, /^\[Orion\] The Gmail account “Perso” needs to be reconnected: its connection expired\. This call did nothing/);
     const block = /```orion-connect\n(.*)\n```/.exec(hint)![1].replace(/<[^>]+>/, "Pour retrouver ton billet");
     assert.deepEqual(JSON.parse(block), { toolkit: "gmail", app: "Gmail", account: "Perso", why: "Pour retrouver ton billet" });
-    assert.match(hint, /termine ta réponse, sans attendre/);
+    assert.match(hint, /end your reply, without waiting/);
   });
 });
 
 describe("ce que le service garde pour la reprise", () => {
   it("le même texte que l'app", () => {
-    assert.equal(continueText("Gmail", { alias: "Perso", identity: "moi@gmail.com" }), "C'est connecté : Gmail (Perso, moi@gmail.com). Tu peux continuer.");
-    assert.equal(continueText("Notion", { alias: null, identity: null }), "C'est connecté : Notion. Tu peux continuer.");
+    assert.equal(continueText("Gmail", { alias: "Perso", identity: "moi@gmail.com" }), "It's connected: Gmail (Perso, moi@gmail.com). You can continue.");
+    assert.equal(continueText("Notion", { alias: null, identity: null }), "It's connected: Notion. You can continue.");
   });
 
   it("la carte doit être la dernière chose dite, sans les rappels ni les « PASS »", () => {
@@ -209,7 +209,7 @@ describe("le relais des outils", () => {
     assert.equal(rpc.id, 7);
     const [original, hint] = rpc.result.content;
     assert.match(original.text, /No connected account found/);
-    assert.match(hint.text, /^\[Orion\] Gmail n'est pas connecté\./);
+    assert.match(hint.text, /^\[Orion\] Gmail isn't connected\./);
     assert.match(hint.text, /```orion-connect\n\{"toolkit": "gmail", "app": "Gmail", "why": "<[^>]+>"\}\n```/);
   });
 
@@ -217,7 +217,7 @@ describe("le relais des outils", () => {
     gate.accounts = [account({ id: "ca_perso", toolkit: "gmail", alias: "Perso", identity: "moi@gmail.com", status: "expired" })];
     gate.answer = (call) => sse(call.id, { successful: false, data: { results: [{ index: 0, tool_slug: "GMAIL_FETCH_EMAILS", error: "Auth refresh required" }] } });
     const text = await (await execute([{ tool_slug: "GMAIL_FETCH_EMAILS", arguments: {}, account: "Perso" }])).text();
-    assert.match(text, /Le compte Gmail « Perso » doit être reconnecté/);
+    assert.match(text, /The Gmail account “Perso” needs to be reconnected/);
     assert.match(text, /\\"account\\": \\"Perso\\"/);
   });
 
@@ -298,7 +298,7 @@ describe("la reprise après « Connecter »", () => {
     connected(id);
     await until(async () => (await messages(b, "c-ferme")).some((m) => m.role === "assistant" && m.id !== "c-ferme-carte" && m.status === "done"), 10_000);
     const [run] = runsOf("orion-c-ferme");
-    assert.equal(run.input, "C'est connecté : Gmail (Perso, moi@gmail.com). Tu peux continuer.");
+    assert.equal(run.input, "It's connected: Gmail (Perso, moi@gmail.com). You can continue.");
     assert.equal(run.instructions, "Tu es Marceau.");
     const reply = (await messages(b, "c-ferme")).at(-1);
     assert.equal(reply.agentId, "marceau");
@@ -357,7 +357,7 @@ describe("la reprise après « Connecter »", () => {
     connected(id, { alias: "Gmail", identity: null });
     await until(async () => runsOf("orion-c-groupe-marc").length > 0, 10_000);
     const [run] = runsOf("orion-c-groupe-marc");
-    assert.match(run.input, /C'est connecté : Gmail \(Gmail\)\. Tu peux continuer\.$/);
+    assert.match(run.input, /\[Group “Week-end”\]\n\nIt's connected: Gmail \(Gmail\)\. You can continue\./);
     assert.equal(run.instructions, "Tu es Marc.");
     await until(async () => (await messages(b, "c-groupe")).some((m) => m.agentId === "marc" && m.id !== "c-groupe-carte" && m.status === "done"), 10_000);
   });
@@ -370,7 +370,7 @@ describe("la reprise après « Connecter »", () => {
     // Le formulaire envoyé : le `kl_…` disparaît, le compte arrive.
     gate.accounts = [account({ id: "ca_sendgrid", toolkit: "sendgrid", alias: "SendGrid", status: "active", createdAt: Date.now() })];
     await until(async () => runsOf("orion-c-cle").length > 0, 10_000);
-    assert.equal(runsOf("orion-c-cle")[0].input, "C'est connecté : SendGrid (SendGrid). Tu peux continuer.");
+    assert.equal(runsOf("orion-c-cle")[0].input, "It's connected: SendGrid (SendGrid). You can continue.");
   });
 
   it("une reprise illisible n'empêche pas le lien", async () => {

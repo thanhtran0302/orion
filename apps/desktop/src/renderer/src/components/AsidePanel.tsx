@@ -25,9 +25,9 @@ type Props = {
   /** Un agent travaille dans la conversation. */
   running: boolean;
   request?: AsideRequest;
-  /** « Mettre dans mon message » : le texte va dans le champ de la conversation. */
+  /** « Put in my message » : le texte va dans le champ de la conversation. */
   onInsert: (text: string) => void;
-  /** « Poser dans la conversation » : la question y part, et le panneau se ferme. */
+  /** « Ask in the conversation » : la question y part, et le panneau se ferme. */
   onAsk: (text: string) => void;
   onClose: () => void;
 };
@@ -138,13 +138,13 @@ export function AsidePanel({ conversation, running, request, onInsert, onAsk, on
       <header className={`flex shrink-0 items-center gap-2 px-4 ${phone ? "pt-1 pb-2" : "drag safe-top h-[64px]"}`}>
         <MessageCircleQuestion size={phone ? 19 : 16} className="shrink-0 text-accent" />
         <h2 className="no-drag flex min-w-0 flex-1 items-center gap-1 text-[14px] font-semibold phone:text-[17px]">
-          <span className="shrink-0">Question à côté · à</span>
+          <span className="shrink-0">Side question · to</span>
           {group && members.length > 1 ? (
             <select
               value={speaker?.id}
               onChange={(e) => setChosen(e.target.value)}
               disabled={busy}
-              aria-label="Le membre à qui tu poses la question"
+              aria-label="The member you're asking"
               className="min-w-0 truncate rounded-lg bg-transparent py-0.5 font-semibold text-accent hover:bg-hover focus:outline-none"
             >
               {members.map((m) => (
@@ -157,16 +157,16 @@ export function AsidePanel({ conversation, running, request, onInsert, onAsk, on
             <span className="truncate">{name}</span>
           )}
         </h2>
-        <button onClick={close} className="no-drag touch-target shrink-0 rounded-full p-1.5 text-faint hover:bg-hover hover:text-text" aria-label="Fermer la question à côté" title={phone ? undefined : "Fermer (Échap)"}>
+        <button onClick={close} className="no-drag touch-target shrink-0 rounded-full p-1.5 text-faint hover:bg-hover hover:text-text" aria-label="Close the side question" title={phone ? undefined : "Close (Esc)"}>
           <X size={phone ? 19 : 15} />
         </button>
       </header>
 
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
-        <p className="text-[12px] text-muted phone:text-[14px]">Ta question et sa réponse restent ici : la conversation n'en saura rien.</p>
+        <p className="text-[12px] text-muted phone:text-[14px]">Your question and its answer stay here: the conversation won't know about it.</p>
         {exchanges.length === 0 && (
           <p className="mt-4 text-[13px] text-faint phone:text-[15px]">
-            Un mot que tu ne connais pas, un résumé, un avis : demande à {name}. Sélectionne aussi un passage d'une réponse pour l'expliquer, le raccourcir ou changer son ton.
+            A word you don't know, a summary, an opinion: ask {name}. Also select a passage of a reply to explain it, shorten it or change its tone.
           </p>
         )}
         {exchanges.map((e) => (
@@ -175,7 +175,7 @@ export function AsidePanel({ conversation, running, request, onInsert, onAsk, on
       </div>
 
       <div className="shrink-0 px-3 pb-3">
-        {running && <p className="mb-2 px-1 text-[12px] text-muted phone:text-[13px]">{name} travaille encore dans la conversation : la réponse part de ce qui s'est passé jusqu'ici.</p>}
+        {running && <p className="mb-2 px-1 text-[12px] text-muted phone:text-[13px]">{name} is still working in the conversation: the answer is based on what happened so far.</p>}
         <div className="flex items-end gap-2 rounded-panel border border-border bg-surface p-1.5 focus-within:border-[color-mix(in_srgb,var(--border)_55%,var(--text))]">
           <textarea
             value={draft}
@@ -188,28 +188,28 @@ export function AsidePanel({ conversation, running, request, onInsert, onAsk, on
             }}
             autoFocus={!phone}
             rows={1}
-            placeholder={`Demander à ${name}`}
+            placeholder={`Ask ${name}`}
             enterKeyHint={RETURN_IS_NEWLINE ? "enter" : "send"}
             className="max-h-32 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-[14px] leading-6 outline-none [field-sizing:content] phone:text-[16px]"
           />
           {busy ? (
-            <button onClick={() => void orion.aside.stop(conversationId)} className="send-button flex size-9 shrink-0 items-center justify-center rounded-full" aria-label="Arrêter" title="Arrêter">
+            <button onClick={() => void orion.aside.stop(conversationId)} className="send-button flex size-9 shrink-0 items-center justify-center rounded-full" aria-label="Stop" title="Stop">
               <Square size={13} fill="currentColor" />
             </button>
           ) : (
-            <button onClick={submit} disabled={!draft.trim()} className="send-button flex size-9 shrink-0 items-center justify-center rounded-full disabled:opacity-25" aria-label="Demander" title="Demander">
+            <button onClick={submit} disabled={!draft.trim()} className="send-button flex size-9 shrink-0 items-center justify-center rounded-full disabled:opacity-25" aria-label="Ask" title="Ask">
               <ArrowUp size={17} strokeWidth={2.4} />
             </button>
           )}
         </div>
-        <p className="mt-1.5 px-1 text-[11px] text-faint phone:text-[12px]">La question à côté est effacée quand tu fermes le panneau.</p>
+        <p className="mt-1.5 px-1 text-[11px] text-faint phone:text-[12px]">The side question is erased when you close the panel.</p>
       </div>
     </>
   );
 
   if (phone)
     return (
-      <Sheet label="Question à côté" onClose={onClose}>
+      <Sheet label="Side question" onClose={onClose}>
         {(close) => (
           <div className="flex flex-col" style={{ height: "calc(100dvh - env(safe-area-inset-top) - 40px)" }}>
             {body(close)}
@@ -217,7 +217,7 @@ export function AsidePanel({ conversation, running, request, onInsert, onAsk, on
         )}
       </Sheet>
     );
-  return <aside className="flex w-[380px] shrink-0 flex-col border-l border-border bg-bg" aria-label="Question à côté">{body(onClose)}</aside>;
+  return <aside className="flex w-[380px] shrink-0 flex-col border-l border-border bg-bg" aria-label="Side question">{body(onClose)}</aside>;
 }
 
 /** Dans un groupe : l'auteur de la dernière réponse aboutie, sinon l'agent maître. */
@@ -237,13 +237,13 @@ function ExchangeView({ exchange, name, onInsert, onAsk }: { exchange: Exchange;
   const { input, status, text } = exchange;
   const selection = input.selection;
   // Une question, ou « Expliquer » : elle a du sens dans la conversation. Un texte réécrit, non.
-  const askable = selection ? (selection.action === "explain" ? `Explique-moi plus simplement ce passage :\n\n${quote(selection.text)}` : null) : (input.question ?? null);
+  const askable = selection ? (selection.action === "explain" ? `Explain this passage to me more simply:\n\n${quote(selection.text)}` : null) : (input.question ?? null);
 
   return (
     <div className="mt-5">
       {selection ? (
         <div className="ml-6 rounded-bubble bg-bubble px-3.5 py-2 text-[13px] phone:text-[15px]">
-          <p className="font-medium">{selection.action === "explain" ? "Expliquer ce passage" : selection.action === "shorten" ? "Raccourcir ce passage" : TONE_LABELS[selection.tone ?? "simple"]}</p>
+          <p className="font-medium">{selection.action === "explain" ? "Explain this passage" : selection.action === "shorten" ? "Shorten this passage" : TONE_LABELS[selection.tone ?? "simple"]}</p>
           <p className="mt-0.5 line-clamp-3 border-l-2 border-accent pl-2 text-muted">{selection.text}</p>
         </div>
       ) : (
@@ -252,7 +252,7 @@ function ExchangeView({ exchange, name, onInsert, onAsk }: { exchange: Exchange;
 
       <div className="mt-2.5">
         {status === "running" && !text ? (
-          <span className="typing text-muted" aria-label={`${name} écrit`}>
+          <span className="typing text-muted" aria-label={`${name} is typing`}>
             <i />
             <i />
             <i />
@@ -265,23 +265,23 @@ function ExchangeView({ exchange, name, onInsert, onAsk }: { exchange: Exchange;
           </div>
         ) : null}
 
-        {status === "needs_action" && <p className="mt-2 text-[13px] text-muted phone:text-[15px]">Pour ça, {name} doit agir : pose la question dans la conversation.</p>}
-        {status === "error" && <p className="mt-1 text-[13px] text-danger phone:text-[15px]">{friendlyError(exchange.error, "La question n'a pas abouti. Réessaie dans un instant.")}</p>}
-        {status === "stopped" && <p className="mt-1 text-[12px] text-faint">Arrêté.</p>}
+        {status === "needs_action" && <p className="mt-2 text-[13px] text-muted phone:text-[15px]">For that, {name} has to act: ask the question in the conversation.</p>}
+        {status === "error" && <p className="mt-1 text-[13px] text-danger phone:text-[15px]">{friendlyError(exchange.error, "The question didn't go through. Try again in a moment.")}</p>}
+        {status === "stopped" && <p className="mt-1 text-[12px] text-faint">Stopped.</p>}
 
         {status !== "running" && (
           <div className="mt-1.5 -ml-2 flex flex-wrap items-center gap-0.5">
             {text && status === "done" && (
               <>
                 <CopyButton text={text} rich />
-                <button onClick={() => onInsert(text)} className={ACTION} title="Mettre la réponse dans le champ de la conversation">
-                  <CornerDownLeft size={14} /> Mettre dans mon message
+                <button onClick={() => onInsert(text)} className={ACTION} title="Put the answer in the conversation's message field">
+                  <CornerDownLeft size={14} /> Put in my message
                 </button>
               </>
             )}
             {askable && status !== "error" && (
-              <button onClick={() => onAsk(askable)} className={ACTION} title="Poser la question dans la conversation">
-                <MessageSquareShare size={14} /> Poser dans la conversation
+              <button onClick={() => onAsk(askable)} className={ACTION} title="Ask the question in the conversation">
+                <MessageSquareShare size={14} /> Ask in the conversation
               </button>
             )}
           </div>

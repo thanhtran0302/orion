@@ -88,14 +88,14 @@ function plist() {
     CFBundleDevelopmentRegion: "fr",
     LSMinimumSystemVersion: MIN_MACOS,
     LSUIElement: true,
-    NSLocationUsageDescription: "Tes agents connaissent ta position quand une tâche en a besoin : « près de moi », un trajet, la météo.",
-    NSLocationWhenInUseUsageDescription: "Tes agents connaissent ta position quand une tâche en a besoin : « près de moi », un trajet, la météo.",
-    NSContactsUsageDescription: "Tes agents retrouvent un numéro, une adresse ou un anniversaire dans tes contacts.",
-    NSCalendarsUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées.",
-    NSCalendarsFullAccessUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées.",
-    NSRemindersUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels.",
-    NSRemindersFullAccessUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels.",
-    NSPhotoLibraryUsageDescription: "Tes agents retrouvent une photo pour toi : un ticket, un document, un souvenir.",
+    NSLocationUsageDescription: "Your agents know your location when a task needs it: “near me”, a route, the weather.",
+    NSLocationWhenInUseUsageDescription: "Your agents know your location when a task needs it: “near me”, a route, the weather.",
+    NSContactsUsageDescription: "Your agents find a number, an address or a birthday in your contacts.",
+    NSCalendarsUsageDescription: "Your agents read your calendar to organize your days.",
+    NSCalendarsFullAccessUsageDescription: "Your agents read your calendar to organize your days.",
+    NSRemindersUsageDescription: "Your agents see what you still have to do in Reminders.",
+    NSRemindersFullAccessUsageDescription: "Your agents see what you still have to do in Reminders.",
+    NSPhotoLibraryUsageDescription: "Your agents find a photo for you: a receipt, a document, a memory.",
   };
   const value = (v) => (v === true ? "<true/>" : `<string>${String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</string>`);
   const body = Object.entries(keys)

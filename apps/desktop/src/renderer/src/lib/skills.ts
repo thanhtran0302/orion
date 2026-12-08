@@ -46,50 +46,50 @@ export function readableName(name: string): string {
 
 /** Les catalogues, en mots simples. */
 export function sourceLabel(source: string, official: boolean): string {
-  if (official) return "Officiel";
-  return { "skills-sh": "skills.sh", "skills.sh": "skills.sh", clawhub: "ClawHub", lobehub: "LobeHub", github: "GitHub" }[source] ?? "Communauté";
+  if (official) return "Official";
+  return { "skills-sh": "skills.sh", "skills.sh": "skills.sh", clawhub: "ClawHub", lobehub: "LobeHub", github: "GitHub" }[source] ?? "Community";
 }
 
 /** « Léa sait maintenant… », « Léa et Marc savent… », « Tes agents… ». */
 export function whoKnows(agents: Agent[]): string {
-  if (agents.length === 0) return "Aucun agent ne s'en sert pour l'instant";
-  if (agents.length === 1) return `${agents[0].name} s'en sert`;
-  if (agents.length <= 3) return `${agents.slice(0, -1).map((a) => a.name).join(", ")} et ${agents.at(-1)!.name} s'en servent`;
-  return `${agents.length} agents s'en servent`;
+  if (agents.length === 0) return "No agent uses it yet";
+  if (agents.length === 1) return `${agents[0].name} uses it`;
+  if (agents.length <= 3) return `${agents.slice(0, -1).map((a) => a.name).join(", ")} and ${agents.at(-1)!.name} use it`;
+  return `${agents.length} agents use it`;
 }
 
 /** Les catégories du catalogue officiel qui servent tous les jours ; les autres sont « techniques » (code, serveurs, IA). */
 export const EVERYDAY = new Set(["productivity", "research", "finance", "health", "communication", "email", "smart-home", "creative", "gaming", "note-taking", "media", "social-media", "payments"]);
 
 const CATEGORIES: Record<string, string> = {
-  productivity: "Productivité",
-  research: "Recherche",
-  finance: "Argent",
-  payments: "Paiements",
-  health: "Santé",
+  productivity: "Productivity",
+  research: "Research",
+  finance: "Money",
+  payments: "Payments",
+  health: "Health",
   communication: "Communication",
   email: "E-mails",
-  "smart-home": "Maison connectée",
-  creative: "Création",
-  gaming: "Jeux",
+  "smart-home": "Smart home",
+  creative: "Creative",
+  gaming: "Games",
   "note-taking": "Notes",
-  media: "Médias",
-  "social-media": "Réseaux sociaux",
-  mlops: "Intelligence artificielle",
-  "data-science": "Données",
-  devops: "Serveurs",
-  security: "Sécurité",
-  "software-development": "Développement",
-  "web-development": "Sites web",
+  media: "Media",
+  "social-media": "Social media",
+  mlops: "Artificial intelligence",
+  "data-science": "Data",
+  devops: "Servers",
+  security: "Security",
+  "software-development": "Development",
+  "web-development": "Websites",
   blockchain: "Blockchain",
-  mcp: "Connecteurs",
-  dogfood: "Tests d'applications",
+  mcp: "Connectors",
+  dogfood: "App testing",
   "autonomous-ai-agents": "Agents",
-  general: "Divers",
+  general: "Misc",
 };
 
 /** Une catégorie du catalogue, en français. */
 export function categoryLabel(category: string | null): string {
-  if (!category) return "Divers";
+  if (!category) return "Misc";
   return CATEGORIES[category] ?? readableName(category);
 }

@@ -143,7 +143,7 @@ describe("les envois, par le relais du service", () => {
     const [held] = await pending();
     await b.call(`/sends/${held.id}`, { decision: "cancel" });
     const r = await answer;
-    assert.match(r.text, /Rien n'est parti : l'utilisateur a refusé cet envoi/);
+    assert.match(r.text, /Nothing went out: the user declined this send/);
     assert.equal(forwarded.length, before);
     await until(async () => (await sends()).find((s) => s.id === held.id)?.state === "cancelled", 5000);
   });
@@ -151,7 +151,7 @@ describe("les envois, par le relais du service", () => {
   it("sans réponse à temps : rien ne part ; « Envoyer quand même » le fait ensuite, une seule fois", async () => {
     const before = forwarded.length;
     const r = await mcp(call([sendMail], 13));
-    assert.match(r.text, /pas donné son feu vert à temps/);
+    assert.match(r.text, /didn't give their go-ahead in time/);
     assert.equal(forwarded.length, before);
     const late = (await sends()).find((s) => s.state === "late")!;
     assert.ok(late);

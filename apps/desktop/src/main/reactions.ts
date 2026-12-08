@@ -12,8 +12,8 @@ type Publish = (conversation: Conversation, message: ChatMessage) => void;
 /** Ta réaction sur la réponse d'un agent (`emoji`), ou plus de réaction (null). */
 export function react(conversation: Conversation, messageId: string, emoji: string | null, publish: Publish): void {
   const message = conversation.messages.find((m) => m.id === messageId && m.role === "assistant");
-  if (!message) throw new Error("Cette réponse n'existe plus.");
-  if (emoji !== null && !isReaction(emoji)) throw new Error("Cette réaction n'existe pas.");
+  if (!message) throw new Error("This reply no longer exists.");
+  if (emoji !== null && !isReaction(emoji)) throw new Error("This reaction doesn't exist.");
   const reactions = withUserReaction(message.reactions, emoji, Date.now());
   if (reactions) message.reactions = reactions;
   else delete message.reactions;

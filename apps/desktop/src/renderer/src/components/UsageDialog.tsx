@@ -18,11 +18,11 @@ export function UsageDialog({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <Modal title="Utilisation" subtitle="Ce que tes agents ont utilisé cette semaine, sur tous tes appareils." onClose={onClose} width="max-w-[560px]">
+    <Modal title="Usage" subtitle="What your agents used this week, on all your devices." onClose={onClose} width="max-w-[560px]">
       {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
       {!usage && !error && (
         <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-          <Loader2 size={14} className="animate-spin" /> Calcul de ton utilisation…
+          <Loader2 size={14} className="animate-spin" /> Calculating your usage…
         </p>
       )}
       {usage && <WeekView usage={usage} />}
@@ -35,7 +35,7 @@ function tone(percent: number): string {
   return percent >= 100 ? "bg-danger" : percent >= 80 ? "bg-warm" : "bg-accent";
 }
 
-const shown = (percent: number) => `${percent < 10 && percent > 0 ? percent.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : Math.round(percent)} %`;
+const shown = (percent: number) => `${percent < 10 && percent > 0 ? percent.toLocaleString("en-US", { maximumFractionDigits: 1 }) : Math.round(percent)}%`;
 
 function Gauge({ percent, height = "h-2.5" }: { percent: number; height?: string }) {
   return (
@@ -48,8 +48,8 @@ function Gauge({ percent, height = "h-2.5" }: { percent: number; height?: string
 /** « lundi à 00:00 (dans 2 jours) ». */
 function resetLabel(at: number): string {
   const days = Math.max(0, Math.ceil((at - Date.now()) / 86_400_000));
-  const day = new Date(at).toLocaleDateString("fr-FR", { weekday: "long" });
-  return `${day} à 00:00${days > 1 ? ` (dans ${days} jours)` : days === 1 ? " (demain)" : ""}`;
+  const day = new Date(at).toLocaleDateString("en-US", { weekday: "long" });
+  return `${day} at 00:00${days > 1 ? ` (in ${days} days)` : days === 1 ? " (tomorrow)" : ""}`;
 }
 
 function WeekView({ usage }: { usage: WeeklyUsage }) {
@@ -62,21 +62,21 @@ function WeekView({ usage }: { usage: WeeklyUsage }) {
       <section>
         <div className="flex items-baseline justify-between gap-3">
           <p className="display text-[34px] leading-none font-semibold tabular-nums">{shown(usage.percent)}</p>
-          <p className="text-right text-[12px] text-muted">de ta limite de la semaine</p>
+          <p className="text-right text-[12px] text-muted">of your weekly limit</p>
         </div>
         <div className="mt-3">
           <Gauge percent={usage.percent} height="h-3" />
         </div>
         <p className={`mt-2 text-[12px] ${usage.percent >= 100 ? "text-danger" : "text-muted"}`}>
-          {usage.percent >= 100 ? "Limite atteinte : tes agents continuent de travailler. " : ""}
-          Remise à zéro {resetLabel(usage.resetsAt)}.
+          {usage.percent >= 100 ? "Limit reached: your agents keep working. " : ""}
+          Resets {resetLabel(usage.resetsAt)}.
         </p>
       </section>
 
       <section>
-        <h3 className="mb-2 section-label">Par agent</h3>
+        <h3 className="mb-2 section-label">By agent</h3>
         {usage.byAgent.length === 0 ? (
-          <p className="text-[13px] text-muted">Tes agents n'ont encore rien fait cette semaine.</p>
+          <p className="text-[13px] text-muted">Your agents haven't done anything yet this week.</p>
         ) : (
           <ul className="space-y-2.5">
             {usage.byAgent.map((a) => (
@@ -92,10 +92,10 @@ function WeekView({ usage }: { usage: WeeklyUsage }) {
       </section>
 
       <section>
-        <h3 className="mb-2 section-label">Jour par jour</h3>
-        <div className="flex h-24 items-end gap-2 border-b border-border" role="img" aria-label="Utilisation de chaque jour de la semaine">
+        <h3 className="mb-2 section-label">Day by day</h3>
+        <div className="flex h-24 items-end gap-2 border-b border-border" role="img" aria-label="Usage for each day of the week">
           {usage.days.map((d) => (
-            <div key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${dayName(d.day)} : ${shown(d.percent)}`}>
+            <div key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${dayName(d.day)}: ${shown(d.percent)}`}>
               {d.percent > 0 && <span className="text-[11px] text-faint tabular-nums">{shown(d.percent)}</span>}
               <div className={`w-full max-w-8 rounded-t-[5px] ${d.day === today ? "bg-accent" : "bg-[color-mix(in_srgb,var(--accent)_45%,transparent)]"}`} style={{ height: dayMax > 0 && d.percent > 0 ? `${Math.max(4, (d.percent / dayMax) * 70)}%` : 0 }} />
             </div>
@@ -111,11 +111,11 @@ function WeekView({ usage }: { usage: WeeklyUsage }) {
       </section>
 
       <section>
-        <h3 className="mb-2 section-label">Semaines précédentes</h3>
+        <h3 className="mb-2 section-label">Previous weeks</h3>
         <ul className="space-y-2">
           {usage.weeks.map((w) => (
             <li key={w.start} className="flex items-center gap-3">
-              <span className="w-32 shrink-0 text-[13px] text-muted">Semaine du {new Date(w.start).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>
+              <span className="w-32 shrink-0 text-[13px] text-muted">Week of {new Date(w.start).toLocaleDateString("en-US", { day: "numeric", month: "short" })}</span>
               <Gauge percent={w.percent} height="h-2" />
               <span className="w-12 shrink-0 text-right text-[12px] text-muted tabular-nums">{shown(w.percent)}</span>
             </li>
@@ -127,5 +127,5 @@ function WeekView({ usage }: { usage: WeeklyUsage }) {
 }
 
 function dayName(day: number): string {
-  return new Date(day).toLocaleDateString("fr-FR", { weekday: "long" });
+  return new Date(day).toLocaleDateString("en-US", { weekday: "long" });
 }

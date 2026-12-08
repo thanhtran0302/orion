@@ -526,13 +526,13 @@ async function body(req: IncomingMessage, max = MAX_BODY): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > max) throw new HttpError(413, "Envoi trop gros.");
+    if (size > max) throw new HttpError(413, "Upload too large.");
     chunks.push(chunk);
   }
   try {
     return JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch {
-    throw new HttpError(400, "JSON illisible.");
+    throw new HttpError(400, "Unreadable JSON.");
   }
 }
 
@@ -543,11 +543,11 @@ function validWait(input: unknown): WaitRequest {
   const agent = (raw.agent ?? {}) as Record<string, unknown>;
   const wait = (raw.wait ?? {}) as Record<string, unknown>;
   const str = (v: unknown, max: number) => (typeof v === "string" && v.length <= max ? v : undefined);
-  if (!isText(raw.id, 100) || !/^[A-Za-z0-9:_-]+$/.test(raw.id)) throw new HttpError(400, "Attente invalide.");
-  if (!isText(raw.conversationId) || !isText(raw.messageId) || !isText(raw.sessionId, 200)) throw new HttpError(400, "Conversation invalide.");
-  if (raw.kind !== "direct" && raw.kind !== "group") throw new HttpError(400, "Conversation invalide.");
-  if (!isText(agent.name, 80) || typeof agent.instructions !== "string" || agent.instructions.length > 60_000) throw new HttpError(400, "Agent invalide.");
-  if (agent.profile !== undefined && !(typeof agent.profile === "string" && PROFILE.test(agent.profile))) throw new HttpError(400, "Profil invalide.");
+  if (!isText(raw.id, 100) || !/^[A-Za-z0-9:_-]+$/.test(raw.id)) throw new HttpError(400, "Invalid wait.");
+  if (!isText(raw.conversationId) || !isText(raw.messageId) || !isText(raw.sessionId, 200)) throw new HttpError(400, "Invalid conversation.");
+  if (raw.kind !== "direct" && raw.kind !== "group") throw new HttpError(400, "Invalid conversation.");
+  if (!isText(agent.name, 80) || typeof agent.instructions !== "string" || agent.instructions.length > 60_000) throw new HttpError(400, "Invalid agent.");
+  if (agent.profile !== undefined && !(typeof agent.profile === "string" && PROFILE.test(agent.profile))) throw new HttpError(400, "Invalid profile.");
   const names = Array.isArray(raw.names) ? raw.names.filter((n): n is { id: string; name: string } => isText((n as { id?: unknown })?.id) && isText((n as { name?: unknown })?.name, 80)).slice(0, 50) : [];
   return {
     id: raw.id,
@@ -582,7 +582,7 @@ function validJev(input: unknown): { members: TriageMember[]; recent: TriageLine
     return isText(r.from, 80) && typeof r.text === "string" ? [{ from: r.from, text: r.text.replace(/\s+/g, " ").slice(0, 300) }] : [];
   });
   const text = str(raw.text ?? raw.question, 4000).trim();
-  if (!text) throw new HttpError(400, "Il manque le message.");
+  if (!text) throw new HttpError(400, "The message is missing.");
   return { members, recent, text, agentId: str(raw.agentId, 100), conversationId: str(raw.conversationId, 100), messageId: str(raw.messageId, 100) };
 }
 
@@ -594,11 +594,11 @@ function validRoutine(input: unknown): RoutineInput {
   if (raw.prompt !== undefined) out.prompt = text(raw.prompt, 8000) ?? "";
   if (raw.reminder !== undefined) out.reminder = text(raw.reminder, 4000) ?? "";
   if (raw.conversationId !== undefined) {
-    if (!isText(raw.conversationId)) throw new HttpError(400, "Conversation invalide.");
+    if (!isText(raw.conversationId)) throw new HttpError(400, "Invalid conversation.");
     out.conversationId = raw.conversationId;
   }
   if (raw.agentId !== undefined && raw.agentId !== null) {
-    if (!isText(raw.agentId)) throw new HttpError(400, "Agent invalide.");
+    if (!isText(raw.agentId)) throw new HttpError(400, "Invalid agent.");
     out.agentId = raw.agentId;
   }
   if (raw.schedule !== undefined) {
@@ -607,30 +607,30 @@ function validRoutine(input: unknown): RoutineInput {
     if (s?.kind === "cron" && isText(s.expr, 100)) schedule = { kind: "cron", expr: s.expr };
     else if (s?.kind === "interval" && typeof s.minutes === "number") schedule = { kind: "interval", minutes: s.minutes };
     else if (s?.kind === "once" && isText(s.at, 40)) schedule = { kind: "once", at: s.at };
-    if (!schedule) throw new HttpError(400, "Choisis quand.");
+    if (!schedule) throw new HttpError(400, "Choose when.");
     out.schedule = schedule;
   }
   // Une routine sur événement (triggers.ts vérifie la condition).
   if (raw.trigger !== undefined) {
     const t = raw.trigger as Record<string, unknown> | null;
-    if (!t || !["mail", "message", "hook"].includes(t.kind as string)) throw new HttpError(400, "Choisis ce qui lance la routine.");
-    if (JSON.stringify(t).length > 20_000) throw new HttpError(400, "Condition trop longue.");
+    if (!t || !["mail", "message", "hook"].includes(t.kind as string)) throw new HttpError(400, "Choose what starts the routine.");
+    if (JSON.stringify(t).length > 20_000) throw new HttpError(400, "Condition too long.");
     out.trigger = t as unknown as TriggerInput;
   }
   if (raw.perHour !== undefined) {
-    if (typeof raw.perHour !== "number") throw new HttpError(400, "De 1 à 12 passages par heure.");
+    if (typeof raw.perHour !== "number") throw new HttpError(400, "From 1 to 12 runs per hour.");
     out.perHour = raw.perHour;
   }
   if (raw.instructions !== undefined) {
-    if (typeof raw.instructions !== "string" || raw.instructions.length > 200_000) throw new HttpError(400, "Consigne invalide.");
+    if (typeof raw.instructions !== "string" || raw.instructions.length > 200_000) throw new HttpError(400, "Invalid instruction.");
     out.instructions = raw.instructions;
   }
   if (raw.messageId !== undefined) {
-    if (!isText(raw.messageId)) throw new HttpError(400, "Réponse invalide.");
+    if (!isText(raw.messageId)) throw new HttpError(400, "Invalid reply.");
     out.messageId = raw.messageId;
   }
   if (raw.source !== undefined) {
-    if (!isText(raw.source, 300)) throw new HttpError(400, "Bloc invalide.");
+    if (!isText(raw.source, 300)) throw new HttpError(400, "Invalid block.");
     out.source = raw.source;
   }
   return out;
@@ -638,8 +638,8 @@ function validRoutine(input: unknown): RoutineInput {
 
 function validChanges(input: unknown): { device: string; changes: Change[] } {
   const { device, changes } = (input ?? {}) as { device?: unknown; changes?: unknown };
-  if (typeof device !== "string" || !device || device.length > 100) throw new HttpError(400, "Appareil manquant.");
-  if (!Array.isArray(changes) || changes.length > 2000) throw new HttpError(400, "Liste de changements invalide.");
+  if (typeof device !== "string" || !device || device.length > 100) throw new HttpError(400, "Missing device.");
+  if (!Array.isArray(changes) || changes.length > 2000) throw new HttpError(400, "Invalid list of changes.");
   for (const c of changes as Change[]) {
     const ok =
       c &&
@@ -652,7 +652,7 @@ function validChanges(input: unknown): { device: string; changes: Change[] } {
       (c.data === null || (typeof c.data === "object" && !Array.isArray(c.data))) &&
       typeof c.at === "number" &&
       Number.isFinite(c.at);
-    if (!ok) throw new HttpError(400, "Changement invalide.");
+    if (!ok) throw new HttpError(400, "Invalid change.");
   }
   return { device, changes: changes as Change[] };
 }
@@ -664,18 +664,18 @@ function validTurn(input: unknown): TurnRequest {
   const { conversation, user, members, addressed, payload, retry } = (input ?? {}) as Partial<Record<keyof TurnRequest, unknown>>;
   const c = conversation as TurnRequest["conversation"] | undefined;
   if (!c || !isText(c.id) || !isText(c.sessionId) || typeof c.title !== "string" || typeof c.updatedAt !== "number") {
-    throw new HttpError(400, "Conversation invalide.");
+    throw new HttpError(400, "Invalid conversation.");
   }
   const u = user as TurnRequest["user"] | undefined;
-  if (!u || !isText(u.id) || u.role !== "user" || typeof u.text !== "string" || typeof u.createdAt !== "number") throw new HttpError(400, "Message invalide.");
+  if (!u || !isText(u.id) || u.role !== "user" || typeof u.text !== "string" || typeof u.createdAt !== "number") throw new HttpError(400, "Invalid message.");
   const okMember = (m: Member) => m && isText(m.id) && isText(m.name) && typeof m.instructions === "string" && (m.profile === undefined || isText(m.profile));
-  if (!isList(members, 30) || members.length === 0 || !(members as Member[]).every(okMember)) throw new HttpError(400, "Membres invalides.");
-  if (!isList(addressed, 30) || !addressed.every((id) => isText(id))) throw new HttpError(400, "Destinataires invalides.");
+  if (!isList(members, 30) || members.length === 0 || !(members as Member[]).every(okMember)) throw new HttpError(400, "Invalid members.");
+  if (!isList(addressed, 30) || !addressed.every((id) => isText(id))) throw new HttpError(400, "Invalid recipients.");
   const p = payload as TurnRequest["payload"] | undefined;
   if (!p || !isList(p.images, 50) || !isList(p.documents, 50) || ![...p.images, ...p.documents].every((v) => typeof v === "string")) {
-    throw new HttpError(400, "Pièces jointes invalides.");
+    throw new HttpError(400, "Invalid attachments.");
   }
-  if (retry !== undefined && !isText(retry)) throw new HttpError(400, "Réponse à relancer invalide.");
+  if (retry !== undefined && !isText(retry)) throw new HttpError(400, "Invalid reply to retry.");
   return { conversation: c, user: u, members: members as Member[], addressed: addressed as string[], payload: p, ...(retry ? { retry } : {}) };
 }
 
@@ -689,7 +689,7 @@ function validWatch(input: unknown): WatchRequest {
     (w.title === undefined || typeof w.title === "string") &&
     (w.profile === undefined || isText(w.profile)) &&
     (w.key === undefined || isText(w.key, 500));
-  if (!ok) throw new HttpError(400, "Suivi invalide.");
+  if (!ok) throw new HttpError(400, "Invalid follow-up.");
   // L'agent qui répond (ticket 7) : de quoi régler ses approbations selon son niveau. Une app d'avant ne l'envoie pas.
   const agentId = isText((input as { agentId?: unknown } | null)?.agentId, 100) ? (input as { agentId: string }).agentId : undefined;
   return { conversationId: w.conversationId!, messageId: w.messageId!, runId: w.runId!, agentName: w.agentName!, title: w.title, profile: w.profile, key: w.key, ...(agentId ? { agentId } : {}) };
@@ -725,7 +725,7 @@ async function journalSettings(changes: Change[], applied: boolean[], before: Be
         ...(grant.conversationId ? { conversationId: grant.conversationId } : {}),
         area: "settings",
         action: "grant",
-        summary: gone ? `Tu as retiré l'autorisation « ${grant.label} »` : `Tu as autorisé toujours : « ${grant.label} »`,
+        summary: gone ? `You removed the permission “${grant.label}”` : `You always allowed: “${grant.label}”`,
         decision: "changed",
         ...where,
         detail: { ruleLabel: grant.label },
@@ -736,12 +736,12 @@ async function journalSettings(changes: Change[], applied: boolean[], before: Be
     const was = levelValue(old.trust);
     const is = levelValue(now.trust);
     if (was === is) continue;
-    const named = c.kind === "agent" ? (typeof now.name === "string" ? now.name : "cet agent") : `la conversation « ${typeof now.title === "string" ? now.title : ""} »`;
+    const named = c.kind === "agent" ? (typeof now.name === "string" ? now.name : "this agent") : `the conversation “${typeof now.title === "string" ? now.title : ""}”`;
     void log({
       ...(c.kind === "agent" ? { agentId: c.id } : { conversationId: c.id }),
       area: "settings",
       action: "level",
-      summary: `Tu as passé ${named} à « ${is ? LEVEL_NAMES[is] : c.kind === "conversation" ? "Comme dans sa fiche" : LEVEL_NAMES.read} »`,
+      summary: `You set ${named} to “${is ? LEVEL_NAMES[is] : c.kind === "conversation" ? "As in its profile" : LEVEL_NAMES.read}”`,
       decision: "changed",
       ...(is ? { rule: `level:${is}` } : {}),
       ...where,
@@ -766,7 +766,7 @@ async function journalMac(result: Record<string, unknown>, device?: string): Pro
     ...(conversationId ? { conversationId } : {}),
     area: "mac",
     action: read ? "read" : "command",
-    summary: `${ran ? "a lancé" : "voulait lancer"} ${word ? `« ${word} »` : "une commande"} sur ton Mac${read ? " (lecture)" : ""}`,
+    summary: `${ran ? "ran" : "wanted to run"} ${word ? `“${word}”` : "a command"} on your Mac${read ? " (read)" : ""}`,
     decision: map[decision] ?? "auto",
     rule: decision === "lecture" || decision === "toujours" ? "mac" : "card",
     ...(device ? { device } : {}),
@@ -825,7 +825,7 @@ function validMissionAnswer(input: unknown): MissionAnswer {
     isText(r.to!.id) &&
     isList(r.names, 100) &&
     r.names!.every((n) => n && isText(n.id) && isText(n.name, 80));
-  if (!ok) throw new HttpError(400, "Réponse invalide.");
+  if (!ok) throw new HttpError(400, "Invalid reply.");
   return { ...(r as MissionAnswer), user: { id: u.id, text: u.text, createdAt: u.createdAt } };
 }
 
@@ -847,7 +847,7 @@ function validDelegation(input: unknown): DelegationWatch {
   const okNames = w.names === undefined || (isList(w.names, 300) && w.names.every((n) => n && isText(n.id) && isText(n.name)));
   const ok =
     isText(w.conversationId) && isText(w.messageId) && (w.kind === "direct" || w.kind === "group") && typeof w.title === "string" && okAgent && okDelegation && okNames;
-  if (!ok) throw new HttpError(400, "Sous-tâches invalides.");
+  if (!ok) throw new HttpError(400, "Invalid subtasks.");
   return w as DelegationWatch;
 }
 
@@ -862,21 +862,21 @@ function validInfo(input: unknown): UploadInfo {
     (u.text === undefined || typeof u.text === "string") &&
     (u.preview === undefined || typeof u.preview === "string") &&
     (s === undefined || (s && isText(s.conversationId) && isText(s.messageId)));
-  if (!ok) throw new HttpError(400, "Document invalide.");
+  if (!ok) throw new HttpError(400, "Invalid document.");
   return { name: u.name as string, mime: u.mime as string, text: u.text as string | undefined, preview: u.preview as string | undefined, ...(s ? { source: { conversationId: s.conversationId as string, messageId: s.messageId as string } } : {}) };
 }
 
 function validUpload(input: unknown): Upload {
   const data = (input as { data?: unknown } | null)?.data;
-  if (typeof data !== "string" || !data) throw new HttpError(400, "Document invalide.");
+  if (typeof data !== "string" || !data) throw new HttpError(400, "Invalid document.");
   return { ...validInfo(input), data };
 }
 
 /** Le début d'un envoi par morceaux : la description du fichier, sa taille, et le document qu'il remplace s'il y en a un. */
 function validStart(input: unknown): [UploadInfo, number, string?] {
   const { size, replace } = (input ?? {}) as { size?: unknown; replace?: unknown };
-  if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 0) throw new HttpError(400, "Taille du fichier invalide.");
-  if (replace !== undefined && typeof replace !== "string") throw new HttpError(400, "Document à remplacer invalide.");
+  if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 0) throw new HttpError(400, "Invalid file size.");
+  if (replace !== undefined && typeof replace !== "string") throw new HttpError(400, "Invalid document to replace.");
   return [validInfo(input), size, replace];
 }
 
@@ -884,7 +884,7 @@ function validDetails(input: unknown): Details {
   const d = (input ?? {}) as Record<string, unknown>;
   const optional = (v: unknown) => v === undefined || v === null || (typeof v === "string" && v.length <= 1000);
   const ok = (d.name === undefined || isText(d.name, 1000)) && optional(d.category) && optional(d.description) && optional(d.date);
-  if (!ok) throw new HttpError(400, "Détails invalides.");
+  if (!ok) throw new HttpError(400, "Invalid details.");
   return d as Details;
 }
 
@@ -894,7 +894,7 @@ function validEnrollment(input: unknown, secret: "assertion" | "key" = "assertio
   const { device, name, platform } = fields;
   const label = typeof name === "string" ? name.trim() : "";
   const ok = isText(fields[secret], 8000) && isText(device, 100) && label.length > 0 && [...label].length <= 60 && (platform === "mac" || platform === "ios" || platform === "web");
-  if (!ok) throw new HttpError(400, "Inscription invalide : il manque un champ, ou il est trop long.");
+  if (!ok) throw new HttpError(400, "Invalid registration: a field is missing, or too long.");
   return { secret: fields[secret] as string, device: device as string, name: label, platform: platform as "mac" | "ios" | "web" };
 }
 
@@ -951,7 +951,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   }
   // `URL` lit « \ » comme « / » et résout « .. » : `/x\..\mcp/mac` deviendrait `/mcp/mac`, alors que Caddy et nginx,
   // qui ne publient pas /mcp/, l'ont laissé passer comme une autre adresse.
-  if (req.url?.split("?")[0].includes("\\")) throw new HttpError(400, "Adresse invalide.");
+  if (req.url?.split("?")[0].includes("\\")) throw new HttpError(400, "Invalid address.");
   const url = new URL(req.url ?? "/", "http://localhost");
   const path = url.pathname.replace(/\/+$/, "");
 
@@ -978,7 +978,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (path === "/mcp/brain") return handleBrainMcp(req, res, () => body(req));
   if (path === "/mcp/memory") return handleMemoryMcp(req, res, () => body(req));
   if (path === "/mcp/projets") return handleProjectsMcp(req, res, () => body(req));
-  if (path.startsWith("/mcp/")) throw new HttpError(404, "Introuvable.");
+  if (path.startsWith("/mcp/")) throw new HttpError(404, "Not found.");
   // Les serveurs clients, avec leur clé de relais (pas celle de Hermes).
   if (path === "/orion/v1/relay/push") return handleRelay(req, res, () => body(req));
   // Un nouvel appareil, avec l'attestation d'orionspace.ai au lieu d'une clé.
@@ -987,7 +987,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (req.method === "POST" && path === "/orion/v1/auth/key") return enrollWithKey(req, res);
   // Tout le reste est pour Hermes (/v1/…, /p/<profil>/v1/…, /api/…).
   if (path !== "/orion" && !path.startsWith("/orion/")) return proxy(req, res, path);
-  if (!path.startsWith("/orion/v1/")) throw new HttpError(404, "Introuvable.");
+  if (!path.startsWith("/orion/v1/")) throw new HttpError(404, "Not found.");
   const caller = await authorize(req);
   const token = caller.token;
   if (caller.device) held(caller.device.id, res);
@@ -1001,12 +1001,12 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const deviceId = /^\/orion\/v1\/devices\/([^/]+)$/.exec(path)?.[1];
   if (req.method === "DELETE" && deviceId) {
     const gone = await revokeDevice(decodeURIComponent(deviceId));
-    if (!gone) throw new HttpError(404, "Cet appareil n'existe pas, ou il est déjà déconnecté.", "not_found");
+    if (!gone) throw new HttpError(404, "This device doesn't exist, or it's already signed out.", "not_found");
     forget(gone.id);
     // Ses flux ouverts (terminal du Mac, navigateur, données de l'appareil, changements) se ferment avec lui : sinon le
     // Mac déconnecté restait celui qui reçoit les commandes des agents.
     for (const stream of streamsOf.get(gone.id) ?? []) if (stream !== res) stream.destroy();
-    console.log(`Appareil déconnecté : « ${gone.name} » (${gone.id}).`);
+    console.log(`Device signed out: “${gone.name}” (${gone.id}).`);
     return done(res);
   }
 
@@ -1017,13 +1017,13 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const profile = /^\/orion\/v1\/profiles\/([^/]+)$/.exec(path)?.[1];
   if (profile && (req.method === "PUT" || req.method === "DELETE")) {
     const name = decodeURIComponent(profile);
-    if (!PROFILE.test(name) || name === "default") throw new HttpError(400, "Nom de profil invalide.");
+    if (!PROFILE.test(name) || name === "default") throw new HttpError(400, "Invalid profile name.");
     if (req.method === "DELETE") {
       await dropProfile(name);
       return done(res);
     }
     const { key } = (await body(req)) as { key?: unknown };
-    if (!isText(key, 500)) throw new HttpError(400, "Clé du profil manquante.");
+    if (!isText(key, 500)) throw new HttpError(400, "Missing profile key.");
     await checkProfileKey(name, key);
     await putProfile(name, key);
     return done(res);
@@ -1045,13 +1045,13 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     // Le fuseau de l'utilisateur (sa fiche « me ») : celui où Hermes lit les heures des routines.
     const me = changes.find((c, i) => c.kind === "profile" && c.id === "me" && result.applied[i]);
     const zone = me && zoneOf(me.data);
-    if (zone) void setZone(zone).catch((e: unknown) => console.error("Fuseau des routines :", e));
+    if (zone) void setZone(zone).catch((e: unknown) => console.error("Routines time zone:", e));
     return send(res, 200, result);
   }
 
   if (req.method === "POST" && path === "/orion/v1/groups/turn") {
-    if (stopping) throw new HttpError(503, "Le service du serveur redémarre : réessaie dans un instant.");
-    if (!(await startTurn(token, validTurn(await body(req))))) throw new HttpError(409, "Cette réponse ne peut plus être relancée.");
+    if (stopping) throw new HttpError(503, "The server's service is restarting: try again in a moment.");
+    if (!(await startTurn(token, validTurn(await body(req))))) throw new HttpError(409, "This reply can no longer be retried.");
     return send(res, 202, { accepted: true });
   }
 
@@ -1064,9 +1064,9 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (req.method === "POST" && path === "/orion/v1/groups/approve") {
     const { conversationId, messageId, approvalId, choice } = (await body(req)) as Record<string, unknown>;
     if (!isText(conversationId) || !isText(messageId) || !isText(approvalId) || !["once", "session", "always", "deny"].includes(choice as string)) {
-      throw new HttpError(400, "Approbation invalide.");
+      throw new HttpError(400, "Invalid approval.");
     }
-    if (!(await approveTurn(conversationId, messageId, approvalId, choice as string, undefined, caller.device?.name))) throw new HttpError(409, "Cette demande n'attend plus de réponse.");
+    if (!(await approveTurn(conversationId, messageId, approvalId, choice as string, undefined, caller.device?.name))) throw new HttpError(409, "This request is no longer waiting for an answer.");
     return send(res, 200, { ok: true });
   }
 
@@ -1075,15 +1075,15 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     // Un texte, ou 1 à 4 choix (Hermes refuse plus de 16 384 caractères).
     const valid = (v: unknown) => isText(v, 4000) && v.trim() !== "";
     const ok = Array.isArray(answer) ? answer.length >= 1 && answer.length <= 4 && answer.every(valid) : valid(answer);
-    if (!isText(conversationId) || !isText(messageId) || !isText(questionId) || !ok) throw new HttpError(400, "Réponse invalide.");
-    if (!(await answerTurn(conversationId, messageId, questionId, answer as string | string[]))) throw new HttpError(409, "Cette question n'attend plus de réponse.");
+    if (!isText(conversationId) || !isText(messageId) || !isText(questionId) || !ok) throw new HttpError(400, "Invalid answer.");
+    if (!(await answerTurn(conversationId, messageId, questionId, answer as string | string[]))) throw new HttpError(409, "This question is no longer waiting for an answer.");
     return send(res, 200, { ok: true });
   }
 
   if (req.method === "POST" && path === "/orion/v1/groups/hold") {
     const { conversationId, agentId, held } = (await body(req)) as Record<string, unknown>;
-    if (!isText(conversationId) || !isText(agentId) || typeof held !== "boolean") throw new HttpError(400, "Pause invalide.");
-    if (!(await holdMember(token, conversationId, agentId, held))) throw new HttpError(404, "Ce membre n'est pas dans ce groupe.", "not_found");
+    if (!isText(conversationId) || !isText(agentId) || typeof held !== "boolean") throw new HttpError(400, "Invalid pause.");
+    if (!(await holdMember(token, conversationId, agentId, held))) throw new HttpError(404, "This member isn't in this group.", "not_found");
     return send(res, 200, { ok: true });
   }
 
@@ -1111,25 +1111,25 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
 
   if (req.method === "POST" && path === "/orion/v1/missions/stop") {
     const { messageId, missionId } = (await body(req)) as { messageId?: unknown; missionId?: unknown };
-    if (!isText(messageId) || !isText(missionId, 200)) throw new HttpError(400, "Mission invalide.");
+    if (!isText(messageId) || !isText(missionId, 200)) throw new HttpError(400, "Invalid mission.");
     return send(res, 200, { stopped: await stopMission(messageId, missionId) });
   }
 
   if (req.method === "POST" && path === "/orion/v1/missions/answer") {
     const missions = await answerMission(token, validMissionAnswer(await body(req, 600_000)));
-    if (!missions) throw new HttpError(409, "Cette mission n'attend plus de réponse.");
+    if (!missions) throw new HttpError(409, "This mission is no longer waiting for an answer.");
     return send(res, 200, { missions });
   }
 
   if (req.method === "GET" && path === "/orion/v1/files") {
     const file = url.searchParams.get("path");
     const profile = url.searchParams.get("profile");
-    if (!isText(file, 2000)) throw new HttpError(400, "Fichier manquant.");
+    if (!isText(file, 2000)) throw new HttpError(400, "Missing file.");
     return sendFile(req, res, file, isText(profile) ? profile : undefined);
   }
 
   if (req.method === "GET" && path === "/orion/v1/memory") {
-    if (!memoryAvailable()) throw new HttpError(404, "La mémoire ne se lit pas par ce serveur.");
+    if (!memoryAvailable()) throw new HttpError(404, "Memory can't be read through this server.");
     const profile = url.searchParams.get("profile");
     // Avec l'historique (ticket #19), pour une app qui le demande : chaque souvenir daté, avec qui l'a ajouté, et les dernières lignes.
     if (memoryJournalAvailable() && url.searchParams.get("journal") === "1") return send(res, 200, await memoryView(isText(profile) ? profile : ""));
@@ -1138,7 +1138,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
 
   // L'historique de la mémoire de Hermes (memoryJournal.ts, ticket #19).
   if (path.startsWith("/orion/v1/memory/")) {
-    if (!memoryJournalAvailable()) throw new HttpError(404, "Ce serveur ne tient pas l'historique de la mémoire.");
+    if (!memoryJournalAvailable()) throw new HttpError(404, "This server doesn't keep the memory history.");
     const profileOf = (v: unknown) => (isText(v) ? v : "");
     if (req.method === "GET" && path === "/orion/v1/memory/journal") {
       const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit")) || 50));
@@ -1152,21 +1152,21 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       if (undo) await undoRow(profile, decodeURIComponent(undo[1]));
       else {
         const target = input.target === "user" ? "user" : input.target === "memory" ? "memory" : null;
-        if (!target || !isText(input.text, 2000)) throw new HttpError(400, "Il faut la mémoire (target) et le texte du souvenir.");
+        if (!target || !isText(input.text, 2000)) throw new HttpError(400, "It needs the memory (target) and the text of the memory.");
         if (path.endsWith("/remove")) await removeEntry(profile, { target, text: input.text.trim() }, input.deny === true);
         else await addEntry(profile, { target, text: input.text.trim().replace(/§/g, "") });
       }
       return send(res, 200, await memoryView(profile));
     }
-    throw new HttpError(404, "Introuvable.");
+    throw new HttpError(404, "Not found.");
   }
 
   if (path === "/orion/v1/skills" || path.startsWith("/orion/v1/skills/")) {
-    if (!skillsAvailable()) throw new HttpError(404, "Ce serveur n'a pas de bibliothèque de savoir-faire.");
+    if (!skillsAvailable()) throw new HttpError(404, "This server has no skills library.");
     if (req.method === "GET" && path === "/orion/v1/skills/hub") return send(res, 200, { skills: await hubSkills(url.searchParams.get("q") ?? "") });
     if (req.method === "GET" && path === "/orion/v1/skills/hub/preview") return send(res, 200, await previewSkill(url.searchParams.get("id") ?? ""));
     if (path === "/orion/v1/skills/hub/updates" || path === "/orion/v1/skills/hub/update") {
-      if (!skillUpdatesAvailable()) throw new HttpError(404, "Ce serveur ne sait pas mettre à jour les savoir-faire.");
+      if (!skillUpdatesAvailable()) throw new HttpError(404, "This server can't update skills.");
       if (req.method === "GET" && path === "/orion/v1/skills/hub/updates") return send(res, 200, { updates: await skillUpdates() });
       if (req.method === "POST" && path === "/orion/v1/skills/hub/update") {
         const { accept } = ((await body(req)) ?? {}) as { accept?: unknown };
@@ -1189,7 +1189,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
         return done(res);
       }
     }
-    throw new HttpError(404, "Route inconnue.");
+    throw new HttpError(404, "Unknown route.");
   }
 
   if (path.startsWith("/orion/v1/vault/")) {
@@ -1197,7 +1197,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     if (path === "/orion/v1/vault/logins" && req.method === "GET") return send(res, 200, { logins: await vaultLogins() });
     if (path === "/orion/v1/vault/logins" && req.method === "POST") {
       const login = await addVaultLogin(await body(req, 16_384));
-      if (trustAvailable()) void log({ area: "vault", action: "write", summary: `Tu as rangé une connexion pour ${new URL(login.origin).host} dans le coffre`, decision: "changed", ...(caller.device ? { device: caller.device.name } : {}) });
+      if (trustAvailable()) void log({ area: "vault", action: "write", summary: `You stored a sign-in for ${new URL(login.origin).host} in the vault`, decision: "changed", ...(caller.device ? { device: caller.device.name } : {}) });
       return send(res, 201, { login });
     }
     const login = /^\/orion\/v1\/vault\/logins\/(vault_[a-f0-9]{1,64})(\/password)?$/.exec(path);
@@ -1210,7 +1210,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     if (path === "/orion/v1/vault/addresses" && req.method === "GET") return send(res, 200, { addresses: await vaultAddresses() });
     if (path === "/orion/v1/vault/addresses" && req.method === "POST") {
       const address = await addVaultAddress(await body(req, 16_384));
-      if (trustAvailable()) void log({ area: "vault", action: "write", summary: `Tu as rangé une adresse pour ${new URL(address.origin).host} dans le coffre`, decision: "changed", ...(caller.device ? { device: caller.device.name } : {}) });
+      if (trustAvailable()) void log({ area: "vault", action: "write", summary: `You stored an address for ${new URL(address.origin).host} in the vault`, decision: "changed", ...(caller.device ? { device: caller.device.name } : {}) });
       return send(res, 201, { address });
     }
     const address = /^\/orion\/v1\/vault\/addresses\/(vault_[a-f0-9]{1,64})$/.exec(path)?.[1];
@@ -1219,15 +1219,15 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       await removeVaultAddress(address);
       return done(res);
     }
-    throw new HttpError(404, "Route inconnue.");
+    throw new HttpError(404, "Unknown route.");
   }
 
   const sendPath = /^\/orion\/v1\/sends\/([0-9a-f-]{36})$/.exec(path);
   if (sendPath && req.method === "POST") {
     // Les envois des applications, ou les messages du Mac (device.ts).
-    if (!sendsAvailable() && !deviceAvailable()) throw new HttpError(404, "Les envois ne sont pas retenus sur ce serveur.");
+    if (!sendsAvailable() && !deviceAvailable()) throw new HttpError(404, "Sends aren't held on this server.");
     const decision = ((await body(req)) as { decision?: unknown } | null)?.decision;
-    if (decision !== "send" && decision !== "cancel") throw new HttpError(400, "Envoyer, ou ne pas envoyer.");
+    if (decision !== "send" && decision !== "cancel") throw new HttpError(400, "Send, or don't send.");
     return send(res, 200, { send: await decide(sendPath[1], decision, caller.device?.name) });
   }
 
@@ -1235,13 +1235,13 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const accessPath = /^\/orion\/v1\/access\/([0-9a-f-]{36})$/.exec(path);
   if (accessPath && req.method === "POST") {
     // Les cartes de l'agent Dev (projectsApi.ts) attendent leur réponse même avec TRUST=off.
-    if (!trustAvailable() && !projectsAvailable()) throw new HttpError(404, "Les niveaux de confiance ne sont pas installés sur ce serveur.");
+    if (!trustAvailable() && !projectsAvailable()) throw new HttpError(404, "Trust levels aren't installed on this server.");
     const decision = ((await body(req)) as { decision?: unknown } | null)?.decision;
-    if (!ACCESS_CHOICES.includes(decision as AccessChoice)) throw new HttpError(400, "Autoriser, ou refuser.");
+    if (!ACCESS_CHOICES.includes(decision as AccessChoice)) throw new HttpError(400, "Allow, or decline.");
     return send(res, 200, { access: await answerAccess(accessPath[1], decision as AccessChoice, caller.device?.name) });
   }
   if (path === "/orion/v1/journal" || path === "/orion/v1/journal.csv") {
-    if (!trustAvailable()) throw new HttpError(404, "Le journal n'est pas installé sur ce serveur.");
+    if (!trustAvailable()) throw new HttpError(404, "The activity log isn't installed on this server.");
     if (req.method === "GET" && path === "/orion/v1/journal") return send(res, 200, await journalList(url.searchParams));
     if (req.method === "DELETE" && path === "/orion/v1/journal") {
       await clearJournal();
@@ -1250,48 +1250,48 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     if (req.method === "GET") {
       const to = Number(url.searchParams.get("to")) || Date.now();
       const from = Number(url.searchParams.get("from")) || to - 30 * 24 * 3600_000;
-      if (from >= to) throw new HttpError(400, "Choisis des dates dans l'ordre.");
+      if (from >= to) throw new HttpError(400, "Choose the dates in order.");
       res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="journal-orion.csv"' });
       return void res.end(await journalCsv(from, to));
     }
-    throw new HttpError(404, "Route inconnue.");
+    throw new HttpError(404, "Unknown route.");
   }
 
   // Les projets de l'agent Dev (projectsApi.ts) : ce que l'utilisateur lance lui-même ne demande rien de plus.
   if (path === "/orion/v1/projects" || path.startsWith("/orion/v1/projects/")) {
-    if (!projectsAvailable()) throw new HttpError(404, "Les projets ne sont pas installés sur ce serveur.");
+    if (!projectsAvailable()) throw new HttpError(404, "Projects aren't installed on this server.");
     const { status, data } = await projectsRoute(req.method ?? "GET", path, url.searchParams, () => body(req, 16_384), caller.device?.name);
     return send(res, status, data);
   }
 
   if (path === "/orion/v1/waits" || path.startsWith("/orion/v1/waits/")) {
-    if (!waitsAvailable()) throw new HttpError(404, "Les attentes ne sont pas installées sur ce serveur.");
+    if (!waitsAvailable()) throw new HttpError(404, "Waits aren't installed on this server.");
     if (req.method === "POST" && path === "/orion/v1/waits") return send(res, 201, { waits: await registerWait(validWait(await body(req))) });
     // L'identifiant porte un « : » (`<réponse>:<n>`), que les apps envoient encodé (`%3A`) : il est décodé avant d'être
     // vérifié. Sans ça, « Annuler » répondait 404 et l'attente relançait l'agent quand même.
     const cancel = /^\/orion\/v1\/waits\/([A-Za-z0-9:%_-]{1,300})\/cancel$/.exec(path);
     const waitId = cancel ? decodedSegment(cancel[1]) : null;
     if (waitId && /^[A-Za-z0-9:_-]{1,100}$/.test(waitId) && req.method === "POST") return send(res, 200, { waits: await cancelWait(waitId) });
-    throw new HttpError(404, "Route inconnue.");
+    throw new HttpError(404, "Unknown route.");
   }
 
   if ((path === "/orion/v1/brief/refresh" || path === "/orion/v1/brief/dismiss") && req.method === "POST") {
-    if (!briefAvailable()) throw new HttpError(404, "Le brief du matin n'est pas installé sur ce serveur.");
+    if (!briefAvailable()) throw new HttpError(404, "The morning brief isn't installed on this server.");
     if (path.endsWith("/refresh")) return send(res, 200, { brief: await refreshBrief() });
     const item = ((await body(req)) as { item?: unknown } | null)?.item;
-    if (!isText(item, 300)) throw new HttpError(400, "Quel mail ?");
+    if (!isText(item, 300)) throw new HttpError(400, "Which email?");
     return send(res, 200, { brief: await dismissBrief(item) });
   }
   if (path === "/orion/v1/brief/drafts/discard" && req.method === "POST") {
-    if (!draftsAvailable()) throw new HttpError(404, "Les brouillons du brief ne sont pas installés sur ce serveur.");
+    if (!draftsAvailable()) throw new HttpError(404, "Brief drafts aren't installed on this server.");
     const item = ((await body(req)) as { item?: unknown } | null)?.item;
-    if (!isText(item, 300)) throw new HttpError(400, "Quel mail ?");
+    if (!isText(item, 300)) throw new HttpError(400, "Which email?");
     return send(res, 200, { brief: await discardDraft(item) });
   }
 
   const promise = /^\/orion\/v1\/brief\/promises\/([A-Za-z0-9-]{1,64})\/(follow|decline)$/.exec(path);
   if (promise && req.method === "POST") {
-    if (!briefAvailable() || !waitsAvailable()) throw new HttpError(404, "Les promesses à suivre ne sont pas installées sur ce serveur.");
+    if (!briefAvailable() || !waitsAvailable()) throw new HttpError(404, "Promises to follow up aren't installed on this server.");
     if (promise[2] === "follow") await followPromise(promise[1], validFollow(await body(req)));
     else await declinePromise(promise[1]);
     return send(res, 200, { brief: await rebuildBrief() });
@@ -1300,28 +1300,28 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   // Le cerveau d'Orion (brain.ts) : le résumé, Oublier, Annuler, Fait, Supprimer la page, l'export. Le brief du matin
   // suit tout de suite (une promesse tenue en sort).
   if (path === "/orion/v1/brain" || path.startsWith("/orion/v1/brain/")) {
-    if (!brainAvailable()) throw new HttpError(404, "Le cerveau n'est pas installé sur ce serveur.");
+    if (!brainAvailable()) throw new HttpError(404, "The brain isn't installed on this server.");
     if (req.method === "GET" && path === "/orion/v1/brain/export") return sendExport(res);
     const brain = /^\/orion\/v1\/brain\/pages\/(brp_[0-9a-f]{10})(?:\/entries\/(bre_[0-9a-f]{10})\/(strike|restore|done|undone))?$/.exec(path);
-    if (!brain) throw new HttpError(404, "Route inconnue.");
+    if (!brain) throw new HttpError(404, "Unknown route.");
     const [, pageId, entryId, action] = brain;
     if (entryId && req.method === "POST") {
       const page = await entryAction(pageId, entryId, action as EntryAction);
-      void rebuildBriefIfOn().catch((e: unknown) => console.error("Brief :", e));
+      void rebuildBriefIfOn().catch((e: unknown) => console.error("Brief:", e));
       return send(res, 200, { page });
     }
     if (!entryId && req.method === "PATCH") return send(res, 200, { page: await editSummary(pageId, ((await body(req, 16_384)) as { summary?: unknown } | null)?.summary) });
     if (!entryId && req.method === "DELETE") {
       await deletePage(pageId);
-      void rebuildBriefIfOn().catch((e: unknown) => console.error("Brief :", e));
+      void rebuildBriefIfOn().catch((e: unknown) => console.error("Brief:", e));
       return done(res);
     }
-    throw new HttpError(405, "Action inconnue.");
+    throw new HttpError(405, "Unknown action.");
   }
 
   const idea = /^\/orion\/v1\/ideas\/([A-Za-z0-9-]{1,64})\/(accept|decline)$/.exec(path);
   if (idea && req.method === "POST") {
-    if (!ideasAvailable()) throw new HttpError(404, "Les idées de routines ne sont pas allumées sur ce serveur.");
+    if (!ideasAvailable()) throw new HttpError(404, "Routine ideas aren't turned on on this server.");
     if (idea[2] === "accept") return send(res, 201, { routine: await acceptIdea(idea[1]) });
     await rejectIdea(idea[1]);
     return done(res);
@@ -1330,7 +1330,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   // « Appris cette nuit » (facts.ts) : la fiche du jour suit tout de suite.
   const learned = /^\/orion\/v1\/dream\/undo\/(nf_[0-9a-f]{12})$/.exec(path);
   if (learned && req.method === "POST") {
-    if (!factsAvailable()) throw new HttpError(404, "Le rêve de nuit ne retient rien sur ce serveur.");
+    if (!factsAvailable()) throw new HttpError(404, "The overnight dream doesn't remember anything on this server.");
     await undoFact(learned[1]);
     return send(res, 200, { brief: briefAvailable() ? await rebuildBrief() : null });
   }
@@ -1348,7 +1348,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if ((path === "/orion/v1/jev/route" || path === "/orion/v1/jev/aside") && req.method === "POST") {
     const decision = path.endsWith("/route") ? "route" : "aside";
     const mode = jevMode(decision);
-    if (mode === "off") throw new HttpError(404, "Cette décision n'est pas confiée à Jev sur ce serveur.");
+    if (mode === "off") throw new HttpError(404, "This decision isn't entrusted to Jev on this server.");
     const input = validJev(await body(req));
     const where = { conversationId: input.conversationId, messageId: input.messageId || "aside" };
     const used = mode === "on" ? "jev" : "reference";
@@ -1375,7 +1375,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   // « non » sûr. Une erreur de Jev ne remonte jamais : la réponse part comme avant.
   if (path === "/orion/v1/jev/ack" && req.method === "POST") {
     const mode = jevMode("ack");
-    if (mode === "off") throw new HttpError(404, "Cette décision n'est pas confiée à Jev sur ce serveur.");
+    if (mode === "off") throw new HttpError(404, "This decision isn't entrusted to Jev on this server.");
     const input = validJev(await body(req));
     const where = { conversationId: input.conversationId, messageId: input.messageId || "ack" };
     const r = await jevAck(input.recent, input.text).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
@@ -1388,12 +1388,12 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   }
 
   if (path === "/orion/v1/routines" || path.startsWith("/orion/v1/routines/")) {
-    if (!routinesAvailable() && !triggersAvailable()) throw new HttpError(404, "Les routines ne sont pas installées sur ce serveur.");
+    if (!routinesAvailable() && !triggersAvailable()) throw new HttpError(404, "Routines aren't installed on this server.");
     if (req.method === "POST" && path === "/orion/v1/routines") return send(res, 201, { routine: await createRoutine(validRoutine(await body(req, 600_000))) });
     // La consigne d'un agent, calculée par l'app, pour ses routines sur événement (triggers.ts).
     if (req.method === "POST" && path === "/orion/v1/routines/instructions") {
       const { agentId, instructions } = (await body(req, 600_000)) as { agentId?: unknown; instructions?: unknown };
-      if ((agentId !== null && agentId !== "" && !isText(agentId)) || typeof instructions !== "string" || !instructions.trim() || instructions.length > 200_000) throw new HttpError(400, "Consigne invalide.");
+      if ((agentId !== null && agentId !== "" && !isText(agentId)) || typeof instructions !== "string" || !instructions.trim() || instructions.length > 200_000) throw new HttpError(400, "Invalid instruction.");
       return send(res, 200, { updated: await setTriggerInstructions(agentId ? (agentId as string) : null, instructions) });
     }
     const hook = /^\/orion\/v1\/routines\/([^/]+)\/hook(\/rotate)?$/.exec(path);
@@ -1401,21 +1401,21 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       const key = decodeURIComponent(hook[1]);
       if (req.method === "GET" && !hook[2]) return send(res, 200, await hookOf(key));
       if (req.method === "POST" && hook[2]) return send(res, 200, await rotateTriggerHook(key));
-      throw new HttpError(405, "Action inconnue.");
+      throw new HttpError(405, "Unknown action.");
     }
     // « Fait » et « Plus tard » d'un rappel, depuis la vue Rappels ou son message (reminders.ts, tickets 31 et 8).
     const reminder = /^\/orion\/v1\/routines\/([^/]+)\/(done|later)$/.exec(path);
     if (reminder && req.method === "POST") {
       const key = decodeURIComponent(reminder[1]);
       const raw = (await body(req)) as Record<string, unknown>;
-      if (raw.messageId !== undefined && !isText(raw.messageId)) throw new HttpError(400, "Message inconnu.");
+      if (raw.messageId !== undefined && !isText(raw.messageId)) throw new HttpError(400, "Unknown message.");
       const messageId = raw.messageId as string | undefined;
       if (reminder[2] === "done") return send(res, 200, { routine: await reminderDone(key, raw.done !== false, messageId) });
-      if (!Number.isSafeInteger(raw.at)) throw new HttpError(400, "Choisis une heure à venir.");
+      if (!Number.isSafeInteger(raw.at)) throw new HttpError(400, "Choose a time in the future.");
       return send(res, 200, await reminderLater(key, raw.at as number, messageId));
     }
     const match = /^\/orion\/v1\/routines\/([^/]+)(?:\/(pause|resume|run|undo|runs))?$/.exec(path);
-    if (!match) throw new HttpError(404, "Route inconnue.");
+    if (!match) throw new HttpError(404, "Unknown route.");
     const key = decodeURIComponent(match[1]);
     const action = match[2];
     if (req.method === "GET" && action === "runs") return send(res, 200, { runs: await routineRuns(key) });
@@ -1432,33 +1432,33 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     }
     if (req.method === "POST" && action === "undo") {
       const { messageId } = (await body(req)) as { messageId?: unknown };
-      if (!isText(messageId)) throw new HttpError(400, "Réponse manquante.");
+      if (!isText(messageId)) throw new HttpError(400, "Missing reply.");
       await undoRoutine(key, messageId);
       return done(res);
     }
-    throw new HttpError(405, "Action inconnue.");
+    throw new HttpError(405, "Unknown action.");
   }
 
   // Un message reconnu par un Mac, pour une routine qui écoute les messages (triggers.ts) : seulement ceux qui correspondent.
   if (req.method === "POST" && path === "/orion/v1/triggers/message") {
-    if (!triggerSources().includes("message")) throw new HttpError(404, "Ce serveur n'écoute pas les messages.");
+    if (!triggerSources().includes("message")) throw new HttpError(404, "This server doesn't listen to messages.");
     const raw = (await body(req, 32_000)) as Record<string, unknown>;
     const from = (raw.from ?? {}) as Record<string, unknown>;
     const ok = isText(raw.key, 200) && isText(raw.guid, 200) && typeof raw.text === "string" && typeof raw.at === "number" && Number.isFinite(raw.at) && (from.handle === undefined || isText(from.handle, 200)) && (from.name === undefined || isText(from.name, 200));
-    if (!ok) throw new HttpError(400, "Message invalide.");
+    if (!ok) throw new HttpError(400, "Invalid message.");
     const message = { key: raw.key as string, guid: raw.guid as string, from: { ...(from.name ? { name: from.name as string } : {}), ...(from.handle ? { handle: from.handle as string } : {}) }, text: raw.text as string, at: raw.at as number, try: raw.try === true };
     return send(res, 202, await receiveMessage(message));
   }
 
   if (path === "/orion/v1/documents" || path.startsWith("/orion/v1/documents/")) {
-    if (!documentsAvailable()) throw new HttpError(404, "Les documents ne sont pas installés sur ce serveur.");
+    if (!documentsAvailable()) throw new HttpError(404, "Documents aren't installed on this server.");
     const chunked = /^\/orion\/v1\/documents\/uploads(?:\/([0-9a-f]{24}))?$/.exec(path);
     if (chunked) {
       const upload = chunked[1];
       if (!upload && req.method === "POST") return send(res, 201, { upload: await startUpload(...validStart(await body(req, MAX_START_BODY))) });
       if (upload && req.method === "PUT") {
         const offset = url.searchParams.get("offset") ?? "";
-        if (!/^\d{1,15}$/.test(offset)) throw new HttpError(400, "Position du morceau manquante.");
+        if (!/^\d{1,15}$/.test(offset)) throw new HttpError(400, "Missing chunk position.");
         return send(res, 200, await writeChunk(upload, Number(offset), req));
       }
       if (upload && req.method === "POST") return send(res, 201, { document: await finishUpload(upload) });
@@ -1466,7 +1466,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
         await cancelUpload(upload);
         return send(res, 200, { ok: true });
       }
-      throw new HttpError(404, "Introuvable.");
+      throw new HttpError(404, "Not found.");
     }
     const [, id, part] = /^\/orion\/v1\/documents(?:\/([^/]+)(?:\/(file|text))?)?$/.exec(path) ?? [];
     if (!id && req.method === "GET") return send(res, 200, await documentsUsage());
@@ -1479,13 +1479,13 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       await deleteDocument(id);
       return send(res, 200, { ok: true });
     }
-    throw new HttpError(404, "Introuvable.");
+    throw new HttpError(404, "Not found.");
   }
 
   if (req.method === "POST" && path === "/orion/v1/push/register") {
     const { device, token: apns, platform } = (await body(req)) as Record<string, unknown>;
     if (!isText(device, 100) || typeof apns !== "string" || !/^[0-9a-f]{32,200}$/i.test(apns) || !isText(platform, 20)) {
-      throw new HttpError(400, "Appareil ou jeton invalide.");
+      throw new HttpError(400, "Invalid device or token.");
     }
     await registerDevice(device, apns, platform);
     // Une clé créée par device-key.ts se relie ici à son appareil : la déconnecter arrête aussi ses notifications.
@@ -1494,10 +1494,10 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   }
 
   if (req.method === "POST" && path === "/orion/v1/push/action") {
-    if (!pushAvailable()) throw new HttpError(404, "Les notifications ne sont pas installées sur ce serveur.");
+    if (!pushAvailable()) throw new HttpError(404, "Notifications aren't installed on this server.");
     const input = validAction(await body(req, 16_384));
     // Seulement avec la clé de l'appareil qui a reçu la notification : la référence seule ne donne aucun droit.
-    if (!caller.device || caller.device.device !== input.device) throw new HttpError(403, "Cet appareil ne peut pas répondre depuis ses notifications : reconnecte-toi.", "wrong_device");
+    if (!caller.device || caller.device.device !== input.device) throw new HttpError(403, "This device can't answer from its notifications: sign in again.", "wrong_device");
     // « Fait » et « Plus tard » sur la notification d'un rappel (reminders.ts).
     if (input.action === "done" || input.action === "later") return send(res, 200, await reminderAction({ ...input, action: input.action }));
     return send(res, 200, await perform(caller.device, input));
@@ -1505,29 +1505,29 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
 
   if (req.method === "POST" && path === "/orion/v1/push/unregister") {
     const { device } = (await body(req)) as Record<string, unknown>;
-    if (!isText(device, 100)) throw new HttpError(400, "Appareil manquant.");
+    if (!isText(device, 100)) throw new HttpError(400, "Missing device.");
     await unregisterDevice(device);
     return send(res, 200, { ok: true });
   }
 
   if (req.method === "POST" && path === "/orion/v1/presence") {
     const { device, foreground } = (await body(req)) as Record<string, unknown>;
-    if (!isText(device, 100) || typeof foreground !== "boolean") throw new HttpError(400, "Présence invalide.");
+    if (!isText(device, 100) || typeof foreground !== "boolean") throw new HttpError(400, "Invalid presence.");
     setPresence(device, foreground);
     return send(res, 200, { ok: true });
   }
 
   if (req.method === "GET" && path === "/orion/v1/mac/channel") {
-    if (!macAvailable()) throw new HttpError(404, "Le terminal du Mac n'est pas installé sur ce serveur.");
+    if (!macAvailable()) throw new HttpError(404, "The Mac terminal isn't installed on this server.");
     const device = url.searchParams.get("device");
-    if (!isText(device, 100)) throw new HttpError(400, "Appareil manquant.");
+    if (!isText(device, 100)) throw new HttpError(400, "Missing device.");
     return openChannel(req, res, device, (url.searchParams.get("name") ?? "Mac").slice(0, 100));
   }
 
   if (req.method === "POST" && path === "/orion/v1/mac/result") {
     const { id, device, ...result } = (await body(req)) as { id?: unknown; device?: unknown } & MacResult;
     const statuses = ["done", "denied", "timeout", "error"];
-    if (!isText(id) || !isText(device, 100) || !statuses.includes(result.status)) throw new HttpError(400, "Résultat invalide.");
+    if (!isText(id) || !isText(device, 100) || !statuses.includes(result.status)) throw new HttpError(400, "Invalid result.");
     const clip = (v: unknown) => (typeof v === "string" ? v.slice(0, 200_000) : undefined);
     const clean: MacResult = {
       status: result.status,
@@ -1537,17 +1537,17 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       truncated: result.truncated === true,
       error: clip(result.error),
     };
-    if (!macResult(id, device, clean)) throw new HttpError(409, "Plus personne n'attend cette commande.");
+    if (!macResult(id, device, clean)) throw new HttpError(409, "Nobody is waiting for this command anymore.");
     // Le journal (ticket 7) : ce que le Mac a décidé, et pour quel agent. Jamais la commande entière.
     if (trustAvailable()) void journalMac(result as unknown as Record<string, unknown>, caller.device?.name);
     return send(res, 200, { ok: true });
   }
 
   if (req.method === "GET" && path === "/orion/v1/device/channel") {
-    if (!deviceAvailable()) throw new HttpError(404, "Les données des appareils ne sont pas installées sur ce serveur.");
+    if (!deviceAvailable()) throw new HttpError(404, "Device data isn't installed on this server.");
     const device = url.searchParams.get("device");
     const model = url.searchParams.get("model") ?? "";
-    if (!isText(device, 100) || !["mac", "iphone", "ipad"].includes(model)) throw new HttpError(400, "Appareil manquant.");
+    if (!isText(device, 100) || !["mac", "iphone", "ipad"].includes(model)) throw new HttpError(400, "Missing device.");
     const kinds = (url.searchParams.get("kinds") ?? "").split(",").filter((k): k is DeviceKind => (DEVICE_KINDS as readonly string[]).includes(k));
     return openDeviceChannel(req, res, device, (url.searchParams.get("name") ?? model).slice(0, 100), model as DeviceModel, kinds);
   }
@@ -1555,79 +1555,79 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (req.method === "POST" && path === "/orion/v1/device/result") {
     const { id, device, ...rest } = (await body(req)) as { id?: unknown; device?: unknown } & Record<string, unknown>;
     const reply = validReply(rest);
-    if (!isText(id) || !isText(device, 100) || !reply) throw new HttpError(400, "Résultat invalide.");
-    if (!deviceResult(id, device, reply)) throw new HttpError(409, "Plus personne n'attend cette demande.");
+    if (!isText(id) || !isText(device, 100) || !reply) throw new HttpError(400, "Invalid result.");
+    if (!deviceResult(id, device, reply)) throw new HttpError(409, "Nobody is waiting for this request anymore.");
     return send(res, 200, { ok: true });
   }
 
   // Le code d'un mail pour la connexion en cours : au Mac seulement, jamais à l'agent (codes.ts, ticket #41).
   if (req.method === "POST" && path === "/orion/v1/codes/mail") {
-    if (!codesMailAvailable()) throw new HttpError(404, "Ce serveur ne lit pas les codes de connexion reçus par mail.");
-    if (!caller.device) throw new HttpError(403, "Seul un appareil connecté avec son compte peut demander un code de connexion.", "device_only");
+    if (!codesMailAvailable()) throw new HttpError(404, "This server doesn't read sign-in codes received by email.");
+    if (!caller.device) throw new HttpError(403, "Only a device signed in with its account can ask for a sign-in code.", "device_only");
     const { request } = (await body(req)) as Record<string, unknown>;
-    if (!isText(request, 100)) throw new HttpError(400, "Demande manquante.");
+    if (!isText(request, 100)) throw new HttpError(400, "Missing request.");
     const reply = await mailCodeFor(request);
-    if (!reply) throw new HttpError(409, "Plus personne n'attend ce code.");
+    if (!reply) throw new HttpError(409, "Nobody is waiting for this code anymore.");
     return send(res, 200, reply);
   }
 
   // La vue Mail sans l'agent (mailDirect.ts, ticket 29) : un geste de l'utilisateur, avec la clé d'un appareil.
   if (path === "/orion/v1/mail/thread" || path === "/orion/v1/mail/actions" || path.startsWith("/orion/v1/mail/actions/")) {
-    if (!mailDirectAvailable()) throw new HttpError(404, "Ce serveur ne lit pas Gmail lui-même.");
-    if (!caller.device) throw new HttpError(403, "Seul un appareil connecté avec son compte peut lire et ranger tes mails ici.", "device_only");
+    if (!mailDirectAvailable()) throw new HttpError(404, "This server doesn't read Gmail itself.");
+    if (!caller.device) throw new HttpError(403, "Only a device signed in with its account can read and sort your emails here.", "device_only");
     if (req.method === "GET" && path === "/orion/v1/mail/thread") return send(res, 200, { thread: await readThread(refOf(Object.fromEntries(url.searchParams))) });
     if (req.method === "POST" && path === "/orion/v1/mail/actions") {
       const input = (await body(req, 16_384)) as Record<string, unknown> | null;
       const kind = input?.kind;
-      if (kind !== "archive" && kind !== "read") throw new HttpError(400, "Archiver, ou marquer comme lu.");
+      if (kind !== "archive" && kind !== "read") throw new HttpError(400, "Archive, or mark as read.");
       const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
       const context = { from: text(input?.from, 300), subject: text(input?.subject, 300), conversationId: text(input?.conversationId, 200) };
       return send(res, 200, { action: await mailAction(kind, refOf(input), context, caller.device.name) });
     }
     const undo = /^\/orion\/v1\/mail\/actions\/([0-9a-f-]{36})\/undo$/.exec(path);
     if (undo && req.method === "POST") return send(res, 200, await undoMailAction(undo[1], caller.device.name));
-    throw new HttpError(404, "Route inconnue.");
+    throw new HttpError(404, "Unknown route.");
   }
 
   // Le courrier des agents (courrier.ts, ticket 50) : leur boîte vaut un coffre, avec la clé d'un appareil seulement.
   if (path === "/orion/v1/agent-mail" || path.startsWith("/orion/v1/agent-mail/") || /^\/orion\/v1\/agents\/[^/]+\/address$/.test(path)) {
-    if (!agentMailAvailable()) throw new HttpError(404, "Ce serveur ne reçoit pas de courrier pour les agents.");
-    if (!caller.device) throw new HttpError(403, "Seul un appareil connecté avec son compte peut ouvrir le courrier des agents.", "device_only");
+    if (!agentMailAvailable()) throw new HttpError(404, "This server doesn't receive mail for agents.");
+    if (!caller.device) throw new HttpError(403, "Only a device signed in with its account can open the agents' mail.", "device_only");
     const reply = await agentMailRoute(req.method ?? "GET", path, () => body(req, 16_384));
-    if (!reply) throw new HttpError(404, "Route inconnue.");
+    if (!reply) throw new HttpError(404, "Unknown route.");
     return reply.status === 204 ? done(res) : send(res, reply.status, reply.data);
   }
 
   // La vraie semaine de Google Agenda pour la vue Agenda (agendaView.ts, ticket 30).
   if (req.method === "GET" && path === "/orion/v1/agenda/week") {
-    if (!agendaWeekAvailable()) throw new HttpError(404, "Ce serveur ne lit pas Google Agenda lui-même.");
-    if (!caller.device) throw new HttpError(403, "Seul un appareil connecté avec son compte peut lire ton agenda ici.", "device_only");
+    if (!agendaWeekAvailable()) throw new HttpError(404, "This server doesn't read Google Calendar itself.");
+    if (!caller.device) throw new HttpError(403, "Only a device signed in with its account can read your calendar here.", "device_only");
     return send(res, 200, await agendaWeek(url.searchParams.get("from"), url.searchParams.get("to")));
   }
 
   if (req.method === "GET" && path === "/orion/v1/browser") return send(res, 200, browserState());
 
   if (req.method === "GET" && path === "/orion/v1/browser/channel") {
-    if (!browserAvailable()) throw new HttpError(404, "Le navigateur du Mac n'est pas activé sur ce serveur.");
+    if (!browserAvailable()) throw new HttpError(404, "The Mac browser isn't turned on on this server.");
     const device = url.searchParams.get("device");
-    if (!isText(device, 100)) throw new HttpError(400, "Appareil manquant.");
+    if (!isText(device, 100)) throw new HttpError(400, "Missing device.");
     const label = (key: string, fallback: string) => (url.searchParams.get(key) ?? fallback).slice(0, 100);
-    return openBrowserChannel(req, res, device, label("name", "Mac"), label("browser", "le navigateur du Mac"));
+    return openBrowserChannel(req, res, device, label("name", "Mac"), label("browser", "the Mac's browser"));
   }
 
   if (req.method === "POST" && path === "/orion/v1/browser/result") {
     const { id, device, ok, result, code, error } = (await body(req)) as Record<string, unknown>;
-    if (!isText(id) || !isText(device, 100) || typeof ok !== "boolean" || (!ok && !isText(code, 50))) throw new HttpError(400, "Résultat invalide.");
+    if (!isText(id) || !isText(device, 100) || typeof ok !== "boolean" || (!ok && !isText(code, 50))) throw new HttpError(400, "Invalid result.");
     const size = result === undefined ? 0 : JSON.stringify(result).length;
-    if (size > 300_000) throw new HttpError(413, "Résultat trop gros.");
+    if (size > 300_000) throw new HttpError(413, "Result too large.");
     const reply: BrowserReply = ok ? { ok, result } : { ok, code: code as string, ...(typeof error === "string" ? { error: error.slice(0, 2000) } : {}) };
-    if (!browserResult(id, device, reply)) throw new HttpError(409, "Plus personne n'attend cette commande.");
+    if (!browserResult(id, device, reply)) throw new HttpError(409, "Nobody is waiting for this command anymore.");
     return send(res, 200, { ok: true });
   }
 
   if (req.method === "POST" && path === "/orion/v1/browser/bind") {
     const { sessionId, conversationId, agentId, agentName, runId } = (await body(req)) as Record<string, unknown>;
-    if (!isText(sessionId) || !isText(conversationId) || !isText(agentId) || !isText(agentName) || !isText(runId)) throw new HttpError(400, "Liaison invalide.");
+    if (!isText(sessionId) || !isText(conversationId) || !isText(agentId) || !isText(agentName) || !isText(runId)) throw new HttpError(400, "Invalid link.");
     return send(res, 200, await bindBrowser({ sessionId, conversationId, agentId, agentName, runId }));
   }
 
@@ -1663,7 +1663,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     return;
   }
 
-  throw new HttpError(404, "Introuvable.");
+  throw new HttpError(404, "Not found.");
 }
 
 /**
@@ -1671,12 +1671,12 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
  * prévenus : « Nouvel appareil connecté ».
  */
 async function enroll(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (!accountsAvailable()) throw new HttpError(404, "Ce serveur n'est pas relié à un compte Orion.", "accounts_disabled");
+  if (!accountsAvailable()) throw new HttpError(404, "This server isn't linked to an Orion account.", "accounts_disabled");
   const wait = attempt();
-  if (wait !== null) throw new HttpError(429, "Trop d'essais de connexion : réessaie dans une minute.", "rate_limited", { "Retry-After": String(wait) });
+  if (wait !== null) throw new HttpError(429, "Too many sign-in attempts: try again in a minute.", "rate_limited", { "Retry-After": String(wait) });
   const input = validEnrollment(await body(req, 16_384));
   const account = await verifyAssertion(input.secret);
-  await welcome(res, input, `compte ${account.sub}`);
+  await welcome(res, input, `account ${account.sub}`);
 }
 
 /**
@@ -1684,23 +1684,23 @@ async function enroll(req: IncomingMessage, res: ServerResponse): Promise<void> 
  * d'appareil. Pour qui héberge son serveur sans compte Orion : l'app ne garde que la clé de l'appareil.
  */
 async function enrollWithKey(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (!keySignInAvailable()) throw new HttpError(404, "Ce serveur n'accepte pas la connexion avec la clé de Hermes.", "key_signin_disabled");
+  if (!keySignInAvailable()) throw new HttpError(404, "This server doesn't accept signing in with the Hermes key.", "key_signin_disabled");
   const wait = attempt();
-  if (wait !== null) throw new HttpError(429, "Trop d'essais de connexion : réessaie dans une minute.", "rate_limited", { "Retry-After": String(wait) });
+  if (wait !== null) throw new HttpError(429, "Too many sign-in attempts: try again in a minute.", "rate_limited", { "Retry-After": String(wait) });
   const input = validEnrollment(await body(req, 16_384), "key");
   if (!isHermesKey(input.secret.trim())) {
-    console.error("Inscription d'un appareil refusée : ce n'est pas la clé de Hermes.");
-    throw new HttpError(401, "Cette clé ne correspond pas à celle de Hermes sur ce serveur.", "wrong_server_key");
+    console.error("Device registration refused: that's not the Hermes key.");
+    throw new HttpError(401, "This key doesn't match the Hermes key on this server.", "wrong_server_key");
   }
-  await welcome(res, input, "avec la clé de Hermes");
+  await welcome(res, input, "with the Hermes key");
 }
 
 /** L'appareil inscrit reçoit sa clé ; les autres sont prévenus : « Nouvel appareil connecté ». */
 async function welcome(res: ServerResponse, input: { device: string; name: string; platform: "mac" | "ios" | "web" }, how: string): Promise<void> {
   const { device, key } = await newDevice({ name: input.name, platform: input.platform, device: input.device });
-  console.log(`Nouvel appareil connecté : « ${device.name} » (${device.platform}, ${device.id}), ${how}.`);
+  console.log(`New device signed in: “${device.name}” (${device.platform}, ${device.id}), ${how}.`);
   void announce(
-    { id: `appareil:${device.id}`, title: "Nouvel appareil connecté", body: `${device.name}. Si ce n'est pas toi, déconnecte-le dans les Réglages d'Orion, « Appareils ».` },
+    { id: `appareil:${device.id}`, title: "New device signed in", body: `${device.name}. If it wasn't you, sign it out in Orion's Settings, “Devices”.` },
     input.device,
   );
   send(res, 201, { device: shown(device, { device }), key });
@@ -1709,12 +1709,12 @@ async function welcome(res: ServerResponse, input: { device: string; name: strin
 const server = createServer((req, res) => {
   handle(req, res).catch((e: unknown) => {
     const status = e instanceof HttpError || e instanceof ScreenError || e instanceof RelayError || e instanceof FileError || e instanceof DocumentError || e instanceof MemoryError ? e.status : 500;
-    if (status === 500) console.error(`${req.method} ${req.url} :`, e);
+    if (status === 500) console.error(`${req.method} ${req.url}:`, e);
     const code = e instanceof HttpError ? e.code : codeOf(status);
     if (!res.headersSent) {
       res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...(e instanceof HttpError ? e.headers : {}) });
       // Une erreur imprévue reste dans le journal : son texte (chemins, ports, base) ne sort pas du serveur.
-      const message = status === 500 ? "Erreur du serveur. Réessaie dans un instant." : e instanceof Error ? e.message : String(e);
+      const message = status === 500 ? "Server error. Try again in a moment." : e instanceof Error ? e.message : String(e);
       res.end(JSON.stringify({ error: { code, message } }));
     } else res.end();
   });
@@ -1749,7 +1749,7 @@ startMemoryJournal({ serialize: serialized, broadcast });
 void startBrowser();
 startVault();
 startReports(VERSION, FEATURES);
-server.listen(PORT, HOST, () => console.log(`orion-sync ${VERSION} sur http://${HOST}:${PORT} (Hermes : ${HERMES})`));
+server.listen(PORT, HOST, () => console.log(`orion-sync ${VERSION} on http://${HOST}:${PORT} (Hermes: ${HERMES})`));
 
 // ---------------------------------------------------------------- Arrêt
 
@@ -1762,14 +1762,14 @@ let stopping = false;
 
 async function shutdown(): Promise<void> {
   if (stopping) {
-    console.log("Second signal : arrêt immédiat.");
+    console.log("Second signal: stopping now.");
     await interruptGroups();
     return finish();
   }
   stopping = true;
   const busy = busyGroups();
-  if (busy > 0) console.log(`Arrêt demandé : ${busy} tour(s) de groupe en cours, attente de leur fin (au plus ${Math.round(DRAIN_MS / 1000)} s).`);
-  if (!(await drainGroups(DRAIN_MS))) console.log("Délai dépassé : les tours restants sont arrêtés et marqués interrompus.");
+  if (busy > 0) console.log(`Stop requested: ${busy} group turn(s) in progress, waiting for them to finish (at most ${Math.round(DRAIN_MS / 1000)} s).`);
+  if (!(await drainGroups(DRAIN_MS))) console.log("Timeout reached: the remaining turns are stopped and marked interrupted.");
   finish();
 }
 
@@ -1791,4 +1791,4 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) process.on(signal, () => vo
 // Une promesse lancée sans attendre (une écriture en base pendant que Postgres redémarre, une tâche de fond) qui échoue
 // ne doit pas arrêter le service : Node l'arrêterait, et avec lui les tours de groupe, les envois en attente de ton
 // feu vert et les flux des appareils, tous en mémoire. L'erreur est notée dans le journal.
-process.on("unhandledRejection", (reason) => console.error("Erreur non rattrapée (le service continue) :", reason));
+process.on("unhandledRejection", (reason) => console.error("Unhandled error (the service keeps running):", reason));

@@ -21,25 +21,25 @@ import type { CatalogApp, ConnectedApp, ConnectedDevice } from "../shared/types"
 const ACCOUNT_URL = "https://compte.orionspace.app";
 const TIMEOUT_MS = 30_000;
 
-const UNREACHABLE_ACCOUNT = "Orion n'arrive pas à joindre le service de connexion. Vérifie ta connexion à Internet.";
-const UNREACHABLE_SERVER = "Ton serveur ne répond pas pour le moment. Réessaie dans un instant.";
+const UNREACHABLE_ACCOUNT = "Orion can't reach the sign-in service. Check your internet connection.";
+const UNREACHABLE_SERVER = "Your server isn't responding right now. Try again in a moment.";
 
 /** Les refus de clé qui déconnectent cet appareil, avec le texte que le contrat leur donne. */
 const SIGNED_OUT: Record<string, string> = {
-  invalid_key: "Ta connexion n'est plus valable.",
-  device_revoked: "Cet appareil a été déconnecté.",
+  invalid_key: "Your sign-in is no longer valid.",
+  device_revoked: "This device was signed out.",
 };
 
 /** Quand le serveur ne donne pas de message (un relais qui répond en HTML, par exemple). */
 const MESSAGES: Record<string, string> = {
-  invalid_code: "Ce code ne marche pas. Vérifie-le, ou demande-en un nouveau.",
-  server_pending: "On prépare ton serveur.",
-  rate_limited: "Trop d'essais d'un coup. Réessaie dans quelques minutes.",
-  unavailable: "Le service de connexion ne répond pas pour le moment. Réessaie dans un instant.",
-  invalid_assertion: "Ton serveur a refusé la connexion. Reconnecte-toi.",
-  accounts_disabled: "Ton serveur n'est pas encore prêt pour les comptes.",
-  issuer_unavailable: "Ton serveur n'arrive pas à vérifier ta connexion pour le moment. Réessaie dans un instant.",
-  invalid_profile_key: "Ton serveur a refusé la clé de ce profil.",
+  invalid_code: "This code doesn't work. Check it, or ask for a new one.",
+  server_pending: "We're getting your server ready.",
+  rate_limited: "Too many attempts at once. Try again in a few minutes.",
+  unavailable: "The sign-in service isn't responding right now. Try again in a moment.",
+  invalid_assertion: "Your server refused the sign-in. Sign in again.",
+  accounts_disabled: "Your server isn't ready for accounts yet.",
+  issuer_unavailable: "Your server can't verify your sign-in right now. Try again in a moment.",
+  invalid_profile_key: "Your server refused this profile's key.",
 };
 
 export function accountUrl(): string {
@@ -91,7 +91,7 @@ export type SignedIn = {
 /** Fait envoyer un code à 6 chiffres à cette adresse (il vaut 10 minutes). Renvoie la date où il expire. */
 export async function requestCode(account: string, email: string): Promise<number> {
   const res = await call(`${account}/api/app/code`, json("POST", { email }), "account");
-  if (!res.ok) throw await failure(res, "Le code n'a pas pu partir. Réessaie dans un instant.", { invalid_request: "Vérifie ton adresse e-mail." });
+  if (!res.ok) throw await failure(res, "The code couldn't be sent. Try again in a moment.", { invalid_request: "Check your email address." });
   const body = (await res.json().catch(() => null)) as { expiresAt?: unknown } | null;
   return typeof body?.expiresAt === "number" ? body.expiresAt : Date.now() + 10 * 60_000;
 }
@@ -111,24 +111,24 @@ export async function signIn(account: string, email: string, code: string, devic
  */
 export async function signInWithKey(address: string, hermesKey: string, device: ThisDevice): Promise<SignedIn> {
   const url = serverUrl(address);
-  if (!url) throw new AccountError("invalid_address", "Vérifie l'adresse du serveur, par exemple https://orion.exemple.fr.");
+  if (!url) throw new AccountError("invalid_address", "Check the server address, for example https://orion.example.com.");
   const res = await call(`${url}/orion/v1/health`, {}, "server").catch(() => {
-    throw new AccountError("server_unreachable", "Aucun serveur ne répond à cette adresse. Vérifie-la, et que le serveur est allumé.");
+    throw new AccountError("server_unreachable", "No server responds at this address. Check it, and that the server is running.");
   });
   const health = (await res.json().catch(() => null)) as { service?: unknown; features?: unknown } | null;
   if (!res.ok || health?.service !== "orion-sync") {
-    throw new AccountError("not_orion", "Orion Sync ne répond pas à cette adresse. Donne l'adresse d'Orion Sync, pas celle de Hermes (le port 8642).", res.status);
+    throw new AccountError("not_orion", "Orion Sync isn't responding at this address. Enter the address of Orion Sync, not Hermes (port 8642).", res.status);
   }
   const features = Array.isArray(health.features) ? health.features : [];
   if (!features.includes("key-signin")) {
-    throw new AccountError("outdated", "Ce serveur n'accepte pas la connexion avec la clé de Hermes : mets Orion Sync à jour, ou vérifie KEY_SIGNIN et HERMES_API_KEY.");
+    throw new AccountError("outdated", "This server doesn't accept sign-in with the Hermes key: update Orion Sync, or check KEY_SIGNIN and HERMES_API_KEY.");
   }
   const body = { key: hermesKey.trim(), device: device.id, name: device.name.trim().slice(0, 60), platform: device.platform };
   const enrolled = await call(`${url}/orion/v1/auth/key`, json("POST", body), "server");
-  if (!enrolled.ok) throw await failure(enrolled, "Ton serveur a refusé la connexion.", { wrong_server_key: "Cette clé ne correspond pas à celle de Hermes sur ce serveur." });
+  if (!enrolled.ok) throw await failure(enrolled, "Your server refused the sign-in.", { wrong_server_key: "This key doesn't match the Hermes key on this server." });
   const registered = (await enrolled.json().catch(() => null)) as { device?: ConnectedDevice; key?: unknown } | null;
   if (typeof registered?.key !== "string" || typeof registered.device?.id !== "string") {
-    throw new AccountError("invalid_response", "Ton serveur a mal répondu. Réessaie dans un instant.");
+    throw new AccountError("invalid_response", "Your server sent a bad response. Try again in a moment.");
   }
   return { url, key: registered.key, device: registered.device, email: "" };
 }
@@ -153,10 +153,10 @@ type Grant = { user: { id: string; email: string }; server: { id: string; url: s
 /** Le code contre l'adresse de ton serveur et une attestation (2 minutes, pour ce serveur). */
 async function verifyCode(account: string, email: string, code: string): Promise<Grant> {
   const res = await call(`${account}/api/app/verify`, json("POST", { email, code }), "account");
-  if (!res.ok) throw await failure(res, "La connexion n'a pas abouti. Réessaie dans un instant.", { invalid_request: "Le code a 6 chiffres." });
+  if (!res.ok) throw await failure(res, "Sign-in didn't go through. Try again in a moment.", { invalid_request: "The code has 6 digits." });
   const grant = (await res.json().catch(() => null)) as Grant | null;
   if (!grant || typeof grant.assertion !== "string" || typeof grant.server?.url !== "string" || !/^https?:\/\//i.test(grant.server.url)) {
-    throw new AccountError("invalid_response", "La connexion n'a pas abouti. Réessaie dans un instant.");
+    throw new AccountError("invalid_response", "Sign-in didn't go through. Try again in a moment.");
   }
   return grant;
 }
@@ -167,7 +167,7 @@ async function requireAccounts(url: string): Promise<void> {
   if (res.status >= 500) throw new AccountError("server_unreachable", UNREACHABLE_SERVER, res.status);
   const health = (await res.json().catch(() => null)) as { features?: unknown } | null;
   const features = Array.isArray(health?.features) ? health.features : [];
-  if (!res.ok || !features.includes("accounts")) throw new AccountError("outdated", "Ton serveur doit être mis à jour.", res.status);
+  if (!res.ok || !features.includes("accounts")) throw new AccountError("outdated", "Your server needs to be updated.", res.status);
 }
 
 async function registerDevice(url: string, assertion: string, device: ThisDevice): Promise<{ device: ConnectedDevice; key: string }> {
@@ -176,7 +176,7 @@ async function registerDevice(url: string, assertion: string, device: ThisDevice
   if (!res.ok) throw await failure(res, MESSAGES.invalid_assertion);
   const registered = (await res.json().catch(() => null)) as { device?: ConnectedDevice; key?: unknown } | null;
   if (typeof registered?.key !== "string" || typeof registered.device?.id !== "string") {
-    throw new AccountError("invalid_response", "Ton serveur a mal répondu. Réessaie dans un instant.");
+    throw new AccountError("invalid_response", "Your server sent a bad response. Try again in a moment.");
   }
   return { device: registered.device, key: registered.key };
 }
@@ -188,7 +188,7 @@ export type Access = { url: string; token: string };
 
 export async function listDevices(access: Access): Promise<ConnectedDevice[]> {
   const res = await call(`${base(access)}/orion/v1/devices`, { headers: bearer(access) }, "server");
-  if (!res.ok) throw await failure(res, "La liste de tes appareils n'est pas disponible pour le moment.");
+  if (!res.ok) throw await failure(res, "The list of your devices isn't available right now.");
   const body = (await res.json().catch(() => null)) as { devices?: unknown } | null;
   return Array.isArray(body?.devices) ? (body.devices as ConnectedDevice[]) : [];
 }
@@ -196,13 +196,13 @@ export async function listDevices(access: Access): Promise<ConnectedDevice[]> {
 /** Déconnecte un appareil (celui-ci compris). Déjà déconnecté (404) : c'est fait aussi. */
 export async function removeDevice(access: Access, id: string): Promise<void> {
   const res = await call(`${base(access)}/orion/v1/devices/${encodeURIComponent(id)}`, { method: "DELETE", headers: bearer(access) }, "server");
-  if (!res.ok && res.status !== 404) throw await failure(res, "L'appareil n'a pas pu être déconnecté. Réessaie dans un instant.");
+  if (!res.ok && res.status !== 404) throw await failure(res, "The device couldn't be signed out. Try again in a moment.");
 }
 
 /** Les profils dédiés dont ton serveur a la clé (leurs noms, jamais leurs clés). */
 export async function listProfiles(access: Access): Promise<string[]> {
   const res = await call(`${base(access)}/orion/v1/profiles`, { headers: bearer(access) }, "server");
-  if (!res.ok) throw await failure(res, "Ton serveur n'a pas pu donner ses profils. Réessaie dans un instant.");
+  if (!res.ok) throw await failure(res, "Your server couldn't list its profiles. Try again in a moment.");
   const body = (await res.json().catch(() => null)) as { profiles?: { name?: unknown }[] } | null;
   return (Array.isArray(body?.profiles) ? body.profiles : []).flatMap((p) => (typeof p?.name === "string" ? [p.name] : []));
 }
@@ -211,18 +211,31 @@ export async function listProfiles(access: Access): Promise<string[]> {
 export async function putProfile(access: Access, profile: string, key: string): Promise<void> {
   const init = { method: "PUT", headers: { ...bearer(access), "Content-Type": "application/json" }, body: JSON.stringify({ key }) };
   const res = await call(`${base(access)}/orion/v1/profiles/${encodeURIComponent(profile)}`, init, "server");
-  if (!res.ok) throw await failure(res, "Ton serveur n'a pas gardé la clé de ce profil. Réessaie dans un instant.");
+  if (!res.ok) throw await failure(res, "Your server didn't save this profile's key. Try again in a moment.");
 }
 
 /** Ton serveur oublie la clé d'un profil dont plus aucun agent ne se sert. */
 export async function removeProfile(access: Access, profile: string): Promise<void> {
   const res = await call(`${base(access)}/orion/v1/profiles/${encodeURIComponent(profile)}`, { method: "DELETE", headers: bearer(access) }, "server");
-  if (!res.ok && res.status !== 404) throw await failure(res, "Ton serveur n'a pas oublié la clé de ce profil.");
+  if (!res.ok && res.status !== 404) throw await failure(res, "Your server didn't forget this profile's key.");
 }
 
 // ---------------------------------------------------------------- Les applications connectées, sur ton serveur
 
-const APPS_UNAVAILABLE = "Les applications ne répondent pas pour le moment. Réessaie dans un instant.";
+/** Les catégories du catalogue, que le service de comptes donne encore en français : leur nom dans l'app. */
+const CATEGORY_NAMES: Record<string, string> = {
+  Agenda: "Calendar",
+  "Projets et tâches": "Projects and tasks",
+  "Ventes et support": "Sales and support",
+  "Commerce et paiements": "Commerce and payments",
+  "Design et médias": "Design and media",
+  "Données et suivi": "Data and analytics",
+  Développement: "Development",
+  Autres: "Other",
+};
+const categoryOf = (category: string): string => (category ? (CATEGORY_NAMES[category] ?? category) : "Other");
+
+const APPS_UNAVAILABLE = "Apps aren't responding right now. Try again in a moment.";
 const APP_STATUSES = new Set<ConnectedApp["status"]>(["active", "pending", "failed", "expired"]);
 /** Un nom de compte : 1 à 40 caractères (le contrat). */
 export const ALIAS_MAX = 40;
@@ -238,7 +251,7 @@ function onServer(access: Access, path: string, init: RequestInit = {}): Promise
 /** Le catalogue, que la fenêtre demande en premier. Un serveur d'avant les connecteurs n'a pas la route : 404. */
 export async function appsCatalog(access: Access): Promise<CatalogApp[]> {
   const res = await onServer(access, "/orion/v1/apps/catalog");
-  if (res.status === 404) throw new AccountError("outdated", "Ton serveur doit être mis à jour pour connecter tes applications.", 404);
+  if (res.status === 404) throw new AccountError("outdated", "Your server needs to be updated to connect your apps.", 404);
   if (!res.ok) throw await failure(res, APPS_UNAVAILABLE);
   return catalogFrom(await res.json().catch(() => null));
 }
@@ -249,7 +262,7 @@ export function catalogFrom(raw: unknown): CatalogApp[] {
   const list = Array.isArray(body?.toolkits) ? (body.toolkits as Record<string, unknown>[]) : [];
   return list.flatMap((t): CatalogApp[] =>
     t && typeof t.toolkit === "string" && typeof t.name === "string"
-      ? [{ toolkit: t.toolkit, name: t.name, hint: text(t.hint), category: text(t.category) || "Autres", logo: text(t.logo), auth: t.auth === "key" ? "key" : "oauth" }]
+      ? [{ toolkit: t.toolkit, name: t.name, hint: text(t.hint), category: categoryOf(text(t.category)), logo: text(t.logo), auth: t.auth === "key" ? "key" : "oauth" }]
       : [],
   );
 }
@@ -291,21 +304,21 @@ export type LinkResume = {
 /** Un lien d'autorisation pour `toolkit`, à ouvrir dans le navigateur. Le compte est en attente jusqu'au retour. */
 export async function linkApp(access: Access, toolkit: string, alias?: string, resume?: LinkResume): Promise<{ id: string; url: string; expiresAt: number }> {
   const res = await onServer(access, "/orion/v1/apps/link", { method: "POST", body: JSON.stringify({ toolkit, ...(alias ? { alias } : {}), ...(resume ? { resume } : {}) }) });
-  if (!res.ok) throw await failure(res, "La connexion n'a pas pu commencer. Réessaie dans un instant.");
+  if (!res.ok) throw await failure(res, "The connection couldn't start. Try again in a moment.");
   const link = (await res.json().catch(() => null)) as { id?: unknown; url?: unknown; expiresAt?: unknown } | null;
   // https seulement ; en développement, le faux Orion Sync (test/fakes.ts) sert sa page sur 127.0.0.1.
   const url = text(link?.url);
   if (typeof link?.id !== "string" || !(/^https:\/\//i.test(url) || /^http:\/\/127\.0\.0\.1:\d+\//.test(url))) {
-    throw new AccountError("invalid_response", "Ton serveur a mal répondu. Réessaie dans un instant.");
+    throw new AccountError("invalid_response", "Your server sent a bad response. Try again in a moment.");
   }
   return { id: link.id, url, expiresAt: typeof link.expiresAt === "number" ? link.expiresAt : Date.now() + 10 * 60_000 };
 }
 
 export async function renameApp(access: Access, id: string, alias: string): Promise<ConnectedApp> {
   const res = await onServer(access, `/orion/v1/apps/accounts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ alias }) });
-  if (!res.ok) throw await failure(res, "Ce compte n'a pas pu être renommé. Réessaie dans un instant.");
+  if (!res.ok) throw await failure(res, "This account couldn't be renamed. Try again in a moment.");
   const renamed = connectedApp((await res.json().catch(() => null)) as Record<string, unknown> | null);
-  if (!renamed) throw new AccountError("invalid_response", "Ton serveur a mal répondu. Réessaie dans un instant.");
+  if (!renamed) throw new AccountError("invalid_response", "Your server sent a bad response. Try again in a moment.");
   return renamed;
 }
 
@@ -328,7 +341,7 @@ export async function forgetResume(access: Access, id: string): Promise<void> {
 /** Déconnecte un compte : l'accès est révoqué chez le fournisseur quand il le permet. Déjà parti (404) : c'est fait aussi. */
 export async function removeApp(access: Access, id: string): Promise<void> {
   const res = await onServer(access, `/orion/v1/apps/accounts/${encodeURIComponent(id)}`, { method: "DELETE" });
-  if (!res.ok && res.status !== 404) throw await failure(res, "Ce compte n'a pas pu être déconnecté. Réessaie dans un instant.");
+  if (!res.ok && res.status !== 404) throw await failure(res, "This account couldn't be disconnected. Try again in a moment.");
 }
 
 // ---------------------------------------------------------------- Requêtes

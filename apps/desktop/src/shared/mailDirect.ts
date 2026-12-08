@@ -141,30 +141,30 @@ export function stillUnread(mail: { id?: string; unread?: boolean }, thread: Mai
 
 // ---------------------------------------------------------------- Les mots
 
-const DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** L'heure d'un message du fil : « 9 h 20 » aujourd'hui, « lun. 3 nov., 18 h 05 » avant, l'année si ce n'est pas celle-ci. */
 export function mailTime(at: number, now = Date.now()): string {
   if (!at) return "";
   const d = new Date(at);
   const n = new Date(now);
-  const time = `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`;
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   if (d.toDateString() === n.toDateString()) return time;
-  const day = `${DAYS[d.getDay()]} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MONTHS[d.getMonth()]}`;
-  return `${day}${d.getFullYear() === n.getFullYear() ? "" : ` ${d.getFullYear()}`}, ${time}`;
+  const day = `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+  return `${day}${d.getFullYear() === n.getFullYear() ? "" : `, ${d.getFullYear()}`}, ${time}`;
 }
 
 /** « 12 Ko », « 3,4 Mo ». */
 export function fileSize(bytes: number | undefined): string {
   if (!bytes || bytes <= 0) return "";
-  if (bytes < 1000) return `${bytes} o`;
-  if (bytes < 1_000_000) return `${Math.round(bytes / 1000)} Ko`;
-  return `${(bytes / 1_000_000).toFixed(1).replace(".", ",").replace(/,0$/, "")} Mo`;
+  if (bytes < 1000) return `${bytes} B`;
+  if (bytes < 1_000_000) return `${Math.round(bytes / 1000)} KB`;
+  return `${(bytes / 1_000_000).toFixed(1).replace(/\.0$/, "")} MB`;
 }
 
 /** Le nom d'un expéditeur ou d'un destinataire, sans son adresse. */
 export const personName = (from: string) => from.replace(/<[^>]*>/g, "").replace(/"/g, "").trim() || from.replace(/[<>]/g, "").trim();
 
 /** Ce que dit la vue après un geste, et après « Annuler ». */
-export const MAIL_DONE: Record<MailActionKind, string> = { archive: "Archivé dans Gmail.", read: "Marqué comme lu dans Gmail." };
+export const MAIL_DONE: Record<MailActionKind, string> = { archive: "Archived in Gmail.", read: "Marked as read in Gmail." };

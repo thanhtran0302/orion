@@ -21,9 +21,9 @@ const dayKey = (iso: string) => iso.slice(0, 10);
 // Après minuit, la fin dépasse 24 h (endMinutes) : un rendez-vous de 22 h à 0 h garde sa hauteur et ses croisements.
 const endOf = (s: Slot) => endMinutes(s.start, s.end) ?? minutes(s.start) + 60;
 const slotLabel = (s: Pick<Slot, "start" | "end" | "allDay">) => {
-  const a = parts(s.start)?.time?.replace(":", " h ").replace(/ h 00$/, " h");
-  const b = s.end ? parts(s.end)?.time?.replace(":", " h ").replace(/ h 00$/, " h") : undefined;
-  return s.allDay ? "toute la journée" : b ? `${a} – ${b}` : a ?? "";
+  const a = parts(s.start)?.time;
+  const b = s.end ? parts(s.end)?.time : undefined;
+  return s.allDay ? "all day" : b ? `${a} – ${b}` : a ?? "";
 };
 
 /**
@@ -123,7 +123,7 @@ export function AgendaBody({ view, items, live, large, conversationId }: Body) {
   const book = (slot: Placed) => {
     ask(
       slot.key,
-      `Réserve ce créneau dans mon agenda : « ${slot.title || view.title} », ${whenLabel(slot.start)}${slot.end ? ` jusqu'à ${parts(slot.end)?.time}` : ""}${slot.where ? `, à ${slot.where}` : ""}${slot.people?.length ? `, avec ${slot.people.join(", ")}` : ""}.`,
+      `Book this slot in my calendar: “${slot.title || view.title}”, ${whenLabel(slot.start)}${slot.end ? ` until ${parts(slot.end)?.time}` : ""}${slot.where ? `, at ${slot.where}` : ""}${slot.people?.length ? `, with ${slot.people.join(", ")}` : ""}.`,
     );
     setPicked(null);
   };
@@ -136,15 +136,15 @@ export function AgendaBody({ view, items, live, large, conversationId }: Body) {
         <div className="flex flex-wrap gap-1.5">
           {asked ? (
             <span className="flex items-center gap-1 text-[13px] text-ok">
-              <Check size={14} /> Ajout demandé à Orion
+              <Check size={14} /> Asked Orion to add it
             </span>
           ) : (
             <Action
               icon={CalendarPlus}
               primary
-              onClick={() => ask("event", `Ajoute à mon agenda : « ${event.title} », ${whenLabel(event.start)}${event.where ? `, à ${event.where}` : ""}.`)}
+              onClick={() => ask("event", `Add to my calendar: “${event.title}”, ${whenLabel(event.start)}${event.where ? `, at ${event.where}` : ""}.`)}
             >
-              Ajouter à mon agenda
+              Add to my calendar
             </Action>
           )}
         </div>
@@ -165,11 +165,11 @@ export function AgendaBody({ view, items, live, large, conversationId }: Body) {
     <div className="flex flex-col gap-2.5">
       {days.length > perPage && (
         <div className="flex items-center justify-between text-[13px]">
-          <button type="button" disabled={first === 0} onClick={() => setFirst(Math.max(0, first - perPage))} aria-label="Jour précédent" className="rounded-full p-1 hover:bg-hover disabled:opacity-30">
+          <button type="button" disabled={first === 0} onClick={() => setFirst(Math.max(0, first - perPage))} aria-label="Previous day" className="rounded-full p-1 hover:bg-hover disabled:opacity-30">
             <ChevronLeft size={16} />
           </button>
           <span className="font-medium">{shown.length === 1 ? dayLabel(shown[0]) : `${dayLabel(shown[0])} → ${dayLabel(shown[shown.length - 1])}`}</span>
-          <button type="button" disabled={first + perPage >= days.length} onClick={() => setFirst(first + perPage)} aria-label="Jour suivant" className="rounded-full p-1 hover:bg-hover disabled:opacity-30">
+          <button type="button" disabled={first + perPage >= days.length} onClick={() => setFirst(first + perPage)} aria-label="Next day" className="rounded-full p-1 hover:bg-hover disabled:opacity-30">
             <ChevronRight size={16} />
           </button>
         </div>
@@ -219,7 +219,7 @@ export function AgendaBody({ view, items, live, large, conversationId }: Body) {
                             : "bg-[color-mix(in_srgb,var(--text)_10%,transparent)]"
                         } ${picked?.key === e.key ? "ring-2 ring-accent" : ""}`}
                       >
-                        <span className="block truncate font-medium">{e.proposal ? (done ? "✓ " : "") + (e.title || "Libre") : e.title}</span>
+                        <span className="block truncate font-medium">{e.proposal ? (done ? "✓ " : "") + (e.title || "Free") : e.title}</span>
                         <span className="block truncate opacity-75">{slotLabel(e)}</span>
                       </button>
                     );
@@ -229,36 +229,36 @@ export function AgendaBody({ view, items, live, large, conversationId }: Body) {
           );
         })}
       </div>
-      {proposals.length > 0 && !picked && <p className="text-[12px] text-muted">Proposé par l'agent : {proposals.map((p) => whenLabel(p.start)).join(" · ")}. Touche un créneau pour le réserver.</p>}
-      {loading && <p className="text-[12px] text-faint">Lecture de ton agenda Google…</p>}
+      {proposals.length > 0 && !picked && <p className="text-[12px] text-muted">Suggested by the agent: {proposals.map((p) => whenLabel(p.start)).join(" · ")}. Tap a slot to book it.</p>}
+      {loading && <p className="text-[12px] text-faint">Reading your Google Calendar…</p>}
       {week && week.calendars > 0 && !loading && (
         <p className="text-[12px] text-faint">
-          Avec les rendez-vous de ton agenda Google.
-          {week.trouble.length > 0 && ` ${week.trouble.length > 1 ? "Les agendas" : "L'agenda"} ${week.trouble.map((t) => `« ${t} »`).join(", ")} ne se ${week.trouble.length > 1 ? "lisent" : "lit"} pas pour le moment.`}
+          With the appointments from your Google Calendar.
+          {week.trouble.length > 0 && ` ${week.trouble.length > 1 ? "The calendars" : "The calendar"} ${week.trouble.map((t) => `“${t}”`).join(", ")} can't be read for now.`}
         </p>
       )}
       {picked && (
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-field p-3">
           <EventLines slot={picked} />
-          {picked.mine && <p className="text-[12px] text-faint">Dans ton agenda Google.</p>}
+          {picked.mine && <p className="text-[12px] text-faint">In your Google Calendar.</p>}
           {picked.why && <p className="text-[13px] text-muted">{picked.why}</p>}
           {!isBooked(picked.key) && clash(picked) && (
             <p className="flex items-center gap-1.5 text-[13px] text-warm">
-              <TriangleAlert size={13} className="shrink-0" /> Tu as déjà « {clash(picked)!.title} », {slotLabel(clash(picked)!)}.
+              <TriangleAlert size={13} className="shrink-0" /> You already have “{clash(picked)!.title}”, {slotLabel(clash(picked)!)}.
             </p>
           )}
           <div className="flex flex-wrap gap-1.5">
             {picked.proposal &&
               (isBooked(picked.key) ? (
                 <span className="flex items-center gap-1 text-[13px] text-ok">
-                  <Check size={14} /> Réservation demandée à l'agent
+                  <Check size={14} /> Asked the agent to book it
                 </span>
               ) : (
                 <Action icon={CalendarPlus} primary disabled={!conversationId} onClick={() => book(picked)}>
-                  Réserver ce créneau
+                  Book this slot
                 </Action>
               ))}
-            <Action onClick={() => setPicked(null)}>Fermer</Action>
+            <Action onClick={() => setPicked(null)}>Close</Action>
           </div>
         </div>
       )}

@@ -24,8 +24,8 @@ A fix ships in the next release. Older lines are not patched separately.
 
 Please **do not open a public issue**.
 
-- Write to **contact@orionspace.app**, with « Security » in the subject.
-- Or use GitHub's private vulnerability reporting on this repository (« Security » → « Report a vulnerability »), when it is enabled.
+- Write to **contact@orionspace.app**, with “Security” in the subject.
+- Or use GitHub's private vulnerability reporting on this repository (“Security” → “Report a vulnerability”), when it is enabled.
 
 A useful report says what is affected and in which version, the steps to reproduce it, and what an attacker gets from it. Please test only on an installation of your own, and leave other people's data alone.
 

@@ -62,18 +62,18 @@ export function hostOf(origin: string): string {
 
 /** Ce que l'app dit à l'agent quand une connexion est rangée : jamais le mot de passe, seulement le site. */
 export function loginSavedText(login: VaultLogin): string {
-  return `C'est rangé dans ton coffre : la connexion à ${login.label} (${hostOf(login.origin)}). Tu peux continuer.`;
+  return `Saved in your vault: the sign-in for ${login.label} (${hostOf(login.origin)}). You can continue.`;
 }
 
 /** Ce que l'app dit à l'agent quand une adresse est rangée : son nom et son site, jamais son contenu. */
 export function addressSavedText(address: VaultAddress): string {
-  return `C'est rangé dans ton coffre : l'adresse « ${address.label} » pour ${hostOf(address.origin)}. Tu peux continuer.`;
+  return `Saved in your vault: the address “${address.label}” for ${hostOf(address.origin)}. You can continue.`;
 }
 
 /** Les champs du formulaire d'une adresse, tels qu'on les tape. */
 export type AddressFields = { label: string; line1: string; line2: string; postalCode: string; city: string; country: string };
 
-export const EMPTY_ADDRESS: AddressFields = { label: "", line1: "", line2: "", postalCode: "", city: "", country: "France" };
+export const EMPTY_ADDRESS: AddressFields = { label: "", line1: "", line2: "", postalCode: "", city: "", country: "" };
 
 /** Les quatre champs que le coffre de Hermes exige sont remplis (le complément et le nom sont facultatifs). */
 export function addressReady(fields: AddressFields): boolean {
@@ -106,10 +106,10 @@ export function addressInput(raw: unknown): VaultAddressInput {
   const text = (key: string, required: boolean): string => {
     const v = value[key];
     if (v === undefined || v === null) {
-      if (required) throw new Error("Remplis le site, la rue, le code postal, la ville et le pays.");
+      if (required) throw new Error("Fill in the site, street, postal code, city and country.");
       return "";
     }
-    if (typeof v !== "string" || v.length > (key === "origin" ? 2000 : MAX_FIELD)) throw new Error("Une ligne de ton adresse a trop de caractères.");
+    if (typeof v !== "string" || v.length > (key === "origin" ? 2000 : MAX_FIELD)) throw new Error("A line of your address has too many characters.");
     return v;
   };
   const origin = text("origin", true);

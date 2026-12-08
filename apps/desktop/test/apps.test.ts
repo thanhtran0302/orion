@@ -129,7 +129,7 @@ describe("les applications connectées", () => {
   it("un serveur d'avant les connecteurs : « mets à jour ton serveur »", async () => {
     sync.apps = null;
     try {
-      await rejects(appsCatalog(access), "outdated", "Ton serveur doit être mis à jour pour connecter tes applications.");
+      await rejects(appsCatalog(access), "outdated", "Your server needs to be updated to connect your apps.");
     } finally {
       sync.apps = { catalog: [], accounts: [] };
     }

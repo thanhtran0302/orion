@@ -66,9 +66,9 @@ let listened: string | null = null;
 
 /** L'aide clavier, dans le champ vide (comme dans Claude Code). Le nom du destinataire sert d'étiquette au champ. */
 const SHORTCUTS = isIOS
-  ? "Entrée pour envoyer · Maj + Entrée pour aller à la ligne"
-  : "Entrée pour envoyer · Maj + Entrée pour aller à la ligne · ⌘ + Entrée pour mettre en file";
-const OFFLINE = "Connecte Orion à son serveur dans les réglages pour commencer";
+  ? "Enter to send · Shift + Enter for a new line"
+  : "Enter to send · Shift + Enter for a new line · ⌘ + Enter to queue";
+const OFFLINE = "Connect Orion to its server in the settings to get started";
 
 /**
  * iPhone : la touche Retour du clavier va à la ligne, et c'est le bouton qui envoie. Pas de raccourcis à rappeler :
@@ -287,7 +287,7 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
           const sent = sendRef.current(text, [], false, { durationMs: update.durationMs ?? Date.now() - v.since });
           keepIfFailed(sent, keyRef.current, { doc: { type: "doc", content: [textParagraph(text)] }, files: [] }, () => appendText(editorRef.current, text));
         } else if (text) appendText(editorRef.current, text);
-        else setVoiceError(update.error ?? "Je n'ai rien entendu. Réessaie en parlant près du micro.");
+        else setVoiceError(update.error ?? "I didn't hear anything. Try again, speaking close to the mic.");
       }),
     [],
   );
@@ -482,7 +482,7 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
     if (!voiceRef.current) return;
     setVoice(null);
     const text = result.text.trim();
-    if (!text) return setVoiceError("Je n'ai rien entendu. Réessaie en parlant près du micro.");
+    if (!text) return setVoiceError("I didn't hear anything. Try again, speaking close to the mic.");
     if (!send) return appendText(editor, text);
     haptic("light");
     const sent = onSend(text, [], false, { durationMs: result.durationMs });
@@ -500,7 +500,7 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
     <div className="safe-bottom mx-auto w-full max-w-[820px] px-6 pb-5 phone:px-3">
       <div className="relative">
         {proposed.length > 0 && !disabled && (
-          <ul className="fade-in absolute bottom-full left-0 z-10 mb-2 w-72 rounded-2xl border border-border bg-surface p-1.5 shadow-pop" role="listbox" aria-label="Mentionner un agent, un groupe ou une application">
+          <ul className="fade-in absolute bottom-full left-0 z-10 mb-2 w-72 rounded-2xl border border-border bg-surface p-1.5 shadow-pop" role="listbox" aria-label="Mention an agent, a group or an app">
             {proposed.map((target, i) => (
               <li key={mentionId(target)}>
                 <button
@@ -525,7 +525,7 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
         >
           {reply && <ReplyPreview reply={reply} onCancel={() => onCancelReply?.()} />}
           {drafts.length > 0 && (
-            <ul className="flex flex-wrap gap-2 px-3 pt-3" aria-label="Pièces jointes">
+            <ul className="flex flex-wrap gap-2 px-3 pt-3" aria-label="Attachments">
               {drafts.map((d) => (
                 <li key={d.id} className="group relative">
                   {d.preview ? (
@@ -542,7 +542,7 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
                   <button
                     onClick={() => setDrafts((all) => all.filter((x) => x.id !== d.id))}
                     className="touch-show absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-button text-button-text opacity-0 group-hover:opacity-100 focus:opacity-100 ios:size-6 ios:after:absolute ios:after:-inset-2 ios:after:content-['']"
-                    aria-label={`Retirer ${d.file.name}`}
+                    aria-label={`Remove ${d.file.name}`}
                   >
                     <X size={11} strokeWidth={3} />
                   </button>
@@ -553,24 +553,24 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
 
           {voice ? (
             // Message vocal en cours : le texte s'écrit pendant que tu parles. Envoyer, corriger, ou annuler.
-            <div className="flex items-center gap-2 p-2" role="group" aria-label="Message vocal">
-              <button onClick={cancelVoice} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-field text-danger" aria-label="Annuler le message vocal">
+            <div className="flex items-center gap-2 p-2" role="group" aria-label="Voice message">
+              <button onClick={cancelVoice} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-field text-danger" aria-label="Cancel the voice message">
                 <Trash2 size={18} />
               </button>
               <div className="min-w-0 flex-1 px-1" aria-live="polite">
                 <p className="flex items-center gap-2 text-[12px] text-muted">
                   <span className="size-2.5 shrink-0 rounded-full bg-danger transition-transform duration-100" style={{ transform: `scale(${1 + voice.level * 0.9})` }} />
                   <span className="tabular-nums">{clock(Date.now() - voice.since)}</span>
-                  <span className="truncate">{voice.stopping ? "Transcription…" : "J'écoute"}</span>
+                  <span className="truncate">{voice.stopping ? "Transcribing…" : "Listening"}</span>
                 </p>
-                <p className={`mt-0.5 line-clamp-3 text-[15px] leading-snug ${voice.text ? "" : "text-faint"}`}>{voice.text || "Parle : le texte s'écrit ici."}</p>
-                {voice.auto && !voice.stopping && <p className="mt-0.5 text-[11px] text-faint">J'envoie quand tu te tais.</p>}
+                <p className={`mt-0.5 line-clamp-3 text-[15px] leading-snug ${voice.text ? "" : "text-faint"}`}>{voice.text || "Speak: the text appears here."}</p>
+                {voice.auto && !voice.stopping && <p className="mt-0.5 text-[11px] text-faint">I'll send when you stop talking.</p>}
               </div>
               <button
                 onClick={() => void finishVoice(false)}
                 disabled={voice.stopping}
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-field text-muted disabled:opacity-40"
-                aria-label="Corriger le texte avant de l'envoyer"
+                aria-label="Fix the text before sending it"
               >
                 <PenLine size={17} />
               </button>
@@ -578,7 +578,7 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
                 onClick={() => void finishVoice(true)}
                 disabled={voice.stopping}
                 className="send-button flex size-10 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
-                aria-label="Envoyer le message vocal"
+                aria-label="Send the voice message"
               >
                 <ArrowUp size={18} strokeWidth={2.4} />
               </button>
@@ -589,8 +589,8 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
                 onClick={() => picker.current?.click()}
                 disabled={disabled}
                 className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-text disabled:opacity-40 ios:size-10"
-                aria-label="Joindre des fichiers ou des images"
-                title="Joindre des fichiers ou des images"
+                aria-label="Attach files or images"
+                title="Attach files or images"
               >
                 <Plus size={18} />
               </button>
@@ -610,9 +610,9 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
                 <button
                   onClick={() => submit(true)}
                   className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-field px-3 text-[13px] font-medium text-muted"
-                  aria-label="Envoyer après sa réponse"
+                  aria-label="Send after its reply"
                 >
-                  <Clock size={14} /> Après
+                  <Clock size={14} /> After
                 </button>
               )}
               {/* iOS, champ vide : le micro, pour un message vocal (à côté de Stop si un agent travaille). */}
@@ -622,14 +622,14 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
                   onClick={() => void startVoice()}
                   disabled={disabled}
                   className={`flex size-10 shrink-0 items-center justify-center rounded-full disabled:opacity-25 ${running ? "bg-field text-text" : "send-button"}`}
-                  aria-label="Enregistrer un message vocal"
+                  aria-label="Record a voice message"
                 >
                   <Mic size={18} />
                 </button>
               )}
               {/* Deux clés : sans elles, WebKit (iOS) garde le carré de Stop dans le bouton Envoyer qui le remplace. */}
               {running && !canSend ? (
-                <button key="stop" onClick={onStop} className="send-button flex size-9 shrink-0 items-center justify-center rounded-full ios:size-10" aria-label="Arrêter" title="Arrêter">
+                <button key="stop" onClick={onStop} className="send-button flex size-9 shrink-0 items-center justify-center rounded-full ios:size-10" aria-label="Stop" title="Stop">
                   <Square size={13} fill="currentColor" />
                 </button>
               ) : isIOS && !canSend ? null : (
@@ -638,8 +638,8 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
                   onClick={() => submit()}
                   disabled={!canSend}
                   className="send-button flex size-9 shrink-0 items-center justify-center rounded-full disabled:opacity-25 ios:size-10"
-                  aria-label={running ? "Envoyer pendant qu'il travaille" : "Envoyer"}
-                  title={running ? "Envoyer : l'agent en tiendra compte" : "Envoyer"}
+                  aria-label={running ? "Send while it's working" : "Send"}
+                  title={running ? "Send: the agent will take it into account" : "Send"}
                 >
                   <ArrowUp size={18} strokeWidth={2.4} />
                 </button>
@@ -653,12 +653,12 @@ export function Composer({ running, disabled, onSend, onStop, autoFocusKey, plac
           {voiceError}
         </p>
       )}
-      {dictateHint && !voiceError && <p className="mt-2 text-center text-[12px] text-muted">Dicte avec la touche 🌐 (ou Fn deux fois).</p>}
+      {dictateHint && !voiceError && <p className="mt-2 text-center text-[12px] text-muted">Dictate with the 🌐 key (or Fn twice).</p>}
       {running && !voiceError && !dictateHint && (
         <p className="mt-2 text-center text-[11px] text-faint">
           {!isIOS
-            ? "Tu peux continuer à écrire : Entrée pour qu'il en tienne compte tout de suite, ⌘ + Entrée pour qu'il le lise après sa réponse."
-            : `Tu peux continuer à écrire : ${RETURN_IS_NEWLINE ? "envoie" : "Entrée"} pour qu'il en tienne compte tout de suite, « Après » pour qu'il le lise après sa réponse.`}
+            ? "You can keep writing: Enter so it takes it into account right away, ⌘ + Enter so it reads it after its reply."
+            : `You can keep writing: ${RETURN_IS_NEWLINE ? "send" : "Enter"} so it takes it into account right away, “After” so it reads it after its reply.`}
         </p>
       )}
     </div>
@@ -677,7 +677,7 @@ function Suggestion({ target }: { target: Mentionable }) {
         <BrandLogo brand={app.toolkit} name={app.name} src={app.logo} size={26} />
         <span className="min-w-0">
           <span className="block truncate text-[13px] font-medium">{app.name}</span>
-          <span className="block truncate text-xs text-muted">{expired ? "Application · à reconnecter" : ["Application", ...names].join(" · ")}</span>
+          <span className="block truncate text-xs text-muted">{expired ? "App · needs reconnecting" : ["App", ...names].join(" · ")}</span>
         </span>
       </>
     );
@@ -689,7 +689,7 @@ function Suggestion({ target }: { target: Mentionable }) {
         <AgentAvatar agent={agent} size={26} />
         <span className="min-w-0">
           <span className="block text-[13px] font-medium">{agent.name}</span>
-          <span className="block truncate text-xs text-muted">{agent.master ? "Agent maître" : agent.role || "Agent"}</span>
+          <span className="block truncate text-xs text-muted">{agent.master ? "Master agent" : agent.role || "Agent"}</span>
         </span>
       </>
     );
@@ -700,7 +700,7 @@ function Suggestion({ target }: { target: Mentionable }) {
       <GroupAvatar agents={members} size={26} />
       <span className="min-w-0">
         <span className="block truncate text-[13px] font-medium">{target.group.title}</span>
-        <span className="block truncate text-xs text-muted">Groupe · {members.map(mentionName).join(", ")}</span>
+        <span className="block truncate text-xs text-muted">Group · {members.map(mentionName).join(", ")}</span>
       </span>
     </>
   );
@@ -714,6 +714,6 @@ function MentionView({ node }: NodeViewProps) {
 
 function size(bytes: number): string {
   if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} Mo`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }

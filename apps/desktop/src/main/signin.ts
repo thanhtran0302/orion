@@ -38,7 +38,7 @@ export async function sendCode(email: string): Promise<CodeResult> {
 /** Le code est vérifié, puis cet appareil s'inscrit sur ton serveur : renvoie les nouveaux réglages. */
 export async function signInWith(email: string, code: string): Promise<SignInResult> {
   const device = deviceId();
-  if (!device) return { ok: false, code: "starting", message: "Orion démarre encore. Réessaie dans un instant." };
+  if (!device) return { ok: false, code: "starting", message: "Orion is still starting. Try again in a moment." };
   try {
     const account = accountUrl();
     const signed = await signIn(account, email, code, { id: device, ...thisDevice(getPreferences().name.trim()) });
@@ -53,7 +53,7 @@ export async function signInWith(email: string, code: string): Promise<SignInRes
 /** Ton propre serveur, sans compte : l'adresse et la clé de Hermes, échangée contre la clé de cet appareil. */
 export async function signInWithServerKey(url: string, key: string): Promise<SignInResult> {
   const device = deviceId();
-  if (!device) return { ok: false, code: "starting", message: "Orion démarre encore. Réessaie dans un instant." };
+  if (!device) return { ok: false, code: "starting", message: "Orion is still starting. Try again in a moment." };
   try {
     const signed = await signInWithKey(url, key, { id: device, ...thisDevice(getPreferences().name.trim()) });
     const settings = saveServer(signed);
@@ -66,8 +66,8 @@ export async function signInWithServerKey(url: string, key: string): Promise<Sig
 
 function failed(e: unknown): AccountFailure {
   if (e instanceof AccountError) return { ok: false, code: e.code, message: e.message, ...(e.retryAfter ? { retryAfter: e.retryAfter } : {}) };
-  console.error(`Connexion : ${(e as Error)?.stack ?? String(e)}`);
-  return { ok: false, code: "error", message: "La connexion n'a pas abouti. Réessaie dans un instant." };
+  console.error(`Sign-in: ${(e as Error)?.stack ?? String(e)}`);
+  return { ok: false, code: "error", message: "Sign-in didn't go through. Try again in a moment." };
 }
 
 /** Les appareils connectés à ton serveur ; null si cet appareil n'est pas connecté. */
@@ -79,7 +79,7 @@ export async function devices(): Promise<ConnectedDevice[] | null> {
 /** Déconnecte un autre appareil (Réglages, « Appareils »). Celui-ci passe par signOut(). */
 export async function disconnect(id: string): Promise<void> {
   const access = resolveSettings();
-  if (!access.url || !access.token) throw new Error("Cet appareil n'est pas connecté.");
+  if (!access.url || !access.token) throw new Error("This device isn't signed in.");
   if (id === access.device) return signOut();
   await removeDevice(access, id);
 }
@@ -91,7 +91,7 @@ export async function disconnect(id: string): Promise<void> {
 export async function signOut(): Promise<void> {
   const access = resolveSettings();
   const self = access.device ?? (access.token ? (await listDevices(access).catch(() => [])).find((d) => d.current)?.id : undefined);
-  if (self) await removeDevice(access, self).catch((e: Error) => console.error(`Se déconnecter : ${e.message}`));
+  if (self) await removeDevice(access, self).catch((e: Error) => console.error(`Sign out: ${e.message}`));
   changed(forgetKey());
 }
 
@@ -112,6 +112,6 @@ async function noticeRefusal(res: Response, input: RequestInfo | URL, init?: Req
   if (headers.get("authorization") !== `Bearer ${current.token}`) return;
   const notice = signedOutBy(res.status, await res.text().catch(() => ""));
   if (!notice || resolveSettings().token !== current.token) return;
-  console.error(`Connexion : ${notice}`);
+  console.error(`Sign-in: ${notice}`);
   changed(forgetKey(notice));
 }

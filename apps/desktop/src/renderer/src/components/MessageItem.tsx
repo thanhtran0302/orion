@@ -136,7 +136,7 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
       {message.deliberation && <Deliberation items={message.deliberation} lead={agent?.name} running={running} onPause={onPause} />}
       {answered.map((a) => (
         <p key={a.id} className="text-center text-[12px] text-muted">
-          {approvalLine(a) ?? (a.state === "settled" ? "N'attend plus de réponse" : a.answer === "deny" ? "Tu as refusé" : "Feu vert donné")}
+          {approvalLine(a) ?? (a.state === "settled" ? "No longer waiting for an answer" : a.answer === "deny" ? "You declined" : "Go-ahead given")}
           {approvalLine(a) ? "" : answeredFrom(a)} · <span className="text-faint">{a.detail.split("\n")[0].slice(0, 80)}</span>
         </p>
       ))}
@@ -151,7 +151,7 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
           ) : (
             <span className="truncate text-faint">{message.reminder.name}</span>
           )}
-          {message.reminder.outcome === "failed" && <span> · n'a pas abouti</span>}
+          {message.reminder.outcome === "failed" && <span> · didn't go through</span>}
         </p>
       )}
       {settled.map((q) => (
@@ -159,10 +159,10 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
           <span className="text-faint">{q.question.split("\n")[0].slice(0, 80)}</span> ·{" "}
           {q.state === "answered" ? (
             <>
-              Ta réponse{answeredFrom(q)} : <span className="font-medium text-text">{q.answer}</span>
+              Your answer{answeredFrom(q)}: <span className="font-medium text-text">{q.answer}</span>
             </>
           ) : (
-            "n'attend plus de réponse"
+            "no longer waiting for an answer"
           )}
         </p>
       ))}
@@ -176,7 +176,7 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
                 <AgentAvatar agent={agent} size={22} />
               </WithCard>
               <span className="display truncate text-[17px] leading-none">
-                <WithCard agent={agent}>{agent?.name ?? "Agent supprimé"}</WithCard>
+                <WithCard agent={agent}>{agent?.name ?? "Deleted agent"}</WithCard>
               </span>
               <span className="section-label shrink-0 text-faint">{hourOf(message.createdAt)}</span>
             </p>
@@ -186,7 +186,7 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
             <div data-bubble className="py-0.5 text-[15px]">
               {empty ? (
                 <span className="flex items-center gap-2.5 text-muted">
-                  <span className="typing" aria-label="En train d'écrire">
+                  <span className="typing" aria-label="Typing">
                     <i />
                     <i />
                     <i />
@@ -208,7 +208,7 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
           {!empty && !running && !phone && <MessageActions message={message} text={text} />}
           {/* Au survol sur Mac, toujours là sur iPad ; sur iPhone, dans les actions de la bulle (appui long). */}
           {running && onPause && message.agentId && !phone && (
-            <PauseButton name={agent?.name ?? "ce membre"} onPause={() => onPause(message.agentId!)} className="opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100 ios:opacity-100" />
+            <PauseButton name={agent?.name ?? "this member"} onPause={() => onPause(message.agentId!)} className="opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100 ios:opacity-100" />
           )}
           </div>
         </div>
@@ -277,10 +277,10 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
             </p>
           ) : (
             <p className="flex items-center gap-1.5 text-[12px] text-faint">
-              <Square size={10} /> Arrêté
+              <Square size={10} /> Stopped
             </p>
           )}
-          {onRetry && <RetryButton onRetry={onRetry} label={waiting ? "Réessayer maintenant" : undefined} />}
+          {onRetry && <RetryButton onRetry={onRetry} label={waiting ? "Retry now" : undefined} />}
           {waiting && onCancelBusy && <CancelBusyButton onCancel={onCancelBusy} />}
         </div>
       )}
@@ -290,8 +290,8 @@ export function MessageItem({ message, showName, showAvatar, onAnswer, onRespond
         </div>
       )}
       {relayNote && message.status === "done" && (
-        <p className={`${indent} text-[12px] text-faint`} title="Le moteur habituel était saturé. Un autre a fait le travail ; le style peut varier un peu.">
-          Ton agent a pris le relais avec un autre moteur : le sien était saturé.
+        <p className={`${indent} text-[12px] text-faint`} title="The usual engine was overloaded. Another one did the work; the style may vary a little.">
+          Your agent took over with another engine: its own was overloaded.
         </p>
       )}
     </div>
@@ -329,7 +329,7 @@ function UserMessage({ message, onForward, outbox, onAnswerAnyway }: { message: 
               </span>
             );
             return onOpen ? (
-              <button key={a.id} onClick={onOpen} className="rounded-2xl text-left transition-opacity hover:opacity-85" aria-label={`Ouvrir ${a.name}`} title="Ouvrir dans tes documents">
+              <button key={a.id} onClick={onOpen} className="rounded-2xl text-left transition-opacity hover:opacity-85" aria-label={`Open ${a.name}`} title="Open in your documents">
                 {item}
               </button>
             ) : (
@@ -362,7 +362,7 @@ function UserMessage({ message, onForward, outbox, onAnswerAnyway }: { message: 
       <AgentReaction message={message} onAnswer={onAnswerAnyway} />
       {message.delivery && (
         <p className="mr-2 text-[11px] text-faint">
-          {message.delivery === "steered" ? "Transmis pendant qu'il travaillait" : "Sera pris en compte dès qu'il aura fini"}
+          {message.delivery === "steered" ? "Passed on while it was working" : "Will be taken into account as soon as it's done"}
         </p>
       )}
       {message.outbox && <OutboxNote state={message.outbox} actions={outbox} />}
@@ -394,10 +394,10 @@ function OutboxNote({ state, actions }: { state: NonNullable<ChatMessage["outbox
   return (
     <p className={`mr-2 flex flex-wrap items-center justify-end gap-1 text-[11px] ${state === "failed" ? "text-danger" : "text-faint"}`} role="status">
       {state === "failed" ? <AlertCircle size={11} aria-hidden="true" /> : <CloudOff size={11} aria-hidden="true" />}
-      <span>{state === "failed" ? "Pas envoyé" : "Envoi dès que tu as du réseau"}</span>
-      {actions && state === "failed" && button("Réessayer", actions.resend)}
-      {actions?.edit && button("Modifier", actions.edit)}
-      {actions && button("Annuler", actions.cancel)}
+      <span>{state === "failed" ? "Not sent" : "Sends as soon as you're online"}</span>
+      {actions && state === "failed" && button("Retry", actions.resend)}
+      {actions?.edit && button("Edit", actions.edit)}
+      {actions && button("Cancel", actions.cancel)}
     </p>
   );
 }
@@ -407,10 +407,10 @@ function HintNote({ hint, onForward }: { hint: NonNullable<ChatMessage["hint"]>;
   const agent = useAgent(hint.agentId);
   const [busy, setBusy] = useState(false);
   if (!agent) return null;
-  if (hint.used) return <p className="mr-2 text-[11px] text-faint">Demandé aussi à {agent.name}</p>;
+  if (hint.used) return <p className="mr-2 text-[11px] text-faint">Also asked {agent.name}</p>;
   return (
     <p className="mr-2 flex items-center gap-1 text-[11px] text-faint">
-      <span>C'est plutôt pour {agent.name}</span>
+      <span>This is more for {agent.name}</span>
       {onForward && (
         <>
           <span aria-hidden="true">·</span>
@@ -422,7 +422,7 @@ function HintNote({ hint, onForward }: { hint: NonNullable<ChatMessage["hint"]>;
             disabled={busy}
             className="flex items-center gap-0.5 font-medium text-muted hover:text-text disabled:opacity-40"
           >
-            Lui demander <ArrowUpRight size={11} />
+            Ask them <ArrowUpRight size={11} />
           </button>
         </>
       )}
@@ -507,10 +507,10 @@ function PauseButton({ name, onPause, className = "" }: { name: string; onPause:
         setSending(true);
         void onPause().finally(() => setSending(false));
       }}
-      title={`Mettre ${name} en pause : les autres continuent`}
+      title={`Pause ${name}: the others keep going`}
       className={`touch-target flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50 ${className}`}
     >
-      <CirclePause size={12} /> Arrêter {name}
+      <CirclePause size={12} /> Stop {name}
     </button>
   );
 }
@@ -521,17 +521,17 @@ function PauseButton({ name, onPause, className = "" }: { name: string; onPause:
  */
 function TriageNote({ triage }: { triage: NonNullable<ChatMessage["triage"]> }) {
   const agents = useAgents();
-  if (triage.state === "choosing") return <p className="mr-2 animate-pulse text-[11px] text-faint">Le groupe choisit qui te répond…</p>;
+  if (triage.state === "choosing") return <p className="mr-2 animate-pulse text-[11px] text-faint">The group is choosing who replies…</p>;
   const name = (id: string) => agents.find((a) => a.id === id)?.name;
   const names = triage.agentIds.map(name).filter((n): n is string => Boolean(n));
   let note: string;
-  if (triage.agentIds.length === 0) note = "Personne n'a besoin de répondre";
+  if (triage.agentIds.length === 0) note = "No one needs to reply";
   else if (names.length === 0) return null;
-  else if (names.length === 1) note = `${names[0]} répond`;
+  else if (names.length === 1) note = `${names[0]} is replying`;
   else {
-    const list = `${names.slice(0, -1).join(", ")} et ${names.at(-1)}`;
+    const list = `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
     const lead = triage.lead && name(triage.lead);
-    note = lead ? `${list} se concertent, ${lead} te répond` : `${list} répondent`;
+    note = lead ? `${list} are conferring, ${lead} will reply` : `${list} are replying`;
   }
   return (
     <p className="mr-2 max-w-[75%] truncate text-[11px] text-faint" title={triage.why}>
@@ -554,8 +554,8 @@ function Deliberation({ items, lead, running, onPause }: { items: Contribution[]
   const said = items.filter((c) => c.status === "done" && c.text);
   const current = running ? items.find((c) => c.status === "running") : undefined;
   if (!current && said.length === 0) return null;
-  const names = said.map((c) => agentOf(c.agentId)?.name ?? "Un agent");
-  const list = names.length <= 1 ? names[0] : `${names.slice(0, -1).join(", ")} et ${names.at(-1)}`;
+  const names = said.map((c) => agentOf(c.agentId)?.name ?? "An agent");
+  const list = names.length <= 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
   return (
     <div className="flex flex-col items-center text-[12px]">
@@ -569,14 +569,14 @@ function Deliberation({ items, lead, running, onPause }: { items: Contribution[]
           <>
             <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" />
             <span className="min-w-0 truncate">
-              Concertation · {agentOf(current.agentId)?.name ?? "Un agent"} donne son avis{lead ? ` à ${lead}` : ""}
+              Conferring · {agentOf(current.agentId)?.name ?? "An agent"} is giving their view{lead ? ` to ${lead}` : ""}
             </span>
           </>
         ) : (
           <>
             <Users size={12} className="shrink-0 text-faint" />
-            <span className="shrink-0">Concertation</span>
-            <span className="min-w-0 truncate text-faint">· avec {list}</span>
+            <span className="shrink-0">Discussion</span>
+            <span className="min-w-0 truncate text-faint">· with {list}</span>
           </>
         )}
         <ChevronDown size={13} className={`shrink-0 text-faint transition-transform ${open ? "rotate-180" : ""}`} />
@@ -585,7 +585,7 @@ function Deliberation({ items, lead, running, onPause }: { items: Contribution[]
       {current && onPause && (
         <PauseButton
           key={current.agentId}
-          name={agentOf(current.agentId)?.name ?? "ce membre"}
+          name={agentOf(current.agentId)?.name ?? "this member"}
           onPause={() => onPause(current.agentId)}
           className="opacity-0 group-hover/deliberation:opacity-100 focus-visible:opacity-100 ios:opacity-100"
         />
@@ -593,18 +593,18 @@ function Deliberation({ items, lead, running, onPause }: { items: Contribution[]
       </div>
 
       {open && (
-        <ol className="fade-in mt-1.5 w-full max-w-xl space-y-3 rounded-2xl border border-border bg-surface px-4 py-3" aria-label="Concertation du groupe">
+        <ol className="fade-in mt-1.5 w-full max-w-xl space-y-3 rounded-2xl border border-border bg-surface px-4 py-3" aria-label="Group discussion">
           {items.map((c, i) => {
             const agent = agentOf(c.agentId);
             return (
               <li key={`${c.agentId}-${i}`} className="flex gap-2.5">
                 <AgentAvatar agent={agent} size={22} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-medium text-muted">{agent?.name ?? "Agent supprimé"}</p>
+                  <p className="text-[12px] font-medium text-muted">{agent?.name ?? "Deleted agent"}</p>
                   {c.status === "passed" ? (
-                    <p className="text-[13px] text-faint">Rien à ajouter</p>
+                    <p className="text-[13px] text-faint">Nothing to add</p>
                   ) : c.status === "error" ? (
-                    <p className="text-[13px] text-faint">N'a pas pu donner son avis</p>
+                    <p className="text-[13px] text-faint">Couldn't give their view</p>
                   ) : c.text ? (
                     <div className={`md selectable text-[13px] ${c.status === "running" ? "caret" : ""}`}>
                       <Markdown remarkPlugins={plugins} components={{ pre: CodeBlock, a: Link, img: Picture, table: Table, span: Span }}>
@@ -612,7 +612,7 @@ function Deliberation({ items, lead, running, onPause }: { items: Contribution[]
                       </Markdown>
                     </div>
                   ) : (
-                    <p className="animate-pulse text-[13px] text-faint">Réfléchit…</p>
+                    <p className="animate-pulse text-[13px] text-faint">Thinking…</p>
                   )}
                 </div>
               </li>
@@ -650,10 +650,10 @@ function ApprovalCard({ approval, who, onAnswer, onAlways }: { approval: Approva
   // Seulement les réponses que Hermes accepte pour cette demande (« pour toute la conversation » n'y est pas toujours).
   const options = (
     [
-      { choice: "once", label: "Vas-y" },
-      { choice: "session", label: "Vas-y pour toute la conversation" },
-      ...(exact ? [{ choice: "exact" as const, label: `Toujours autoriser exactement cette commande pour ${who ?? "cet agent"}` }] : []),
-      { choice: "deny", label: "Non" },
+      { choice: "once", label: "Go ahead" },
+      { choice: "session", label: "Go ahead for the whole conversation" },
+      ...(exact ? [{ choice: "exact" as const, label: `Always allow exactly this command for ${who ?? "this agent"}` }] : []),
+      { choice: "deny", label: "No" },
     ] satisfies { choice: ApprovalChoice | "exact"; label: string }[]
   )
     .filter((o) => o.choice === "exact" || !approval.choices || approval.choices.includes(o.choice))
@@ -671,14 +671,14 @@ function ApprovalCard({ approval, who, onAnswer, onAlways }: { approval: Approva
   };
   return (
     <div className="max-w-[85%] rounded-[22px] border border-border bg-surface p-4 shadow-soft phone:max-w-full">
-      <p className="text-[15px] font-semibold">J'ai besoin de ton feu vert</p>
-      <p className="mt-0.5 text-[13px] text-muted">{who ?? "L'agent"} veut faire une action sur son ordinateur qui demande ton accord.</p>
+      <p className="text-[15px] font-semibold">I need your go-ahead</p>
+      <p className="mt-0.5 text-[13px] text-muted">{who ?? "The agent"} wants to do something on its computer that needs your approval.</p>
       {/* Le détail est technique (une commande) : replié, il ne s'ouvre que si tu le demandes. */}
       <details className="mt-2 text-[12px] text-muted">
-        <summary className="cursor-pointer select-none hover:text-text">Voir le détail</summary>
+        <summary className="cursor-pointer select-none hover:text-text">Show details</summary>
         <pre className="selectable mt-1.5 max-h-40 overflow-auto rounded-xl bg-field p-2.5 font-mono text-xs whitespace-pre-wrap text-text">{approval.detail}</pre>
       </details>
-      {approval.state === "failed" && <p className="mt-2 text-[13px] text-danger">{friendlyError(approval.error, "Ta réponse n'est pas passée. Réessaie.")}</p>}
+      {approval.state === "failed" && <p className="mt-2 text-[13px] text-danger">{friendlyError(approval.error, "Your answer didn't go through. Try again.")}</p>}
       <div className="mt-2 space-y-0.5">
         {options.map((o) => (
           <button
@@ -692,7 +692,7 @@ function ApprovalCard({ approval, who, onAnswer, onAlways }: { approval: Approva
           </button>
         ))}
       </div>
-      {always !== "idle" && always !== "busy" && <p className="mt-2 text-[13px] text-danger">{friendlyError(always, "Cette autorisation n'a pas pu être gardée. Réessaie.")}</p>}
+      {always !== "idle" && always !== "busy" && <p className="mt-2 text-[13px] text-danger">{friendlyError(always, "This permission couldn't be saved. Try again.")}</p>}
     </div>
   );
 }
@@ -713,9 +713,9 @@ function QuestionCard({ question, who, onRespond }: { question: Question; who?: 
 
   return (
     <div className="max-w-[85%] rounded-[22px] border border-border bg-surface p-4 shadow-soft phone:max-w-full">
-      <p className="text-[13px] text-muted">{who ?? "L'agent"} te pose une question</p>
+      <p className="text-[13px] text-muted">{who ?? "The agent"} has a question for you</p>
       <p className="selectable mt-0.5 text-[15px] font-semibold whitespace-pre-wrap">{question.question}</p>
-      {question.state === "failed" && <p className="mt-2 text-[13px] text-danger">{friendlyError(question.error, "Ta réponse n'est pas passée. Réessaie.")}</p>}
+      {question.state === "failed" && <p className="mt-2 text-[13px] text-danger">{friendlyError(question.error, "Your answer didn't go through. Try again.")}</p>}
 
       {!open && (
         <div className="mt-2 space-y-0.5">
@@ -736,7 +736,7 @@ function QuestionCard({ question, who, onRespond }: { question: Question; who?: 
                   {checked ? <Check size={13} strokeWidth={3} /> : LETTERS[i]}
                 </span>
                 <span className="min-w-0 flex-1">{choiceLabel(choice)}</span>
-                {isRecommended(choice) && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">Conseillé</span>}
+                {isRecommended(choice) && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">Recommended</span>}
               </button>
             );
           })}
@@ -748,7 +748,7 @@ function QuestionCard({ question, who, onRespond }: { question: Question; who?: 
           onClick={() => onRespond(question.choices.filter((c) => picked.includes(c)))}
           className="send-button mt-2 rounded-xl px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-40"
         >
-          Envoyer{picked.length > 1 ? ` (${picked.length})` : ""}
+          Send{picked.length > 1 ? ` (${picked.length})` : ""}
         </button>
       )}
 
@@ -764,12 +764,12 @@ function QuestionCard({ question, who, onRespond }: { question: Question; who?: 
           value={other}
           disabled={sending}
           onChange={(e) => setOther(e.target.value)}
-          placeholder={open ? "Ta réponse" : "Autre réponse…"}
+          placeholder={open ? "Your answer" : "Other answer…"}
           className="selectable min-w-0 flex-1 rounded-xl border border-transparent bg-field px-3 py-2 text-[14px] outline-none placeholder:text-faint focus:border-accent focus:bg-surface"
         />
         {(open || other.trim()) && (
           <button type="submit" disabled={sending || !other.trim()} className="send-button shrink-0 rounded-xl px-3.5 py-2 text-[13px] font-medium disabled:opacity-40">
-            {sending ? <Loader2 size={14} className="animate-spin" /> : "Répondre"}
+            {sending ? <Loader2 size={14} className="animate-spin" /> : "Reply"}
           </button>
         )}
       </form>
@@ -778,7 +778,7 @@ function QuestionCard({ question, who, onRespond }: { question: Question; who?: 
 }
 
 /** « Réessayer », à côté de l'erreur ou de « Arrêté » : la même demande repart, dans la même bulle. */
-function RetryButton({ onRetry, label = "Réessayer" }: { onRetry: () => Promise<void>; label?: string }) {
+function RetryButton({ onRetry, label = "Retry" }: { onRetry: () => Promise<void>; label?: string }) {
   const [sending, setSending] = useState(false);
   return (
     <button
@@ -806,7 +806,7 @@ function CancelBusyButton({ onCancel }: { onCancel: () => Promise<void> }) {
       }}
       className="touch-target rounded-full px-2 py-0.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50 ios:-my-2"
     >
-      Annuler
+      Cancel
     </button>
   );
 }
@@ -824,14 +824,14 @@ function Done({ message }: { message: ChatMessage }) {
           <span className="flex size-4 items-center justify-center">
             <span className="size-1.5 animate-pulse rounded-full bg-accent" />
           </span>
-          <span className="font-medium text-muted">Réponse envoyée, sous-tâches en cours</span>
+          <span className="font-medium text-muted">Reply sent, subtasks ongoing</span>
         </>
       ) : (
         <>
           <span className="flex size-4 items-center justify-center rounded-full bg-warm-soft text-warm">
             <Check size={10} strokeWidth={3} />
           </span>
-          <span className="font-medium text-muted">C'est fait</span>
+          <span className="font-medium text-muted">Done</span>
         </>
       )}
       {message.durationMs && !waiting ? <span>· {duration(message.durationMs)}</span> : null}

@@ -54,14 +54,14 @@ export function WhatsNewHost() {
   };
   const single = !shown.all && shown.releases.length === 1 ? shown.releases[0] : null;
   const subtitle = shown.all
-    ? "Chaque version d'Orion, la plus récente en premier."
+    ? "Every version of Orion, most recent first."
     : single
       ? `Orion ${single.version}${single.date ? ` · ${single.date}` : ""}`
-      : `${shown.releases.length} versions depuis ta dernière visite.`;
+      : `${shown.releases.length} versions since your last visit.`;
   const releases = shown.all && !more ? shown.releases.slice(0, FIRST) : shown.releases;
 
   return (
-    <Modal title="Quoi de neuf" subtitle={subtitle} onClose={close} width="max-w-lg">
+    <Modal title="What's new" subtitle={subtitle} onClose={close} width="max-w-lg">
       <div className="mt-4 space-y-5">
         {releases.map((release) => (
           <section key={release.version}>
@@ -78,7 +78,7 @@ export function WhatsNewHost() {
         ))}
         {shown.all && !more && shown.releases.length > FIRST && (
           <button onClick={() => setMore(true)} className="rounded-full px-1 text-[13px] font-medium text-accent hover:underline">
-            Versions plus anciennes
+            Older versions
           </button>
         )}
       </div>
@@ -93,7 +93,7 @@ function Done({ onDone }: { onDone: () => void }) {
   return (
     <div className="mt-6 flex justify-end">
       <button onClick={close} className="send-button rounded-full px-4 py-2 text-[13px] font-medium">
-        C'est noté
+        Got it
       </button>
     </div>
   );

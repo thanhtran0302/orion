@@ -14,28 +14,28 @@ import { newDevice } from "../src/auth.ts";
 import { activeDevices, close, migrate, revokeDevice } from "../src/db.ts";
 
 const [action, name] = process.argv.slice(2);
-const when = (ms: number) => new Date(ms).toLocaleString("fr-FR");
+const when = (ms: number) => new Date(ms).toLocaleString("en-US");
 
 try {
   await migrate();
   if (action === "add" && name?.trim() && [...name.trim()].length <= 60) {
     const { device, key } = await newDevice({ name: name.trim(), platform: null, device: null });
-    console.log(`Appareil « ${device.name} » (${device.id}). Sa clé, pour le champ « Clé » d'Orion (elle ne sera plus affichée) :\n${key}`);
+    console.log(`Device “${device.name}” (${device.id}). Its key, for Orion's “Key” field (it won't be shown again):\n${key}`);
   } else if (action === "list") {
     const devices = await activeDevices();
-    if (devices.length === 0) console.log("Aucun appareil connecté.");
-    for (const d of devices) console.log(`${d.id}\t${d.name}\t${d.platform ?? "—"}\tcréé le ${when(d.createdAt)}\tvu le ${when(d.lastSeenAt)}`);
+    if (devices.length === 0) console.log("No connected devices.");
+    for (const d of devices) console.log(`${d.id}\t${d.name}\t${d.platform ?? "—"}\tcreated ${when(d.createdAt)}\tlast seen ${when(d.lastSeenAt)}`);
   } else if (action === "revoke" && name) {
     const named = (await activeDevices()).filter((d) => d.id === name || d.name === name);
     if (named.length > 1) {
-      console.error(`Plusieurs appareils s'appellent « ${name} » : donne son identifiant (list).`);
+      console.error(`Several devices are named “${name}”: give its identifier (list).`);
       process.exitCode = 1;
     } else {
       const gone = named.length === 1 ? await revokeDevice(named[0].id) : undefined;
-      console.log(gone ? `« ${gone.name} » déconnecté : sa clé ne passe plus d'ici une minute, et ses notifications s'arrêtent.` : `Pas d'appareil connecté « ${name} ».`);
+      console.log(gone ? `“${gone.name}” signed out: its key stops working within a minute, and its notifications stop.` : `No connected device “${name}”.`);
     }
   } else {
-    console.error('Usage : device-key.ts add "<nom>" | list | revoke <id|nom>  (nom : 1 à 60 caractères)');
+    console.error('Usage: device-key.ts add "<name>" | list | revoke <id|name>  (name: 1 to 60 characters)');
     process.exitCode = 2;
   }
 } catch (e) {

@@ -5,7 +5,7 @@
 import type { SpeakOptions, SpeechEvent, SpeechVoice } from "../shared/types";
 
 export async function speak(_id: string, _parts: string[], _options: SpeakOptions, _onEvent: (event: SpeechEvent) => void): Promise<void> {
-  throw new Error("Sur Mac, la lecture se fait dans la fenêtre.");
+  throw new Error("On Mac, reading aloud happens in the window.");
 }
 
 export async function stopSpeaking(): Promise<void> {}

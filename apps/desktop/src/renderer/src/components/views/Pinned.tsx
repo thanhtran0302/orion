@@ -25,15 +25,15 @@ export function PinnedBand({ conversationId }: { conversationId: string | null }
       <div className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-4 py-1.5 text-[13px]">
         <Pin size={13} className="shrink-0 text-accent" />
         <button type="button" onClick={() => setOpen(true)} className="min-w-0 flex-1 truncate text-left font-medium hover:text-accent">
-          {view.title || "La vue épinglée"}
+          {view.title || "The pinned view"}
         </button>
         <span className="shrink-0 text-[12px] text-muted">{shortSummary(view, items)}</span>
-        <button type="button" onClick={() => void window.orion.views.pin(view.id, false)} aria-label="Désépingler" className="rounded-md p-1 text-faint hover:bg-hover">
+        <button type="button" onClick={() => void window.orion.views.pin(view.id, false)} aria-label="Unpin" className="rounded-md p-1 text-faint hover:bg-hover">
           <PinOff size={13} />
         </button>
       </div>
       {open && (
-        <Modal title={view.title || "La vue"} subtitle={shortSummary(view, items)} onClose={() => setOpen(false)} width="max-w-3xl">
+        <Modal title={view.title || "The view"} subtitle={shortSummary(view, items)} onClose={() => setOpen(false)} width="max-w-3xl">
           <div className="max-h-[75vh] overflow-y-auto pb-2">
             {view.type === "list" ? <ListBody view={view} items={items} live large conversationId={conversationId} /> : <ViewBlockFor view={view} conversationId={conversationId} />}
           </div>

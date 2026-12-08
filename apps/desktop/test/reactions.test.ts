@@ -109,8 +109,8 @@ describe("ta réaction sur une réponse", () => {
     assert.equal(published[0], answer);
     react(c, answer.id, null, publish);
     assert.equal(answer.reactions, undefined);
-    assert.throws(() => react(c, answer.id, "🦄", publish), /n'existe pas/);
-    assert.throws(() => react(c, c.messages[0].id, "👍", publish), /n'existe plus/);
+    assert.throws(() => react(c, answer.id, "🦄", publish), /This reaction doesn't exist\./);
+    assert.throws(() => react(c, c.messages[0].id, "👍", publish), /This reply no longer exists\./);
   });
 
   it("l'agent l'apprend au message suivant, en une ligne : seulement les siennes, seulement celles qu'il ne connaît pas", () => {
@@ -120,8 +120,8 @@ describe("ta réaction sur une réponse", () => {
     first.reactions = [{ emoji: "👍", from: "user", at: first.createdAt + 500 }];
     other.reactions = [{ emoji: "❤️", from: "user", at: other.createdAt + 500 }];
     const note = reactionNote(messages, "lea");
-    assert.match(note, /^\(Depuis ta dernière réponse, l'utilisateur a réagi sans rien écrire : 👍 à « Le train de 8 h, voie 4\. Puis le bus\./);
-    assert.match(note, /…\s*»\. Inutile d'y répondre\.\)$/);
+    assert.match(note, /^\(Since your last reply, the user reacted without writing anything: 👍 to “Le train de 8 h, voie 4\. Puis le bus\. Puis le bus\. Puis le b…”\. No need to reply to it\.\)/);
+    assert.match(note, /\(Since your last reply, the user reacted without writing anything: 👍 to “Le train de 8 h, voie 4\. Puis le bus\. Puis le bus\. Puis le b…”\. No need to reply to it\.\)/);
     assert.doesNotMatch(note, /❤️/, "pas celle sur la réponse de Marc");
     assert.equal(reactionNote(messages, "marc").includes("❤️"), true);
     // Elle a répondu depuis : sa session l'a eue avec ce message-là.
@@ -131,7 +131,7 @@ describe("ta réaction sur une réponse", () => {
     assert.notEqual(reactionNote([...messages, { ...later, status: "running" }], "lea"), "");
     // L'assistant d'une conversation libre (sans agent).
     const free = reply(undefined, "Bonjour.", { reactions: [{ emoji: "😂", from: "user", at: Number.MAX_SAFE_INTEGER }] });
-    assert.match(reactionNote([free], undefined), /😂 à « Bonjour\. »/);
+    assert.match(reactionNote([free], undefined), /\(Since your last reply, the user reacted without writing anything: 😂 to “Bonjour\.”\. No need to reply to it\.\)/);
     assert.equal(reactionNote([user("Salut")], "lea"), "");
   });
 });
@@ -148,8 +148,8 @@ describe("l'agent réagit au lieu de répondre", () => {
     assert.deepEqual({ ...r, at: 0 }, { emoji: "❤️", from: "agent", agentId: "lea", at: 0, auto: true });
     assert.equal(published.at(-1), thanks);
     // L'agent le lit avec le message suivant, en sachant qu'il n'a pas à y revenir.
-    assert.equal(autoReactionNote(thanks, "lea"), "(Il n'appelait pas de réponse : tu y as réagi ❤️. N'y reviens pas.)");
-    assert.equal(autoReactionNote(thanks, "marc"), "(Il n'appelait pas de réponse : il a eu ❤️. N'y reviens pas.)");
+    assert.equal(autoReactionNote(thanks, "lea"), "(It didn't call for a reply: you reacted with ❤️. Don't come back to it.)");
+    assert.equal(autoReactionNote(thanks, "marc"), "(It didn't call for a reply: it got ❤️. Don't come back to it.)");
     // Un deuxième merci derrière : de même.
     const again = user("merci encore");
     c.messages.push(again);

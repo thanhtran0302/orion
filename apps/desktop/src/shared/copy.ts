@@ -131,7 +131,7 @@ export function copyMarkdown(markdown: string, views?: ViewCopy): string {
 function fileMarkdown(body: string): string {
   const data = obj(json(body));
   const name = str(data.name) || baseName(str(data.path));
-  return name ? `Fichier dans Orion : ${escape(name)}` : "";
+  return name ? `File in Orion: ${escape(name)}` : "";
 }
 
 /**
@@ -142,14 +142,14 @@ export function changesCopy(name: string, files: readonly { path: string }[]): s
   if (files.length === 0) return "";
   const shown = files.slice(0, 8).map((f) => escape(f.path));
   const more = files.length - shown.length;
-  return `Changements dans ${escape(name)} : ${shown.join(", ")}${more > 0 ? `, et ${more} autre${more > 1 ? "s" : ""}` : ""}`;
+  return `Changes in ${escape(name)}: ${shown.join(", ")}${more > 0 ? `, and ${more} more` : ""}`;
 }
 
 /** Le même bloc, sans rien savoir du projet : son identifiant seul. */
 function changesMarkdown(body: string): string {
   const data = obj(json(body));
   const id = str(data.projet) || str(data.project);
-  return id ? `Changements dans le projet ${escape(id)}` : "";
+  return id ? `Changes in the project ${escape(id)}` : "";
 }
 
 /** Des fiches (```orion-cards```) : une liste, une fiche par ligne. */
@@ -169,7 +169,7 @@ function cardsList(cards: unknown[]): string {
       const badges = arr(c.badges).map((b) => (typeof b === "string" ? b.trim() : str(obj(b).text))).filter(Boolean);
       const url = https(c.url);
       const tail = [str(c.subtitle), str(c.price), ...badges].filter(Boolean).map(escape);
-      if (url) tail.push(link(`Voir sur ${host(url)}`, url));
+      if (url) tail.push(link(`See on ${host(url)}`, url));
       const more = [...strs(c.details), str(c.note)].filter(Boolean).map((d) => `  - ${escape(d)}`);
       return [`- **${escape(str(c.title))}**${tail.length ? ` — ${tail.join(" · ")}` : ""}`, ...more].join("\n");
     })
@@ -182,11 +182,11 @@ function cardsList(cards: unknown[]): string {
 export type ViewLike = { type: string; title: string; spec: Record<string, unknown>; updatedAt?: number };
 export type ViewItems = { id: string; data: ViewItem }[];
 
-const DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** « 14 h », « 14 h 30 ». */
-const hour = (h: string, m: string | undefined) => `${Number(h)} h${m && m !== "00" ? ` ${m}` : ""}`;
+/** « 2 PM », « 2:30 PM ». */
+const hour = (h: string, m: string | undefined) => `${Number(h) % 12 || 12}${m && m !== "00" ? `:${m}` : ""} ${Number(h) < 12 ? "AM" : "PM"}`;
 
 /**
  * Une date écrite par l'agent (`2026-11-13`, `2026-11-13T14:30`), en toutes lettres et sans « demain » : la copie se
@@ -196,7 +196,7 @@ export function dateText(iso: string, now = new Date()): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(iso);
   if (!m) return iso;
   const day = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const date = `${DAYS[day.getDay()]} ${Number(m[3]) === 1 ? "1er" : Number(m[3])} ${MONTHS[Number(m[2]) - 1]}${Number(m[1]) !== now.getFullYear() ? ` ${m[1]}` : ""}`;
+  const date = `${DAYS[day.getDay()]}, ${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}${Number(m[1]) !== now.getFullYear() ? `, ${m[1]}` : ""}`;
   return m[4] ? `${date}, ${hour(m[4], m[5])}` : date;
 }
 
@@ -211,7 +211,7 @@ function slotText(start: string, end?: string, allDay?: boolean): string {
 function money(n: unknown, currency: unknown): string {
   if (typeof n !== "number" || !Number.isFinite(n)) return "";
   const code = typeof currency === "string" && /^[A-Z]{3}$/.test(currency) ? currency : "EUR";
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency: code }).format(n).replace(/[  ]/g, " ");
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(n).replace(/[  ]/g, " ");
 }
 
 /** Une ligne de tableau Markdown : ses cases, sans barre ni retour à la ligne qui la couperaient. */
@@ -251,7 +251,7 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
       const cc = draft ? str(draft.cc) : strs(s.cc).join(", ");
       const subject = draft ? str(draft.subject) : str(s.subject);
       const body = draft ? String(draft.body ?? "") : String(s.body ?? "");
-      const head = lines([`À : ${escape(to)}`, cc && `Cc : ${escape(cc)}`, `Objet : ${escape(subject)}`]);
+      const head = lines([`To: ${escape(to)}`, cc && `Cc: ${escape(cc)}`, `Subject: ${escape(subject)}`]);
       const paragraphs = body
         .trim()
         .split(/\n\s*\n/)
@@ -272,7 +272,7 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
             .filter((n) => typeof n === "number")
             .map((n) => `[${n}]`)
             .join("");
-          return `${str(p.title) ? `**${escape(str(p.title))}** : ` : ""}${escape(str(p.text))}${refs ? ` ${refs}` : ""}`;
+          return `${str(p.title) ? `**${escape(str(p.title))}**: ` : ""}${escape(str(p.text))}${refs ? ` ${refs}` : ""}`;
         });
       const table = obj(s.table);
       const sources = arr(s.sources)
@@ -284,14 +284,14 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
         escape(str(s.summary)),
         bullets(points),
         strs(table.columns).length ? markdownTable(strs(table.columns), arr(table.rows).map((r) => arr(r).map(str))) : "",
-        sources.length ? `Sources :\n\n${sources.join("\n")}` : "",
+        sources.length ? `Sources:\n\n${sources.join("\n")}` : "",
       );
     }
     case "agenda": {
       const slot = (x: unknown) => {
         const e = obj(x);
         const what = [str(e.title) && `**${escape(str(e.title))}**`, str(e.where) && escape(str(e.where)), escape(strs(e.people).join(", "))].filter(Boolean).join(" · ");
-        return str(e.start) ? `${slotText(str(e.start), str(e.end) || undefined, e.allDay === true)}${what ? ` : ${what}` : ""}` : "";
+        return str(e.start) ? `${slotText(str(e.start), str(e.end) || undefined, e.allDay === true)}${what ? `: ${what}` : ""}` : "";
       };
       const move = obj(s.move);
       const proposals = arr(s.proposals).map(slot);
@@ -299,8 +299,8 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
       return join(
         title,
         s.event ? slot(s.event) : "",
-        str(move.start) && str(obj(move.to).start) ? `Déplacer ${slot(move)} → ${slotText(str(obj(move.to).start), str(obj(move.to).end) || undefined)}` : "",
-        proposals.length ? `${events.length ? "Créneaux proposés :\n\n" : ""}${bullets(proposals)}` : "",
+        str(move.start) && str(obj(move.to).start) ? `Move ${slot(move)} → ${slotText(str(obj(move.to).start), str(obj(move.to).end) || undefined)}` : "",
+        proposals.length ? `${events.length ? "Suggested slots:\n\n" : ""}${bullets(proposals)}` : "",
         bullets(events),
       );
     }
@@ -312,7 +312,7 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
             .map((b) => str(obj(b).text))
             .filter(Boolean);
           const tail = [str(p.address), str(p.note), ...badges].filter(Boolean).map(escape);
-          if (https(p.url)) tail.push(link(`Voir sur ${host(https(p.url))}`, https(p.url)));
+          if (https(p.url)) tail.push(link(`See on ${host(https(p.url))}`, https(p.url)));
           return str(p.name) ? `**${escape(str(p.name))}**${tail.length ? ` — ${tail.join(" · ")}` : ""}` : "";
         });
       return join(title, bullets(places));
@@ -334,8 +334,8 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
       return join(title, ...days);
     }
     case "order": {
-      const what = s.kind === "booking" ? "Réservation" : s.kind === "cancellation" ? "Résiliation" : "Commande";
-      const states: Record<string, string> = { cart: "dans le panier", pending: "en attente de ton accord", confirmed: "validée", shipped: "expédiée", delivered: "livrée", cancelled: "annulée", refunded: "remboursée" };
+      const what = s.kind === "booking" ? "Booking" : s.kind === "cancellation" ? "Cancellation" : "Order";
+      const states: Record<string, string> = { cart: "in the cart", pending: "awaiting your approval", confirmed: "confirmed", shipped: "shipped", delivered: "delivered", cancelled: "cancelled", refunded: "refunded" };
       const state = states[str(s.state)];
       const tracking = obj(s.tracking);
       const order = arr(s.lines)
@@ -345,18 +345,18 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
           const price = money(l.price, s.currency);
           return `${q}${escape(str(l.label))}${price ? ` — ${price}` : ""}`;
         });
-      if (typeof s.shipping === "number") order.push(`Livraison : ${s.shipping === 0 ? "offerte" : money(s.shipping, s.currency)}`);
-      if (typeof s.total === "number") order.push(`**Total : ${money(s.total, s.currency)}**`);
+      if (typeof s.shipping === "number") order.push(`Shipping: ${s.shipping === 0 ? "free" : money(s.shipping, s.currency)}`);
+      if (typeof s.total === "number") order.push(`**Total: ${money(s.total, s.currency)}**`);
       const followed = [str(tracking.carrier), str(tracking.number)].filter(Boolean).map(escape).join(" ");
       const facts = lines([
-        `${what}${str(s.merchant) ? ` ${escape(str(s.merchant))}` : ""}${state ? ` : ${state}` : ""}`,
-        str(s.date) && `Date : ${dateText(str(s.date))}`,
-        str(s.place) && `Lieu : ${escape(str(s.place))}`,
-        str(s.reference) && `Référence : ${escape(str(s.reference))}`,
-        str(s.expected) && `${s.kind === "order" || !s.kind ? "Livraison prévue" : "Prévu"} : ${dateText(str(s.expected))}`,
-        (followed || https(tracking.url)) && `Suivi : ${[followed, https(tracking.url) && link("suivre le colis", https(tracking.url))].filter(Boolean).join(" ")}`,
+        `${what}${str(s.merchant) ? ` ${escape(str(s.merchant))}` : ""}${state ? `: ${state}` : ""}`,
+        str(s.date) && `Date: ${dateText(str(s.date))}`,
+        str(s.place) && `Place: ${escape(str(s.place))}`,
+        str(s.reference) && `Reference: ${escape(str(s.reference))}`,
+        str(s.expected) && `${s.kind === "order" || !s.kind ? "Expected delivery" : "Expected"}: ${dateText(str(s.expected))}`,
+        (followed || https(tracking.url)) && `Tracking: ${[followed, https(tracking.url) && link("track the package", https(tracking.url))].filter(Boolean).join(" ")}`,
       ]);
-      return join(title, facts, bullets(order), bullets(strs(s.details).map(escape)), https(s.url) ? link(`Voir sur ${host(https(s.url))}`, https(s.url)) : "");
+      return join(title, facts, bullets(order), bullets(strs(s.details).map(escape)), https(s.url) ? link(`See on ${host(https(s.url))}`, https(s.url)) : "");
     }
     case "person": {
       const emails = strs(s.emails).map((e) => (/^[^\s@<>()[\]]+@[^\s@<>()[\]]+$/.test(e) ? `[${escape(e)}](mailto:${e})` : escape(e)));
@@ -364,10 +364,10 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
         lines([
           `**${escape(str(s.name) || view.title)}**${str(s.relation) ? ` — ${escape(str(s.relation))}` : ""}`,
           str(s.company) && escape(str(s.company)),
-          strs(s.phones).length ? `Téléphone : ${escape(strs(s.phones).join(", "))}` : "",
-          emails.length ? `Mail : ${emails.join(", ")}` : "",
-          str(s.address) && `Adresse : ${escape(str(s.address))}`,
-          str(s.birthday) && `Anniversaire : ${dateText(str(s.birthday)).replace(/ \d{4}$/, "")}`,
+          strs(s.phones).length ? `Phone: ${escape(strs(s.phones).join(", "))}` : "",
+          emails.length ? `Email: ${emails.join(", ")}` : "",
+          str(s.address) && `Address: ${escape(str(s.address))}`,
+          str(s.birthday) && `Birthday: ${dateText(str(s.birthday)).replace(/,? \d{4}$/, "")}`,
           https(s.url) ? link(host(https(s.url)), https(s.url)) : "",
         ]),
         bullets(strs(s.notes).map(escape)),
@@ -380,11 +380,11 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
           const name = str(f.name) || baseName(str(f.path)) || str(f.source);
           const note = [str(f.size), str(f.note)].filter(Boolean).map(escape).join(" · ");
           const url = https(f.url);
-          const shown = url ? link(name || host(url), url) : name ? `Fichier dans Orion : ${escape(name)}` : "";
+          const shown = url ? link(name || host(url), url) : name ? `File in Orion: ${escape(name)}` : "";
           return shown && `${shown}${note ? ` · ${note}` : ""}`;
         });
       const missing = strs(s.missing);
-      return join(title, bullets(files), missing.length ? `Il manque : ${escape(missing.join(", "))}` : "");
+      return join(title, bullets(files), missing.length ? `Missing: ${escape(missing.join(", "))}` : "");
     }
     case "images": {
       const images = arr(s.images)
@@ -393,7 +393,7 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
           const src = https(im.src);
           if (src) return `![${escape(str(im.alt))}](${href(src)})`;
           const name = baseName(str(im.path));
-          return name ? `Image dans Orion : ${escape(name)}` : "";
+          return name ? `Image in Orion: ${escape(name)}` : "";
         });
       return join(title, ...images);
     }
@@ -401,7 +401,7 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
       const mails = arr(s.mails)
         .map(obj)
         .map((m) => {
-          const subject = https(m.url) ? link(str(m.subject) || "(sans objet)", https(m.url)) : escape(str(m.subject) || "(sans objet)");
+          const subject = https(m.url) ? link(str(m.subject) || "(no subject)", https(m.url)) : escape(str(m.subject) || "(no subject)");
           return `**${escape(str(m.from))}** — ${subject}${str(m.at) ? ` (${dateText(str(m.at))})` : ""}`;
         });
       return join(title, bullets(mails));
@@ -415,8 +415,8 @@ export function viewMarkdown(view: ViewLike, items: ViewItems): string {
         .map(obj)
         .flatMap((f) => {
           const value = values[str(f.id)];
-          const shown = Array.isArray(value) ? value.map(str).filter(Boolean).join(", ") : value === true ? "oui" : value === false ? "non" : str(value);
-          return shown ? [`${escape(str(f.label))} : ${escape(shown)}`] : [];
+          const shown = Array.isArray(value) ? value.map(str).filter(Boolean).join(", ") : value === true ? "yes" : value === false ? "no" : str(value);
+          return shown ? [`${escape(str(f.label))}: ${escape(shown)}`] : [];
         });
       return join(title, bullets(filled));
     }
@@ -453,7 +453,7 @@ function brickMarkdown(b: Json, values: Json, out: string[]): void {
   const id = str(b.id);
   const value = id && id in values ? values[id] : b.value;
   const label = escape(str(b.label));
-  const named = (text: string) => `- ${label ? `${label} : ` : ""}${text}`;
+  const named = (text: string) => `- ${label ? `${label}: ` : ""}${text}`;
   switch (b.kind) {
     case "stack":
     case "row":
@@ -510,17 +510,17 @@ function brickMarkdown(b: Json, values: Json, out: string[]): void {
       const n = Math.max(0, ...series.map((sr) => arr(sr.values).length));
       const value = (sr: Json, i: number) => {
         const v = arr(sr.values)[i];
-        return typeof v === "number" ? `${String(v).replace(".", ",")}${unit}` : "";
+        return typeof v === "number" ? `${String(v)}${unit}` : "";
       };
       const rows = Array.from({ length: n }, (_, i) => [x[i] ?? String(i + 1), ...series.map((sr) => value(sr, i))]);
-      if (n) out.push(markdownTable(["", ...series.map((sr, k) => str(sr.name) || (series.length > 1 ? `Série ${k + 1}` : "Valeur"))], rows));
+      if (n) out.push(markdownTable(["", ...series.map((sr, k) => str(sr.name) || (series.length > 1 ? `Series ${k + 1}` : "Value"))], rows));
       return;
     }
     case "timeline": {
       const steps = arr(b.items)
         .map(obj)
         .filter((t) => str(t.title));
-      if (steps.length) out.push(steps.map((t) => `- ${str(t.when) ? `${escape(str(t.when))} — ` : ""}**${escape(str(t.title))}**${str(t.text) ? ` : ${escape(str(t.text))}` : ""}`).join("\n"));
+      if (steps.length) out.push(steps.map((t) => `- ${str(t.when) ? `${escape(str(t.when))} — ` : ""}**${escape(str(t.title))}**${str(t.text) ? `: ${escape(str(t.text))}` : ""}`).join("\n"));
       return;
     }
     case "button":
@@ -536,14 +536,14 @@ function brickMarkdown(b: Json, values: Json, out: string[]): void {
       if (label) out.push(`- [${value === true ? "x" : " "}] ${label}`);
       return;
     case "toggle":
-      if (label) out.push(named(value === true ? "oui" : "non"));
+      if (label) out.push(named(value === true ? "yes" : "no"));
       return;
     case "field":
     case "slider":
       if (str(value)) out.push(named(`${escape(str(value))}${b.kind === "slider" && str(b.unit) ? ` ${escape(str(b.unit))}` : ""}`));
       return;
     case "rating":
-      if (typeof value === "number" && value > 0) out.push(named(`${value} sur ${Number(b.max ?? 5)}`));
+      if (typeof value === "number" && value > 0) out.push(named(`${value} of ${Number(b.max ?? 5)}`));
       return;
   }
 }

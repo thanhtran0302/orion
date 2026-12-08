@@ -47,19 +47,19 @@ describe("le bloc orion-changes", () => {
     const reply = `J'ai corrigé le calcul du prix.\n\n${fence("orion-changes", { projet: "buy-house" })}`;
     const files = [{ path: "src/price.ts" }, { path: "src/price.test.ts" }];
     const views = (language: string) => (language === "orion-changes" ? changesCopy("Buy House", files) : null);
-    assert.equal(copyMarkdown(reply, views), "J'ai corrigé le calcul du prix.\n\nChangements dans Buy House : src/price.ts, src/price.test.ts");
-    assert.equal(copyMarkdown(reply), "J'ai corrigé le calcul du prix.\n\nChangements dans le projet buy-house");
-    assert.equal(plainText(copyMarkdown(reply, views)), "J'ai corrigé le calcul du prix.\n\nChangements dans Buy House : src/price.ts, src/price.test.ts");
+    assert.equal(copyMarkdown(reply, views), "J'ai corrigé le calcul du prix.\n\nChanges in Buy House: src/price.ts, src/price.test.ts");
+    assert.equal(copyMarkdown(reply), "J'ai corrigé le calcul du prix.\n\nChanges in the project buy-house");
+    assert.equal(plainText(copyMarkdown(reply, views)), "J'ai corrigé le calcul du prix.\n\nChanges in Buy House: src/price.ts, src/price.test.ts");
   });
 
   it("copié quand tout est committé : rien ; beaucoup de fichiers : les huit premiers, puis combien d'autres", () => {
     assert.equal(changesCopy("Buy House", []), "");
     const many = Array.from({ length: 11 }, (_, i) => ({ path: `src/f${i}.ts` }));
-    assert.match(changesCopy("Buy House", many), /src\/f7\.ts, et 3 autres$/);
+    assert.match(changesCopy("Buy House", many), /Changes in Buy House: src\/f0\.ts, src\/f1\.ts, src\/f2\.ts, src\/f3\.ts, src\/f4\.ts, src\/f5\.ts, src\/f6\.ts, src\/f7\.ts, and 3 more/);
   });
 
   it("à l'oral : une phrase courte, sans identifiant", () => {
-    assert.equal(spokenText(`C'est corrigé.\n\n${fence("orion-changes", { projet: "buy-house" })}`), "C'est corrigé. Mes changements sont juste en dessous, pour que tu les relises.");
+    assert.equal(spokenText(`C'est corrigé.\n\n${fence("orion-changes", { projet: "buy-house" })}`), "C'est corrigé. My changes are just below, for you to review.");
   });
 });
 
@@ -171,22 +171,22 @@ describe("l'état des projets", () => {
   });
 
   it("dit l'état en mots simples", () => {
-    assert.equal(processWords({ status: "online", restarts: 3 }), "En ligne");
-    assert.equal(processWords({ status: "stopped", restarts: 0 }), "Arrêté");
-    assert.equal(processWords({ status: "errored", restarts: 12 }), "En erreur · 12 redémarrages");
-    assert.equal(processWords({ status: "errored", restarts: 1 }), "En erreur · 1 redémarrage");
-    assert.equal(copyWords({ ahead: 0, behind: 0 }), "à jour");
-    assert.equal(copyWords({ ahead: 2, behind: 0 }), "2 commits pas poussés");
-    assert.equal(copyWords({ ahead: 1, behind: 3 }), "1 commit pas poussé · 3 à récupérer");
-    assert.equal(copyWords({ ahead: 0, behind: 1 }), "1 commit à récupérer");
+    assert.equal(processWords({ status: "online", restarts: 3 }), "Live");
+    assert.equal(processWords({ status: "stopped", restarts: 0 }), "Stopped");
+    assert.equal(processWords({ status: "errored", restarts: 12 }), "Error · 12 restarts");
+    assert.equal(processWords({ status: "errored", restarts: 1 }), "Error · 1 restart");
+    assert.equal(copyWords({ ahead: 0, behind: 0 }), "up to date");
+    assert.equal(copyWords({ ahead: 2, behind: 0 }), "2 unpushed commits");
+    assert.equal(copyWords({ ahead: 1, behind: 3 }), "1 unpushed commit · 3 to pull");
+    assert.equal(copyWords({ ahead: 0, behind: 1 }), "1 commit to pull");
     const files = [
       { path: "a.ts", status: "M" as const, added: 30, removed: 5 },
       { path: "b.ts", status: "A" as const, added: 10, removed: 0 },
       { path: "c.ts", status: "D" as const, added: 2, removed: 2 },
     ];
-    assert.equal(filesWords(files), "3 fichiers modifiés · +42 −7");
-    assert.equal(filesWords([]), "Aucun fichier modifié");
-    assert.equal(changesTitle("Buy House", files), "Changements · Buy House · 3 fichiers · +42 −7");
+    assert.equal(filesWords(files), "3 files changed · +42 −7");
+    assert.equal(filesWords([]), "No files changed");
+    assert.equal(changesTitle("Buy House", files), "Changes · Buy House · 3 files · +42 −7");
   });
 
   it("une mise en ligne : lancée sans l'attendre, puis son état et ses étapes, en une phrase", () => {
@@ -198,15 +198,15 @@ describe("l'état des projets", () => {
     );
     assert.equal(deployOf({ state: "bizarre" }), null);
     const running = deployOf({ state: "running", by: "agent", startedAt: 10 })!;
-    assert.equal(deployWords("Buy House", running), "Mise en ligne en cours · lancée par l'agent Dev");
+    assert.equal(deployWords("Buy House", running), "Deploying · started by the Dev agent");
     assert.equal(deployed(running), false);
     const done = { state: "done" as const, startedAt: 10, steps: steps.slice(0, 1) };
     assert.equal(deployed(done), true);
-    assert.equal(deployWords("Buy House", done), "Buy House est en ligne : toutes les étapes ont réussi.");
-    assert.equal(deployWords("Buy House", { state: "failed", startedAt: 10, steps }), "La mise en ligne s'est arrêtée sur « npm run build ».");
+    assert.equal(deployWords("Buy House", done), "Buy House is live: all steps succeeded.");
+    assert.equal(deployWords("Buy House", { state: "failed", startedAt: 10, steps }), "The deployment stopped at “npm run build”.");
     assert.equal(
       deployWords("Buy House", { state: "failed", by: "user", startedAt: 10, error: "L'étape « git pull --ff-only » a échoué : rien n'a été redémarré." }),
-      "L'étape « git pull --ff-only » a échoué : rien n'a été redémarré · lancée par toi.",
+      "L'étape « git pull --ff-only » a échoué : rien n'a été redémarré · started by you.",
       "le serveur dit « user » : l'app dit « toi », et l'erreur, déjà une phrase, n'est pas répétée",
     );
   });
@@ -215,22 +215,22 @@ describe("l'état des projets", () => {
     const step = (output: string, code = 1) => ({ command: "git pull --ff-only", code, output });
     // La vraie sortie du 8 novembre : git cherchait gh là où il n'était plus.
     const github = "/home/ubuntu/bin/gh auth git-credential get: 1: /home/ubuntu/bin/gh: not found\nfatal: could not read Username for 'https://github.com': terminal prompts disabled\n";
-    assert.equal(stepReason(step(github)), "Le serveur n'a pas pu se connecter à GitHub pour récupérer le code.", "GitHub passe avant la commande introuvable");
-    assert.match(stepReason(step("error: Your local changes to the following files would be overwritten by merge:\n\tpackage.json\nPlease commit your changes or stash them before you merge."))!, /changés à la main/);
-    assert.match(stepReason(step("fatal: Not possible to fast-forward, aborting."))!, /commits que GitHub n'a pas/);
-    assert.equal(stepReason(step("npm error code ENOSPC")), "Le disque du serveur est plein.");
-    assert.equal(stepReason(step("bash: line 1: pnpm: command not found")), "Une commande de cette étape n'existe pas sur le serveur.");
+    assert.equal(stepReason(step(github)), "The server couldn't connect to GitHub to fetch the code.", "GitHub passe avant la commande introuvable");
+    assert.match(stepReason(step("error: Your local changes to the following files would be overwritten by merge:\n\tpackage.json\nPlease commit your changes or stash them before you merge."))!, /Files changed by hand on the server are blocking the code fetch: they need to be committed or set aside first\./);
+    assert.match(stepReason(step("fatal: Not possible to fast-forward, aborting."))!, /The server has commits that GitHub doesn't: the code fetch can't move forward on its own\./);
+    assert.equal(stepReason(step("npm error code ENOSPC")), "The server's disk is full.");
+    assert.equal(stepReason(step("bash: line 1: pnpm: command not found")), "A command in this step doesn't exist on the server.");
     assert.equal(stepReason(step("Type error: Property 'x' does not exist")), null, "une erreur de build : sa sortie suffit");
     assert.equal(stepReason(step("Repository not found", 0)), null, "une étape réussie n'a pas de raison d'échec");
   });
 });
 
 describe("ce que l'agent Dev fait sur un site en ligne", () => {
-  it("la carte d'accès propose seulement « Autoriser une fois » et « Refuser »", () => {
+  it("la carte d'accès propose seulement « Allow once » et « Decline »", () => {
     const card = { kind: "write" as const, agentName: "Dev", choices: ["once" as const, "deny" as const], actions: [{ tool: "projet_site", kind: "write" as const, label: "Redémarrer buy-house", fields: [] }] };
     assert.deepEqual(
       accessButtons(card).map((b) => b.label),
-      ["Autoriser une fois", "Refuser"],
+      ["Allow once", "Decline"],
     );
     const old = { ...card, choices: undefined as unknown as ("once" | "deny")[] };
     assert.equal(accessButtons(old).length, 4, "une fiche sans réponses proposées les garde toutes");
@@ -256,13 +256,13 @@ describe("la consigne de l'agent Dev", () => {
 
   it("lire avant d'écrire, de petits changements, tests et build, deux ou trois phrases, le bloc, rien de poussé sans demande", () => {
     const text = CODING.join(" ");
-    assert.match(text, /Lis avant d'écrire/);
-    assert.match(text, /petits et ciblés/);
-    assert.match(text, /les tests et le build/);
-    assert.match(text, /en deux ou trois phrases/);
-    assert.match(text, /« orion-changes » contenant uniquement \{"projet": "l'identifiant du projet"\}/);
-    assert.match(text, /ne pousse pas et ne mets rien en ligne sans qu'il te le demande/);
-    assert.doesNotMatch(text, /bac à sable|—|–/, "ni bac à sable, ni tiret long");
+    assert.match(text, /Read before writing/);
+    assert.match(text, /small, targeted changes/);
+    assert.match(text, /tests and build/);
+    assert.match(text, /in two or three sentences/);
+    assert.match(text, /“orion-changes” containing only \{"projet": "the project's id"\}/);
+    assert.match(text, /don't push and don't put anything live unless they ask you to/);
+    assert.doesNotMatch(text, /sandbox|—|–/, "ni bac à sable, ni tiret long");
   });
 });
 
@@ -295,7 +295,7 @@ describe("créer l'agent Dev", () => {
 
   it("un profil que le serveur ne connaît pas : sa clé est demandée", async () => {
     const { key } = device();
-    await assert.rejects(checkEngine({ profile: "compta" }, undefined, hasKey(key)), /Donne la clé du profil « compta »/);
-    assert.equal(profileNameError("default"), "« default » est l'agent par défaut du serveur : laisse le nom du profil vide.");
+    await assert.rejects(checkEngine({ profile: "compta" }, undefined, hasKey(key)), /Enter the key for profile “compta”\./);
+    assert.equal(profileNameError("default"), "“default” is the server's default agent: leave the profile name empty.");
   });
 });

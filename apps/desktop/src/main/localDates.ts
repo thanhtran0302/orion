@@ -14,7 +14,7 @@ export function localDay(at: number): string {
 
 /** Le tableur du journal : du jour de `from` au jour de `to - 1` (`to` est le minuit qui suit le dernier jour). */
 export function journalFileName(from: number, to: number): string {
-  return `Journal d'Orion ${localDay(from)} au ${localDay(to - 1)}.csv`;
+  return `Orion log ${localDay(from)} to ${localDay(to - 1)}.csv`;
 }
 
 /** La date de création vient de l'horloge du serveur, celle d'un message de l'horloge du Mac : une minute de marge. */

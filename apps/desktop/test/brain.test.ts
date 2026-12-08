@@ -83,10 +83,10 @@ test("sous une réponse : ce qu'elle a noté, page par page, sans les lignes cor
 
 test("le brief du matin : « Cerveau : 3 pages mises à jour cette nuit », seulement les pages qui existent encore, avec leur nom d'aujourd'hui", () => {
   const night = { pages: [{ id: "brp_0123456789", title: "Claire" }, { id: "brp_gone", title: "Supprimée" }] };
-  assert.deepEqual(brainNightLine(night, [claire]), { text: "Cerveau : 1 page mise à jour cette nuit", names: "Claire Martin", ids: ["brp_0123456789"] });
-  assert.deepEqual(brainNightLine(night, []), { text: "Cerveau : 2 pages mises à jour cette nuit", names: "Claire, Supprimée", ids: ["brp_0123456789", "brp_gone"] }, "la liste pas encore lue : les noms du brief");
+  assert.deepEqual(brainNightLine(night, [claire]), { text: "Brain: 1 page updated overnight", names: "Claire Martin", ids: ["brp_0123456789"] });
+  assert.deepEqual(brainNightLine(night, []), { text: "Brain: 2 pages updated overnight", names: "Claire, Supprimée", ids: ["brp_0123456789", "brp_gone"] }, "la liste pas encore lue : les noms du brief");
   const many = { pages: ["A", "B", "C", "D", "E"].map((t, i) => ({ id: `brp_${i}`, title: t })) };
-  assert.equal(brainNightLine(many, [])?.names, "A, B, C et 2 autres");
+  assert.equal(brainNightLine(many, [])?.names, "A, B, C and 2 more");
   assert.equal(brainNightLine(undefined, [claire]), null);
   assert.equal(brainNightLine({ pages: [{ id: "brp_gone", title: "Supprimée" }] }, [claire]), null, "toutes supprimées : plus de ligne");
 });

@@ -6,24 +6,23 @@ import { isIOS, usePhoneLayout } from "../lib/platform";
 import { forgetStep, memoryChanged, onMemoryChanged, onOpenMemoryImport, openMemoryImport, saveStep, savedStep, type SavedStep } from "../lib/memoryImport";
 import { Menu, MenuItem } from "./Menu";
 import { Modal, ipcError } from "./Modal";
-import { thatName } from "@shared/text";
 
 type Step = "source" | "ask" | "paste" | "sorting" | "review" | "writing" | "done" | "undone";
 
 /** Ce que dit une ligne mise de côté, ou jamais gardée. */
 const REASONS: Record<ImportReason, string> = {
-  known: "Déjà connu",
-  old: "Peut-être dépassé",
-  health: "Santé : à toi de choisir",
-  room: "Plus de place",
-  vague: "Trop vague",
-  contradiction: "Contredit par un souvenir plus récent",
-  doubtful: "Ressemble à une consigne, pas à un souvenir",
-  secret: "Information sensible",
-  refused: "Refusé par la mémoire d'Orion",
+  known: "Already known",
+  old: "Maybe outdated",
+  health: "Health: your call",
+  room: "Out of room",
+  vague: "Too vague",
+  contradiction: "Contradicted by a more recent memory",
+  doubtful: "Looks like an instruction, not a memory",
+  secret: "Sensitive information",
+  refused: "Refused by Orion's memory",
 };
 
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString("fr-FR")} ${n > 1 ? many : one}`;
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** Un souvenir corrigé : sur une ligne, sans « § » (le séparateur de la mémoire), 400 caractères au plus. */
 const cleanFact = (text: string) => text.replace(/\s+/g, " ").replace(/§/g, "").trim().slice(0, 400);
@@ -102,16 +101,16 @@ export function MemoryImportCard() {
       <div className="flex items-start gap-3">
         <Sparkles size={18} className="mt-0.5 shrink-0 text-accent" />
         <div className="min-w-0">
-          <p className="text-[14px] font-medium">Orion ne te connaît pas encore</p>
+          <p className="text-[14px] font-medium">Orion doesn't know you yet</p>
           <p className="mt-1 text-[13px] leading-relaxed text-muted">
-            Si tu utilises ChatGPT, Claude ou Grok, ils savent déjà beaucoup de choses sur toi. Récupère-les en deux minutes : Orion n'aura pas à te les redemander.
+            If you use ChatGPT, Claude or Grok, they already know a lot about you. Bring it over in two minutes, so Orion won't have to ask you again.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={() => openMemoryImport()} className="send-button rounded-full px-3.5 py-1.5 text-[13px] font-medium">
-              Importer ce qu'ils savent de moi
+              Import what they know about me
             </button>
             <button onClick={later} className="rounded-full px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-hover hover:text-text">
-              Plus tard
+              Later
             </button>
           </div>
         </div>
@@ -182,7 +181,7 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
       const sorted = await window.orion.memoryImport.sort(source, raw);
       if (!sorted.facts.length) {
         setStep("paste");
-        setError(`Je n'ai rien trouvé à retenir dans ce texte. Vérifie que tu as collé toute la réponse de ${who.name}.`);
+        setError(`I found nothing to keep in this text. Make sure you pasted ${who.name}'s whole answer.`);
         return;
       }
       setSort(sorted);
@@ -245,11 +244,11 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
   const back = step === "ask" ? () => setStep("source") : step === "paste" ? () => setStep("ask") : step === "review" ? () => setStep("paste") : undefined;
 
   return (
-    <Modal title={`Ce ${thatName(who.name)} sait déjà de toi`} onClose={busy ? undefined : onClose} onBack={busy ? undefined : back} width="max-w-xl">
+    <Modal title={`What ${who.name} already knows about you`} onClose={busy ? undefined : onClose} onBack={busy ? undefined : back} width="max-w-xl">
       <div style={phone ? { minHeight: "calc(100dvh - env(safe-area-inset-top) - 150px)" } : undefined}>
         {step === "source" && (
           <>
-            <StepTitle n={1}>D'où viens-tu ?</StepTitle>
+            <StepTitle n={1}>Where are you coming from?</StepTitle>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {(Object.keys(SOURCES) as ImportSource[]).map((key) => (
                 <button
@@ -274,29 +273,29 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
 
         {step === "ask" && source && (
           <>
-            <StepTitle n={2}>Demande-lui ce qu'il sait de toi</StepTitle>
-            <p className="mt-3 text-[13px] font-medium">1. Copie ce texte.</p>
+            <StepTitle n={2}>Ask it what it knows about you</StepTitle>
+            <p className="mt-3 text-[13px] font-medium">1. Copy this text.</p>
             <pre className="selectable mt-1.5 max-h-48 font-[inherit] overflow-y-auto rounded-xl bg-field px-3 py-2.5 text-[12px] leading-relaxed whitespace-pre-wrap">{importPrompt(source)}</pre>
             <button
               onClick={() => void window.orion.copy(importPrompt(source)).then(() => setCopied(true))}
               className="mt-2 flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover"
             >
               {copied ? <Check size={14} className="text-accent" /> : <Copy size={14} />}
-              {copied ? "Copié" : "Copier"}
+              {copied ? "Copied" : "Copy"}
             </button>
-            <p className="mt-4 text-[13px] font-medium">2. Colle-le dans une nouvelle conversation avec {who.name}.</p>
+            <p className="mt-4 text-[13px] font-medium">2. Paste it into a new conversation with {who.name}.</p>
             {who.url && (
               <button
                 onClick={() => window.open(who.url)}
                 className="mt-1.5 flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover"
               >
-                <ExternalLink size={14} /> Ouvrir {who.name}
+                <ExternalLink size={14} /> Open {who.name}
               </button>
             )}
-            <p className="mt-4 text-[13px] font-medium">3. Copie toute sa réponse, puis reviens ici.</p>
+            <p className="mt-4 text-[13px] font-medium">3. Copy its whole answer, then come back here.</p>
             <div className="mt-6 flex justify-end">
               <button onClick={() => setStep("paste")} className="send-button rounded-full px-4 py-2 text-[13px] font-medium">
-                J'ai sa réponse
+                I have its answer
               </button>
             </div>
           </>
@@ -304,24 +303,24 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
 
         {step === "paste" && (
           <>
-            <StepTitle n={3}>Colle sa réponse</StepTitle>
+            <StepTitle n={3}>Paste its answer</StepTitle>
             <textarea
               value={raw}
               onChange={(e) => {
                 setRaw(e.target.value);
                 setError(null);
               }}
-              placeholder={`Colle ici la réponse de ${who.name}`}
-              aria-label={`La réponse de ${who.name}`}
+              placeholder={`Paste ${who.name}'s answer here`}
+              aria-label={`${who.name}'s answer`}
               className="selectable mt-3 h-56 w-full resize-none rounded-xl border border-transparent bg-field px-3 py-2.5 text-[13px] leading-relaxed outline-none placeholder:text-faint focus:border-accent focus:bg-surface phone:h-[40vh]"
             />
             {raw.length > IMPORT_CHARS && (
-              <p className="mt-2 text-[12px] text-muted">Sa réponse est très longue : Orion lit les {IMPORT_CHARS.toLocaleString("fr-FR")} premiers caractères.</p>
+              <p className="mt-2 text-[12px] text-muted">Its answer is very long: Orion reads the first {IMPORT_CHARS.toLocaleString("en-US")} characters.</p>
             )}
             {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
             <div className="mt-4 flex justify-end">
               <button disabled={!raw.trim()} onClick={() => void sortNow()} className="send-button rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40">
-                Continuer
+                Continue
               </button>
             </div>
           </>
@@ -329,48 +328,48 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
 
         {step === "sorting" && (
           <>
-            <StepTitle n={4}>Orion trie</StepTitle>
+            <StepTitle n={4}>Orion sorts</StepTitle>
             <p className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed text-muted" role="status">
-              <Loader2 size={15} className="mt-0.5 shrink-0 animate-spin" /> Orion trie… Il garde ce qui compte et met de côté ce qui ne doit pas être gardé.
+              <Loader2 size={15} className="mt-0.5 shrink-0 animate-spin" /> Orion is sorting… It keeps what matters and sets aside what shouldn't be kept.
             </p>
           </>
         )}
 
         {(step === "review" || step === "writing") && sort && plan && (
           <>
-            <StepTitle n={5}>Relis avant d'ajouter</StepTitle>
+            <StepTitle n={5}>Review before adding</StepTitle>
             {sort.sortedBy === "rules" && (
               <p className="mt-2 rounded-xl bg-field px-3 py-2 text-[12px] leading-relaxed text-muted">
-                Orion n'a pas pu trier tout seul : voici la liste telle quelle. Coche ce que tu veux garder.
+                Orion couldn't sort this on its own: here is the list as is. Check what you want to keep.
               </p>
             )}
             <div className="mt-3 space-y-2">
-              <Gauge label="Ce qu'Orion sait de toi" used={plan.used.user} limit={sort.limits.user} />
-              <Gauge label="Ses notes" used={plan.used.memory} limit={sort.limits.memory} />
+              <Gauge label="What Orion knows about you" used={plan.used.user} limit={sort.limits.user} />
+              <Gauge label="Its notes" used={plan.used.memory} limit={sort.limits.memory} />
             </div>
 
-            <FactSection title="Sur toi" facts={facts.filter((f) => f.target === "user" && !f.reason)} {...rowProps()} />
-            <FactSection title="Dans ses notes" facts={facts.filter((f) => f.target === "memory" && !f.reason)} {...rowProps()} />
-            <FactSection title="Mis de côté" folded facts={facts.filter((f) => f.target !== "skip" && f.reason)} {...rowProps()} />
-            <FactSection title="Jamais gardé" folded facts={facts.filter((f) => f.target === "skip")} {...rowProps()} />
+            <FactSection title="About you" facts={facts.filter((f) => f.target === "user" && !f.reason)} {...rowProps()} />
+            <FactSection title="In its notes" facts={facts.filter((f) => f.target === "memory" && !f.reason)} {...rowProps()} />
+            <FactSection title="Set aside" folded facts={facts.filter((f) => f.target !== "skip" && f.reason)} {...rowProps()} />
+            <FactSection title="Never kept" folded facts={facts.filter((f) => f.target === "skip")} {...rowProps()} />
 
             {(plan.overflow.length > 0 || (sort.documents && rest.length > 0)) && (
               <div className="mt-4 rounded-xl border border-border px-3 py-2.5">
                 {plan.overflow.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="min-w-0 flex-1 text-[13px]">Plus de place pour {plural(plan.overflow.length, "souvenir", "souvenirs")}.</p>
+                    <p className="min-w-0 flex-1 text-[13px]">No room for {plural(plan.overflow.length, "memory", "memories")}.</p>
                     <button
                       onClick={() => void fit()}
                       disabled={busy}
                       className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[13px] font-medium hover:bg-hover disabled:opacity-40"
                     >
-                      {fitting && <Loader2 size={14} className="animate-spin" />} Faire tenir
+                      {fitting && <Loader2 size={14} className="animate-spin" />} Make it fit
                     </button>
                   </div>
                 )}
                 {sort.documents && rest.length > 0 && (
                   <label className={`flex items-center gap-3 text-[13px] ${plan.overflow.length > 0 ? "mt-2.5" : ""}`}>
-                    <span className="min-w-0 flex-1 text-muted">Garder le reste dans tes documents. Tes agents le liront au besoin.</span>
+                    <span className="min-w-0 flex-1 text-muted">Keep the rest in your documents. Your agents will read it when needed.</span>
                     <input type="checkbox" role="switch" checked={keepRest} onChange={(e) => setKeepRest(e.target.checked)} className="size-4 shrink-0 accent-[var(--accent)]" />
                   </label>
                 )}
@@ -382,14 +381,14 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
             <div className="mt-5 flex items-center justify-end gap-2">
               {step === "writing" && (
                 <p className="mr-auto flex items-center gap-2 text-[13px] text-muted" role="status">
-                  <Loader2 size={15} className="animate-spin" /> Orion range ses souvenirs…
+                  <Loader2 size={15} className="animate-spin" /> Orion is filing its memories…
                 </p>
               )}
               <button onClick={onClose} disabled={busy} className="rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40">
-                Annuler
+                Cancel
               </button>
               <button onClick={() => void add()} disabled={busy || count === 0} className="send-button rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40">
-                Ajouter {plural(count, "souvenir", "souvenirs")}
+                Add {plural(count, "memory", "memories")}
               </button>
             </div>
           </>
@@ -399,22 +398,22 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
           <>
             <p className="mt-2 text-[14px] leading-relaxed">
               {result.added.length
-                ? `C'est fait : Orion connaît maintenant ${plural(result.added.length, "chose", "choses")} de plus sur toi. Ça compte dès ta prochaine conversation.`
-                : "Rien n'a été ajouté à la mémoire d'Orion."}
+                ? `Done: Orion now knows ${plural(result.added.length, "more thing", "more things")} about you. It counts from your next conversation.`
+                : "Nothing was added to Orion's memory."}
             </p>
             {result.document && (
               <p className="mt-2 flex items-start gap-2 text-[13px] text-muted">
-                <FileText size={14} className="mt-0.5 shrink-0" /> Le reste est dans tes documents : « {result.document.name} ».
+                <FileText size={14} className="mt-0.5 shrink-0" /> The rest is in your documents: “{result.document.name}”.
               </p>
             )}
             {result.intruders > 0 && (
               <p className="mt-2 text-[13px] text-muted">
-                Pendant le tri, la mémoire d'Orion avait déjà pris {plural(result.intruders, "ligne collée", "lignes collées")} sans ton accord : c'est retiré.
+                While sorting, Orion's memory had already taken {plural(result.intruders, "pasted line", "pasted lines")} without your consent: it has been removed.
               </p>
             )}
             {result.missing.length > 0 && (
               <div className="mt-3 rounded-xl bg-field px-3 py-2.5 text-[13px]">
-                <p className="text-warn-text">{result.missing.length > 1 ? "Ces souvenirs n'ont pas été recopiés tels quels" : "Ce souvenir n'a pas été recopié tel quel"} : vérifie dans sa mémoire.</p>
+                <p className="text-warn-text">{result.missing.length > 1 ? "These memories weren't copied word for word" : "This memory wasn't copied word for word"}: check its memory.</p>
                 <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-muted">
                   {result.missing.map((text) => (
                     <li key={text}>{text}</li>
@@ -423,18 +422,18 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
               </div>
             )}
             {result.refused.length > 0 && (
-              <FactSection title="Jamais gardé" facts={facts.filter((f) => result.refused.includes(f.id))} {...rowProps()} />
+              <FactSection title="Never kept" facts={facts.filter((f) => result.refused.includes(f.id))} {...rowProps()} />
             )}
             {result.added.length > 0 && (
               <p className="mt-4 text-[13px] text-muted">
-                Tu peux maintenant effacer ces souvenirs chez {who.name}, dans ses réglages{source === "other" ? "" : " (Mémoire)"}.
+                You can now erase these memories in {who.name}, in its settings{source === "other" ? "" : " (Memory)"}.
               </p>
             )}
             {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
             <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
               {result.added.length > 0 && (
                 <button onClick={onShowMemory} disabled={undoing} className="mr-auto rounded-full px-3 py-2 text-[13px] font-medium text-accent hover:bg-hover disabled:opacity-40">
-                  Voir sa mémoire
+                  See its memory
                 </button>
               )}
               {(result.added.length > 0 || result.document) && (
@@ -443,11 +442,11 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
                   disabled={undoing}
                   className="flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-[13px] font-medium hover:bg-hover disabled:opacity-40"
                 >
-                  {undoing && <Loader2 size={14} className="animate-spin" />} Annuler l'import
+                  {undoing && <Loader2 size={14} className="animate-spin" />} Undo the import
                 </button>
               )}
               <button onClick={onClose} disabled={undoing} className="send-button rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40">
-                Fermer
+                Close
               </button>
             </div>
           </>
@@ -455,10 +454,10 @@ function MemoryImport({ initial, onClose, onShowMemory }: { initial?: SavedStep;
 
         {step === "undone" && (
           <>
-            <p className="mt-2 text-[14px] leading-relaxed">C'est annulé : la mémoire d'Orion est comme avant l'import.</p>
+            <p className="mt-2 text-[14px] leading-relaxed">Undone: Orion's memory is as it was before the import.</p>
             <div className="mt-6 flex justify-end">
               <button onClick={onClose} className="send-button rounded-full px-4 py-2 text-[13px] font-medium">
-                Fermer
+                Close
               </button>
             </div>
           </>
@@ -505,7 +504,7 @@ function Gauge({ label, used, limit }: { label: string; used: number; limit: num
   return (
     <div>
       <p className={`text-[12px] ${full > 1 ? "text-danger" : "text-muted"}`}>
-        {label} : {used.toLocaleString("fr-FR")} / {limit.toLocaleString("fr-FR")} caractères
+        {label}: {used.toLocaleString("en-US")} / {limit.toLocaleString("en-US")} characters
       </p>
       <div className="mt-1 h-1 overflow-hidden rounded-full bg-field">
         <div className={`h-full rounded-full ${full > 1 ? "bg-danger" : "bg-accent"}`} style={{ width: `${Math.min(100, full * 100)}%` }} />
@@ -565,7 +564,7 @@ function FactRow({ fact, locked, editing, menu, onEdit, onDraft, onMenu, onChang
       <li className="flex items-start gap-2.5 rounded-xl border border-border px-3 py-2">
         <ShieldAlert size={15} className="mt-0.5 shrink-0 text-faint" />
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium">{fact.reason === "secret" ? `${REASONS.secret} : ${fact.secret ?? "un secret"}` : REASONS.refused}</p>
+          <p className="text-[13px] font-medium">{fact.reason === "secret" ? `${REASONS.secret}: ${fact.secret ?? "a secret"}` : REASONS.refused}</p>
           <p className="mt-0.5 text-[12px] break-words text-faint">{fact.text}</p>
         </div>
       </li>
@@ -580,7 +579,7 @@ function FactRow({ fact, locked, editing, menu, onEdit, onDraft, onMenu, onChang
         disabled={locked}
         onChange={(e) => onChange(fact.id, { checked: e.target.checked })}
         className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
-        aria-label={fact.checked ? `Ne pas garder : ${fact.text}` : `Garder : ${fact.text}`}
+        aria-label={fact.checked ? `Don't keep: ${fact.text}` : `Keep: ${fact.text}`}
       />
       <div className="min-w-0 flex-1">
         {editing === fact.id ? (
@@ -601,7 +600,7 @@ function FactRow({ fact, locked, editing, menu, onEdit, onDraft, onMenu, onChang
             maxLength={400}
             rows={2}
             className="selectable w-full resize-none rounded-lg border border-accent bg-surface px-2 py-1 text-[13px] leading-relaxed outline-none"
-            aria-label="Corriger ce souvenir"
+            aria-label="Edit this memory"
           />
         ) : (
           <button
@@ -611,7 +610,7 @@ function FactRow({ fact, locked, editing, menu, onEdit, onDraft, onMenu, onChang
               onEdit(fact.id);
             }}
             className="block w-full text-left text-[13px] leading-relaxed break-words disabled:cursor-default"
-            title="Corriger"
+            title="Edit"
           >
             {fact.text}
           </button>
@@ -620,7 +619,7 @@ function FactRow({ fact, locked, editing, menu, onEdit, onDraft, onMenu, onChang
           {fact.reason !== "health" && <span className="rounded-full bg-field px-1.5 py-px text-muted">{categoryLabel(fact.category)}</span>}
           {fact.reason && <span className="text-muted">{REASONS[fact.reason]}</span>}
           {fact.reason && fact.learned && <span aria-hidden="true">·</span>}
-          {fact.learned && <span>appris en {learnedLabel(fact.learned)}</span>}
+          {fact.learned && <span>learned in {learnedLabel(fact.learned)}</span>}
         </p>
       </div>
       <div className="relative shrink-0">
@@ -628,21 +627,21 @@ function FactRow({ fact, locked, editing, menu, onEdit, onDraft, onMenu, onChang
           onClick={() => onMenu(menu === fact.id ? null : fact.id)}
           disabled={locked}
           className="touch-target -my-1 rounded-lg p-1 text-faint hover:bg-hover hover:text-text disabled:opacity-40"
-          aria-label="Plus d'options"
+          aria-label="More options"
         >
           <MoreHorizontal size={15} />
         </button>
         {menu === fact.id && (
-          <Menu onClose={() => onMenu(null)} className="top-full right-0 mt-1" label="Ce souvenir">
+          <Menu onClose={() => onMenu(null)} className="top-full right-0 mt-1" label="This memory">
             <MenuItem
-              label={other === "memory" ? "Mettre dans ses notes" : "Mettre sur toi"}
+              label={other === "memory" ? "Put in its notes" : "Put about you"}
               onClick={() => {
                 onChange(fact.id, { target: other, checked: true, ...(fact.reason === "room" ? { reason: undefined } : {}) });
                 onMenu(null);
               }}
             />
             <MenuItem
-              label="Écarter"
+              label="Set aside"
               onClick={() => {
                 onChange(fact.id, { checked: false });
                 onMenu(null);

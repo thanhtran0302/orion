@@ -149,21 +149,21 @@ export function targetOf(f: Failure, toolkit: string, app: string, accounts: Lin
 export function hintText(targets: Target[]): string {
   const what = targets.map((t) =>
     t.reconnect
-      ? `Le compte ${t.app}${t.account ? ` « ${t.account} »` : ""} doit être reconnecté : sa connexion a expiré.`
+      ? `The ${t.app} account${t.account ? ` “${t.account}”` : ""} needs to be reconnected: its connection expired.`
       : t.account
-        ? `Il n'y a pas encore de compte ${t.app} « ${t.account} ».`
-        : `${t.app} n'est pas connecté.`,
+        ? `There's no ${t.app} account “${t.account}” yet.`
+        : `${t.app} isn't connected.`,
   );
   const blocks = targets.map((t) => {
-    const json = `{"toolkit": ${JSON.stringify(t.toolkit)}, "app": ${JSON.stringify(t.app)}${t.account ? `, "account": ${JSON.stringify(t.account)}` : ""}, "why": "<pourquoi tu en as besoin, en une phrase courte>"}`;
+    const json = `{"toolkit": ${JSON.stringify(t.toolkit)}, "app": ${JSON.stringify(t.app)}${t.account ? `, "account": ${JSON.stringify(t.account)}` : ""}, "why": "<why you need it, in one short sentence>"}`;
     return `\`\`\`orion-connect\n${json}\n\`\`\``;
   });
   const several = targets.length > 1;
   return [
-    `[Orion] ${what.join(" ")} ${several ? "Ces appels n'ont" : "Cet appel n'a"} rien fait : ne ${several ? "les" : "le"} réessaie pas et ne cherche pas d'autre moyen.`,
-    `Dis à l'utilisateur en une phrase pourquoi tu en as besoin, puis écris à la fin de ta réponse ${several ? "ces blocs" : "ce bloc"}, en remplaçant seulement ce qui est entre < > :`,
+    `[Orion] ${what.join(" ")} ${several ? "These calls" : "This call"} did nothing: don't try ${several ? "them" : "it"} again and don't look for another way.`,
+    `Tell the user in one sentence why you need it, then write at the end of your reply ${several ? "these blocks" : "this block"}, replacing only what's between < >:`,
     ...blocks,
-    `Puis termine ta réponse, sans attendre : l'app montre un bouton pour ${targets.some((t) => t.reconnect) ? "le reconnecter" : "le connecter"} et te dira de continuer une fois que c'est fait. Ne donne jamais de lien d'autorisation toi-même.`,
+    `Then end your reply, without waiting: the app shows a button to ${targets.some((t) => t.reconnect) ? "reconnect it" : "connect it"} and will tell you to continue once it's done. Never give an authorization link yourself.`,
   ].join("\n");
 }
 
@@ -213,7 +213,7 @@ export async function withConnectHints(tools: Tool[], responseText: string): Pro
     if (rpc.error) rpc.error.message = `${rpc.error.message ?? ""}\n\n${hint}`.trim();
     else if (rpc.result && Array.isArray(rpc.result.content)) rpc.result.content.push({ type: "text", text: hint });
     else return responseText;
-    console.log(`Applications : ${targets.map((t) => `${t.app}${t.account ? ` (${t.account})` : ""}`).join(", ")} ${targets.some((t) => t.reconnect) ? "à reconnecter" : "à connecter"} ; l'agent le saura.`);
+    console.log(`Apps: ${targets.map((t) => `${t.app}${t.account ? ` (${t.account})` : ""}`).join(", ")} ${targets.some((t) => t.reconnect) ? "to reconnect" : "to connect"}; the agent will know.`);
     return doc.write(rpc);
   } catch {
     return responseText;

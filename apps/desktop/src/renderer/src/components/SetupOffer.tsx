@@ -30,11 +30,11 @@ export function SetupOffer({ agent, conversationId }: { agent: Agent; conversati
         <p className="text-[15px]">{setupOffer(agent.name)}</p>
         <button onClick={() => void start()} disabled={busy} className="send-button mt-3 flex items-center gap-1.5 rounded-xl px-4 py-2 text-[14px] font-medium disabled:opacity-50">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-          Configure-moi
+          Configure me
         </button>
         {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
       </div>
-      <p className="mt-3 text-[13px] text-muted">Ou écris-lui directement.</p>
+      <p className="mt-3 text-[13px] text-muted">Or write to it directly.</p>
     </div>
   );
 }

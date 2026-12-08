@@ -15,28 +15,28 @@ export const DEFAULT_TRUST: TrustLevel = "read";
 /** Le nom, le nom court (la pastille), la phrase sous le nom, et ce qui demande encore ton feu vert. */
 export const TRUST: Record<TrustLevel, { name: string; short: string; phrase: string; asks: string }> = {
   ask: {
-    name: "Me demander avant d'agir",
-    short: "Me demander",
-    phrase: "Je te demande avant de lire tes applications, d'y changer quoi que ce soit ou d'envoyer en ton nom.",
-    asks: "Tout ce qui touche à tes comptes ou à ton Mac, et les actions risquées sur son ordinateur.",
+    name: "Ask me before acting",
+    short: "Ask me",
+    phrase: "I ask you before reading your apps, changing anything in them or sending on your behalf.",
+    asks: "Anything that touches your accounts or your Mac, and risky actions on its computer.",
   },
   read: {
-    name: "Lire sans demander",
-    short: "Lire seul",
-    phrase: "Je lis tes e-mails, ton agenda et tes documents sans te déranger. Je te demande avant de modifier ou d'envoyer.",
-    asks: "Modifier, supprimer, envoyer, les actions risquées sur son ordinateur.",
+    name: "Read without asking",
+    short: "Read alone",
+    phrase: "I read your emails, calendar and documents without bothering you. I ask you before changing or sending anything.",
+    asks: "Changing, deleting, sending, risky actions on its computer.",
   },
   sends: {
-    name: "Me demander seulement pour les envois",
-    short: "Envois",
-    phrase: "Je range, je prépare et je modifie seul. Je te demande avant tout ce qui part en ton nom : e-mail, message, publication, paiement.",
-    asks: "Envoyer, publier, payer.",
+    name: "Ask me only before sending",
+    short: "Sends",
+    phrase: "I sort, prepare and change things on my own. I ask you before anything that goes out on your behalf: email, message, post, payment.",
+    asks: "Sending, publishing, paying.",
   },
   full: {
-    name: "Me laisser faire",
-    short: "Libre",
-    phrase: "Je fais tout sans te demander, envois compris. Les paiements et tes mots de passe demandent toujours ton accord.",
-    asks: "Payer avec une carte du coffre, ranger un secret.",
+    name: "Let me do it",
+    short: "Free",
+    phrase: "I do everything without asking you, sending included. Payments and your passwords always need your approval.",
+    asks: "Paying with a card from the vault, saving a secret.",
   },
 };
 
@@ -59,31 +59,31 @@ export function effectiveTrust(conversation: Pick<Conversation, "trust"> | undef
 /** La confirmation de « Me laisser faire ». */
 export function fullConfirm(name: string): { title: string; text: string; yes: string } {
   return {
-    title: `Laisser ${name} tout faire ?`,
-    text: `Il pourra envoyer des e-mails et des messages en ton nom sans te les montrer. Les paiements et tes mots de passe demanderont toujours ton accord.`,
-    yes: "Oui, le laisser faire",
+    title: `Let ${name} do everything?`,
+    text: `It will be able to send emails and messages on your behalf without showing them to you. Payments and your passwords will always need your approval.`,
+    yes: "Yes, let it",
   };
 }
 
 /** Sous le menu, pendant que l'agent travaille. */
-export const workingNote = (name: string) => `${name} travaille : ton choix compte dès sa prochaine action.`;
+export const workingNote = (name: string) => `${name} is working: your choice applies from its next action.`;
 
 // ---------------------------------------------------------------- Les cartes
 
 /** La ligne d'une demande de son ordinateur réglée sans toi. null : réglée par toi (la ligne habituelle). */
 export function approvalLine(approval: Pick<Approval, "by" | "label">): string | null {
-  if (approval.by === "grant") return `Autorisé seul · ton autorisation${approval.label ? ` « ${approval.label} »` : ""}`;
-  if (approval.by === "trust") return `Autorisé seul${approval.label ? ` · ${approval.label}` : ""}`;
+  if (approval.by === "grant") return `Allowed on its own · your permission${approval.label ? ` “${approval.label}”` : ""}`;
+  if (approval.by === "trust") return `Allowed on its own${approval.label ? ` · ${approval.label}` : ""}`;
   return null;
 }
 
 /** « Orion veut lire tes e-mails », et où : « Gmail « Perso » ». */
 export function accessTitle(request: Pick<AccessRequest, "agentName" | "summary">): string {
-  return `${request.agentName ?? "Ton agent"} veut ${request.summary}`;
+  return `${request.agentName ?? "Your agent"} wants to ${request.summary}`;
 }
 
 export function accessWhere(request: Pick<AccessRequest, "appName" | "account">): string {
-  return `${request.appName}${request.account ? ` « ${request.account} »` : ""}`;
+  return `${request.appName}${request.account ? ` “${request.account}”` : ""}`;
 }
 
 /**
@@ -91,12 +91,12 @@ export function accessWhere(request: Pick<AccessRequest, "appName" | "account">)
  * modification, « Autoriser une fois » d'abord. « Toujours » nomme ce qu'il autorise et pour qui.
  */
 export function accessButtons(request: Pick<AccessRequest, "kind" | "choices" | "agentName" | "actions">): { choice: AccessChoice; label: string }[] {
-  const who = request.agentName ?? "cet agent";
+  const who = request.agentName ?? "this agent";
   const what = request.actions.find((a) => a.kind === request.kind)?.label ?? "";
   const labels: Record<AccessChoice, string> =
     request.kind === "read"
-      ? { conversation: "Autoriser pour cette conversation", once: "Une fois", always: `Toujours pour ${who}`, deny: "Refuser" }
-      : { once: "Autoriser une fois", always: `Toujours autoriser « ${what} » pour ${who}`, conversation: "Pour toute cette conversation", deny: "Refuser" };
+      ? { conversation: "Allow for this conversation", once: "Once", always: `Always for ${who}`, deny: "Decline" }
+      : { once: "Allow once", always: `Always allow “${what}” for ${who}`, conversation: "For this whole conversation", deny: "Decline" };
   const order: AccessChoice[] = request.kind === "read" ? ["conversation", "once", "always", "deny"] : ["once", "always", "conversation", "deny"];
   // Seulement les réponses que le service propose (une action sur un site en ligne : « once » et « deny ») ; une fiche
   // qui n'en dit rien les garde toutes.
@@ -106,13 +106,13 @@ export function accessButtons(request: Pick<AccessRequest, "kind" | "choices" | 
 
 /** Ce que dit une carte réglée ; « Autorisé seul · … » pour une action faite sans te demander (son niveau, ton autorisation). */
 export function accessDone(request: Pick<AccessRequest, "state" | "decision" | "deviceName" | "auto">): string {
-  if (request.auto && request.state === "allowed") return `Autorisé seul · ${request.auto}`;
-  const from = request.deviceName ? ` depuis ${request.deviceName}` : "";
-  if (request.state === "denied") return `Tu as refusé${from}`;
-  if (request.state === "expired") return "Sans réponse à temps : rien n'a été fait";
-  if (request.decision === "always") return `Autorisé pour toujours${from}`;
-  if (request.decision === "conversation") return `Autorisé pour cette conversation${from}`;
-  return `Autorisé une fois${from}`;
+  if (request.auto && request.state === "allowed") return `Allowed on its own · ${request.auto}`;
+  const from = request.deviceName ? ` from ${request.deviceName}` : "";
+  if (request.state === "denied") return `You declined${from}`;
+  if (request.state === "expired") return "No answer in time: nothing was done";
+  if (request.decision === "always") return `Allowed forever${from}`;
+  if (request.decision === "conversation") return `Allowed for this conversation${from}`;
+  return `Allowed once${from}`;
 }
 
 /** Un champ d'une carte de modification : une date lisible (« samedi 14 novembre à 18:30 »), le reste tel quel. */
@@ -123,16 +123,16 @@ export function fieldText(value: string): string {
   const zoned = m[4] !== undefined && /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
   const date = zoned ? new Date(value) : new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0));
   if (Number.isNaN(date.getTime())) return value;
-  const day = date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const day = date.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
   if (!m[4]) return day;
-  return zoned ? `${day} à ${date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : `${day} à ${m[4]}:${m[5]}`;
+  return zoned ? `${day} at ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `${day} at ${m[4]}:${m[5]}`;
 }
 
 // ---------------------------------------------------------------- Les autorisations
 
 /** Une autorisation « Toujours autoriser exactement cette commande » : écrite par l'appareil, jamais par motif. */
 export function commandGrant(agentId: string, command: string, at: number, device?: string): Omit<Grant, "id"> {
-  return { scope: "agent", agentId, type: "agent_command", command, label: "Commande sur son ordinateur", createdAt: at, ...(device ? { createdBy: device } : {}) };
+  return { scope: "agent", agentId, type: "agent_command", command, label: "Command on its computer", createdAt: at, ...(device ? { createdBy: device } : {}) };
 }
 
 /** Une fiche `grant` lisible ; sinon null (elle ne s'affiche pas). */
@@ -153,7 +153,7 @@ export const grantsToSend = <T>(grants: T[], features: string[]): T[] => (featur
 
 /** « depuis le 12 octobre ». */
 export function sinceDay(at: number): string {
-  return `depuis le ${new Date(at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`;
+  return `since ${new Date(at).toLocaleDateString("en-US", { day: "numeric", month: "long" })}`;
 }
 
 // ---------------------------------------------------------------- Le journal
@@ -167,7 +167,7 @@ export function journalLine(e: Pick<JournalEntry, "agentName" | "agentId" | "are
   if (e.area === "settings" || e.area === "vault") return e.summary;
   if (e.area === "projects" && /^Tu /.test(e.summary)) return e.summary;
   if (e.area === "apps" && !e.agentId && !e.agentName && /^Tu /.test(e.summary)) return e.summary;
-  return `${e.agentName ?? (e.agentId ? "Un agent" : "Ton agent")} ${e.summary}`;
+  return `${e.agentName ?? (e.agentId ? "An agent" : "Your agent")} ${e.summary}`;
 }
 
 /** La règle en mots simples : « Lire sans demander », « ton autorisation « … » ». */
@@ -177,31 +177,31 @@ export function ruleWords(rule: string | undefined, detail?: Record<string, unkn
     const level = trustValue(rule.slice(6));
     return level ? TRUST[level].name : "";
   }
-  if (rule.startsWith("grant:")) return typeof detail?.ruleLabel === "string" ? `ton autorisation « ${detail.ruleLabel} »` : "ton autorisation";
-  if (rule.startsWith("rule:")) return typeof detail?.ruleLabel === "string" ? `ta règle « ${detail.ruleLabel} »` : "ta règle des envois";
-  if (rule === "jev") return "tu l'avais demandé";
-  if (rule === "mac") return "le réglage du Mac";
+  if (rule.startsWith("grant:")) return typeof detail?.ruleLabel === "string" ? `your permission “${detail.ruleLabel}”` : "your permission";
+  if (rule.startsWith("rule:")) return typeof detail?.ruleLabel === "string" ? `your rule “${detail.ruleLabel}”` : "your sending rule";
+  if (rule === "jev") return "you had asked for it";
+  if (rule === "mac") return "the Mac setting";
   return "";
 }
 
 /** Ce qui a décidé : « seul, Lire sans demander », « avec ton feu vert depuis l'iPhone de Julie », « refusé ». */
 export function journalDecision(e: Pick<JournalEntry, "decision" | "rule" | "device" | "detail">): string {
-  const from = e.device ? ` depuis ${e.device}` : "";
+  const from = e.device ? ` from ${e.device}` : "";
   switch (e.decision) {
     case "auto": {
       const why = ruleWords(e.rule, e.detail);
-      return why ? `seul, ${why}` : "seul";
+      return why ? `on its own, ${why}` : "on its own";
     }
     case "approved":
-      return `avec ton feu vert${from}`;
+      return `with your go-ahead${from}`;
     case "denied":
-      return `refusé${from}`;
+      return `declined${from}`;
     case "expired":
-      return "sans réponse à temps";
+      return "no answer in time";
     case "cancelled":
-      return `annulé${from}`;
+      return `cancelled${from}`;
     case "failed":
-      return "n'a pas abouti";
+      return "didn't go through";
     case "changed":
       return e.device ?? "";
   }
@@ -219,7 +219,7 @@ export function journalDays(entries: JournalEntry[], now = Date.now()): { day: s
   for (const e of entries) {
     const d = new Date(e.at);
     const key = d.toDateString();
-    const day = key === today ? "Aujourd'hui" : key === yesterday ? "Hier" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const day = key === today ? "Today" : key === yesterday ? "Yesterday" : d.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
     const last = out.at(-1);
     if (last?.day === day) last.entries.push(e);
     else out.push({ day, entries: [e] });
@@ -234,6 +234,6 @@ export function journalDays(entries: JournalEntry[], now = Date.now()): { day: s
  * la consigne, elle, ne change pas en cours de route.
  */
 export function trustNotes(level: TrustLevel): string {
-  if (level === "full") return "L'utilisateur te laisse agir seul dans ses applications, envois compris. Les paiements et ses mots de passe demandent toujours son accord dans Orion.";
-  return "Orion demande à l'utilisateur son feu vert quand il le faut, pour les actions que tu fais dans ses applications. Appelle l'outil directement : ne lui redemande pas son accord dans la conversation. Si l'outil te répond que rien n'a été fait, ne réessaie pas : dis-le-lui.";
+  if (level === "full") return "The user lets you act on your own in their apps, sending included. Payments and their passwords always need their approval in Orion.";
+  return "Orion asks the user for their go-ahead when needed, for the actions you take in their apps. Call the tool directly: don't ask for their approval again in the conversation. If the tool tells you nothing was done, don't try again: tell them.";
 }

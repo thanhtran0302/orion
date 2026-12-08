@@ -118,10 +118,10 @@ export function previewOf(t: Tool): Preview {
     action,
     ...(text(a.from_email, t.account) ? { account: text(a.from_email, t.account) } : {}),
     to: [...list(a.recipient_email), ...list(a.extra_recipients), ...list(a.recipients), ...list(a.to), ...list(a.channel)],
-    cc: [...list(a.cc), ...list(a.bcc).map((b) => `${b} (copie cachée)`)],
+    cc: [...list(a.cc), ...list(a.bcc).map((b) => `${b} (bcc)`)],
     ...(text(a.subject) ? { subject: text(a.subject) } : {}),
     ...(text(a.body, a.message_body, a.additional_text, a.markdown_text, a.text, a.message, a.content, a.fallback_text) ? { body: text(a.body, a.message_body, a.additional_text, a.markdown_text, a.text, a.message, a.content, a.fallback_text)!.slice(0, 20_000) } : {}),
-    attachments: typeof attachment === "string" ? [attachment] : attachment && typeof attachment === "object" ? [text(attachment.name, attachment.s3key) ?? "une pièce jointe"] : [],
+    attachments: typeof attachment === "string" ? [attachment] : attachment && typeof attachment === "object" ? [text(attachment.name, attachment.s3key) ?? "an attachment"] : [],
   };
 }
 
@@ -159,13 +159,13 @@ async function searchAccounts(app: string, slug: string): Promise<Account[]> {
 async function withAccount(preview: Preview, tool: Tool): Promise<Preview> {
   if (preview.account?.includes("@")) return preview;
   try {
-    const list = await Promise.race([accountsOf(tool.tool_slug), new Promise<never>((_, reject) => setTimeout(() => reject(new Error("trop long")), ACCOUNTS_TIMEOUT_MS).unref())]);
+    const list = await Promise.race([accountsOf(tool.tool_slug), new Promise<never>((_, reject) => setTimeout(() => reject(new Error("too long")), ACCOUNTS_TIMEOUT_MS).unref())]);
     const account = preview.account
       ? list.find((a) => a.id === preview.account || a.alias === preview.account)
       : (list.find((a) => a.isDefault) ?? (list.length === 1 ? list[0] : undefined));
     return account ? { ...preview, account: account.label } : preview;
   } catch (e) {
-    console.error("Envois : les comptes de", tool.tool_slug, ":", (e as Error).message);
+    console.error("Sends: the accounts of", tool.tool_slug, ":", (e as Error).message);
     return preview;
   }
 }
@@ -180,10 +180,10 @@ let deps: Deps;
 export function startSends(next: Deps): void {
   deps = next;
   const started = Date.now();
-  void recoverStranded(started).catch((e: unknown) => console.error("Envois laissés par le redémarrage :", e));
+  void recoverStranded(started).catch((e: unknown) => console.error("Sends left by the restart:", e));
   const tick = () => {
     void expireLate()
-      .catch((e: unknown) => console.error("Envois :", e))
+      .catch((e: unknown) => console.error("Sends:", e))
       .finally(() => setTimeout(tick, 10 * 60_000).unref());
   };
   setTimeout(tick, 60_000).unref();
@@ -200,10 +200,10 @@ export type NotSent = "cancelled" | "late" | "blocked";
 
 /** Ce que l'agent apprend quand l'envoi n'est pas parti. */
 export function notSentText(why: NotSent): string {
-  if (why === "blocked") return "Rien n'est parti : l'utilisateur vient de refuser cet envoi. N'envoie plus rien à cette personne avant son prochain message : termine ta réponse.";
+  if (why === "blocked") return "Nothing went out: the user just declined this send. Don't send anything else to this person before their next message: end your reply.";
   return why === "cancelled"
-    ? "Rien n'est parti : l'utilisateur a refusé cet envoi après en avoir vu l'aperçu. Ne le renvoie pas tel quel ; demande-lui ce qu'il veut changer."
-    : "Rien n'est parti : l'utilisateur n'a pas donné son feu vert à temps. L'aperçu reste sur ses appareils, il pourra l'envoyer lui-même ; ne le renvoie pas, dis-lui seulement qu'il l'attend.";
+    ? "Nothing went out: the user declined this send after seeing its preview. Don't send it again as is; ask them what they want to change."
+    : "Nothing went out: the user didn't give their go-ahead in time. The preview stays on their devices, they can send it themselves; don't send it again, just tell them it's waiting for them.";
 }
 
 /** La réponse JSON-RPC que reçoit l'agent quand l'envoi n'est pas parti. */
@@ -296,7 +296,7 @@ export async function holdSend<T>(
     kind: "hold",
     alertId: `send-${id}`,
     conversationId: data.conversationId ?? "",
-    title: agentName ?? "Ton agent",
+    title: agentName ?? "Your agent",
     answer: async () => {
       try {
         await decide(id, "cancel");
@@ -310,8 +310,8 @@ export async function holdSend<T>(
   void notify({
     id: `send-${id}`,
     conversationId: data.conversationId ?? "",
-    title: `${agentName ?? "Ton agent"} veut envoyer ${first?.action === "message" ? "un message" : first?.action === "post" ? "une publication" : "un mail"}`,
-    body: [first?.to.length ? `À ${first.to.join(", ")}` : "", first?.subject ? `« ${first.subject} »` : ""].filter(Boolean).join(" : ") || "Vérifie-le avant qu'il parte.",
+    title: `${agentName ?? "Your agent"} wants to send ${first?.action === "message" ? "a message" : first?.action === "post" ? "a post" : "an email"}`,
+    body: [first?.to.length ? `To ${first.to.join(", ")}` : "", first?.subject ? `“${first.subject}”` : ""].filter(Boolean).join(": ") || "Check it before it goes out.",
     ...buttons,
   });
 
@@ -357,7 +357,7 @@ async function forwardOrFail<T>(id: string, data: SendRecord, forward: () => Pro
     return await forward();
   } catch (e) {
     await endSend(id, "failed").catch(() => {});
-    await save(id, { ...data, state: "failed", decidedAt: Date.now(), error: "L'application n'a pas répondu : l'envoi n'a peut-être pas abouti, vérifie avant de le refaire." }).catch(() => {});
+    await save(id, { ...data, state: "failed", decidedAt: Date.now(), error: "The app didn't answer: the send may not have gone through, check before doing it again." }).catch(() => {});
     journal();
     deciders.delete(id);
     throw e;
@@ -424,7 +424,7 @@ async function leave<T>(
       id: `sent-${id}`,
       collapse: `sent-${base.conversationId ?? "orion"}`,
       conversationId: base.conversationId ?? "",
-      title: `Parti : ${sentWhat(first)}`,
+      title: `Sent: ${sentWhat(first)}`,
       body: first.body ? plain(first.body) : (first.subject ?? ""),
       passive: true,
     });
@@ -439,11 +439,11 @@ export function sentWhat(p: Preview): string {
     p.app === "messages"
       ? (p.account ?? "iMessage").split(",")[0]
       : p.action === "reply"
-        ? "réponse"
+        ? "reply"
         : p.action === "message"
-          ? `message ${p.app.charAt(0).toUpperCase()}${p.app.slice(1)}`
-          : "mail";
-  return to ? `${what} à ${to}` : what;
+          ? `${p.app.charAt(0).toUpperCase()}${p.app.slice(1)} message`
+          : "email";
+  return to ? `${what} to ${to}` : what;
 }
 
 /**
@@ -456,7 +456,7 @@ async function rememberRefusal(data: SendRecord): Promise<void> {
     const lastUser = lastUserAt((await lastMessages(data.conversationId, 20)).map(lineOf));
     for (const p of data.previews) await noteRefusal({ conversationId: data.conversationId, app: p.app, recipientKey: recipientKey(p.to), lastUserAt: lastUser, at: Date.now() });
   } catch (e) {
-    console.error("Envois : refus non noté.", e);
+    console.error("Sends: refusal not recorded.", e);
   }
 }
 
@@ -484,8 +484,8 @@ export async function decide(id: string, decision: Decision, device?: string): P
   }
   const row = await sendById(id);
   const current = (await record("send", id))?.data as SendRecord | null | undefined;
-  if (!row || !current) throw new HttpError(404, "Cet envoi n'existe plus.");
-  if (row.state !== "late") throw new HttpError(409, row.state === "sent" ? "Il est déjà parti." : "Il n'est plus en attente.");
+  if (!row || !current) throw new HttpError(404, "This send no longer exists.");
+  if (row.state !== "late") throw new HttpError(409, row.state === "sent" ? "It has already gone out." : "It's no longer waiting.");
   if (decision === "cancel") {
     await endSend(id, "cancelled", "late");
     const next = { ...current, state: "cancelled" as const, decidedAt: Date.now() };
@@ -495,14 +495,14 @@ export async function decide(id: string, decision: Decision, device?: string): P
     return next;
   }
   // Une seule fois : l'état passe de « late » à « sent » avant l'appel.
-  if (!(await endSend(id, "sent", "late"))) throw new HttpError(409, "Il n'est plus en attente.");
+  if (!(await endSend(id, "sent", "late"))) throw new HttpError(409, "It's no longer waiting.");
   let next: SendRecord;
   const parsed = JSON.parse(row.body) as Partial<DeviceCall>;
   if (parsed.device) {
     // Un message du Mac : c'est lui qui l'envoie, s'il est là.
     // Le Mac injoignable (ou qui ne répond pas à temps) : la fiche dit l'échec, au lieu de rester « en retard » ici
     // alors que la base la dit partie.
-    const reply = await askDevice(parsed.device.kind, parsed.device.args, "mac").catch((e: unknown) => ({ ok: false as const, error: (e as Error).message || "Le Mac n'a pas répondu." }));
+    const reply = await askDevice(parsed.device.kind, parsed.device.args, "mac").catch((e: unknown) => ({ ok: false as const, error: (e as Error).message || "The Mac didn't answer." }));
     next = { ...current, state: reply.ok ? "sent" : "failed", decidedAt: Date.now(), ...(reply.ok ? {} : { error: reply.error }) };
     await save(id, next);
     journalSend(current, reply.ok ? "approved" : "failed", "card", device);
@@ -512,9 +512,9 @@ export async function decide(id: string, decision: Decision, device?: string): P
     const call = JSON.parse(row.body) as { params: { arguments: Record<string, unknown> } };
     const out = (await sendApps("COMPOSIO_MULTI_EXECUTE_TOOL", call.params.arguments)) as { data?: { error_count?: number; results?: { error?: string }[] } } | null;
     const error = out?.data?.results?.find((r) => r.error)?.error;
-    next = { ...current, state: error ? "failed" : "sent", decidedAt: Date.now(), ...(error ? { error: "L'application a refusé l'envoi." } : {}) };
+    next = { ...current, state: error ? "failed" : "sent", decidedAt: Date.now(), ...(error ? { error: "The app refused the send." } : {}) };
   } catch {
-    next = { ...current, state: "failed", decidedAt: Date.now(), error: "L'application ne répond pas : rien n'est parti." };
+    next = { ...current, state: "failed", decidedAt: Date.now(), error: "The app isn't responding: nothing went out." };
   }
   await save(id, next);
   journalSend(current, next.state === "sent" ? "approved" : "failed", "card", device);
@@ -530,8 +530,8 @@ const deciders = new Map<string, string>();
 function journalSend(send: SendRecord, decision: JournalDecision, rule: string, device?: string, ruleLabel?: string): void {
   for (const p of send.previews) {
     const what = sentWhat(p);
-    const article = /^réponse/.test(what) ? "une" : "un";
-    const where = p.app !== "messages" ? ` (${appName(p.app)}${p.account ? ` « ${p.account} »` : ""})` : "";
+    const article = /^[aeiou]/i.test(what) ? "an" : "a";
+    const where = p.app !== "messages" ? ` (${appName(p.app)}${p.account ? ` “${p.account}”` : ""})` : "";
     const done = decision === "auto" || decision === "approved";
     void log({
       ...(send.agentId ? { agentId: send.agentId } : {}),
@@ -539,7 +539,7 @@ function journalSend(send: SendRecord, decision: JournalDecision, rule: string, 
       ...(send.conversationId ? { conversationId: send.conversationId } : {}),
       area: "apps",
       action: "send",
-      summary: `${done ? "a envoyé" : "voulait envoyer"} ${article} ${what}${where}`,
+      summary: `${done ? "sent" : "wanted to send"} ${article} ${what}${where}`,
       decision,
       rule,
       ...(device ? { device } : {}),

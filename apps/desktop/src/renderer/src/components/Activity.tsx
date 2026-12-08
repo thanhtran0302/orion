@@ -43,57 +43,57 @@ import { duration } from "../lib/format";
 type Kind = { label: string; doing: string; icon: LucideIcon };
 
 const KINDS: Record<string, Kind> = {
-  mail: { label: "E-mails", doing: "Lit tes e-mails", icon: Mail },
-  agenda: { label: "Agenda", doing: "Consulte ton agenda", icon: Calendar },
-  drive: { label: "Documents", doing: "Consulte tes documents", icon: HardDrive },
-  google: { label: "Compte Google", doing: "Consulte ton compte Google", icon: Mail },
-  apps: { label: "Applications", doing: "Utilise tes applications", icon: Plug },
-  computer: { label: "Ordinateur", doing: "Travaille sur son ordinateur", icon: Monitor },
-  mac: { label: "Ton Mac", doing: "Travaille sur ton Mac", icon: Laptop },
-  browser: { label: "Navigateur", doing: "Navigue sur le web", icon: Globe },
-  vault: { label: "Coffre", doing: "Se sert de ton coffre", icon: KeyRound },
-  loginCode: { label: "Code de connexion", doing: "Lit ton code de connexion", icon: KeyRound },
-  device: { label: "Ton appareil", doing: "Lit ce que tu lui permets", icon: Laptop },
-  search: { label: "Recherche web", doing: "Cherche sur le web", icon: Search },
-  read: { label: "Lecture", doing: "Lit une page web", icon: FileText },
-  files: { label: "Documents", doing: "Prépare ses notes", icon: FileText },
-  code: { label: "Calcul", doing: "Fait les calculs", icon: Calculator },
-  image: { label: "Image", doing: "Regarde l'image", icon: Image },
-  skill: { label: "Méthode", doing: "Revoit sa méthode", icon: BookOpen },
-  memory: { label: "Mémoire", doing: "Fait appel à sa mémoire", icon: Brain },
-  todo: { label: "Étapes", doing: "Organise ses étapes", icon: ListChecks },
-  helper: { label: "Sous-tâches", doing: "Lance des sous-tâches", icon: Users },
-  other: { label: "Action", doing: "S'en occupe", icon: Sparkles },
+  mail: { label: "Emails", doing: "Reading your emails", icon: Mail },
+  agenda: { label: "Calendar", doing: "Checking your calendar", icon: Calendar },
+  drive: { label: "Documents", doing: "Checking your documents", icon: HardDrive },
+  google: { label: "Google account", doing: "Checking your Google account", icon: Mail },
+  apps: { label: "Apps", doing: "Using your apps", icon: Plug },
+  computer: { label: "Computer", doing: "Working on its computer", icon: Monitor },
+  mac: { label: "Your Mac", doing: "Working on your Mac", icon: Laptop },
+  browser: { label: "Browser", doing: "Browsing the web", icon: Globe },
+  vault: { label: "Vault", doing: "Using your vault", icon: KeyRound },
+  loginCode: { label: "Sign-in code", doing: "Reading your sign-in code", icon: KeyRound },
+  device: { label: "Your device", doing: "Reading what you allow it to", icon: Laptop },
+  search: { label: "Web search", doing: "Searching the web", icon: Search },
+  read: { label: "Reading", doing: "Reading a web page", icon: FileText },
+  files: { label: "Documents", doing: "Preparing its notes", icon: FileText },
+  code: { label: "Calculation", doing: "Running the numbers", icon: Calculator },
+  image: { label: "Image", doing: "Looking at the image", icon: Image },
+  skill: { label: "Method", doing: "Reviewing its method", icon: BookOpen },
+  memory: { label: "Memory", doing: "Drawing on its memory", icon: Brain },
+  todo: { label: "Steps", doing: "Organizing its steps", icon: ListChecks },
+  helper: { label: "Subtasks", doing: "Starting subtasks", icon: Users },
+  other: { label: "Action", doing: "Taking care of it", icon: Sparkles },
 };
 
 /** Ce que l'agent lit (ou change) sur ton Mac ou ton iPhone (apps/sync/src/device.ts), outil par outil. */
 const DEVICE: Record<string, Kind> = {
-  location: { label: "Position", doing: "Regarde où tu es", icon: MapPin },
-  contacts: { label: "Contacts", doing: "Cherche dans tes contacts", icon: Contact },
+  location: { label: "Location", doing: "Checking where you are", icon: MapPin },
+  contacts: { label: "Contacts", doing: "Searching your contacts", icon: Contact },
   calendar: KINDS.agenda,
-  reminders: { label: "Rappels", doing: "Regarde tes rappels", icon: Bell },
-  photos: { label: "Photos", doing: "Regarde tes photos", icon: Images },
-  files: { label: "Tes fichiers", doing: "Cherche dans tes fichiers", icon: FolderOpen },
-  notes: { label: "Notes", doing: "Lit tes notes", icon: StickyNote },
-  messages: { label: "Messages", doing: "Lit tes messages", icon: MessageSquare },
-  send_message: { label: "Envoi d'un message", doing: "Attend ton feu vert pour envoyer", icon: Send },
-  calls: { label: "Appels", doing: "Regarde tes appels", icon: Phone },
+  reminders: { label: "Reminders", doing: "Checking your reminders", icon: Bell },
+  photos: { label: "Photos", doing: "Looking at your photos", icon: Images },
+  files: { label: "Your files", doing: "Searching your files", icon: FolderOpen },
+  notes: { label: "Notes", doing: "Reading your notes", icon: StickyNote },
+  messages: { label: "Messages", doing: "Reading your messages", icon: MessageSquare },
+  send_message: { label: "Sending a message", doing: "Waiting for your go-ahead to send", icon: Send },
+  calls: { label: "Calls", doing: "Checking your calls", icon: Phone },
   // Ce qu'il change (ticket 13) : la carte d'accord s'affiche sous la réponse quand il faut demander.
-  calendar_add: { label: "Agenda", doing: "Ajoute un événement à ton agenda", icon: CalendarPlus },
-  calendar_update: { label: "Agenda", doing: "Modifie un événement de ton agenda", icon: Calendar },
-  calendar_delete: { label: "Agenda", doing: "Supprime un événement de ton agenda", icon: Calendar },
-  reminder_add: { label: "Rappels", doing: "Ajoute un rappel", icon: Bell },
-  reminder_update: { label: "Rappels", doing: "Met à jour un rappel", icon: ListChecks },
-  reminder_delete: { label: "Rappels", doing: "Supprime un rappel", icon: Bell },
-  contact_add: { label: "Contacts", doing: "Ajoute un contact", icon: Contact },
+  calendar_add: { label: "Calendar", doing: "Adding an event to your calendar", icon: CalendarPlus },
+  calendar_update: { label: "Calendar", doing: "Editing an event in your calendar", icon: Calendar },
+  calendar_delete: { label: "Calendar", doing: "Deleting an event from your calendar", icon: Calendar },
+  reminder_add: { label: "Reminders", doing: "Adding a reminder", icon: Bell },
+  reminder_update: { label: "Reminders", doing: "Updating a reminder", icon: ListChecks },
+  reminder_delete: { label: "Reminders", doing: "Deleting a reminder", icon: Bell },
+  contact_add: { label: "Contacts", doing: "Adding a contact", icon: Contact },
 };
 
 /** Les outils des projets, pour l'agent Dev (apps/sync, fonction « projects ») : redémarrer ou mettre en ligne attend ton feu vert. */
 const PROJECTS: Record<string, Kind> = {
-  projets_liste: { label: "Projets", doing: "Regarde l'état de tes projets", icon: FolderGit2 },
-  projet_journal: { label: "Journal", doing: "Lit le journal d'un site", icon: ScrollText },
-  projet_site: { label: "Site en ligne", doing: "Attend ton feu vert pour toucher au site", icon: Server },
-  projet_mettre_en_ligne: { label: "Mise en ligne", doing: "Attend ton feu vert pour mettre en ligne", icon: Rocket },
+  projets_liste: { label: "Projects", doing: "Checking the state of your projects", icon: FolderGit2 },
+  projet_journal: { label: "Log", doing: "Reading a site's log", icon: ScrollText },
+  projet_site: { label: "Live site", doing: "Waiting for your go-ahead to touch the site", icon: Server },
+  projet_mettre_en_ligne: { label: "Deploy", doing: "Waiting for your go-ahead to deploy", icon: Rocket },
 };
 
 /**
@@ -104,11 +104,11 @@ const MAIL_ICONS: Record<MailActivity["tool"], LucideIcon> = { address: AtSign, 
 
 function mailKind(tool: string, preview: string): Kind | undefined {
   const mail = mailActivity(tool, preview);
-  return mail && { label: "Courrier", doing: mail.doing, icon: MAIL_ICONS[mail.tool] };
+  return mail && { label: "Mail", doing: mail.doing, icon: MAIL_ICONS[mail.tool] };
 }
 
 /** Ce que l'agent demande sur un site (`projet_site`) : redémarrer, arrêter ou démarrer. */
-const SITE_ACTIONS: Record<string, string> = { restart: "redémarrer le site", stop: "arrêter le site", start: "démarrer le site" };
+const SITE_ACTIONS: Record<string, string> = { restart: "restart the site", stop: "stop the site", start: "start the site" };
 
 /** Un champ de l'aperçu (ce que l'outil reçoit) : `"process": "buy-house-web"`, s'il y est. */
 function argOf(preview: string, keys: string[]): string | undefined {
@@ -130,11 +130,11 @@ function projectKind(tool: string, preview: string): Kind | undefined {
   const kind = PROJECTS[name];
   if (name === "projet_journal") {
     const process = argOf(preview, ["process", "processus", "name", "nom"]);
-    return process && /^[\w.@:-]+$/.test(process) ? { ...kind, doing: `Lit le journal de ${process}` } : kind;
+    return process && /^[\w.@:-]+$/.test(process) ? { ...kind, doing: `Reading the log of ${process}` } : kind;
   }
   if (name === "projet_site") {
     const action = SITE_ACTIONS[argOf(preview, ["action"]) ?? ""];
-    return action ? { ...kind, doing: `Attend ton feu vert pour ${action}` } : kind;
+    return action ? { ...kind, doing: `Waiting for your go-ahead to ${action}` } : kind;
   }
   return kind;
 }
@@ -191,7 +191,7 @@ function kindOf({ tool, preview = "" }: ToolActivity): Kind {
 function detailOf({ tool, preview }: ToolActivity): string | undefined {
   if (!preview) return undefined;
   if (/device_login_code/.test(tool)) return /"site"\s*:\s*"(?:https?:\/\/)?(?:www\.)?([^"/]+)/.exec(preview)?.[1];
-  if (tool === "web_search") return `« ${preview.replace(/^[\s"«]+|[\s"»]+$/g, "").slice(0, 80)} »`;
+  if (tool === "web_search") return `“${preview.replace(/^[\s"«“]+|[\s"»”]+$/g, "").slice(0, 80)}”`;
   if (tool === "web_extract" || (tool.startsWith("browser_") && tool !== "browser_vault")) {
     const site = /https?:\/\/(?:www\.)?([^/\s"']+)/.exec(preview)?.[1];
     if (site) return site;
@@ -217,7 +217,7 @@ export function Activity({ tools: raw, running }: { tools: ToolActivity[]; runni
   const current = running ? (tools.findLast((t) => t.status === "running") ?? tools.at(-1)) : undefined;
   const kinds = [...new Map(tools.map((t) => [kindOf(t).label, kindOf(t)])).values()];
   const failures = tools.filter((t) => t.status === "error").length;
-  const count = `${tools.length} étape${tools.length > 1 ? "s" : ""}`;
+  const count = `${tools.length} step${tools.length > 1 ? "s" : ""}`;
   const detail = current && detailOf(current);
 
   return (
@@ -241,14 +241,14 @@ export function Activity({ tools: raw, running }: { tools: ToolActivity[]; runni
             ))}
             <span className="shrink-0">{count}</span>
             <span className="min-w-0 truncate text-faint">· {kinds.map((k) => k.label).join(", ")}</span>
-            {failures > 0 && <span className="shrink-0 text-faint">· {failures} sans succès</span>}
+            {failures > 0 && <span className="shrink-0 text-faint">· {failures} without success</span>}
           </>
         )}
         <ChevronDown size={13} className={`shrink-0 text-faint transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
-        <ol className="fade-in mt-1.5 w-full max-w-md rounded-2xl border border-border bg-surface px-3 py-2" aria-label="Détail des actions">
+        <ol className="fade-in mt-1.5 w-full max-w-md rounded-2xl border border-border bg-surface px-3 py-2" aria-label="Action details">
           {tools.map((t) => {
             const { doing, icon: Icon } = kindOf(t);
             const detail = detailOf(t);
@@ -259,7 +259,7 @@ export function Activity({ tools: raw, running }: { tools: ToolActivity[]; runni
                 <span className="shrink-0 font-medium text-text">{doing}</span>
                 {detail && <span className="min-w-0 truncate text-muted">{detail}</span>}
                 {t.status === "unknown" ? (
-                  <span className="ml-auto shrink-0 pl-2 text-xs text-faint">Pas de résultat</span>
+                  <span className="ml-auto shrink-0 pl-2 text-xs text-faint">No result</span>
                 ) : (
                   t.durationS !== undefined && <span className="ml-auto shrink-0 pl-2 text-xs text-faint">{duration(Math.round(t.durationS * 1000))}</span>
                 )}

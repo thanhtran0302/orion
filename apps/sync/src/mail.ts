@@ -36,7 +36,7 @@ async function rpc(method: string, params: unknown, id?: number): Promise<unknow
   });
   session = res.headers.get("mcp-session-id") ?? session;
   const text = await res.text();
-  if (!res.ok) throw Object.assign(new Error(`Applications : ${res.status} ${text.slice(0, 200)}`), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(`Apps: ${res.status} ${text.slice(0, 200)}`), { status: res.status });
   // Streamable HTTP : du JSON, ou un flux d'événements dont les lignes `data:` portent le JSON.
   const body = text.trimStart().startsWith("{") ? text : text.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5)).join("");
   return body ? JSON.parse(body) : null;
@@ -61,7 +61,7 @@ async function call(name: string, args: Record<string, unknown>, once = false): 
       const reply = (await rpc("tools/call", { name, arguments: args }, 2)) as { result?: { content?: { text?: string }[] }; error?: { message?: string } };
       if (reply?.error) {
         refused = true;
-        throw new Error(reply.error.message ?? "erreur");
+        throw new Error(reply.error.message ?? "error");
       }
       const text = reply?.result?.content?.[0]?.text ?? "null";
       try {
@@ -93,7 +93,7 @@ export type Account = { id: string; toolkit: string; name: string; status: strin
 /** Les comptes connectés de ce serveur, actifs ou non (un compte à reconnecter n'est pas `active`). */
 export async function connectedAccounts(): Promise<Account[]> {
   const res = await fetch(`${ISSUER}/api/connect/accounts`, { headers: { Authorization: `Bearer ${SERVER_KEY}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`Applications : ${res.status}`);
+  if (!res.ok) throw new Error(`Apps: ${res.status}`);
   const { accounts = [] } = (await res.json()) as { accounts?: { id: string; toolkit: string; alias: string | null; status: string }[] };
   return accounts.map((a) => ({ id: a.id, toolkit: a.toolkit, name: a.alias ?? a.id, status: a.status }));
 }
@@ -104,13 +104,13 @@ export async function gmailAccounts(): Promise<string[]> {
 }
 
 /** Les mails d'une boîte qui répondent à `query` (la recherche de Gmail : `from:… after:…`), du plus récent au plus ancien. */
-export async function searchMail(account: string, query: string, max = 20, thought = "Orion Sync : une attente vérifie si la réponse est arrivée."): Promise<Mail[]> {
+export async function searchMail(account: string, query: string, max = 20, thought = "Orion Sync: a wait checks whether the answer has arrived."): Promise<Mail[]> {
   const out = (await call("COMPOSIO_MULTI_EXECUTE_TOOL", {
     tools: [{ tool_slug: "GMAIL_FETCH_EMAILS", arguments: { query, max_results: max, verbose: false }, account }],
     thought,
   })) as { data?: { results?: { error?: string; response?: { data?: { messages?: Record<string, unknown>[] } } }[] } } | null;
   const result = out?.data?.results?.[0];
-  if (result?.error) throw new Error(`Gmail (${account}) : ${String(result.error).slice(0, 200)}`);
+  if (result?.error) throw new Error(`Gmail (${account}): ${String(result.error).slice(0, 200)}`);
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   return (result?.response?.data?.messages ?? [])
     .map((m) => ({
@@ -161,13 +161,13 @@ export async function searchAllMail(account: string, query: string, perPage: num
  * ou le cerveau, la nuit (brainMail.ts).
  * null : la réponse n'a pas de texte qu'on sache lire.
  */
-export async function readMessage(account: string, messageId: string, thought = "Orion Sync : le brief du matin lit un mail important pour préparer le brouillon de sa réponse."): Promise<string | null> {
+export async function readMessage(account: string, messageId: string, thought = "Orion Sync: the morning brief reads an important email to prepare its draft reply."): Promise<string | null> {
   const out = (await call("COMPOSIO_MULTI_EXECUTE_TOOL", {
     tools: [{ tool_slug: "GMAIL_FETCH_MESSAGE_BY_MESSAGE_ID", arguments: { message_id: messageId }, account }],
     thought,
   })) as { data?: { results?: { error?: string; response?: { data?: Record<string, unknown> } }[] } } | null;
   const result = out?.data?.results?.[0];
-  if (result?.error) throw new Error(`Gmail (${account}) : ${String(result.error).slice(0, 200)}`);
+  if (result?.error) throw new Error(`Gmail (${account}): ${String(result.error).slice(0, 200)}`);
   const data = result?.response?.data ?? {};
   const text = data.messageText ?? (data.preview as { body?: unknown } | undefined)?.body;
   return typeof text === "string" && text.trim() ? text : null;
@@ -233,7 +233,7 @@ export function watchMailFor(name: string, watcher: MailWatcher): void {
   ticking = true;
   const tick = () => {
     void watchMail()
-      .catch((e: unknown) => console.error("Mails :", (e as Error).message))
+      .catch((e: unknown) => console.error("Emails:", (e as Error).message))
       .finally(() => setTimeout(tick, TICK_MS).unref());
   };
   setTimeout(tick, Math.min(TICK_MS, 10_000)).unref();
@@ -265,14 +265,14 @@ export async function watchMail(now = Date.now(), force = false): Promise<void> 
   for (const account of await gmailAccounts()) {
     const since = (cursors.get(account) ?? earliest) - OVERLAP_MS;
     try {
-      const { mails: found } = await searchAllMail(account, watchQuery(terms, since), PER_READ, READ_PAGES, "Orion Sync : les attentes et les routines regardent les nouveaux mails.");
+      const { mails: found } = await searchAllMail(account, watchQuery(terms, since), PER_READ, READ_PAGES, "Orion Sync: waits and routines look at new emails.");
       // Le service n'est pas l'utilisateur : un mail de sa propre boîte ne compte jamais.
       mails.push(...found.filter((m) => addressOf(m.from) !== account.toLowerCase()));
       await saveMailCursor(account, now);
     } catch (e) {
-      console.error("Mails :", (e as Error).message);
+      console.error("Emails:", (e as Error).message);
     }
   }
   mails.sort((a, b) => a.at - b.at);
-  for (const w of wanted) await w.watcher.seen(mails).catch((e: unknown) => console.error("Mails :", e));
+  for (const w of wanted) await w.watcher.seen(mails).catch((e: unknown) => console.error("Emails:", e));
 }

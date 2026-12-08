@@ -163,7 +163,7 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
         if (!/viewer/i.test(ipcError(e))) throw e;
         viewer.current = undefined;
         await connect();
-        if (!viewer.current) throw new Error("L'écran ne répond pas.");
+        if (!viewer.current) throw new Error("The screen isn't responding.");
         apply(await action(viewer.current));
       }
       if (stateRef.current?.control === "you") rfb.current?.focus();
@@ -230,16 +230,16 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
   };
 
   const touch = zoomed
-    ? "Touche pour cliquer, glisse un doigt pour te déplacer, et « Clavier » pour écrire."
-    : "Touche pour cliquer, glisse deux doigts pour faire défiler, et « Clavier » pour écrire.";
+    ? "Tap to click, slide a finger to move around, and “Keyboard” to type."
+    : "Tap to click, slide two fingers to scroll, and “Keyboard” to type.";
   const hint =
     control === "you"
       ? request
-        ? `${isIOS ? touch : "Clavier et souris sont à toi."} Quand c'est fait, rends la main : l'agent reprend la suite.`
-        : `${isIOS ? `${touch} ` : ""}L'agent est en pause sur l'écran tant que tu as la main. Quand tu as fini, rends-la-lui et dis-lui de continuer.`
+        ? `${isIOS ? touch : "The keyboard and mouse are yours."} When you're done, give back control: the agent picks up from there.`
+        : `${isIOS ? `${touch} ` : ""}The agent is paused on the screen while you have control. When you're done, give it back and tell it to continue.`
       : control === "other"
-        ? "Tu as la main sur un autre appareil. Tu peux la reprendre ici."
-        : "Tu regardes tes agents travailler. S'ils ont besoin de toi (connexion, code reçu par SMS, CAPTCHA), prends la main.";
+        ? "You have control on another device. You can take it back here."
+        : "You're watching your agents work. If they need you (sign-in, code received by text, CAPTCHA), take control.";
 
   const actions = (
     <>
@@ -251,7 +251,7 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
           aria-pressed={keyboard}
           className={`flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-border px-3.5 py-2 text-[13px] font-medium hover:bg-hover phone:flex-1 ${keyboard ? "bg-selected" : ""}`}
         >
-          <Keyboard size={15} /> Clavier
+          <Keyboard size={15} /> Keyboard
         </button>
       )}
       {live && (
@@ -260,7 +260,7 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
           onClick={() => void (control === "you" ? handBack() : act(orion.screen.take))}
           className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium disabled:opacity-40 phone:flex-1 ${control === "you" && !request ? "border border-border hover:bg-hover" : "send-button"}`}
         >
-          {control === "you" ? "Rendre la main" : control === "other" ? "Prendre la main ici" : "Prendre la main"}
+          {control === "you" ? "Give back control" : control === "other" ? "Take control here" : "Take control"}
         </button>
       )}
     </>
@@ -268,11 +268,11 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
   const buttons = (
     <>
       {isIOS && live && (
-        <IconButton label={zoomed ? "Voir tout l'écran" : "Agrandir"} onClick={() => zoom(!zoomed)}>
+        <IconButton label={zoomed ? "Show the whole screen" : "Zoom in"} onClick={() => zoom(!zoomed)}>
           {zoomed ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
         </IconButton>
       )}
-      <IconButton label="Fermer l'écran" onClick={onClose}>
+      <IconButton label="Close the screen" onClick={onClose}>
         <X size={17} />
       </IconButton>
     </>
@@ -282,14 +282,14 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
     <div
       role="dialog"
       aria-modal
-      aria-label="Écran de tes agents"
+      aria-label="Your agents' screen"
       className={`fade-in fixed inset-0 z-20 flex bg-sidebar ios:pr-[env(safe-area-inset-right)] ios:pl-[env(safe-area-inset-left)] ${compact ? "flex-row" : "flex-col"}`}
     >
       {/* La fenêtre se déplace par l'en-tête ; à gauche, la place des boutons de fenêtre du Mac. */}
       {!compact && (
         <header className="drag safe-top flex h-[52px] shrink-0 items-center gap-2.5 pr-3 pl-[88px] ios:pl-4">
           <Monitor size={16} className="text-muted" />
-          <span className="text-[14px] font-semibold">Écran</span>
+          <span className="text-[14px] font-semibold">Screen</span>
           {live && <ControlChip control={control} />}
           <div className="no-drag ml-auto flex items-center">{buttons}</div>
         </header>
@@ -315,23 +315,23 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
               autoCorrect="off"
               autoComplete="off"
               spellCheck={false}
-              aria-label="Écrire sur l'écran"
+              aria-label="Type on the screen"
               className="pointer-events-none absolute top-0 left-0 size-px resize-none text-[16px] opacity-0"
             />
           )}
           {!live && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-[13px] text-white/75">
-              {phase.kind === "connecting" && <p className="animate-pulse">Connexion à l'écran…</p>}
+              {phase.kind === "connecting" && <p className="animate-pulse">Connecting to the screen…</p>}
               {phase.kind === "off" && (
                 <>
                   <MonitorOff size={26} className="text-white/50" />
                   <p>
-                    L'écran est éteint.
+                    The screen is off.
                     <br />
-                    Il s'allume tout seul quand un agent navigue sur le web.
+                    It turns on by itself when an agent browses the web.
                   </p>
                   <button onClick={() => void connect()} className="rounded-full bg-white/10 px-3.5 py-1.5 font-medium text-white hover:bg-white/20">
-                    Allumer l'écran
+                    Turn on the screen
                   </button>
                 </>
               )}
@@ -339,7 +339,7 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
                 <>
                   <p>{phase.message}</p>
                   <button onClick={() => void connect()} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 font-medium text-white hover:bg-white/20">
-                    <RotateCw size={13} /> Réessayer
+                    <RotateCw size={13} /> Retry
                   </button>
                 </>
               )}
@@ -353,7 +353,7 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
         <aside className="safe-bottom flex w-44 shrink-0 flex-col gap-2 px-3 pt-2">
           <div className="flex items-center gap-1.5">
             <Monitor size={15} className="text-muted" />
-            <span className="text-[14px] font-semibold">Écran</span>
+            <span className="text-[14px] font-semibold">Screen</span>
             <div className="ml-auto flex items-center">{buttons}</div>
           </div>
           {live && <ControlChip control={control} />}
@@ -380,7 +380,7 @@ export function ScreenPanel({ request, onClose, onReleased }: Props) {
 }
 
 function ControlChip({ control }: { control: ScreenState["control"] }) {
-  const label = control === "you" ? "Tu as la main" : control === "other" ? "Un autre appareil a la main" : "L'agent a la main";
+  const label = control === "you" ? "You have control" : control === "other" ? "Another device has control" : "The agent has control";
   return (
     <span className="flex items-center gap-1.5 rounded-full bg-hover px-2.5 py-0.5 text-[12px] text-muted">
       <span className={`size-1.5 rounded-full ${control === "agent" ? "bg-faint" : "animate-pulse bg-accent"}`} />

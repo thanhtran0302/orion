@@ -9,7 +9,7 @@ type Place = { name: string; lat?: number; lng?: number; address?: string; note?
 type Step = { title: string; time?: string; kind?: string; place?: string; note?: string; url?: string; lat?: number; lng?: number; duration?: string };
 type Day = { date?: string; label?: string; steps: Step[] };
 
-const KINDS: Record<string, LucideIcon> = { vol: Plane, avion: Plane, train: Train, bus: Bus, voiture: Car, bateau: Ship, hotel: Bed, hôtel: Bed, repas: Utensils, restaurant: Utensils, visite: Landmark, "rendez-vous": CalendarPlus, lieu: MapPin };
+const KINDS: Record<string, LucideIcon> = { vol: Plane, avion: Plane, flight: Plane, plane: Plane, train: Train, bus: Bus, voiture: Car, car: Car, bateau: Ship, boat: Ship, hotel: Bed, hôtel: Bed, repas: Utensils, meal: Utensils, restaurant: Utensils, visite: Landmark, visit: Landmark, "rendez-vous": CalendarPlus, appointment: CalendarPlus, lieu: MapPin, place: MapPin };
 const kindIcon = (k?: string) => (k && KINDS[k.toLowerCase()]) || MapPin;
 
 /** Ouvre l'itinéraire dans Plans (Mac, iPhone) : par les coordonnées, à défaut par le nom et l'adresse. */
@@ -44,7 +44,7 @@ function Sketch({ points, center, selected, onSelect, height }: { points: { lat:
   const meters = ticks.find((m) => (m / metersPerUnit) * scale > W / 8) ?? 100_000;
   const bar = (meters / metersPerUnit) * scale;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-border bg-[color-mix(in_srgb,var(--ok)_6%,var(--field))]" role="img" aria-label={`Carte : ${points.map((p) => p.label).join(", ")}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border border-border bg-[color-mix(in_srgb,var(--ok)_6%,var(--field))]" role="img" aria-label={`Map: ${points.map((p) => p.label).join(", ")}`}>
       {Array.from({ length: 6 }, (_, i) => (
         <line key={`v${i}`} x1={(W / 6) * i} x2={(W / 6) * i} y1={0} y2={H} stroke="var(--border)" strokeWidth={0.5} />
       ))}
@@ -126,15 +126,15 @@ export function PlacesBody({ view, large, conversationId }: Body) {
             {selected === i && (
               <div className="flex flex-wrap gap-1.5 pl-7">
                 <Action icon={Navigation} onClick={() => directions(p)}>
-                  Itinéraire
+                  Directions
                 </Action>
                 {p.url && (
                   <Action icon={ArrowUpRight} onClick={() => openLink(p.url)}>
-                    Voir la page
+                    Show the page
                   </Action>
                 )}
-                <Action icon={Plus} onClick={() => void say(conversationId, `Ajoute « ${p.name} » au programme.`).catch((e) => setError(ipcError(e)))}>
-                  Ajouter au programme
+                <Action icon={Plus} onClick={() => void say(conversationId, `Add “${p.name}” to the itinerary.`).catch((e) => setError(ipcError(e)))}>
+                  Add to the itinerary
                 </Action>
               </div>
             )}
@@ -165,7 +165,7 @@ export function TripBody({ view, large, conversationId }: Body) {
         <div role="tablist" className="flex gap-1 overflow-x-auto">
           {days.map((x, i) => (
             <button key={i} role="tab" aria-selected={i === day} type="button" onClick={() => setDay(i)} className={`shrink-0 rounded-full px-3 py-1 text-[12px] ${i === day ? "bg-accent font-medium text-accent-fg" : "bg-field text-muted"}`}>
-              {x.label ?? (x.date ? dayLabel(x.date) : `Jour ${i + 1}`)}
+              {x.label ?? (x.date ? dayLabel(x.date) : `Day ${i + 1}`)}
             </button>
           ))}
         </div>
@@ -187,17 +187,17 @@ export function TripBody({ view, large, conversationId }: Body) {
                 <div className="mt-1 flex gap-2 text-[12px]">
                   {(s.lat !== undefined || s.place) && (
                     <button type="button" onClick={() => directions(s)} className="inline-flex items-center gap-1 text-accent">
-                      <Navigation size={11} /> Itinéraire
+                      <Navigation size={11} /> Directions
                     </button>
                   )}
                   {s.url && (
                     <button type="button" onClick={() => openLink(s.url)} className="inline-flex items-center gap-1 text-accent">
-                      <ArrowUpRight size={11} /> La page
+                      <ArrowUpRight size={11} /> The page
                     </button>
                   )}
                   {large && days.length > 1 && (
-                    <button type="button" onClick={() => void say(conversationId, `Dans le programme « ${view.title} », déplace « ${s.title} » ${day < days.length - 1 ? "au jour suivant" : "au jour d'avant"}, et recalcule les trajets.`).catch((e) => setError(ipcError(e)))} className="text-muted hover:text-text">
-                      {day < days.length - 1 ? "Au jour suivant" : "Au jour d'avant"}
+                    <button type="button" onClick={() => void say(conversationId, `In the itinerary “${view.title}”, move “${s.title}” ${day < days.length - 1 ? "to the next day" : "to the day before"}, and recalculate the routes.`).catch((e) => setError(ipcError(e)))} className="text-muted hover:text-text">
+                      {day < days.length - 1 ? "To the next day" : "To the day before"}
                     </button>
                   )}
                 </div>

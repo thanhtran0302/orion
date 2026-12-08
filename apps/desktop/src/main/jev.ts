@@ -21,7 +21,7 @@ type Line = { from: string; text: string };
 
 /** La fin de la conversation, telle que Jev la lit : 6 messages, 300 caractères chacun. */
 function linesOf(messages: ChatMessage[], agents: Agent[]): Line[] {
-  const name = (id?: string) => agents.find((a) => a.id === id)?.name ?? "un agent";
+  const name = (id?: string) => agents.find((a) => a.id === id)?.name ?? "an agent";
   return messages
     .filter((m) => m.text && m.status !== "passed" && m.status !== "running")
     .slice(-6)

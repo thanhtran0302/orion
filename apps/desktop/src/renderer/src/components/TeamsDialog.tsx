@@ -63,12 +63,12 @@ function Gallery({ onClose, onPreview }: { onClose: () => void; onPreview: (prev
   };
 
   const importFile = (file: File) => {
-    if (file.size > TEAM_FILE_MAX_BYTES) return setError("Ce fichier est trop gros pour une équipe (128 Ko au plus).");
+    if (file.size > TEAM_FILE_MAX_BYTES) return setError("This file is too big for a team (128 KB at most).");
     void open("file", async () => ({ kind: "file", text: await file.text() }));
   };
 
   return (
-    <Modal title="Équipes prêtes" subtitle="Des agents avec leur mission, un groupe avec Orion et des routines proposées. Tu relis tout avant d'installer." onClose={onClose} width="max-w-xl">
+    <Modal title="Ready-made teams" subtitle="Agents with their mission, a group with Orion and suggested routines. You review everything before installing." onClose={onClose} width="max-w-xl">
       <ul className="mt-4 space-y-2.5">
         {GALLERY.map((team) => (
           <li key={team.id}>
@@ -105,9 +105,9 @@ function Gallery({ onClose, onPreview }: { onClose: () => void; onPreview: (prev
           className="flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover disabled:opacity-50"
         >
           {busy === "file" ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />}
-          Importer un fichier…
+          Import a file…
         </button>
-        <span className="text-[12px] text-faint">Une équipe partagée par un proche (.orion.md)</span>
+        <span className="text-[12px] text-faint">A team shared by someone close (.orion.md)</span>
       </div>
       <input
         ref={picker}
@@ -167,16 +167,16 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
       {imported && (
         <p className="mt-3 flex items-start gap-2 rounded-xl border border-warn-border bg-warn-bg px-3.5 py-2.5 text-[13px] text-warn-text">
           <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden />
-          Ce fichier ne vient pas d'Orion. Lis les missions avant d'installer : elles deviendront les consignes de tes agents.
+          This file doesn't come from Orion. Read the missions before installing: they will become your agents' instructions.
         </p>
       )}
       <p className="mt-3 rounded-xl bg-field px-3.5 py-2.5 text-[13px] text-muted">
-        Rien ne s'active tout seul : les routines arrivent en pause, et c'est toi qui connectes tes applications.
+        Nothing turns on by itself: routines arrive paused, and you're the one who connects your apps.
       </p>
       {team.description && <TeamMarkdown text={team.description} className="mt-3 text-[14px]" />}
       <Warnings list={warningsOf("description")} />
 
-      <Part title="Les agents">
+      <Part title="The agents">
         {team.agents.map((a) => {
           const name = nameOf(a.key);
           return (
@@ -185,11 +185,11 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-medium">{name}</p>
                 {a.role && <p className="text-[13px] text-muted">{a.role}</p>}
-                {name !== a.name && <p className="mt-0.5 text-[12px] text-warn-text">Tu as déjà un agent « {a.name} » : celui-ci s'appellera {name}.</p>}
+                {name !== a.name && <p className="mt-0.5 text-[12px] text-warn-text">You already have an agent “{a.name}”: this one will be called {name}.</p>}
                 <Warnings list={warningsOf(`agent:${a.key}`)} />
                 {a.instructions && (
                   <details className="mt-1 text-[12px]" open={imported && warningsOf(`agent:${a.key}`).length > 0}>
-                    <summary className="cursor-pointer text-accent">Voir sa mission</summary>
+                    <summary className="cursor-pointer text-accent">Show its mission</summary>
                     <p className="selectable mt-1 whitespace-pre-line text-muted">{a.instructions}</p>
                   </details>
                 )}
@@ -200,18 +200,18 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
       </Part>
 
       {team.group && (
-        <Part title="Le groupe">
+        <Part title="The group">
           <div className="px-4 py-3">
             <p className="text-[14px] font-medium">{names.group ?? team.group.name}</p>
             <p className="text-[13px] text-muted">
-              {team.group.members.includes("orion") ? `Avec ${nameOf("orion")}, ${list(others)}` : `Avec ${list(others)}`} ·{" "}
-              {team.group.mode === "mentions" ? "le membre que tu mentionnes te répond" : "le groupe choisit qui te répond"}
+              {team.group.members.includes("orion") ? `With ${nameOf("orion")}, ${list(others)}` : `With ${list(others)}`} ·{" "}
+              {team.group.mode === "mentions" ? "the member you mention replies" : "the group chooses who replies"}
             </p>
             {team.brief && (
               <>
                 <Warnings list={warningsOf("brief")} />
                 <details className="mt-1 text-[12px]">
-                  <summary className="cursor-pointer text-accent">Voir les consignes partagées</summary>
+                  <summary className="cursor-pointer text-accent">Show the shared instructions</summary>
                   <p className="selectable mt-1 whitespace-pre-line text-muted">{team.brief}</p>
                 </details>
               </>
@@ -221,9 +221,9 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
       )}
 
       {team.routines.length > 0 && (
-        <Part title="Routines proposées · en pause">
+        <Part title="Suggested routines · paused">
           {routines === false ? (
-            <p className="px-4 py-3 text-[13px] text-muted">Les routines arriveront avec une mise à jour de ton serveur : aucune ne sera créée pour l'instant.</p>
+            <p className="px-4 py-3 text-[13px] text-muted">Routines will come with an update of your server: none will be created for now.</p>
           ) : (
             team.routines.map((r) => (
               <div key={r.key} className="flex items-start gap-3 px-4 py-3">
@@ -236,7 +236,7 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
                   <Warnings list={warningsOf(`routine:${r.key}`)} />
                   {imported && (
                     <details className="mt-1 text-[12px]">
-                      <summary className="cursor-pointer text-accent">Voir sa consigne</summary>
+                      <summary className="cursor-pointer text-accent">Show its instruction</summary>
                       <p className="selectable mt-1 whitespace-pre-line text-muted">{r.prompt}</p>
                     </details>
                   )}
@@ -248,7 +248,7 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
       )}
 
       {team.apps.length > 0 && (
-        <Part title="À connecter ensuite">
+        <Part title="To connect next">
           {team.apps.map((app) => {
             const known = catalogApp(connections?.catalog, app.toolkit);
             return (
@@ -257,16 +257,16 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-medium">
                     {appName(app, known)}
-                    {app.optional && <span className="font-normal text-faint"> · facultatif</span>}
+                    {app.optional && <span className="font-normal text-faint"> · optional</span>}
                   </p>
                   {app.why && <p className="text-[13px] text-muted">{app.why}</p>}
                 </div>
                 {connected(connections?.accounts, app.toolkit) ? (
                   <span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-ok">
-                    <Check size={13} /> Déjà connecté
+                    <Check size={13} /> Already connected
                   </span>
                 ) : (
-                  connections?.catalog && !known && <span className="shrink-0 text-[12px] text-faint">Pas encore dans Orion</span>
+                  connections?.catalog && !known && <span className="shrink-0 text-[12px] text-faint">Not in Orion yet</span>
                 )}
               </div>
             );
@@ -277,11 +277,11 @@ function Review({ preview, onClose, onBack, onInstalled }: { preview: TeamPrevie
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
       <div className="mt-5 flex items-center justify-end gap-2">
         <button onClick={onBack} disabled={busy} className="rounded-xl px-3.5 py-2 text-[14px] font-medium text-muted hover:text-text disabled:opacity-40">
-          Retour
+          Back
         </button>
         <button onClick={() => void install()} disabled={busy || routines === null} className="send-button flex items-center gap-1.5 rounded-xl px-4 py-2 text-[14px] font-medium disabled:opacity-50">
           {busy && <Loader2 size={15} className="animate-spin" />}
-          {busy ? "Installation…" : "Installer l'équipe"}
+          {busy ? "Installing…" : "Install the team"}
         </button>
       </div>
     </Modal>
@@ -296,13 +296,13 @@ function Done({ preview, result, onClose, onOpenGroup, onOpenApps }: { preview: 
   const agentNames = team.agents.map((a) => names.agents[a.key] ?? a.name);
   const { groupId } = result;
   return (
-    <Modal title="C'est prêt" onClose={onClose} width="max-w-xl">
+    <Modal title="All set" onClose={onClose} width="max-w-xl">
       <p className="mt-3 text-[14px]">
-        {list(agentNames)} {agentNames.length > 1 ? "sont prêts" : "est prêt"}
-        {groupId && names.group ? `, dans le groupe « ${names.group} »${team.group?.members.includes("orion") ? " avec Orion" : ""}` : ""}.
+        {list(agentNames)} {agentNames.length > 1 ? "are ready" : "is ready"}
+        {groupId && names.group ? `, in the group “${names.group}”${team.group?.members.includes("orion") ? " with Orion" : ""}` : ""}.
       </p>
       {toConnect.length > 0 && (
-        <Part title={toConnect.length > 1 ? `Il te reste ${toConnect.length} applications à connecter` : "Il te reste une application à connecter"}>
+        <Part title={toConnect.length > 1 ? `${toConnect.length} apps left to connect` : "One app left to connect"}>
           {toConnect.map((app) => {
             const known = catalogApp(connections?.catalog, app.toolkit);
             return (
@@ -311,7 +311,7 @@ function Done({ preview, result, onClose, onOpenGroup, onOpenApps }: { preview: 
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-medium">
                     {appName(app, known)}
-                    {app.optional && <span className="font-normal text-faint"> · facultatif</span>}
+                    {app.optional && <span className="font-normal text-faint"> · optional</span>}
                   </p>
                   {app.why && <p className="text-[13px] text-muted">{app.why}</p>}
                 </div>
@@ -324,18 +324,18 @@ function Done({ preview, result, onClose, onOpenGroup, onOpenApps }: { preview: 
       {result.routines > 0 && (
         <p className="mt-4 flex items-start gap-2 text-[13px] text-muted">
           <Pause size={15} className="mt-0.5 shrink-0" aria-hidden />
-          {result.routines > 1 ? `Les ${result.routines} routines sont en pause : active-les` : "La routine est en pause : active-la"} quand tu veux, depuis la page Routines.
+          {result.routines > 1 ? `The ${result.routines} routines are paused: turn them on` : "The routine is paused: turn it on"} whenever you want, from the Routines page.
         </p>
       )}
-      {result.routinesLater && <p className="mt-4 text-[13px] text-muted">Les routines arriveront avec une mise à jour de ton serveur.</p>}
+      {result.routinesLater && <p className="mt-4 text-[13px] text-muted">Routines will come with an update of your server.</p>}
       <div className="mt-5 flex justify-end">
         {groupId ? (
           <button onClick={() => onOpenGroup(groupId)} className="send-button rounded-xl px-4 py-2 text-[14px] font-medium">
-            Ouvrir le groupe
+            Open the group
           </button>
         ) : (
           <button onClick={onClose} className="send-button rounded-xl px-4 py-2 text-[14px] font-medium">
-            Terminé
+            Done
           </button>
         )}
       </div>
@@ -375,7 +375,7 @@ function ConnectApp({ app, name, toolkit, onOpenApps }: { app: CatalogApp | unde
   if (done) {
     return (
       <span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-ok">
-        <Check size={13} /> Connecté
+        <Check size={13} /> Connected
       </span>
     );
   }
@@ -399,7 +399,7 @@ function ConnectApp({ app, name, toolkit, onOpenApps }: { app: CatalogApp | unde
         className="flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-[13px] font-medium hover:bg-hover disabled:opacity-50"
       >
         {state !== "idle" && <Loader2 size={13} className="animate-spin" />}
-        {state === "waiting" ? "En attente…" : `Connecter ${name}`}
+        {state === "waiting" ? "Waiting…" : `Connect ${name}`}
       </button>
       {error && <span className="max-w-48 text-right text-[12px] text-danger">{error}</span>}
     </span>
@@ -453,5 +453,5 @@ const connected = (accounts: { toolkit: string; status: string }[] | null | unde
 
 /** « Nina, Paul et Lou ». */
 export function list(names: string[]): string {
-  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} et ${names.at(-1)}`;
+  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }

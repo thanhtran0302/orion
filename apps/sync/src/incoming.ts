@@ -112,7 +112,7 @@ export function startIncoming(deps: Deps): void {
           continue;
         }
         if (status !== 200) {
-          console.error(`File de compte.orionspace.app : elle répond ${status}.`);
+          console.error(`compte.orionspace.app queue: it answers ${status}.`);
           await sleep(RETRY_MS);
           continue;
         }
@@ -128,7 +128,7 @@ export function startIncoming(deps: Deps): void {
         }
         await saveIncomingCursor(last);
       } catch (e) {
-        console.error("File de compte.orionspace.app :", (e as Error).message);
+        console.error("compte.orionspace.app queue:", (e as Error).message);
         await sleep(RETRY_MS);
       }
     }
@@ -145,7 +145,7 @@ async function anyWanted(): Promise<boolean> {
 
 // ---------------------------------------------------------------- Les adresses
 
-const UNAVAILABLE = "L'adresse de la routine n'a pas pu être préparée : réessaie dans un instant.";
+const UNAVAILABLE = "The routine's address couldn't be prepared: try again in a moment.";
 
 async function hooksCall(method: string, path: string, body?: unknown): Promise<{ id: string; url: string } | null> {
   let res: Response;
@@ -157,12 +157,12 @@ async function hooksCall(method: string, path: string, body?: unknown): Promise<
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (e) {
-    console.error("Adresse d'une routine :", (e as Error).message);
+    console.error("A routine's address:", (e as Error).message);
     throw new HttpError(503, UNAVAILABLE);
   }
   if (method === "DELETE" && (res.ok || res.status === 404 || res.status === 410)) return null;
   if (!res.ok) {
-    console.error(`Adresse d'une routine : compte.orionspace.app répond ${res.status}.`);
+    console.error(`A routine's address: compte.orionspace.app answers ${res.status}.`);
     throw new HttpError(503, UNAVAILABLE);
   }
   const data = (await res.json()) as { id?: unknown; url?: unknown };

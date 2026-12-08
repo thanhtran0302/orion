@@ -24,23 +24,23 @@ const mail: BriefMail = {
 describe("répondre à un mail du brief", () => {
   it("« Préparer une réponse » : un brouillon dans Gmail, jamais un envoi, le fil en note", () => {
     const { text, note } = replyRequest(mail);
-    assert.equal(text, "Prépare une réponse au mail de Martin Dupont « Rendez-vous de jeudi ». Écris-la en brouillon dans Gmail, dans le même fil, sans l'envoyer.");
-    assert.match(note, /ne l'envoie pas/);
-    assert.match(note, /^- fil \(thread_id\) : 18c0$/m);
-    assert.match(note, /^- message \(message_id\) : 18c2$/m);
+    assert.equal(text, "Prepare a reply to the email from Martin Dupont “Rendez-vous de jeudi”. Write it as a draft in Gmail, in the same thread, without sending it.");
+    assert.match(note, /don't send it/);
+    assert.match(note, /^- thread \(thread_id\): 18c0$/m);
+    assert.match(note, /^- message \(message_id\): 18c2$/m);
   });
 
   it("« Répondre avec ce brouillon » : le texte relu par l'utilisateur, à l'expéditeur seulement, dans le même fil", () => {
     const edited = "Salut Martin,\n\nOui pour jeudi, mais plutôt 15 h.\n\nThanh";
     const { text, note } = replyRequest(mail, edited);
-    assert.equal(text, `Réponds au mail de Martin Dupont « Rendez-vous de jeudi » avec ce texte :\n\n${edited}`);
-    assert.match(note, /dans ce fil, à son expéditeur seulement, sans copie, avec le texte de l'utilisateur tel quel/);
-    assert.match(note, /^- boîte Gmail : moi@exemple\.fr$/m);
-    assert.match(note, /^- expéditeur : martin@exemple\.fr$/m);
-    assert.match(note, /^- fil \(thread_id\) : 18c0$/m);
-    assert.doesNotMatch(note, /ne l'envoie pas/);
+    assert.equal(text, `Reply to the email from Martin Dupont “Rendez-vous de jeudi” with this text:\n\n${edited}`);
+    assert.match(note, /in this thread, to its sender only, no cc, with the user's text as is/);
+    assert.match(note, /^- Gmail inbox: moi@exemple\.fr$/m);
+    assert.match(note, /^- sender: martin@exemple\.fr$/m);
+    assert.match(note, /^- thread \(thread_id\): 18c0$/m);
+    assert.doesNotMatch(note, /don't send it/);
     // Sans brouillon (vide), c'est « Préparer une réponse ».
-    assert.match(replyRequest(mail, null).text, /^Prépare une réponse/);
+    assert.match(replyRequest(mail, null).text, /^Prepare a reply/);
   });
 
   it("le texte laissé par l'utilisateur : sans espaces en trop ; vide, rien ; trop long, coupé", () => {

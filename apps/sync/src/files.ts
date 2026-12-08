@@ -40,14 +40,14 @@ export function shareableName(path: string): string {
   const name = path.split("/").pop() ?? "";
   const extension = /\.([a-z0-9]{1,8})$/i.exec(name)?.[1]?.toLowerCase();
   if (!path.startsWith("/") || path.includes("\0") || !extension || !KINDS.has(extension)) {
-    throw new FileError(403, "Ce fichier ne peut pas être téléchargé.");
+    throw new FileError(403, "This file can't be downloaded.");
   }
   return name;
 }
 
 /** Envoie le fichier à l'app (`profile` : le profil dédié de l'agent qui l'a fait, s'il en a un). */
 export async function sendFile(_req: IncomingMessage, res: ServerResponse, path: string, profile?: string): Promise<void> {
-  if (!filesAvailable()) throw new FileError(404, "Le téléchargement des fichiers n'est pas installé sur ce serveur.");
+  if (!filesAvailable()) throw new FileError(404, "File downloads aren't installed on this server.");
   const name = shareableName(path);
   let upstream: Response;
   // L'app part (fichier fermé, réseau coupé) : la lecture chez Hermes s'arrête aussi.
@@ -56,12 +56,12 @@ export async function sendFile(_req: IncomingMessage, res: ServerResponse, path:
   try {
     upstream = await download(path, profile, gone.signal);
   } catch {
-    throw new FileError(503, "Le fichier est momentanément indisponible.");
+    throw new FileError(503, "The file is temporarily unavailable.");
   }
-  if (upstream.status === 404) throw new FileError(404, "Ce fichier n'existe plus.");
-  if (!upstream.ok || !upstream.body) throw new FileError(upstream.status === 403 ? 403 : 502, "Ce fichier ne peut pas être téléchargé.");
+  if (upstream.status === 404) throw new FileError(404, "This file no longer exists.");
+  if (!upstream.ok || !upstream.body) throw new FileError(upstream.status === 403 ? 403 : 502, "This file can't be downloaded.");
   const size = Number(upstream.headers.get("content-length") ?? 0);
-  if (size > MAX_BYTES) throw new FileError(413, "Ce fichier est trop gros pour être téléchargé.");
+  if (size > MAX_BYTES) throw new FileError(413, "This file is too large to download.");
   res.writeHead(200, {
     "Content-Type": upstream.headers.get("content-type") ?? "application/octet-stream",
     ...(size ? { "Content-Length": String(size) } : {}),

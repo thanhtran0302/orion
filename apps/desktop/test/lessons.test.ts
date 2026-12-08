@@ -26,16 +26,16 @@ describe("le carnet d'erreurs dans la consigne", () => {
   it("les leçons gardées de l'agent, les plus récentes d'abord, puis comment en proposer une", () => {
     const notes = lessonNotesFor("orion", [lesson(), lesson({ rule: "Je vérifie chaque chiffre.", mistake: "J'ai cité un chiffre faux.", why: "", createdAt: 99 })], new Set());
     assert.equal(notes.length, 2);
-    assert.match(notes[0], /^Ton carnet d'erreurs : /);
-    assert.deepEqual(notes[0].split("\n").slice(1), ["- « Je vérifie chaque chiffre. » (après : « J'ai cité un chiffre faux. »)", "- « Pour un devis, je donne d'abord le HT. » (après : « J'ai donné le prix TTC. Tu factures en HT. »)"]);
+    assert.match(notes[0], /^Your mistakes notebook: /);
+    assert.deepEqual(notes[0].split("\n").slice(1), ["- “Je vérifie chaque chiffre.” (after: “J'ai cité un chiffre faux.”)", "- “Pour un devis, je donne d'abord le HT.” (after: “J'ai donné le prix TTC. Tu factures en HT.”)"]);
     assert.equal(notes[1], LESSON_HOWTO);
-    assert.match(LESSON_HOWTO, /« orion-lesson »/);
+    assert.match(LESSON_HOWTO, /“orion-lesson”/);
   });
 
   it("pas celles d'un autre agent, ni les proposées, ni celles d'un savoir-faire qu'il a", () => {
     const list = [lesson({ agentId: "lea" }), lesson({ state: "proposed" }), lesson({ skill: "reserver-un-train" })];
     assert.deepEqual(lessonNotesFor("orion", list, new Set(["reserver-un-train"])), ["", LESSON_HOWTO]);
-    assert.match(lessonNotesFor("orion", list, new Set())[0], /^Ton carnet/, "un savoir-faire qu'il n'a pas : la leçon reste dans sa consigne");
+    assert.match(lessonNotesFor("orion", list, new Set())[0], /^Your mistakes notebook/, "un savoir-faire qu'il n'a pas : la leçon reste dans sa consigne");
   });
 
   it("la consigne reste courte : au plus 6 000 caractères de leçons", () => {
@@ -45,8 +45,8 @@ describe("le carnet d'erreurs dans la consigne", () => {
 
   it("la même leçon écrite autrement ; « d'Orion », « de Léa »", () => {
     assert.equal(lessonKey("Pour un DEVIS, je donne d’abord le HT !"), lessonKey("pour un devis je donne d'abord le ht"));
-    assert.equal(ofName("Orion"), "d'Orion");
-    assert.equal(ofName("Léa"), "de Léa");
-    assert.equal(ofName("Élodie"), "d'Élodie");
+    assert.equal(ofName("Orion"), "Orion's");
+    assert.equal(ofName("Léa"), "Léa's");
+    assert.equal(ofName("Élodie"), "Élodie's");
   });
 });

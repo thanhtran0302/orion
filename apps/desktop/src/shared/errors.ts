@@ -14,25 +14,25 @@ const TECHNICAL =
  */
 export function engineBusy(raw: string | undefined): boolean {
   const text = raw ?? "";
-  return /\b429\b|rate.?limit|too many requests|overloaded|surcharg|temporarily unavailable/i.test(text) && !/trop de tâches/i.test(text);
+  return /\b429\b|rate.?limit|too many requests|overloaded|surcharg|temporarily unavailable/i.test(text) && !/trop de tâches|too many tasks/i.test(text);
 }
 
 /** L'erreur à montrer : la cause en une phrase simple, quand on la reconnaît ; sinon une phrase générale. */
-export function friendlyError(raw: string | undefined, fallback = "La tâche n'a pas abouti. Réessaie dans un instant."): string {
+export function friendlyError(raw: string | undefined, fallback = "The task didn't go through. Try again in a moment."): string {
   const text = (raw ?? "").trim();
   if (!text) return fallback;
-  if (engineBusy(text)) return "Ton agent est très demandé en ce moment. Réessaie dans quelques minutes.";
-  if (/trop de tâches|trop de demandes/i.test(text)) return "Orion a trop de demandes en ce moment. Réessaie dans une minute.";
+  if (engineBusy(text)) return "Your agent is in high demand right now. Try again in a few minutes.";
+  if (/trop de tâches|trop de demandes|too many tasks|too many requests at once/i.test(text)) return "Orion has too many requests right now. Try again in a minute.";
   if (/context.?(length|window)|too long|maximum context|token limit|trop longue/i.test(text)) {
-    return "La conversation est devenue trop longue pour continuer. Commence une nouvelle conversation.";
+    return "The conversation has become too long to continue. Start a new conversation.";
   }
-  if (/time.?out|timed out|ne répond pas|deadline/i.test(text)) return "Orion ne répond pas pour le moment. Réessaie dans un instant.";
-  if (/quota|credit|billing|insufficient|payment|balance|solde/i.test(text)) return "Orion est momentanément indisponible. Réessaie plus tard.";
-  if (/\b40[13]\b|unauthori[sz]ed|forbidden|jeton refusé|clé refusée|refusée par/i.test(text)) {
-    return "Orion n'a plus accès à ton serveur. Réessaie dans un instant, ou reconnecte-toi.";
+  if (/time.?out|timed out|ne répond pas|not responding|deadline/i.test(text)) return "Orion isn't responding right now. Try again in a moment.";
+  if (/quota|credit|billing|insufficient|payment|balance|solde/i.test(text)) return "Orion is temporarily unavailable. Try again later.";
+  if (/\b40[13]\b|unauthori[sz]ed|forbidden|jeton refusé|clé refusée|refusée par|key refused|refused by/i.test(text)) {
+    return "Orion no longer has access to your server. Try again in a moment, or sign in again.";
   }
-  if (/fetch failed|network|réseau|injoignable|introuvable|connexion refusée|econnrefused|enotfound/i.test(text)) {
-    return "Orion n'arrive pas à joindre ton serveur. Vérifie ta connexion à Internet.";
+  if (/fetch failed|network|réseau|injoignable|introuvable|connexion refusée|unreachable|not found|connection refused|econnrefused|enotfound/i.test(text)) {
+    return "Orion can't reach your server. Check your Internet connection.";
   }
   return TECHNICAL.test(text) ? fallback : text;
 }

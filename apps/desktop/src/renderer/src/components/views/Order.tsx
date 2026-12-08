@@ -10,25 +10,25 @@ type Line = { label: string; price?: number; quantity?: number };
 
 const STEPS: Record<string, { key: string; label: string }[]> = {
   order: [
-    { key: "cart", label: "Panier" },
-    { key: "pending", label: "Ton accord" },
-    { key: "confirmed", label: "Validée" },
-    { key: "shipped", label: "Expédiée" },
-    { key: "delivered", label: "Livrée" },
+    { key: "cart", label: "Cart" },
+    { key: "pending", label: "Your approval" },
+    { key: "confirmed", label: "Confirmed" },
+    { key: "shipped", label: "Shipped" },
+    { key: "delivered", label: "Delivered" },
   ],
   booking: [
-    { key: "pending", label: "Ton accord" },
-    { key: "confirmed", label: "Réservée" },
+    { key: "pending", label: "Your approval" },
+    { key: "confirmed", label: "Booked" },
   ],
   cancellation: [
-    { key: "pending", label: "À envoyer" },
-    { key: "confirmed", label: "Demandée" },
-    { key: "delivered", label: "Effective" },
+    { key: "pending", label: "To send" },
+    { key: "confirmed", label: "Requested" },
+    { key: "delivered", label: "Done" },
   ],
 };
-const ENDED: Record<string, string> = { cancelled: "Annulée", refunded: "Remboursée" };
+const ENDED: Record<string, string> = { cancelled: "Cancelled", refunded: "Refunded" };
 
-export const money = (n: number | undefined, currency = "EUR") => (n === undefined ? "" : new Intl.NumberFormat("fr-FR", { style: "currency", currency: /^[A-Z]{3}$/.test(currency) ? currency : "EUR" }).format(n));
+export const money = (n: number | undefined, currency = "EUR") => (n === undefined ? "" : new Intl.NumberFormat("en-US", { style: "currency", currency: /^[A-Z]{3}$/.test(currency) ? currency : "EUR" }).format(n));
 
 /**
  * Vue Commande et réservation (ticket 37) : ce qui est commandé, combien, et où ça en est. Payer n'est jamais un bouton
@@ -63,7 +63,7 @@ export function OrderBody({ view, conversationId }: Body) {
         <div className="flex flex-col gap-0.5 text-[13px]">
           {typeof s.date === "string" && <p className="font-medium">{whenLabel(s.date)}</p>}
           {typeof s.place === "string" && <p className="text-muted">{s.place}</p>}
-          {typeof s.reference === "string" && <p className="text-muted">Référence : {s.reference}</p>}
+          {typeof s.reference === "string" && <p className="text-muted">Reference: {s.reference}</p>}
         </div>
       )}
       {lines.length > 0 && (
@@ -80,8 +80,8 @@ export function OrderBody({ view, conversationId }: Body) {
             ))}
             {typeof s.shipping === "number" && (
               <tr className="border-b border-border">
-                <td className="py-1.5 text-muted">Livraison</td>
-                <td className="py-1.5 text-right tabular-nums">{s.shipping === 0 ? "offerte" : money(s.shipping, currency)}</td>
+                <td className="py-1.5 text-muted">Shipping</td>
+                <td className="py-1.5 text-right tabular-nums">{s.shipping === 0 ? "free" : money(s.shipping, currency)}</td>
               </tr>
             )}
             {typeof s.total === "number" && (
@@ -95,7 +95,7 @@ export function OrderBody({ view, conversationId }: Body) {
       )}
       {typeof s.expected === "string" && (
         <p className="flex items-center gap-1.5 text-[13px]">
-          <Truck size={14} className="text-accent" /> {kind === "order" ? "Livraison prévue" : "Prévu"} {dayLabel(s.expected)}
+          <Truck size={14} className="text-accent" /> {kind === "order" ? "Expected delivery" : "Expected"} {dayLabel(s.expected)}
           {tracking?.carrier ? ` · ${tracking.carrier}` : ""}
         </p>
       )}
@@ -109,22 +109,22 @@ export function OrderBody({ view, conversationId }: Body) {
       <div className="flex flex-wrap gap-1.5">
         {tracking?.url && (
           <Action icon={Package} primary onClick={() => openLink(tracking.url)}>
-            Suivre le colis
+            Track the package
           </Action>
         )}
         {typeof s.attachment === "string" && (
           <Action icon={FileText} onClick={() => void download(String(s.attachment)).catch((e: unknown) => setError(ipcError(e)))}>
-            {kind === "booking" ? "Le billet" : "La facture"}
+            {kind === "booking" ? "The ticket" : "The invoice"}
           </Action>
         )}
         {kind === "booking" && typeof s.date === "string" && (
-          <Action icon={CalendarPlus} onClick={() => void say(conversationId, `Ajoute à mon agenda la réservation « ${view.title || String(s.merchant ?? "")} », ${whenLabel(String(s.date))}${s.place ? `, à ${String(s.place)}` : ""}.`)}>
-            Ajouter à mon agenda
+          <Action icon={CalendarPlus} onClick={() => void say(conversationId, `Add the booking “${view.title || String(s.merchant ?? "")}” to my calendar, ${whenLabel(String(s.date))}${s.place ? `, at ${String(s.place)}` : ""}.`)}>
+            Add to my calendar
           </Action>
         )}
         {typeof s.url === "string" && (
           <Action icon={ArrowUpRight} onClick={() => openLink(String(s.url))}>
-            Voir sur le site
+            See on the website
           </Action>
         )}
       </div>

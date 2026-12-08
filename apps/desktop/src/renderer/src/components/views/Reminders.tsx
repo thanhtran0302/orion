@@ -34,8 +34,8 @@ export function RemindersBody({ view, items, live, conversationId }: Body) {
   const [error, setError] = useState<string | null>(null);
   const run = (task: Promise<unknown>) => void task.catch((e) => setError(ipcError(e)));
 
-  if (!available) return <p className="text-[13px] text-muted">Les rappels se verront ici après la mise à jour de ton serveur.</p>;
-  if (!reminders.length) return <p className="text-[13px] text-muted">Aucun rappel pour l'instant dans cette conversation.</p>;
+  if (!available) return <p className="text-[13px] text-muted">Reminders will show up here after your server is updated.</p>;
+  if (!reminders.length) return <p className="text-[13px] text-muted">No reminders yet in this conversation.</p>;
 
   return (
     <div className="flex flex-col gap-1">
@@ -49,7 +49,7 @@ export function RemindersBody({ view, items, live, conversationId }: Body) {
             <li key={r.key} className="flex items-center gap-2.5 border-b border-border py-2 last:border-0">
               <button
                 type="button"
-                aria-label={isDone ? `${r.name} : fait` : `Marquer ${r.name} comme fait`}
+                aria-label={isDone ? `${r.name}: done` : `Mark ${r.name} as done`}
                 onClick={() => {
                   if (live) run(putItem(view.id, `${view.id}_r${r.key.replace(/[^\w-]/g, "")}`, { routine: r.key, doneAt: isDone ? 0 : Date.now() }));
                   // Un rappel unique qui n'est pas passé : fait, il ne viendra pas.
@@ -64,24 +64,24 @@ export function RemindersBody({ view, items, live, conversationId }: Body) {
               <div className="min-w-0 flex-1">
                 <p className={`truncate text-[14px] ${isDone ? "text-faint line-through" : ""}`}>{r.reminder || r.name}</p>
                 <p className="text-[12px] text-muted">
-                  {r.state === "paused" ? "En pause · " : ""}
+                  {r.state === "paused" ? "Paused · " : ""}
                   {r.nextRunAt && r.state === "scheduled" ? whenText(r.nextRunAt, r.timeZone) : scheduleText(r.schedule, r.timeZone)}
                   {recurring && r.schedule ? ` · ${scheduleText(r.schedule, r.timeZone)}` : ""}
                 </p>
               </div>
               <div className="relative">
                 <button type="button" onClick={() => setLater(later === r.key ? null : r.key)} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[12px] hover:bg-hover">
-                  <AlarmClock size={12} /> Plus tard <ChevronDown size={11} />
+                  <AlarmClock size={12} /> Later <ChevronDown size={11} />
                 </button>
                 {later === r.key && (
-                  <Menu onClose={() => setLater(null)} className="top-8 right-0 w-44" label="Plus tard">
+                  <Menu onClose={() => setLater(null)} className="top-8 right-0 w-44" label="Later">
                     {laterChoices().map((c) => (
                       <MenuItem key={c.label} label={c.label} onClick={() => (setLater(null), run(remindLater(r, c.at)))} />
                     ))}
                   </Menu>
                 )}
               </div>
-              <button type="button" onClick={() => run(window.orion.routines.remove(r.key))} aria-label={`Supprimer ${r.name}`} className="rounded-md p-1 text-faint hover:bg-hover hover:text-danger">
+              <button type="button" onClick={() => run(window.orion.routines.remove(r.key))} aria-label={`Delete ${r.name}`} className="rounded-md p-1 text-faint hover:bg-hover hover:text-danger">
                 <Trash2 size={13} />
               </button>
             </li>
@@ -89,7 +89,7 @@ export function RemindersBody({ view, items, live, conversationId }: Body) {
         })}
       </ul>
       <button type="button" onClick={() => openPage()} className="self-start pt-1 text-[12px] text-accent">
-        Tous mes rappels
+        All my reminders
       </button>
       {error && <p className="text-[12px] text-danger">{error}</p>}
     </div>
@@ -117,7 +117,7 @@ export function ReminderActions({ message, className = "" }: { message: ChatMess
   if (state.kind === "done") {
     return (
       <p className={line}>
-        <StarCheck done size={11} /> Fait
+        <StarCheck done size={11} /> Done
       </p>
     );
   }
@@ -144,14 +144,14 @@ export function ReminderActions({ message, className = "" }: { message: ChatMess
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <button type="button" disabled={busy} onClick={() => void act(window.orion.routines.done(key, true, message.id), { kind: "done" })} className={button}>
-        {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Fait
+        {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Done
       </button>
       <div className="relative">
         <button type="button" disabled={busy} onClick={() => setMenu(!menu)} aria-haspopup="menu" aria-expanded={menu} className={button}>
-          <AlarmClock size={13} /> Plus tard <ChevronDown size={12} />
+          <AlarmClock size={13} /> Later <ChevronDown size={12} />
         </button>
         {menu && (
-          <Menu onClose={() => setMenu(false)} className="top-9 left-0 w-44" label="Plus tard">
+          <Menu onClose={() => setMenu(false)} className="top-9 left-0 w-44" label="Later">
             {laterChoices().map((c) => (
               <MenuItem key={c.label} label={c.label} onClick={() => (setMenu(false), void act(remindLater({ key }, c.at, message.id), { kind: "later", at: c.at.getTime() }))} />
             ))}

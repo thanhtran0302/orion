@@ -11,7 +11,7 @@ import { OrionNative } from "./native";
 
 export function listenForPush(): void {
   void PushNotifications.addListener("registration", ({ value }) => setPushToken(value));
-  void PushNotifications.addListener("registrationError", ({ error }) => console.error(`Notifications du serveur : ${error}`));
+  void PushNotifications.addListener("registrationError", ({ error }) => console.error(`Server notifications: ${error}`));
   // Le plugin garde le toucher qui a ouvert l'app jusqu'à ce qu'on l'écoute.
   void PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
     const data = notification.data as { conversationId?: unknown; open?: unknown } | undefined;
@@ -29,6 +29,6 @@ async function register(): Promise<void> {
     if (receive === "prompt" || receive === "prompt-with-rationale") receive = (await PushNotifications.requestPermissions()).receive;
     if (receive === "granted") await PushNotifications.register();
   } catch (e) {
-    console.error(`Notifications du serveur : ${(e as Error).message}`);
+    console.error(`Server notifications: ${(e as Error).message}`);
   }
 }

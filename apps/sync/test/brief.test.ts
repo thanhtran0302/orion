@@ -64,14 +64,14 @@ describe("le brief, sans service", () => {
       ["Anniversaire de Léa", "Appel avec Martin", "Dentiste", "Piège"],
     );
     const call = list.find((m) => m.title === "Appel avec Martin")!;
-    assert.equal(call.people, "Martin Dupont et 2 autres");
+    assert.equal(call.people, "Martin Dupont and 2 others");
     assert.equal(call.join, "https://meet.google.com/abc-defg-hij");
     const birthday = list[0];
     assert.equal(birthday.allDay, true);
     assert.equal(birthday.start, Date.parse("2026-10-30T00:00:00+01:00"));
     assert.equal(list.find((m) => m.title === "Dentiste")!.where, "12 rue des Lilas, Paris");
     assert.equal(list.find((m) => m.title === "Piège")!.join, undefined);
-    assert.throws(() => meetingsFrom({ nothing: true }, "moi", offsetOf), /réponse inattendue/);
+    assert.throws(() => meetingsFrom({ nothing: true }, "moi", offsetOf), /Calendar \(moi\): unexpected answer\./);
     assert.equal(httpsLink("https://user:pass@exemple.fr"), undefined);
   });
 
@@ -83,13 +83,13 @@ describe("le brief, sans service", () => {
     );
     const line = { id: "x", kind: "approval" as const, text: "" };
     const mail = { id: "m", account: "", messageId: "", from: "", address: "", subject: "", why: "", at: 0 };
-    assert.equal(summaryOf({ needsYou: [line], mail: [mail, mail], meetings: [m("a", 0, 1)] }), "1 chose à voir, 2 mails importants, 1 rendez-vous aujourd'hui");
+    assert.equal(summaryOf({ needsYou: [line], mail: [mail, mail], meetings: [m("a", 0, 1)] }), "1 thing to look at, 2 important emails, 1 appointment today");
     assert.equal(summaryOf({ needsYou: [], mail: [], meetings: [] }), "");
   });
 
   it("l'heure ne se coupe jamais : « 14 h », « 9 h 30 », en espaces insécables", () => {
-    assert.equal(hour(Date.parse("2026-10-30T14:00:00+01:00"), PARIS), "14\u00a0h");
-    assert.equal(hour(Date.parse("2026-10-30T09:30:00+01:00"), PARIS), "9\u00a0h\u00a030");
+    assert.equal(hour(Date.parse("2026-10-30T14:00:00+01:00"), PARIS), "2\u00a0PM");
+    assert.equal(hour(Date.parse("2026-10-30T09:30:00+01:00"), PARIS), "9:30\u00a0AM");
   });
 
   it("le lien vers Gmail ouvre la bonne boîte", () => {
@@ -209,7 +209,7 @@ describe("le brief, par le service", () => {
     assert.match(queries[0], /^in:inbox category:primary after:\d+$/);
     assert.deepEqual(
       b1.mail.map((m: any) => [m.from, m.why]),
-      [["Cabinet Leroy", "Une échéance, ou des pièces à envoyer."]],
+      [["Cabinet Leroy", "A deadline, or documents to send."]],
       "la publicité n'est pas retenue",
     );
     assert.match(b1.mail[0].link, /^https:\/\/mail\.google\.com\/mail\/\?authuser=moi%40exemple\.fr#all\//);
@@ -223,7 +223,7 @@ describe("le brief, par le service", () => {
     assert.equal(b1.needsYou.find((l: any) => l.kind === "approval").detail, "Factures");
     assert.equal(b1.needsYou.find((l: any) => l.kind === "reconnect").detail, "ancien@exemple.fr");
     assert.equal(b1.worth, true);
-    assert.equal(b1.summary, "3 choses à voir, 1 mail important, 2 rendez-vous aujourd'hui");
+    assert.equal(b1.summary, "3 things to look at, 1 important email, 2 appointments today");
     assert.deepEqual(b1.sources, { gmail: 1, calendar: 1 });
   });
 
@@ -235,7 +235,7 @@ describe("le brief, par le service", () => {
     let b2: any = null;
     await until(async () => (b2 = await brief())?.mail?.length === 2, 5000, () => b2);
     assert.equal(b2.mail[0].from, "EDF");
-    assert.equal(b2.mail[0].why, "Une facture, un paiement ou un remboursement.");
+    assert.equal(b2.mail[0].why, "A bill, a payment or a refund.");
   });
 
   it("le feu vert donné : la ligne disparaît", async () => {

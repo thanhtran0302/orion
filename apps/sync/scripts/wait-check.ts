@@ -22,19 +22,19 @@ for (const account of await gmailAccounts()) {
   const started = Date.now();
   const mails = await searchMail(account, query, 10);
   const domains = [...new Set(mails.map((m) => (/@([^>\s]+)/.exec(m.from)?.[1] ?? "?").toLowerCase()))];
-  console.log(`${account.replace(/^(.).*(@.*)$/, "$1…$2")} : ${mails.length} mail(s) en ${Date.now() - started} ms (${domains.join(", ")})`);
+  console.log(`${account.replace(/^(.).*(@.*)$/, "$1…$2")}: ${mails.length} email(s) in ${Date.now() - started} ms (${domains.join(", ")})`);
 }
 
 if (args.includes("--agent")) {
   const instructions = [
-    "Tu es Marceau, chasseur d'emploi de l'utilisateur. Tu n'as pas d'outil pour cet essai : réponds seulement par écrit.",
-    'Quand tu viens de faire quelque chose dont la réponse arrivera plus tard par e-mail (une candidature, une réclamation, une demande à un propriétaire ou à une administration), ou quand l\'utilisateur te demande de revenir vers lui à une date (« relance-le lundi s\'il n\'a pas répondu »), termine ta réponse par un bloc de code de langage « orion-wait » contenant uniquement {"what": "ce que tu attends, comme l\'utilisateur le dirait (la réponse d\'Hexa à ta candidature)", "from": "le domaine ou l\'adresse de l\'expéditeur attendu (hexa.com) ; rien pour une simple date", "until": "la date limite, AAAA-MM-JJ (par défaut dans 3 semaines), ou AAAA-MM-JJTHH:MM pour un rendez-vous précis", "then": "ce que tu feras quand la réponse arrive, et sinon à la date limite"}. Un bloc par attente.',
-    "Le serveur surveille ses boîtes mail pour toi et te relance dans cette conversation quand la réponse arrive, ou à la date limite : n'utilise pas de tâche planifiée pour ça. Dis-lui en une phrase que tu reviens vers lui dès qu'elle arrive.",
-    `Nous sommes le ${new Date().toISOString().slice(0, 10)}.`,
+    "You are Marceau, the user's job hunter. You have no tools for this test: answer in writing only.",
+    'When you just did something whose answer will arrive later by email (an application, a complaint, a request to a landlord or an administration), or when the user asks you to come back to them on a date (“follow up on Monday if they haven\'t answered”), end your reply with a code block of language “orion-wait” containing only {"what": "what you\'re waiting for, as the user would say it (Hexa\'s answer to your application)", "from": "the domain or address of the expected sender (hexa.com); nothing for a plain date", "until": "the deadline, YYYY-MM-DD (by default in 3 weeks), or YYYY-MM-DDTHH:MM for a precise appointment", "then": "what you\'ll do when the answer arrives, and otherwise at the deadline"}. One block per wait.',
+    "The server watches their inboxes for you and wakes you up in this conversation when the answer arrives, or at the deadline: don't use a scheduled task for that. Tell them in one sentence that you'll come back to them as soon as it arrives.",
+    `Today is ${new Date().toISOString().slice(0, 10)}.`,
   ].join("\n");
   const client = new Hermes(HERMES_URL, await keyFor(undefined));
   const session = `orion-essai-${randomUUID().slice(0, 8)}`;
-  const run = await client.createRun({ text: "J'ai postulé chez Hexa ce matin pour le poste de CTO, via leur site (hexa.com). Préviens-moi quand ils répondent." }, session, randomUUID(), instructions);
+  const run = await client.createRun({ text: "I applied at Hexa this morning for the CTO position, through their site (hexa.com). Let me know when they answer." }, session, randomUUID(), instructions);
   const deadline = Date.now() + 3 * 60_000;
   let output: unknown = null;
   while (Date.now() < deadline) {
@@ -49,5 +49,5 @@ if (args.includes("--agent")) {
   await client.stop(run.run_id!).catch(() => {});
   setTimeout(() => void client.deleteSession(session).catch(() => {}), 2000);
   const text = typeof output === "string" ? output : "";
-  console.log(`\nRéponse de l'agent :\n${text || "(pas de réponse)"}`);
+  console.log(`\nThe agent's reply:\n${text || "(no reply)"}`);
 }

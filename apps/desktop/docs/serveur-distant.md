@@ -1,24 +1,24 @@
-# Publier ton serveur en HTTPS
+# Publishing your server over HTTPS
 
-Orion parle à ton serveur par une adresse HTTPS publique. C'est **Orion Sync** qu'on publie, pas Hermes : il passe devant Hermes, vérifie la clé de chaque appareil et relaie vers l'API de Hermes avec sa clé à lui. Hermes et Orion Sync écoutent sur `127.0.0.1` (ports `8642` et `8650`) ; seul le proxy est exposé.
+Orion talks to your server through a public HTTPS address. It's **Orion Sync** you publish, not Hermes: it sits in front of Hermes, checks each device's key and relays to Hermes's API with its own key. Hermes and Orion Sync listen on `127.0.0.1` (ports `8642` and `8650`); only the proxy is exposed.
 
-L'app ne demande jamais cette adresse : elle la reçoit de compte.orionspace.app quand tu te connectes. Le serveur la donne au compte à l'installation (`install-sync.sh --account-code`), ou avec un nouveau code s'il change de nom ([docs/nouveau-client.md](../../../docs/nouveau-client.md#ensuite)). Elle doit donc être en `https://`.
+With an Orion account, the app never asks for this address: it gets it from compte.orionspace.app when you sign in. The server gives it to the account at install (`install-sync.sh --account-code`), or with a new code if its name changes ([docs/nouveau-client.md](../../../docs/nouveau-client.md#ensuite)). So it must be `https://`.
 
-Trois façons de la publier, de la plus simple à la plus libre.
+Three ways to publish it, from the simplest to the most flexible.
 
-## 1. Caddy, avec l'installateur
+## 1. Caddy, with the installer
 
-Sur un serveur où nginx ne sert pas déjà Hermes, `install-sync.sh` installe Caddy et obtient tout seul un certificat Let's Encrypt. Il faut un nom en **DNS seulement** (nuage gris chez Cloudflare) qui pointe vers le serveur, et les ports 80 et 443 ouverts. Caddy envoie tout à Orion Sync et ferme `/mcp/`. Pas à pas : [docs/nouveau-client.md](../../../docs/nouveau-client.md).
+On a server where nginx doesn't already serve Hermes, `install-sync.sh` installs Caddy and gets a Let's Encrypt certificate on its own. You need a name set to **DNS only** (gray cloud at Cloudflare) pointing to the server, and ports 80 and 443 open. Caddy sends everything to Orion Sync and closes `/mcp/`. Step by step: [docs/nouveau-client.md](../../../docs/nouveau-client.md).
 
-## 2. nginx derrière Cloudflare
+## 2. nginx behind Cloudflare
 
-C'est ce que fait ton serveur. Remplace `exemple.fr` par ton domaine.
+This is what your server does. Replace `exemple.fr` with your domain.
 
-- **DNS** : `hermes.exemple.fr` est proxifié par Cloudflare (nuage orange). Le Mac voit un certificat public : rien à embarquer dans l'app.
-- **Cloudflare vers ton serveur** : mode SSL « Full (strict) », avec un certificat d'origine Cloudflare (`*.exemple.fr`) installé dans nginx.
-- **SSH** : garde un autre nom (par exemple `ssh.exemple.fr`) en « DNS seulement ». Cloudflare ne proxifie pas SSH.
+- **DNS**: `hermes.exemple.fr` is proxied by Cloudflare (orange cloud). The Mac sees a public certificate: nothing to bundle in the app.
+- **Cloudflare to your server**: SSL mode “Full (strict)”, with a Cloudflare origin certificate (`*.exemple.fr`) installed in nginx.
+- **SSH**: keep another name (for example `ssh.exemple.fr`) as “DNS only”. Cloudflare doesn't proxy SSH.
 
-Le bloc `server`, d'après [apps/sync/deploy/nginx-orion.conf](../../sync/deploy/nginx-orion.conf) :
+The `server` block, based on [apps/sync/deploy/nginx-orion.conf](../../sync/deploy/nginx-orion.conf):
 
 ```nginx
 server {
@@ -28,25 +28,25 @@ server {
     ssl_certificate     /etc/ssl/cloudflare/origin.pem;
     ssl_certificate_key /etc/ssl/cloudflare/origin.key;
 
-    # Le serveur MCP du terminal du Mac est pour Hermes seulement, sur la machine.
+    # The Mac terminal's MCP server is for Hermes only, on the machine.
     location /mcp/ {
         return 404;
     }
 
-    # Tout le reste va à Orion Sync, qui relaie vers Hermes.
+    # Everything else goes to Orion Sync, which relays to Hermes.
     location / {
         proxy_pass http://127.0.0.1:8650;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header Connection "";
-        # Les flux (SSE des runs, des changements) passent sans tampon, dans les deux sens.
+        # Streams (SSE for runs and changes) pass unbuffered, both ways.
         proxy_buffering off;
         proxy_request_buffering off;
         proxy_read_timeout 1h;
         client_max_body_size 12m;
     }
 
-    # Les documents : par morceaux de 8 Mo, et d'un bloc (25 Mo au plus, en base64 avec son texte) pour les apps d'avant.
+    # Documents: in 8 MB chunks, and in one piece (25 MB at most, base64 with its text) for older apps.
     location /orion/v1/documents {
         proxy_pass http://127.0.0.1:8650;
         proxy_http_version 1.1;
@@ -58,27 +58,27 @@ server {
 }
 ```
 
-Avec l'écran des agents, ajoute le bloc `location = /orion/screen/rfb` du même fichier. Chez un client dont nginx servait déjà Hermes, `install-sync.sh` fait ce changement lui-même, avec une copie de l'ancienne configuration.
+With the agents' screen, add the `location = /orion/screen/rfb` block from the same file. On a client's server where nginx already served Hermes, `install-sync.sh` makes this change itself, with a copy of the old configuration.
 
-Le streaming passe bien par Cloudflare : les flux envoient un signal de vie toutes les 10 à 15 s.
+Streaming goes through Cloudflare fine: the streams send a keepalive every 10 to 15 s.
 
-## 3. Cloudflare Tunnel, sans port ouvert
+## 3. Cloudflare Tunnel, with no open port
 
-`cloudflared` fait la même chose sans ouvrir de port. Fais pointer le tunnel vers `http://127.0.0.1:8650` (Orion Sync), jamais vers Hermes, et ferme `/mcp/` dans ses règles.
+`cloudflared` does the same without opening a port. Point the tunnel at `http://127.0.0.1:8650` (Orion Sync), never at Hermes, and close `/mcp/` in its rules.
 
-## Vérifier
+## Checking
 
 ```bash
 curl https://hermes.exemple.fr/orion/v1/health
 curl -s -o /dev/null -w "%{http_code}\n" https://hermes.exemple.fr/v1/toolsets
 ```
 
-- `/orion/v1/health` répond sans clé : la version d'Orion Sync, et dans `features`, `devices` et `accounts` si le serveur est relié à un compte.
-- `/v1/toolsets` sans clé répond `401` : rien ne passe vers Hermes sans la clé d'un appareil.
-- `/mcp/mac` répond `404`.
+- `/orion/v1/health` answers without a key: the Orion Sync version, and in `features`, `devices` and `accounts` if the server is linked to an account.
+- `/v1/toolsets` without a key answers `401`: nothing goes through to Hermes without a device's key.
+- `/mcp/mac` answers `404`.
 
-## Sécurité
+## Security
 
-- Ne publie jamais le serveur en HTTP clair : les clés d'appareil passeraient en clair.
-- Laisse Hermes et Orion Sync écouter sur `127.0.0.1`. C'est le proxy qui expose Orion Sync, et lui seul.
-- Ne publie jamais Hermes directement : sa clé ne doit pas quitter le serveur. Chez un client, Orion Sync la refuse de l'extérieur (`ACCEPT_HERMES_KEY=false`).
+- Never publish the server over plain HTTP: device keys would travel in the clear.
+- Let Hermes and Orion Sync listen on `127.0.0.1`. The proxy exposes Orion Sync, and only it.
+- Never publish Hermes directly: its key must not leave the server. On a client's server, Orion Sync refuses it from outside (`ACCEPT_HERMES_KEY=false`).

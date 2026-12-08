@@ -37,7 +37,7 @@ describe("une réponse donnée depuis l'écran verrouillé", () => {
     assert.deepEqual(m.approvals![0], { id: "a1", requestId: "prm_1", generation: 2, detail: "rm -rf /tmp/x", state: "answered", answer: "once", via: "lockscreen", deviceName: "iPhone de Julien" });
     assert.equal(applyAnswer(m, answer({ choice: "deny" })), false);
     assert.equal(m.approvals![0].answer, "once");
-    assert.equal(answeredFrom(m.approvals![0]), " depuis l'iPhone");
+    assert.equal(answeredFrom(m.approvals![0]), " from the iPhone");
   });
 
   it("règle aussi un feu vert vu puis disparu (settled) ou en échec, mais pas une autre génération", () => {
@@ -55,7 +55,7 @@ describe("une réponse donnée depuis l'écran verrouillé", () => {
     assert.equal(applyAnswer(m, answer({ requestId: "clr_1", choice: "Samedi (Recommended)", deviceName: "iPad de Julien" })), true);
     assert.equal(m.questions![0].state, "answered");
     assert.equal(m.questions![0].answer, "Samedi");
-    assert.equal(answeredFrom(m.questions![0]), " depuis l'iPad");
+    assert.equal(answeredFrom(m.questions![0]), " from the iPad");
   });
 
   it("rien pour une réponse menée par le service, un autre message, un choix inconnu", () => {

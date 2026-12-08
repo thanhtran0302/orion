@@ -21,7 +21,7 @@ import { claim, fetchService, groupsOnServer, serviceHas } from "./sync";
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetchService(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30_000) });
   const data = (await res.json().catch(() => ({}))) as T & { error?: { message?: string } };
-  if (!res.ok) throw new Error(data.error?.message ?? "Cette mission n'a pas pu être confiée au serveur.");
+  if (!res.ok) throw new Error(data.error?.message ?? "This mission couldn't be handed to the server.");
   return data;
 }
 
@@ -91,7 +91,7 @@ async function confide(conversation: Conversation, reply: ChatMessage, speaker: 
     });
     return state;
   } catch (e) {
-    console.error(`Missions de la réponse ${reply.id} :`, (e as Error).message);
+    console.error(`Missions of reply ${reply.id}:`, (e as Error).message);
     return undefined;
   }
 }
@@ -109,9 +109,9 @@ export async function answerMission(messageId: string, missionId: string, text: 
   const parent = allConversations().find((c) => c.messages.some((m) => m.id === messageId));
   const message = parent?.messages.find((m) => m.id === messageId);
   const mission = message?.missions?.find((m) => m.id === missionId);
-  if (!parent || !message || mission?.state !== "needs_input") throw new Error("Cette mission n'attend plus de réponse.");
+  if (!parent || !message || mission?.state !== "needs_input") throw new Error("This mission is no longer waiting for an answer.");
   const thread = mission.threadId ? getConversation(mission.threadId) : undefined;
-  if (!thread) throw new Error("Le fil de cette mission n'est pas encore arrivé sur cet appareil.");
+  if (!thread) throw new Error("This mission's thread hasn't reached this device yet.");
   await reply(parent, message, mission, thread, text, publish, requester);
 }
 
@@ -124,18 +124,18 @@ export async function answerInThread(thread: Conversation, text: string, uploads
   const waiting = waitingMission(thread, getConversation);
   const parent = waiting && getConversation(thread.mission!.parentConversationId);
   if (!waiting || !parent) return false;
-  if (uploads.length) throw new Error("Réponds à sa question par un message, sans pièce jointe : tu pourras lui envoyer tes fichiers ensuite.");
+  if (uploads.length) throw new Error("Answer its question with a message, without attachments: you can send it your files afterwards.");
   await reply(parent, waiting.message, waiting.mission, thread, text, publish, requester);
   return true;
 }
 
 async function reply(parent: Conversation, message: ChatMessage, mission: Mission, thread: Conversation, text: string, publish: Publish, requester: Requester): Promise<void> {
   const answer = text.trim();
-  if (!answer) throw new Error("Écris ta réponse d'abord.");
+  if (!answer) throw new Error("Write your answer first.");
   const agents = listAgents();
   const to = agents.find((a) => a.id === mission.to);
   const from = mission.from ? agents.find((a) => a.id === mission.from) : undefined;
-  if (!to || !from) throw new Error("Cet agent a été supprimé.");
+  if (!to || !from) throw new Error("This agent was deleted.");
   const { instructions, sessionId } = requester(parent, from.id);
   const user = userMessage(answer);
   const { missions } = await post<{ missions: Mission[] }>("/missions/answer", {

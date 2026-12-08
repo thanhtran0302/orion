@@ -22,7 +22,7 @@ const pending = new Map<string, Pending>();
 
 /** Une erreur comme celles du fetch de Node : `cause.code` (ENOTFOUND…) et `cause.message`. */
 function networkError(end: FetchEnd): TypeError {
-  return new TypeError("fetch failed", { cause: { code: end.code ?? "", message: end.error ?? "Erreur réseau." } });
+  return new TypeError("fetch failed", { cause: { code: end.code ?? "", message: end.error ?? "Network error." } });
 }
 
 function decode(base64: string): Uint8Array {

@@ -81,7 +81,7 @@ export function BrainPage({ focus, onClose, onBack }: Props) {
     setError(null);
     try {
       const { saved } = await orion.brain.export();
-      if (saved) setNotice(`Exporté dans Téléchargements : ${saved}`);
+      if (saved) setNotice(`Exported to Downloads: ${saved}`);
     } catch (e) {
       setError(ipcError(e));
     } finally {
@@ -93,24 +93,24 @@ export function BrainPage({ focus, onClose, onBack }: Props) {
     <main className="relative flex min-w-0 flex-1 flex-col bg-bg">
       <header className="drag safe-top flex h-[64px] shrink-0 items-center gap-2 px-6 phone:h-[52px] phone:gap-1 phone:px-2">
         {(onBack || current) && <BackButton onClick={() => (current ? setOpenId(null) : onBack?.())} />}
-        <h1 className="display text-[17px] font-semibold">Cerveau</h1>
+        <h1 className="display text-[17px] font-semibold">Brain</h1>
         {available && list.length > 0 && !current && (
           <button
             onClick={() => void exportAll()}
             disabled={exporting}
             className="no-drag ml-auto flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-60"
-            title="Un dossier Markdown, une page par fichier : ce que ton cerveau sait est à toi"
+            title="A Markdown folder, one page per file: what your brain knows belongs to you"
           >
             {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-            Exporter
+            Export
           </button>
         )}
         {!onBack && (
           <button
             onClick={onClose}
             className={`touch-target no-drag rounded-full p-2 text-muted hover:bg-hover hover:text-text ${available && list.length > 0 && !current ? "" : "ml-auto"}`}
-            aria-label="Fermer"
-            title="Fermer (Échap)"
+            aria-label="Close"
+            title="Close (Esc)"
           >
             <X size={18} />
           </button>
@@ -123,20 +123,20 @@ export function BrainPage({ focus, onClose, onBack }: Props) {
           {notice && <p className="mt-3 px-1 text-[13px] text-ok">{notice}</p>}
           {!ready ? null : !available ? (
             <p className="mt-6 rounded-2xl border border-border bg-surface px-4 py-6 text-center text-[13px] text-muted">
-              Ton serveur n'a pas encore de cerveau. Il faut mettre à jour son service Orion.
+              Your server doesn't have a brain yet. Its Orion service needs to be updated.
             </p>
           ) : current ? (
             <PageView key={current.id} page={current} onError={setError} />
           ) : (
             <>
               <p className="mt-1 px-1 text-[13px] leading-relaxed text-muted">
-                Ce que tes agents apprennent sur les gens, les entreprises et les projets de ta vie : une page pour chacun, avec la date et la source de chaque ligne. Ils la lisent avant de te répondre, et tu peux tout corriger, oublier ou exporter.
+                What your agents learn about the people, companies and projects in your life: one page for each, with the date and source of every line. They read it before answering you, and you can correct, forget or export everything.
               </p>
               <MailNights onError={setError} />
               {nightPages.length > 0 && !query.trim() && (
                 <section className="mt-5">
                   <h2 className="mb-2 flex items-center gap-1.5 px-1 section-label">
-                    <Moon size={12} /> Mis à jour cette nuit, avec tes mails
+                    <Moon size={12} /> Updated last night, with your emails
                   </h2>
                   <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
                     {nightPages.map((page) => (
@@ -148,9 +148,9 @@ export function BrainPage({ focus, onClose, onBack }: Props) {
               {list.length === 0 ? (
                 <div className="mt-10 flex flex-col items-center px-6 text-center">
                   <Brain size={28} className="text-faint" />
-                  <p className="mt-3 text-[14px] font-medium">Ton cerveau est encore vide</p>
+                  <p className="mt-3 text-[14px] font-medium">Your brain is still empty</p>
                   <p className="mt-1 max-w-[420px] text-[13px] text-muted">
-                    Dis à Orion « Retiens que Claire Martin dirige l'agence Pixel » : sa page se crée toute seule, et tous tes agents s'en souviendront.
+                    Tell Orion “Remember that Claire Martin runs the Pixel agency”: her page is created on its own, and all your agents will remember it.
                   </p>
                 </div>
               ) : (
@@ -160,7 +160,7 @@ export function BrainPage({ focus, onClose, onBack }: Props) {
                     <input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Rechercher dans le cerveau"
+                      placeholder="Search the brain"
                       className="selectable w-full rounded-xl border border-border bg-surface py-2 pr-3 pl-8 text-[13px] outline-none placeholder:text-faint focus:border-accent"
                     />
                   </div>
@@ -179,7 +179,7 @@ export function BrainPage({ focus, onClose, onBack }: Props) {
                   </div>
                   <div className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
                     {shown.length === 0 ? (
-                      <p className="px-4 py-6 text-center text-[13px] text-muted">{query.trim() ? "Rien ne correspond." : `Pas encore de page ici.`}</p>
+                      <p className="px-4 py-6 text-center text-[13px] text-muted">{query.trim() ? "Nothing matches." : `No pages here yet.`}</p>
                     ) : (
                       shown.map((page) => <Row key={page.id} page={page} onOpen={() => (setNotice(null), setOpenId(page.id))} />)
                     )}
@@ -218,9 +218,9 @@ function MailNights({ onError }: { onError: (message: string | null) => void }) 
       <p className="mt-2 flex items-start gap-1.5 px-1 text-[12px] text-faint">
         <Mail size={13} className="mt-px shrink-0" />
         <span>
-          Chaque nuit, je relis aussi tes mails du jour pour le remplir.{" "}
+          Every night, I also reread your emails of the day to fill it.{" "}
           <button onClick={() => void set(false)} disabled={busy} className="font-medium text-muted underline-offset-2 hover:text-text hover:underline disabled:opacity-50">
-            Couper
+            Turn off
           </button>
         </span>
       </p>
@@ -230,18 +230,18 @@ function MailNights({ onError }: { onError: (message: string | null) => void }) 
     <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
       <p className="flex items-start gap-2.5 text-[14px] leading-snug font-medium">
         <Mail size={17} className="mt-0.5 shrink-0 text-accent" />
-        Remplir le cerveau avec tes mails
+        Fill the brain with your emails
       </p>
       <p className="mt-1.5 pl-[27px] text-[13px] leading-relaxed text-muted">
-        Chaque nuit, je relis tes mails importants du jour et ceux que tu as envoyés. Je note sur la page de chacun les rendez-vous, les montants, les échéances et les promesses. Les newsletters et les notifications restent de côté.
+        Every night, I reread your important emails of the day and the ones you sent. I note on each person's page the appointments, amounts, deadlines and promises. Newsletters and notifications are left aside.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2 pl-[27px]">
         <button onClick={() => void set(true)} disabled={busy} className="rounded-full bg-button px-3.5 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50">
-          {busy ? "Un instant…" : mail.briefOn ? "Allumer" : "Allumer, avec le brief du matin"}
+          {busy ? "One moment…" : mail.briefOn ? "Turn on" : "Turn on, with the morning brief"}
         </button>
       </div>
       <p className="mt-2.5 pl-[27px] text-[12px] text-faint">
-        {mail.briefOn ? "" : "C'est le brief du matin qui trie tes mails : il s'allume aussi. "}Le texte de ces mails passe par ton agent, la nuit. Tu vois le matin ce qui a changé, et tu oublies une ligne d'un clic.
+        {mail.briefOn ? "" : "The morning brief is what sorts your emails: it turns on too. "}The text of these emails goes through your agent, at night. You see in the morning what changed, and you forget a line with a click.
       </p>
     </div>
   );
@@ -254,7 +254,7 @@ function Row({ page, onOpen }: { page: Page; onOpen: () => void }) {
   const late = pending.some((e) => e.date && e.date < today());
   const about = page.summary || page.entries.find((e) => !e.struckAt)?.text || "";
   return (
-    <button onClick={onOpen} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-hover" aria-label={`Ouvrir ${page.title}`}>
+    <button onClick={onOpen} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-hover" aria-label={`Open ${page.title}`}>
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
         <Icon size={17} />
       </span>
@@ -303,11 +303,11 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
     if (await act("summary", () => orion.brain.summary(page.id, summary))) setEditing(false);
   };
   const remove = async () => {
-    if (!confirm(`Supprimer la page « ${page.title} » ? Elle disparaît du cerveau et de tes appareils, pour de bon.`)) return;
+    if (!confirm(`Delete the page “${page.title}”? It disappears from the brain and from your devices, for good.`)) return;
     await act("remove", () => orion.brain.remove(page.id));
   };
   /** Qui l'a notée : l'agent tel qu'il s'appelle aujourd'hui, ou son nom d'alors. */
-  const by = (e: BrainEntry) => (e.by.kind === "user" ? "toi" : e.by.kind === "night" ? "la nuit" : (e.by.agentId && agents.find((a) => a.id === e.by.agentId)?.name) || e.by.name || "un agent");
+  const by = (e: BrainEntry) => (e.by.kind === "user" ? "you" : e.by.kind === "night" ? "overnight" : (e.by.agentId && agents.find((a) => a.id === e.by.agentId)?.name) || e.by.name || "an agent");
 
   return (
     <div className="mt-2">
@@ -319,7 +319,7 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
           <h2 className="display text-[20px] leading-tight font-semibold">{page.title}</h2>
           <p className="mt-0.5 text-[12px] text-muted">
             {TYPE_LABELS[page.type]?.one ?? "Note"}
-            {page.aliases.length > 0 && ` · aussi : ${page.aliases.join(", ")}`}
+            {page.aliases.length > 0 && ` · also: ${page.aliases.join(", ")}`}
           </p>
         </div>
       </div>
@@ -334,22 +334,22 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
               maxLength={400}
               autoFocus
               className="selectable w-full resize-none rounded-xl border border-border bg-surface px-3 py-2 text-[14px] outline-none focus:border-accent"
-              placeholder="Une ou deux phrases : qui c'est, ce qui compte."
+              placeholder="One or two sentences: who it is, what matters."
             />
             <div className="mt-2 flex gap-1.5">
               <button onClick={() => void saveSummary()} disabled={busy !== null} className="rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50">
-                {busy === "summary" ? "Un instant…" : "Enregistrer"}
+                {busy === "summary" ? "One moment…" : "Save"}
               </button>
               <button onClick={() => (setEditing(false), setSummary(page.summary))} className="rounded-full px-3 py-1.5 text-[12px] font-medium text-muted hover:bg-hover hover:text-text">
-                Annuler
+                Cancel
               </button>
             </div>
           </>
         ) : (
           <>
-            <p className={`text-[14px] leading-relaxed ${page.summary ? "" : "text-faint"}`}>{page.summary || "Pas encore de résumé."}</p>
+            <p className={`text-[14px] leading-relaxed ${page.summary ? "" : "text-faint"}`}>{page.summary || "No summary yet."}</p>
             <button onClick={() => (setSummary(page.summary), setEditing(true))} className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-muted hover:text-text">
-              <Pencil size={12} /> Modifier le résumé
+              <Pencil size={12} /> Edit the summary
             </button>
           </>
         )}
@@ -357,18 +357,18 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
 
       {doneNow && (
         <p className="mt-4 flex items-center gap-2 px-1 text-[13px] text-ok">
-          <Check size={14} /> « {doneNow.text} » : fait.
+          <Check size={14} /> “{doneNow.text}”: done.
           <button
             onClick={() => void entry(doneNow, "undone").then((ok) => ok && setDoneNow(null))}
             className="font-medium text-muted underline-offset-2 hover:text-text hover:underline"
           >
-            Annuler
+            Undo
           </button>
         </p>
       )}
 
       {pending.length > 0 && (
-        <Section title="En attente">
+        <Section title="Pending">
           {pending.map((e) => {
             const late = Boolean(e.date && e.date < now);
             return (
@@ -377,8 +377,8 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-medium">{e.text}</span>
                   <span className="mt-0.5 block text-[12px] text-muted">
-                    {e.kind === "promise" ? "Tu as promis" : "On te doit"}
-                    {e.date && <span className={late ? "text-danger" : ""}>{` · ${late ? "en retard, c'était" : "avant"} le ${shortDate(e.date)}`}</span>}
+                    {e.kind === "promise" ? "You promised" : "You're owed"}
+                    {e.date && <span className={late ? "text-danger" : ""}>{` · ${late ? "late, it was due" : "before"} ${shortDate(e.date)}`}</span>}
                   </span>
                 </span>
                 <button
@@ -386,7 +386,7 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
                   disabled={busy !== null}
                   className="flex shrink-0 items-center gap-1 rounded-full bg-button px-3 py-1.5 text-[12px] font-medium text-button-text hover:opacity-90 disabled:opacity-50"
                 >
-                  <Check size={13} /> {busy === `${e.id}:done` ? "Un instant…" : "Fait"}
+                  <Check size={13} /> {busy === `${e.id}:done` ? "One moment…" : "Done"}
                 </button>
               </div>
             );
@@ -394,9 +394,9 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
         </Section>
       )}
 
-      <Section title="Historique">
+      <Section title="History">
         {page.entries.length === 0 ? (
-          <p className="px-4 py-6 text-center text-[13px] text-muted">Pas encore de ligne.</p>
+          <p className="px-4 py-6 text-center text-[13px] text-muted">No lines yet.</p>
         ) : (
           page.entries.map((e) => (
             <HistoryLine
@@ -415,14 +415,14 @@ function PageView({ page, onError }: { page: Page; onError: (message: string | n
 
       <div className="mt-8 flex justify-center">
         <button onClick={() => void remove()} disabled={busy !== null} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-danger hover:bg-hover disabled:opacity-50">
-          <Trash2 size={14} /> Supprimer la page
+          <Trash2 size={14} /> Delete the page
         </button>
       </div>
     </div>
   );
 }
 
-const KIND_PREFIX: Record<BrainEntry["kind"], string> = { fact: "", promise: "Tu as promis : ", owed: "On te doit : ", exchange: "" };
+const KIND_PREFIX: Record<BrainEntry["kind"], string> = { fact: "", promise: "You promised: ", owed: "You're owed: ", exchange: "" };
 
 /**
  * Une ligne de l'historique : sa date, ce qu'elle dit, d'où elle vient et qui l'a notée ; « Oublier », ou barrée avec
@@ -450,10 +450,10 @@ function HistoryLine({
   const corrected = struck && e.struckBy === "agent";
   const reopenable = (e.kind === "promise" || e.kind === "owed") && Boolean(e.done) && !struck;
   // La date d'une promesse est son échéance : la ligne, elle, date du jour où elle a été notée.
-  const when = e.kind === "promise" || e.kind === "owed" || !e.date ? new Date(e.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : shortDate(e.date);
+  const when = e.kind === "promise" || e.kind === "owed" || !e.date ? new Date(e.createdAt).toLocaleDateString("en-US", { day: "numeric", month: "short" }) : shortDate(e.date);
   const mail = e.source.kind === "mail" ? mailLink(e.source.ref) : undefined;
   const source = mail ? (
-    <a href={mail} target="_blank" rel="noreferrer" className="inline-flex items-baseline gap-1 underline-offset-2 hover:text-text hover:underline" title="Ouvrir le mail dans Gmail">
+    <a href={mail} target="_blank" rel="noreferrer" className="inline-flex items-baseline gap-1 underline-offset-2 hover:text-text hover:underline" title="Open the email in Gmail">
       <Mail size={11} className="shrink-0 self-center" />
       {e.source.label}
     </a>
@@ -484,12 +484,12 @@ function HistoryLine({
         <span className="mt-0.5 block text-[12px] text-muted">
           {(e.kind === "promise" || e.kind === "owed") &&
             (e.done
-              ? `Fait le ${new Date(e.done).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}${e.doneSource ? `, d'après ${e.doneSource.label}` : ""} · `
+              ? `Done on ${new Date(e.done).toLocaleDateString("en-US", { day: "numeric", month: "short" })}${e.doneSource ? `, according to ${e.doneSource.label}` : ""} · `
               : e.date
-                ? `Échéance : ${shortDate(e.date)} · `
+                ? `Due: ${shortDate(e.date)} · `
                 : "")}
-          {source} · {e.by.kind === "night" ? "notée la nuit" : `notée par ${by}`}
-          {corrected && " · corrigée"}
+          {source} · {e.by.kind === "night" ? "noted overnight" : `noted by ${by}`}
+          {corrected && " · corrected"}
         </span>
       </span>
       {!corrected && (
@@ -499,18 +499,18 @@ function HistoryLine({
               onClick={onReopen}
               disabled={busy}
               className="rounded-full px-2.5 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50"
-              title="Ce n'est pas fait : elle revient dans « En attente »"
+              title="It's not done: it goes back to “Pending”"
             >
-              Rouvrir
+              Reopen
             </button>
           )}
           <button
             onClick={struck ? onRestore : onStrike}
             disabled={busy}
             className="rounded-full px-2.5 py-1 text-[12px] font-medium text-muted hover:bg-hover hover:text-text disabled:opacity-50"
-            title={struck ? "La rendre au cerveau" : "Tes agents ne la verront plus"}
+            title={struck ? "Give it back to the brain" : "Your agents won't see it anymore"}
           >
-            {struck ? "Annuler" : "Oublier"}
+            {struck ? "Undo" : "Forget"}
           </button>
         </span>
       )}
