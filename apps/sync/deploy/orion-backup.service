@@ -1,0 +1,14 @@
+# Sauvegarde de la base d'Orion Sync (orion-backup.sh), lancée par orion-backup.timer. À copier dans /etc/systemd/system/.
+[Unit]
+Description=Orion : sauvegarde de la base de synchro et des documents
+After=docker.service postgresql.service
+
+[Service]
+Type=oneshot
+# Postgres dans Docker : le nom de son conteneur. Postgres installé avec apt : supprime cette ligne.
+Environment=PG_CONTAINER=orion-postgres
+# Les documents de l'utilisateur, copiés avec la base. Sans documents : supprime cette ligne.
+Environment=DOCUMENTS_DIR=/srv/orion-documents
+ExecStart=/usr/local/sbin/orion-backup
+Nice=10
+IOSchedulingClass=idle

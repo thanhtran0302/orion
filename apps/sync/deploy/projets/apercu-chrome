@@ -1,0 +1,33 @@
+#!/usr/bin/python3 -I
+"""
+L'aperçu des copies de l'agent Dev dans le navigateur de l'écran (projets.sh) : les règles de Chrome (verrou.sh)
+interdisent la machine elle-même ; ce script y ouvre seulement http://127.0.0.1:<port> de chaque copie listée dans
+/etc/orion-projets.json. Hermes ne laisse ouvrir ces adresses qu'au profil des projets (security.allow_private_urls).
+Sans danger à relancer ; verrou.sh le relance après avoir réécrit les règles.
+"""
+import json
+import os
+
+CONFIG = "/etc/orion-projets.json"
+POLICIES = ["/etc/opt/chrome", "/etc/opt/chrome_for_testing", "/etc/chromium"]
+
+with open(CONFIG, encoding="utf-8") as f:
+    projects = json.load(f).get("projects", [])
+ports = sorted({int(p["dev"]["port"]) for p in projects if isinstance(p.get("dev"), dict) and str(p["dev"].get("port", "")).isdigit()})
+wanted = [f"http://127.0.0.1:{port}" for port in ports if 4100 <= port <= 4199]
+
+for base in POLICIES:
+    path = os.path.join(base, "policies/managed/orionspace.json")
+    if not os.path.isfile(path):
+        continue
+    with open(path, encoding="utf-8") as f:
+        policy = json.load(f)
+    keep = [u for u in policy.get("URLAllowlist", []) if not u.startswith("http://127.0.0.1:")]
+    policy["URLAllowlist"] = keep + wanted
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(policy, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+    print(f"{path} : {', '.join(wanted) or 'aucun aperçu'}")

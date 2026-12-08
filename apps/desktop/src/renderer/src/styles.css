@@ -1,0 +1,762 @@
+@import "tailwindcss";
+
+/*
+ * App iOS (apps/mobile) : <html data-platform="ios">. `ios:` vaut pour l'iPhone et l'iPad, et pour le site
+ * (apps/web) quand la fenêtre est étroite. `phone:` : un seul panneau à la fois, sur iPhone et sur le site étroit.
+ * Sur Mac, ces variantes ne s'appliquent jamais.
+ */
+@custom-variant ios {
+  &:where(html[data-platform="ios"] *) {
+    @slot;
+  }
+  @media (max-width: 767px) {
+    &:where(html[data-platform="web"] *) {
+      @slot;
+    }
+  }
+}
+@custom-variant phone {
+  @media (max-width: 767px) {
+    &:where(html[data-platform="ios"] *, html[data-platform="web"] *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Orion, piste « Constellation » : tes agents sont des étoiles, et un trait les relie quand ils travaillent ensemble.
+ * - Le jour, de l'encre bleu nuit sur du papier. Le soir (mode sombre), le ciel : un bleu nuit profond, et quelques
+ *   étoiles derrière la conversation (`sky`).
+ * - Bételgeuse (orange) est à toi : tes messages, les boutons principaux, les moments humains (« C'est fait »).
+ *   Rigel (bleu-blanc) est aux agents : les liens, les coches, ce qui est choisi, l'anneau du clavier.
+ * - Trois polices, dans l'app (main.tsx) : Instrument Serif pour les titres et les noms (`display`), Instrument Sans
+ *   pour le texte, IBM Plex Mono pour les étiquettes et les heures (`section-label`), comme un catalogue d'étoiles.
+ * - Les agents écrivent sans bulle, le long d'un trait fin (`trail`) ; tes messages sont dans une bulle orange.
+ * - Chaque agent garde sa mascotte colorée.
+ *
+ * Les mêmes règles partout, sur Mac comme sur iPhone :
+ * - Trois ombres, pas plus. Ce qui est posé dans la page (bulles, cartes, champs, boutons) n'en a pas : un trait fin
+ *   (--border) suffit. `shadow-soft` soulève à peine un petit élément ; `shadow-pop`, ce qui flotte au-dessus (menus,
+ *   fiches, bulles d'aide) ; `shadow-overlay`, les fenêtres et les feuilles.
+ * - Les arrondis : `rounded-xl` (12 px) pour les champs et les petits boutons, `rounded-2xl` (16 px) pour les cartes et
+ *   les menus, `rounded-bubble` (20 px) pour les bulles, `rounded-panel` (24 px) pour le champ de message, les fenêtres
+ *   et les feuilles, `rounded-full` pour les pilules et les ronds.
+ * - Le texte : 11, 12, 13, 14, 15 et 17 px, puis les titres. Pas de demi-pixels.
+ */
+:root {
+  --bg: #f5f3ec;
+  --sidebar: #edeae1;
+  --surface: #ffffff;
+  --bubble: #eae7dd;
+  --text: #131735;
+  --muted: #5a6080;
+  --faint: #8c91aa;
+  --border: #e2ded3;
+  --hover: rgb(19 23 53 / 0.06);
+  --selected: rgb(19 23 53 / 0.09);
+  --press: rgb(19 23 53 / 0.07);
+  --field: #edeae1;
+  --accent: #3d63d6;
+  --accent-2: #7d9be8;
+  --accent-soft: rgb(61 99 214 / 0.1);
+  --accent-fg: #ffffff;
+  --user: #f27a4c;
+  --user-text: #131735;
+  --button: #f27a4c;
+  --button-text: #131735;
+  --warm: #b9411a;
+  --warm-soft: rgb(242 122 76 / 0.15);
+  --warn-bg: #fbf0df;
+  --warn-border: #ebcb98;
+  --warn-text: #7a4210;
+  --danger: #c93a3a;
+  --ok: #1a7f48;
+  --code-bg: #eae7dd;
+  --star: #3d63d6;
+  --master: #1f2147;
+  --trail: #d3cdbe;
+  --shadow: 0 1px 2px rgb(19 23 53 / 0.06), 0 1px 1px rgb(19 23 53 / 0.03);
+  --pop: 0 0 0 0.5px rgb(19 23 53 / 0.08), 0 8px 24px rgb(19 23 53 / 0.12);
+  --overlay: 0 24px 64px rgb(19 23 53 / 0.2);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1024;
+    --sidebar: #0d1330;
+    --surface: #121a38;
+    --bubble: #18214a;
+    --text: #eef0fa;
+    --muted: #9aa3c3;
+    --faint: #6f7aa0;
+    --border: #222b52;
+    --hover: rgb(169 200 255 / 0.07);
+    --selected: rgb(169 200 255 / 0.12);
+    --press: rgb(255 255 255 / 0.07);
+    --field: #151e40;
+    --accent: #a9c8ff;
+    --accent-2: #6f95e6;
+    --accent-soft: rgb(169 200 255 / 0.14);
+    --accent-fg: #0b1024;
+    --user: #ff7a45;
+    --user-text: #1a0b05;
+    --button: #ff7a45;
+    --button-text: #1a0b05;
+    --warm: #ff8a55;
+    --warm-soft: rgb(255 122 69 / 0.16);
+    --warn-bg: #2a2116;
+    --warn-border: #6b5120;
+    --warn-text: #f3c77a;
+    --danger: #ff7b7b;
+    --ok: #5bd99a;
+    --code-bg: #1c2548;
+    --star: #a9c8ff;
+    --master: #39448f;
+    --trail: #2a3460;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+    --pop: 0 0 0 0.5px rgb(169 200 255 / 0.1), 0 10px 28px rgb(0 0 0 / 0.5);
+    --overlay: 0 24px 64px rgb(0 0 0 / 0.55);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-bubble: var(--bubble);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-user: var(--user);
+  --color-user-text: var(--user-text);
+  --color-button: var(--button);
+  --color-button-text: var(--button-text);
+  --color-warm: var(--warm);
+  --color-warm-soft: var(--warm-soft);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-border: var(--warn-border);
+  --color-warn-text: var(--warn-text);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-code: var(--code-bg);
+  --color-star: var(--star);
+  --shadow-soft: var(--shadow);
+  --shadow-pop: var(--pop);
+  --shadow-overlay: var(--overlay);
+  --radius-bubble: 20px;
+  --radius-panel: 24px;
+  --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/*
+ * Ce qui se clique se voit : la main au survol, un fond un cran plus marqué à l'appui,
+ * un anneau bleu (Rigel) au clavier. Dans la couche « base », pour que les classes Tailwind gardent la main.
+ */
+@layer base {
+  :where(button, select, input[type="checkbox"], input[type="radio"]):not(:disabled),
+  :where(a[href], summary, label:has(> input[type="checkbox"], > input[type="radio"])),
+  :where([role="button"], [role="switch"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"]):not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: default;
+  }
+
+  :where(button, a[href], summary, label, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"]) {
+    transition-property: color, background-color, border-color, opacity, box-shadow;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* Appui : un voile par-dessus le fond, quel qu'il soit (transparent, survolé, coloré). */
+  :where(button, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"]):not(:disabled, [aria-disabled="true"]):active {
+    background-image: linear-gradient(var(--press), var(--press));
+  }
+
+  /* Clavier seulement : les champs gardent leur bordure bleue. */
+  :where(button, a[href], summary, select, input[type="checkbox"], input[type="radio"], [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/*
+ * Barres de défilement fines et discrètes partout, même quand macOS est réglé sur « Toujours afficher » (sinon :
+ * une barre épaisse avec sa gouttière grise). Le curseur s'éclaircit au repos et se marque au survol de la zone.
+ */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--text) 22%, transparent);
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text) 32%, transparent);
+}
+
+/* Contenu d'une fenêtre modale ou de la page Réglages : la barre s'arrête avant les coins arrondis. */
+.modal-scroll::-webkit-scrollbar-track {
+  margin-block: 6px 18px;
+}
+
+.selectable {
+  user-select: text;
+}
+
+/* Défilement de côté sans barre : le bandeau des épinglés, sur iPhone. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Titres et noms : Instrument Serif, qui n'a qu'une graisse (le gras serait inventé par le navigateur, et laid).
+ * Hors couche, la règle passe devant `font-semibold`. `font-size-adjust` lui donne l'œil des autres textes : un titre
+ * de 17 px reste un titre de 17 px.
+ */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size-adjust: 0.54;
+  letter-spacing: -0.005em;
+}
+
+/* Étiquette de section, heure, compteur : en capitales espacées, à la machine, comme un catalogue d'étoiles. */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/*
+ * Le trait d'un agent : ses réponses s'écrivent sans bulle, le long d'un fil fin qui part de sa mascotte (22 px, son
+ * centre à 11 px). Ce qui suit la réponse (feu vert, question, sous-tâches) s'aligne sur son texte : `pl-[32px]`.
+ */
+.trail {
+  position: relative;
+  margin-left: 10px;
+  padding-left: 21px;
+  border-left: 1px solid var(--trail);
+}
+/* La suite d'une réponse du même agent : le trait rejoint celui du message d'avant. */
+.trail-joined::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -18px;
+  height: 18px;
+  border-left: 1px solid var(--trail);
+}
+
+/* Le soir, chaque mascotte brille un peu, de sa couleur (`--glow`, AgentAvatar). */
+@media (prefers-color-scheme: dark) {
+  .agent-star {
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--glow) 55%, transparent));
+  }
+}
+
+/* Le ciel, le soir : quelques étoiles derrière la conversation, qui défilent avec elle. */
+@media (prefers-color-scheme: dark) {
+  .sky {
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.42), transparent),
+      radial-gradient(1px 1px at 47% 9%, rgb(255 255 255 / 0.3), transparent),
+      radial-gradient(1.5px 1.5px at 83% 27%, rgb(255 255 255 / 0.34), transparent),
+      radial-gradient(1px 1px at 66% 58%, rgb(255 255 255 / 0.22), transparent),
+      radial-gradient(1px 1px at 27% 71%, rgb(255 255 255 / 0.3), transparent),
+      radial-gradient(1.2px 1.2px at 91% 84%, rgb(255 255 255 / 0.26), transparent),
+      radial-gradient(1px 1px at 6% 93%, rgb(255 255 255 / 0.2), transparent);
+    background-size: 560px 420px;
+    background-attachment: local;
+  }
+}
+
+/* Bouton principal : une pilule orange (Bételgeuse), parce que c'est ton geste. */
+.send-button {
+  background: var(--button);
+  color: var(--button-text);
+}
+/* Survol : seulement avec un pointeur, sinon le doigt laisse l'effet collé après l'appui (iOS). */
+@media (hover: hover) {
+  .send-button:not(:disabled):hover {
+    opacity: 0.86;
+  }
+}
+.send-button:not(:disabled):active {
+  opacity: 0.72;
+}
+
+/* Petit bouton rond (recherche, nouveau, réglages) : blanc sur le gris de la liste, cerclé d'un trait fin, sans ombre. */
+.round-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 0 0.5px var(--border);
+}
+@media (hover: hover) {
+  .round-button:hover {
+    background: color-mix(in srgb, var(--surface) 92%, var(--text));
+  }
+}
+.round-button:active {
+  background: color-mix(in srgb, var(--surface) 85%, var(--text));
+}
+
+/* L'agent écrit : trois points qui ondulent. */
+.typing {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 1.4em;
+}
+.typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--faint);
+  animation: typing 1.2s ease-in-out infinite;
+}
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* Texte des réponses (Markdown) */
+.md {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.md > * + * {
+  margin-top: 0.65em;
+}
+.md h1,
+.md h2,
+.md h3 {
+  font-weight: 650;
+  line-height: 1.3;
+}
+/* Les grands titres d'une réponse, en Instrument Serif comme ceux de l'app. */
+.md h1,
+.md h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size-adjust: 0.54;
+  line-height: 1.2;
+}
+.md h1 { font-size: 1.45em; }
+.md h2 { font-size: 1.25em; margin-top: 1.3em; }
+.md h3 { font-size: 1em; margin-top: 1.1em; }
+.md > :first-child { margin-top: 0; }
+.md ul { list-style: disc; padding-left: 1.3em; }
+.md ol { list-style: decimal; padding-left: 1.3em; }
+.md li + li { margin-top: 0.25em; }
+.md li::marker { color: var(--accent); }
+/* Les vues dans la conversation (ticket 27) dessinent elles-mêmes leurs listes : pas les puces ni les numéros du Markdown. */
+.md .view ol, .md .view ul { list-style: none; padding-left: 0; margin: 0; }
+.md .view li { margin: 0; padding: 0; }
+.md .view ul.view-bullets { list-style: disc; padding-left: 1.25em; }
+.md .view ol.view-bullets { list-style: decimal; padding-left: 1.25em; }
+.md a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+@media (hover: hover) {
+  .md a:hover { border-bottom-color: var(--accent); }
+}
+/* Petite flèche : le lien s'ouvre dans le navigateur. */
+.md a .md-link-arrow { display: inline; margin-left: 0.08em; vertical-align: -0.12em; opacity: 0.75; }
+.md strong { font-weight: 650; }
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--code-bg);
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+}
+.md pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75em 0.95em;
+  overflow-x: auto;
+}
+.md pre code { background: none; padding: 0; }
+/* Encadré (citation) : un conseil, un point d'attention. */
+.md blockquote {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 12px 12px 0;
+  padding: 0.6em 0.9em;
+}
+.md blockquote > * + * { margin-top: 0.4em; }
+/* Tableau dans un cadre arrondi, en-tête grisé, lignes séparées. Fond clair : il ressort dans une bulle grise. */
+.md .md-table { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.md .md-table table { width: auto; min-width: 100%; border-collapse: collapse; font-size: 0.93em; }
+.md .md-table th { background: var(--field); font-weight: 600; text-align: left; white-space: nowrap; }
+.md .md-table th,
+.md .md-table td { border-bottom: 1px solid var(--border); padding: 0.5em 0.75em; vertical-align: top; }
+.md .md-table tr:last-child td { border-bottom: 0; }
+/*
+ * Un tableau tient dans la largeur de la réponse : une case longue passe à la ligne entre deux mots, jamais au milieu
+ * d'un mot (le `overflow-wrap: anywhere` de `.md` tasserait les cases lettre par lettre). Un nom de colonne et un
+ * nombre restent sur une ligne. Quand même ainsi il ne tient pas, il défile de côté (ticket 47), et un fondu au bord
+ * droit dit qu'il y a une suite (`table-more`, TableTools.tsx).
+ */
+.table-frame table { width: auto; min-width: 100%; }
+.table-frame th,
+.table-frame td { overflow-wrap: normal; word-break: normal; max-width: 28rem; }
+.table-frame th { white-space: nowrap; }
+/* Une colonne de nombres s'aligne à droite, son nom compris (devant le `text-align: left` des en-têtes). */
+.md .table-frame [data-num],
+.table-frame [data-num],
+.table-dialog [data-num] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-more::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 36px;
+  border-radius: 0 11px 11px 0;
+  background: linear-gradient(to right, transparent, var(--surface));
+  pointer-events: none;
+}
+/* Un tableau ouvert en grand : la ligne des noms de colonnes reste en haut, la première colonne à gauche. */
+.table-dialog table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 14px; }
+.table-dialog th,
+.table-dialog td {
+  padding: 0.55em 0.85em;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  text-align: left;
+  background: var(--surface);
+  overflow-wrap: normal;
+  word-break: normal;
+  max-width: 28rem;
+}
+.table-dialog thead th { position: sticky; top: 0; z-index: 2; background: var(--field); font-weight: 600; white-space: nowrap; }
+.table-dialog tr > :first-child { position: sticky; left: 0; z-index: 1; box-shadow: inset -1px 0 var(--border); }
+.table-dialog thead tr > :first-child { z-index: 3; }
+/* Image d'une réponse. */
+.md .md-img { max-height: 320px; border-radius: 14px; border: 1px solid var(--border); cursor: zoom-in; transition: opacity 100ms ease-out; }
+@media (hover: hover) {
+  .md .md-img:hover { opacity: 0.9; }
+}
+.md hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
+
+/* Ton message, dans sa bulle orange : liens, code et listes à l'encre du texte. */
+.md.md-user a { color: inherit; border-bottom-color: color-mix(in srgb, currentColor 45%, transparent); }
+@media (hover: hover) {
+  .md.md-user a:hover { border-bottom-color: currentColor; }
+}
+.md.md-user code { background: rgb(0 0 0 / 0.08); }
+.md.md-user pre { background: rgb(0 0 0 / 0.08); border-color: transparent; }
+.md.md-user li::marker { color: inherit; }
+.md.md-user blockquote { border-left-color: color-mix(in srgb, currentColor 50%, transparent); background: rgb(0 0 0 / 0.06); }
+
+/* Champ de saisie (TipTap) : du texte riche, compact comme un message. */
+.composer-editor {
+  min-height: 36px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 0.375rem 0.25rem;
+  font-size: 15px;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+/* Long message : une barre encore plus fine, qui ne touche ni le haut ni le bas du champ. */
+.composer-editor::-webkit-scrollbar { width: 10px; }
+.composer-editor::-webkit-scrollbar-track { margin-block: 4px; }
+.composer-editor::-webkit-scrollbar-thumb { border-width: 3px; }
+.composer-editor p { margin: 0; }
+.composer-editor ul { list-style: disc; padding-left: 1.3em; margin: 0.15em 0; }
+.composer-editor ol { list-style: decimal; padding-left: 1.4em; margin: 0.15em 0; }
+.composer-editor li::marker { color: var(--accent); }
+.composer-editor strong { font-weight: 650; }
+.composer-editor code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); border-radius: 5px; padding: 0.1em 0.35em; }
+.composer-editor pre { margin: 0.25em 0; padding: 0.5em 0.75em; border-radius: 10px; background: var(--field); overflow-x: auto; }
+.composer-editor pre code { background: none; padding: 0; }
+.composer-editor blockquote { margin: 0.15em 0; padding-left: 0.7em; border-left: 3px solid var(--accent); color: var(--muted); }
+.composer-editor a { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+/* L'aide clavier, sur une ligne coupée par « … », quand le champ est vide. */
+.composer-editor p.is-editor-empty:first-child {
+  position: relative;
+}
+.composer-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  inset: 0 0 auto 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+/* Mention d'un agent dans un message : sa mascotte et son prénom, sur un fond à sa couleur (--chip). */
+.mention-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  margin: 0 0.05em;
+  padding: 0.05em 0.5em 0.05em 0.2em;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--chip) 15%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  vertical-align: -0.18em;
+  white-space: nowrap;
+  user-select: text;
+}
+/* Dans une bulle de l'utilisateur, orange. */
+.mention-chip.on-user { background-color: rgb(0 0 0 / 0.1); }
+@media (hover: hover) {
+  button.mention-chip:hover { background-color: color-mix(in srgb, var(--chip) 27%, transparent); }
+  button.mention-chip.on-user:hover { background-color: rgb(0 0 0 / 0.16); }
+}
+
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--faint);
+  border-radius: 2px;
+  animation: blink 1s steps(2, start) infinite;
+}
+@keyframes blink {
+  to { visibility: hidden; }
+}
+
+.fade-in {
+  animation: fade-in 0.18s ease-out;
+}
+/* Message d'origine d'une réponse, quand on y revient : un bref halo bleu. */
+.flash {
+  border-radius: 24px;
+  animation: flash 1.4s ease-out;
+}
+@keyframes flash {
+  0%, 35% { background-color: var(--accent-soft); }
+  100% { background-color: transparent; }
+}
+
+/* Apparition en fondu seul : pour ce qui est déjà placé par `transform` (fiche d'un agent). */
+.pop-in {
+  animation: pop-in 0.12s ease-out;
+}
+@keyframes pop-in {
+  from { opacity: 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* Une case cochée : l'étoile s'allume. */
+.star-on {
+  animation: star-on 0.28s ease-out;
+}
+@keyframes star-on {
+  from { opacity: 0.3; transform: scale(0.55) rotate(-30deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret::after,
+  .typing i,
+  .fade-in,
+  .pop-in,
+  .flash,
+  .star-on {
+    animation: none;
+  }
+}
+
+/*
+ * App iOS : zones sûres (barre d'état, encoche, indicateur d'accueil), feuilles plein écran sur iPhone, cibles
+ * tactiles. Le boot iOS pose `data-platform="ios"` sur <html>, et `keyboard-open` tant que le clavier est ouvert.
+ * Rien ici ne s'applique sur Mac.
+ */
+html[data-platform="ios"] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+html[data-platform="ios"],
+html[data-platform="ios"] body {
+  overscroll-behavior: none;
+}
+/* Paysage : rien sous l'encoche. */
+html[data-platform="ios"] #root {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+/* En-tête sous la barre d'état : sa hauteur prévue reste celle de son contenu. */
+html[data-platform="ios"] .safe-top {
+  box-sizing: content-box;
+  padding-top: env(safe-area-inset-top);
+}
+/* Bas de l'écran au-dessus de l'indicateur d'accueil, sauf clavier ouvert : la vue s'arrête alors au clavier. */
+html[data-platform="ios"] .safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+html[data-platform="ios"].keyboard-open .safe-bottom {
+  padding-bottom: 0.5rem;
+}
+/* iPhone, iOS 26 et plus : la liste défile sous la barre native en Liquid Glass (GlassBar.swift : 48 pt de haut, posée
+   sur la zone sûre du bas). */
+html[data-platform="ios"] .under-glass-bar {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 48px + 12px);
+}
+
+/* Écran tactile : pas de survol. Ce qu'il dévoile sur Mac reste visible, et les cibles font au moins 40 px. */
+@media (hover: none) {
+  html[data-platform="ios"] .touch-show {
+    opacity: 1;
+  }
+}
+html[data-platform="ios"] .touch-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+}
+html[data-platform="ios"] .round-button {
+  min-width: 40px;
+  min-height: 40px;
+}
+html[data-platform="ios"] [role="menuitem"] {
+  min-height: 44px;
+}
+/* Champs en 16 px au moins : en dessous, iOS zoome sur le champ touché. */
+html[data-platform="ios"] :where(input:not([type="checkbox"], [type="radio"]), textarea, select),
+html[data-platform="ios"] .composer-editor {
+  font-size: 16px;
+}
+
+/*
+ * iPhone : les fenêtres de dialogue et les menus montent du bas de l'écran (`Sheet`). Un appui long sur une ligne de la
+ * liste ouvre ses options : pas de menu d'iOS (« Copier », loupe) par-dessus.
+ */
+html[data-platform="ios"] .no-callout {
+  -webkit-touch-callout: none;
+}
+
+/*
+ * Site ouvert sur un téléphone : les mêmes zones sûres, cibles tactiles et champs en 16 px (en dessous, Safari zoome).
+ * La hauteur suit la zone visible, clavier compris (apps/web). La barre native d'iOS n'existe pas ici.
+ */
+html[data-platform="web"] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+html[data-platform="web"],
+html[data-platform="web"] body {
+  overscroll-behavior: none;
+}
+@media (max-width: 767px) {
+  html[data-platform="web"],
+  html[data-platform="web"] body {
+    overflow: hidden;
+  }
+  html[data-platform="web"] #root {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  html[data-platform="web"] .safe-top {
+    box-sizing: content-box;
+    padding-top: env(safe-area-inset-top);
+  }
+  html[data-platform="web"] .safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  html[data-platform="web"].keyboard-open .safe-bottom {
+    padding-bottom: 0.5rem;
+  }
+  html[data-platform="web"] .touch-target,
+  html[data-platform="web"] .round-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+  html[data-platform="web"] [role="menuitem"] {
+    min-height: 44px;
+  }
+  html[data-platform="web"] :where(input:not([type="checkbox"], [type="radio"]), textarea, select),
+  html[data-platform="web"] .composer-editor {
+    font-size: 16px;
+  }
+  html[data-platform="web"] .no-callout {
+    -webkit-touch-callout: none;
+  }
+}
+@media (hover: none) {
+  html[data-platform="web"] .touch-show {
+    opacity: 1;
+  }
+}

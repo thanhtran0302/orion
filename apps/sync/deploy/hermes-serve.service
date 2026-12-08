@@ -1,0 +1,21 @@
+# Serveur local de Hermes pour l'écran des agents (voir ../README.md, « L'écran des agents »).
+# Service utilisateur, à côté de hermes-gateway : à copier dans ~/.config/systemd/user/ de l'utilisateur de Hermes.
+# Il écoute seulement sur la machine (127.0.0.1:9119) : orion-sync lui demande les tickets d'écran,
+# et nginx ne publie que le flux d'écran (/orion/screen/rfb), protégé par ces tickets.
+[Unit]
+Description=Hermes : serveur local pour l'écran des agents (Orion)
+After=network-online.target hermes-gateway.service
+
+[Service]
+Type=simple
+ExecStart="/home/ubuntu/.hermes/hermes-agent/.hermes/bin/hermes" "serve" "--host" "127.0.0.1" "--port" "9119" "--skip-build"
+WorkingDirectory=/home/ubuntu/.hermes
+Environment="PATH=/home/ubuntu/.hermes/node/bin:/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="HERMES_HOME=/home/ubuntu/.hermes"
+# HERMES_DASHBOARD_SESSION_TOKEN : le jeton qu'orion-sync présente (HERMES_SERVE_TOKEN dans /etc/orion-sync.env).
+EnvironmentFile=/home/ubuntu/.hermes/serve.env
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

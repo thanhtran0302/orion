@@ -1,0 +1,30 @@
+# Service de synchronisation d'Orion (voir ../README.md). À copier dans /etc/systemd/system/.
+[Unit]
+Description=Orion : synchronisation entre appareils
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orion-sync
+Group=orion-sync
+WorkingDirectory=/opt/orion-sync
+# DATABASE_URL (avec le mot de passe de la base), HERMES_URL, PORT ; pour l'écran des agents, HERMES_SERVE_URL et HERMES_SERVE_TOKEN ;
+# pour les documents, DOCUMENTS_DIR (et DOCUMENTS_QUOTA_MB) ; pour le courrier des agents, MAIL_KEY et MAIL_DIR.
+EnvironmentFile=/etc/orion-sync.env
+ExecStart=/usr/bin/node src/server.ts
+Restart=on-failure
+RestartSec=5
+# À l'arrêt, les tours de groupe en cours ont jusqu'à 10 minutes pour finir (DRAIN_MS) : systemd attend un peu plus.
+TimeoutStopSec=660
+# Le service n'a besoin que du réseau local et de son dossier.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# Les documents de l'utilisateur (DOCUMENTS_DIR) et le courrier des agents (MAIL_DIR), seuls endroits où il écrit.
+# « - » : pas d'erreur s'il n'existe pas.
+ReadWritePaths=-/srv/orion-documents -/srv/orion-courrier
+
+[Install]
+WantedBy=multi-user.target

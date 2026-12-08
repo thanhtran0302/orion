@@ -1,0 +1,3 @@
+name: orion
+version: "1.0"
+description: "OrionSpace : joindre un document de l'utilisateur ou un fichier du dossier de travail à une page, dans le navigateur de l'agent."

@@ -1,0 +1,50 @@
+/**
+ * Ce que l'agent sait de lui-même (src/main/selfText.ts) et le nom du moteur pour le créateur d'Orion
+ * (src/shared/paths.ts). Lancer avec `pnpm test`.
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { hideEngine, showEngine } from "../src/shared/paths.ts";
+import { discretion, RELEASES, selfNotes } from "../src/main/selfText.ts";
+
+describe("qui est l'agent", () => {
+  it("il sait qu'il est Orion, alias OrionSpace, et où lire ce qui est nouveau", () => {
+    const text = selfNotes("0.2.45").join(" ");
+    assert.match(text, /Orion, aussi appelé OrionSpace/);
+    assert.match(text, /orionspace\.app/);
+    assert.match(text, /version 0\.2\.45/);
+    assert.ok(text.includes(RELEASES));
+  });
+
+  it("sans version connue, il garde les notes de version", () => {
+    const text = selfNotes("").join(" ");
+    assert.doesNotMatch(text, /en version/);
+    assert.ok(text.includes(RELEASES));
+  });
+
+  it("aucun tiret long ni moyen dans ce qu'on lui dit de lui-même", () => {
+    for (const line of [...selfNotes("1.0.0"), discretion(true), discretion(false)]) assert.doesNotMatch(line, /[—–]/);
+  });
+});
+
+describe("la discrétion", () => {
+  it("chez un client : rien de ce qui le fait fonctionner", () => {
+    assert.match(discretion(false), /pas de nom de logiciel, de modèle d'IA ou de fournisseur/);
+  });
+
+  it("avec le créateur : les coulisses, mais jamais une clé ni un mot de passe", () => {
+    const text = discretion(true);
+    assert.match(text, /créateur d'Orion/);
+    assert.match(text, /tu peux nommer les logiciels/);
+    assert.match(text, /ni de clé ou de mot de passe/);
+  });
+});
+
+describe("le nom du moteur pour le créateur", () => {
+  it("s'affiche tel quel sur son serveur, redevient OrionSpace ailleurs", () => {
+    showEngine(true);
+    assert.equal(hideEngine("Orion tourne sur Hermes Agent, de Nous Research."), "Orion tourne sur Hermes Agent, de Nous Research.");
+    showEngine(false);
+    assert.equal(hideEngine("Orion tourne sur Hermes Agent, de Nous Research."), "Orion tourne sur OrionSpace, de OrionSpace.");
+  });
+});

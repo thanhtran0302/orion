@@ -1,0 +1,170 @@
+/*
+ * La bande du navigateur du Mac (band.html). Les couleurs de Constellation (styles.css), réduites à ce qu'il faut ici :
+ * papier le jour, ciel la nuit ; l'étoile bleue (Rigel) est l'agent qui travaille, orange (Bételgeuse) quand c'est toi
+ * qui as la main. Une pilule posée en haut de l'écran : macOS dessine l'ombre de la fenêtre.
+ */
+:root {
+  --surface: #ffffff;
+  --text: #131735;
+  --muted: #5a6080;
+  --border: #e2ded3;
+  --hover: rgb(19 23 53 / 0.06);
+  --press: rgb(19 23 53 / 0.1);
+  --star: #3d63d6;
+  --button: #f27a4c;
+  --button-text: #131735;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #121a38;
+    --text: #eef0fa;
+    --muted: #9aa3c3;
+    --border: #222b52;
+    --hover: rgb(169 200 255 / 0.07);
+    --press: rgb(169 200 255 / 0.12);
+    --star: #a9c8ff;
+    --button: #ff7a45;
+    --button-text: #1a0b05;
+    color-scheme: dark;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body {
+  font-family: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.band {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 7px 0 15px;
+  border-radius: 9999px;
+  border: 0.5px solid var(--border);
+  background: var(--surface);
+  animation: band-in 0.2s ease-out;
+}
+.band[hidden] {
+  display: none;
+}
+
+@keyframes band-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.star {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: var(--star);
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+.band[data-held="true"] .star {
+  fill: var(--button);
+  animation: none;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+/* Deux lignes : qui travaille, puis le site, dans la police des étiquettes (IBM Plex Mono). */
+.label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 16px;
+}
+
+.title,
+.site {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title {
+  font-weight: 550;
+}
+
+.site {
+  font-family: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+}
+.site[hidden] {
+  display: none;
+}
+
+button {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: default;
+}
+button[hidden] {
+  display: none;
+}
+
+.primary {
+  background: var(--button);
+  color: var(--button-text);
+}
+.primary:hover {
+  filter: brightness(1.05);
+}
+.primary:active {
+  filter: brightness(0.94);
+}
+
+.quiet {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.quiet:hover {
+  background: var(--hover);
+}
+.quiet:active {
+  background: var(--press);
+}
+
+/* Réglages, Accessibilité, « Réduire les animations » : la bande apparaît sans bouger, l'étoile ne scintille pas. */
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .star {
+    animation: none;
+  }
+}

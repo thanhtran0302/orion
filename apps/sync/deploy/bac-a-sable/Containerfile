@@ -1,0 +1,18 @@
+# Le bac à sable de l'agent (verrou.sh, docs/securite.md) : son terminal, ses fichiers et son code tournent ici, sans
+# réseau et sans rien du serveur. Il y voit les documents de l'utilisateur (en lecture seule) et son dossier de travail.
+# De quoi ouvrir une archive, fabriquer un PDF, un tableur ou une présentation, retoucher une image ou couper une vidéo :
+# sans réseau, il n'installe rien lui-même. Construit sur le serveur par verrou.sh (podman build), sous l'utilisateur de
+# Hermes ; changer ce fichier demande de monter la version de l'image (IMAGE, dans verrou.sh).
+FROM docker.io/library/python:3.13-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      unzip zip p7zip-full xz-utils bzip2 file jq ripgrep fd-find tree less procps \
+      poppler-utils qpdf ghostscript imagemagick ffmpeg \
+      fonts-dejavu-core fonts-liberation \
+    && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+      pillow pypdf reportlab openpyxl xlsxwriter python-docx python-pptx pandas matplotlib
+
+WORKDIR /srv/orion-travail

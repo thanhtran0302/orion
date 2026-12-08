@@ -1,0 +1,74 @@
+# Orion Sync chez un client (install-sync.sh) : Postgres, le service, et Caddy quand rien d'autre ne sert le HTTPS.
+# Les variables viennent de .env (à côté de ce fichier) ; celles du service, de sync.env. Les deux : root seul.
+name: orion
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: orion-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: orion
+    volumes: [pg:/var/lib/postgresql/data]
+    # Sur la machine seulement : le service y vient par le réseau de la machine.
+    ports: ["127.0.0.1:${PG_PORT:-5438}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orion -d orion"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    <<: *logs
+
+  sync:
+    build: ./app
+    image: orion-sync:${ORION_SYNC_VERSION:?}
+    container_name: orion-sync
+    restart: unless-stopped
+    # Le réseau de la machine : le service joint Hermes sur 127.0.0.1, et Hermes son serveur MCP (/mcp/mac).
+    network_mode: host
+    init: true
+    env_file: [sync.env]
+    # Pour le rapport du serveur (src/report.ts) : le nom du système de la machine, et la dernière sauvegarde.
+    volumes:
+      - /etc/os-release:/host/etc/os-release:ro
+      - /var/lib/orion-backup:/var/lib/orion-backup:ro
+      # Le courrier des agents (MAIL_DIR) : le MIME d'origine et les pièces jointes, au service seul, hors du bac à sable.
+      - mail:/srv/orion-courrier
+    depends_on:
+      postgres: { condition: service_healthy }
+    # À l'arrêt, les tours de groupe en cours ont jusqu'à 10 minutes pour finir (DRAIN_MS).
+    stop_grace_period: 11m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8650/orion/v1/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+    <<: *logs
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: orion-caddy
+    profiles: [caddy]
+    restart: unless-stopped
+    network_mode: host
+    # Tout vers Orion Sync, qui relaie vers Hermes (Caddyfile).
+    environment:
+      ORION_DOMAIN: ${ORION_DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    <<: *logs
+
+volumes:
+  pg:
+  mail:
+  caddy-data:
+  caddy-config:

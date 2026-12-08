@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Le réseau du compte de l'agent Dev (projets.sh, docs/securite.md) : Internet oui (npm, GitHub, la doc), mais ni la
+# machine elle-même ni les réseaux privés. Sur la machine tournent des choses sans mot de passe pour qui est déjà
+# dessus : le navigateur de l'écran des agents (son port de pilotage donne les sessions connectées de l'utilisateur),
+# l'adresse des métadonnées du cloud, les bases des sites. Restent ouverts : les ports où l'agent fait tourner ses
+# copies (les siens), le DNS de la machine, et les réponses des connexions déjà ouvertes (SSH de Hermes et d'Orion Sync).
+#
+#   orion-dev-reseau <compte> <premier-port:dernier-port>
+#
+# Sans danger à relancer : la chaîne ORION-DEV est vidée puis remplie, et branchée une seule fois sur OUTPUT.
+set -euo pipefail
+ACCOUNT=${1:?compte}
+PORTS=${2:-4100:4199}
+id -u "$ACCOUNT" > /dev/null
+
+for T in iptables ip6tables; do
+  $T -w -N ORION-DEV 2> /dev/null || $T -w -F ORION-DEV
+  $T -w -C OUTPUT -m owner --uid-owner "$ACCOUNT" -j ORION-DEV 2> /dev/null \
+    || $T -w -I OUTPUT 1 -m owner --uid-owner "$ACCOUNT" -j ORION-DEV
+  $T -w -A ORION-DEV -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+done
+
+iptables -w -A ORION-DEV -o lo -d 127.0.0.53 -p udp --dport 53 -j RETURN
+iptables -w -A ORION-DEV -o lo -d 127.0.0.53 -p tcp --dport 53 -j RETURN
+iptables -w -A ORION-DEV -o lo -d 127.0.0.1 -p tcp --dport "$PORTS" -j RETURN
+iptables -w -A ORION-DEV -o lo -j REJECT
+for net in 169.254.0.0/16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10; do
+  iptables -w -A ORION-DEV -d "$net" -j REJECT
+done
+
+ip6tables -w -A ORION-DEV -o lo -d ::1 -p tcp --dport "$PORTS" -j RETURN
+ip6tables -w -A ORION-DEV -o lo -j REJECT
+for net in fe80::/10 fc00::/7; do
+  ip6tables -w -A ORION-DEV -d "$net" -j REJECT
+done

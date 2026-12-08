@@ -1,0 +1,76 @@
+# Empaquetage macOS (electron-builder). Voir docs/empaquetage.md.
+# Signé avec le certificat « Developer ID Application » du Trousseau, puis notarisé par Apple :
+#   APPLE_KEYCHAIN_PROFILE=orion-notary pnpm dist      (mot de passe de notarisation rangé par notarytool)
+# En CI, la notarisation passe par une clé API (APPLE_API_KEY, APPLE_API_KEY_ID, APPLE_API_ISSUER).
+# Build non signé, pour essayer : CSC_IDENTITY_AUTO_DISCOVERY=false pnpm dist
+
+# appId définitif : ne plus le changer après la première version publiée.
+appId: io.github.thanhtran0302.orion
+productName: Orion
+copyright: Copyright © 2026 Thanh Tran
+directories:
+  buildResources: build
+  output: release
+# Liste blanche : seul le build part dans l'app. Surtout pas le .env (jeton du serveur).
+# Les dépendances de production (pdfjs-dist) sont ajoutées à part par electron-builder.
+files:
+  - out/**
+  - package.json
+  - "!**/.env"
+  - "!**/.env.*"
+  # Binaire optionnel de pdfjs (27 Mo), inutile pour extraire le texte. pnpm n'installe que celui du Mac de build :
+  # l'app Intel embarquait un binaire arm64 qu'elle ne pouvait pas charger.
+  - "!**/node_modules/@napi-rs/**"
+# Les liens orion://parler (« Parler à Orion », src/main/talk.ts) : electron-builder en fait le CFBundleURLTypes de l'app.
+protocols:
+  - name: Orion
+    schemes:
+      - orion
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.png
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Les identifiants viennent de l'environnement (voir plus haut) ; sans eux, la notarisation est sautée, avec un avertissement.
+  notarize: true
+  # Les phrases de macOS quand Orion demande un accès : AppleScript (le réglage du navigateur, main/browserControl.ts ;
+  # les apps Notes et Messages, main/deviceNative.ts), puis ce que les agents peuvent lire une fois autorisé
+  # (main/deviceAccess.ts). Messages et appels : l'accès complet au disque, sans phrase (aucune fenêtre ne le demande).
+  # Contacts, Calendrier, Rappels et Photos sont lus par OrionAccess.app (plus bas), au nom d'Orion ; la position, par
+  # OrionAccess lui-même, avec ses propres phrases (scripts/build-access.mjs).
+  extendInfo:
+    NSAppleEventsUsageDescription: "Orion ouvre le réglage de ton navigateur pour tes agents, lit tes notes et envoie tes messages quand tu le leur permets."
+    NSContactsUsageDescription: "Tes agents retrouvent un numéro, une adresse ou un anniversaire dans tes contacts."
+    NSCalendarsUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées."
+    NSCalendarsFullAccessUsageDescription: "Tes agents lisent ton agenda pour organiser tes journées."
+    NSRemindersUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels."
+    NSRemindersFullAccessUsageDescription: "Tes agents voient ce qu'il te reste à faire dans Rappels."
+    NSPhotoLibraryUsageDescription: "Tes agents retrouvent une photo pour toi : un ticket, un document, un souvenir."
+    NSLocationUsageDescription: "Tes agents connaissent ta position quand une tâche en a besoin : « près de moi », un trajet, la météo."
+    NSDocumentsFolderUsageDescription: "Tes agents lisent les fichiers des dossiers que tu partages avec eux."
+    NSDesktopFolderUsageDescription: "Tes agents lisent les fichiers des dossiers que tu partages avec eux."
+    NSDownloadsFolderUsageDescription: "Tes agents lisent les fichiers des dossiers que tu partages avec eux."
+  # OrionAccess.app (native/, scripts/build-access.mjs) : la position, les contacts, l'agenda, les rappels et les photos.
+  extraResources:
+    - from: native/build/OrionAccess.app
+      to: OrionAccess.app
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    # Le zip sert aux mises à jour automatiques (electron-updater).
+    - target: zip
+      arch: [arm64, x64]
+# Sinon le .dmg Intel s'appelle Orion-0.1.0.dmg, sans architecture.
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  # Le .dmg signé lui aussi (Developer ID) ; l'app qu'il contient est notarisée, avec son ticket agrafé.
+  sign: true
+# Publication sur GitHub Releases, en brouillon : on relit avant de publier.
+# L'app installée lit ses releases sans jeton : elles ne peuvent donc pas vivre dans un dépôt privé.
+# Les versions partent donc dans un dépôt public dédié, qui ne contient que les binaires.
+publish:
+  provider: github
+  owner: thanhtran0302
+  repo: orion-releases
+  releaseType: draft

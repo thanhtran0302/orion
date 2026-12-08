@@ -1,0 +1,22 @@
+# Dépendances et builds
+node_modules/
+out/
+dist/
+release/
+
+# Réglages locaux : adresse et jeton de ton serveur Hermes
+.env
+.env.*
+!.env.example
+
+# Notes privées (adresses, accès SSH de ton propre serveur)
+docs/prive/
+
+# Fichiers temporaires
+*.tmp
+.tmp/
+*.log
+.DS_Store
+
+# OrionAccess.app, construit par scripts/build-access.mjs
+native/build/

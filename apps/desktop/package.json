@@ -1,0 +1,69 @@
+{
+  "name": "orion-desktop",
+  "productName": "Orion",
+  "version": "0.2.67",
+  "description": "App macOS pour parler à ton agent Hermes Agent (Nous Research)",
+  "author": "Thanh Tran",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thanhtran0302/orion.git",
+    "directory": "apps/desktop"
+  },
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "postinstall": "node scripts/dev-app-name.mjs",
+    "dev": "node scripts/build-access.mjs && electron-vite dev --watch",
+    "build": "node scripts/build-access.mjs && electron-vite build",
+    "start": "electron-vite preview",
+    "dist": "node scripts/build-access.mjs --universal && electron-vite build && electron-builder --mac --publish never",
+    "release": "node scripts/build-access.mjs --universal && electron-vite build && electron-builder --mac --publish always",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "croner": "^9.1.0",
+    "electron-updater": "6.8.9",
+    "pdfjs-dist": "^6.4.299",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/sora": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@novnc/novnc": "1.7.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tiptap/core": "3.32.0",
+    "@tiptap/extension-mention": "3.32.0",
+    "@tiptap/extensions": "3.32.0",
+    "@tiptap/pm": "3.32.0",
+    "@tiptap/react": "3.32.0",
+    "@tiptap/starter-kit": "3.32.0",
+    "@tiptap/suggestion": "3.32.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "electron": "^44.9.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^6.0.0",
+    "lucide-react": "^1.59.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "simple-icons": "16.35.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
+  }
+}

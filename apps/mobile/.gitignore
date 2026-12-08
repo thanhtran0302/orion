@@ -1,0 +1,10 @@
+# Dépendances et builds
+node_modules/
+dist/
+
+# Fichiers temporaires
+*.log
+.DS_Store
+
+# Archives et exports (scripts/testflight.sh)
+build/

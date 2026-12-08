@@ -1,0 +1,21 @@
+# gitleaks pour le dépôt public d'Orion : les règles par défaut, plus les faux secrets des tests.
+# La CI du dépôt de développement lance ce balayage avant chaque publication : un vrai secret arrête tout.
+# Chaque entrée ne couvre qu'une valeur de test, entière (ancrée) : un vrai secret dans un test reste détecté.
+# S'il en signale une que tu viens d'écrire pour un test, change sa valeur pour une qui ne ressemble pas à un secret,
+# plutôt que d'élargir cette liste.
+title = "Orion"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Faux secrets des tests (apps/sync/test, apps/desktop/test)"
+regexTarget = "secret"
+regexes = [
+  '''^ors_cle_du_serveur_[a-z_]+_0123456789$''',
+  '''^jeton-mcp-(?:de-test|du-cerveau)[a-z0-9-]*$''',
+  '''^cle-mcp-de-test-assez-longue$''',
+  '''^abcdef1234567890XYZ$''',
+  '''^abcd1234efgh$''',
+  '''^eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0NTYifQ\.abcdefghijklmnop$''',
+]

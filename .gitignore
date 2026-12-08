@@ -1,0 +1,13 @@
+# Dépendances, builds et réglages locaux. Chaque app a aussi son .gitignore.
+node_modules/
+
+# Réglages locaux : jamais un .env dans le dépôt
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Journaux
+*.log

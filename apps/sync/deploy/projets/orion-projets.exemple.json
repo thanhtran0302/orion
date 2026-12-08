@@ -1,0 +1,25 @@
+{
+  "profile": "dev",
+  "devUser": "dev",
+  "prodUser": "ubuntu",
+  "projects": [
+    {
+      "id": "buyhouse",
+      "name": "Buy House",
+      "repo": "exemple/buyhouse",
+      "dev": { "dir": "/home/dev/projets/buyhouse", "port": 4101 },
+      "prod": {
+        "dir": "/home/ubuntu/Projects/buyhouse",
+        "processes": ["buy-house"],
+        "url": "https://example.com",
+        "deploy": ["git pull --ff-only", "npm ci", "npm run build"]
+      }
+    },
+    {
+      "id": "atelier",
+      "name": "Atelier",
+      "repo": "moi/atelier",
+      "dev": { "dir": "/home/dev/projets/atelier", "port": 4102 }
+    }
+  ]
+}

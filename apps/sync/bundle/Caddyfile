@@ -1,0 +1,19 @@
+# Le HTTPS d'Orion quand nginx ne sert pas déjà Hermes (install-sync.sh) : Caddy obtient et renouvelle le certificat.
+# Tout passe par Orion Sync : la synchro sous /orion/, et le reste, qu'il relaie vers Hermes avec la clé de Hermes ou
+# du profil (src/proxy.ts). Hermes ne voit jamais la clé d'un appareil.
+{$ORION_DOMAIN} {
+	# Les apps envoient jusqu'à 12 Mo d'un coup (images des messages, morceaux de 8 Mo d'un document).
+	request_body {
+		max_size 12MB
+	}
+	# Le serveur MCP du terminal du Mac est pour Hermes seulement, sur la machine.
+	handle /mcp/* {
+		respond 404
+	}
+	# Les flux (SSE) passent sans tampon.
+	handle {
+		reverse_proxy 127.0.0.1:8650 {
+			flush_interval -1
+		}
+	}
+}

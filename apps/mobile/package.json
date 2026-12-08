@@ -1,0 +1,44 @@
+{
+  "name": "orion-mobile",
+  "productName": "Orion",
+  "version": "0.1.0",
+  "description": "App iOS pour parler à ton agent Hermes Agent (Nous Research)",
+  "author": "Thanh Tran",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thanhtran0302/orion.git",
+    "directory": "apps/mobile"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "sync": "vite build && cap sync ios",
+    "open": "cap open ios",
+    "typecheck": "tsc --noEmit",
+    "testflight": "zsh scripts/testflight.sh"
+  },
+  "dependencies": {
+    "@capacitor/app": "8.1.1",
+    "@capacitor/browser": "8.0.4",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/keyboard": "8.0.5",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/push-notifications": "8.1.3",
+    "@noble/ciphers": "2.4.0",
+    "buffer": "6.0.3",
+    "fflate": "0.8.2",
+    "pdfjs-dist": "6.4.299"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2",
+    "@capacitor/ios": "8.5.2",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "26.6.5",
+    "@vitejs/plugin-react": "6.1.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "7.0.2",
+    "vite": "8.3.4"
+  }
+}

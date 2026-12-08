@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024", "esnext.array", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    // Le code du Mac (apps/desktop/src) est vérifié avec les équivalents iOS d'electron et de node:* (vite.config.ts).
+    "paths": {
+      "@shared/*": ["../desktop/src/shared/*"],
+      "electron": ["./src/shims/electron.ts"],
+      "node:fs": ["./src/shims/fs.ts"],
+      "node:fs/promises": ["./src/shims/fs-promises.ts"],
+      "node:path": ["./src/shims/path.ts"],
+      "node:crypto": ["./src/shims/crypto.ts"],
+      "node:http": ["./src/shims/http.ts"]
+    }
+  },
+  "include": ["src/**/*", "../desktop/src/renderer/src/env.d.ts", "vite.config.ts", "capacitor.config.ts"]
+}
